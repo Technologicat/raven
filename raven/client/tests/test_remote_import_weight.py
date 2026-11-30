@@ -8,6 +8,8 @@ inside the child, so nothing here opens a connection.
 import subprocess
 import sys
 
+import pytest
+
 HEAVY = ("torch", "spacy", "transformers", "sentence_transformers", "flair", "kokoro", "pygame", "av")
 
 # With an argument, the child imports that module first: the negative control.
@@ -32,18 +34,34 @@ assert not service.is_local()
 nlp = mayberemote.NLP(allow_local=True, model_name="en_core_web_sm",
                       device_string=client_config.devices["nlp"]["device_string"])
 assert [token.lemma_ for token in nlp.tokens("ten apples")[0]] == ["ten", "apple"]
-import raven.librarian.hybridir  # noqa: F401
+%s
 print(" ".join(name for name in %r if name in sys.modules))
-""" % (HEAVY,)
+"""
 
 
-def _heavy_modules(*extra_imports: str) -> set[str]:
-    result = subprocess.run([sys.executable, "-c", _CHILD, *extra_imports],
-                            capture_output=True, text=True, timeout=300, check=True)
+def _child(extra: str = "") -> str:
+    """The child's script, running `extra` after the client's own checks."""
+    return _CHILD % (extra, HEAVY)
+
+
+def _heavy_modules(script: str, *extra_imports: str) -> set[str]:
+    result = subprocess.run([sys.executable, "-c", script, *extra_imports],
+                            capture_output=True, text=True, timeout=300)
+    assert result.returncode == 0, f"the child failed:\n{result.stderr}"
     return set(result.stdout.split())
 
 
 def test_an_initialized_client_with_remote_services_loads_no_ml_library():
-    assert "torch" in _heavy_modules("raven.common.deviceinfo"), \
+    script = _child()
+    assert "torch" in _heavy_modules(script, "raven.common.deviceinfo"), \
         "importing deviceinfo did not show torch, so this check cannot see torch being loaded"
-    assert _heavy_modules() == set()
+    assert _heavy_modules(script) == set()
+
+
+def test_the_rag_index_module_loads_no_ml_library():
+    """`raven.librarian.hybridir`, which every Librarian frontend imports, beside a client gone remote."""
+    pytest.importorskip("raven.librarian.hybridir")  # chromadb and bm25s, which CI does not install
+    script = _child("import raven.librarian.hybridir  # noqa: F401")
+    assert "torch" in _heavy_modules(script, "raven.common.deviceinfo"), \
+        "importing deviceinfo did not show torch, so this check cannot see torch being loaded"
+    assert _heavy_modules(script) == set()
