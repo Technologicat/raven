@@ -51,15 +51,46 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 - **Filed**: porting the rest of SAVU, and its pool-opening ensemble as a test and a JS toy (`TODO_DEFERRED.md`); an
   interactive HTML export of a dataset for supplemental material (`TODO.md`).
 
-## Next, Monday 2026-11-30
+## Done 2026-11-30: year keywords (colouring by year v1), the table export, and the Visualizer polish
 
-- **The re-import finished at 21:26 on 2026-11-27**, all twelve datasets, with no errors, at extraction version 5;
-  the previous ones are kept as `investigations/cluster-keywords/data/*-2026-11-26b.*`. AOKK's capitalized *-Based*,
-  *-Assisted* and the like went from 1579 display forms to none. Next: make the shortlists again
-  (`shortlist_clusters.py CORPUS --previous 2026-11-26b`) for the maintainer to read.
-- **The histogram's next steps**, decided 2026-11-27: count the selected records, as the word cloud does, and in
-  year mode follow the year filter along the bottom. Open: what an empty selection shows (`TODO.md`).
-- **Then colouring by year's v1**: keywords per year at import (`briefs/visualizer-filter-by-date-and-recolour-brief.md`).
+- **Colouring by year v1**: the importer keywords each year (`year_keywords`); a year's heading shows up to 12
+  Themes, without those 30% of the years share (15% counts as shared), and as Quoted its most characteristic phrases,
+  by log-odds with a Dirichlet prior (`keyphrases.salient_terms`), where significant (z ≥ 1.96). The years' LLM prompt
+  names no domain and asks for no comparison.
+- **The table export** (toolbar button): clusters or years, as the map is coloured (size and purity rank them), with
+  size, purity, Themes, Quoted, More themes and five example titles from each group's core outwards; `.xlsx`, `.ods`,
+  `.tsv`, `.docx`, `.odt`, `.md`. Datasets now keep their embeddings (float16), which the example titles need.
+- **Keywords**: themes in the corpus's spelling with their abbreviation; `shared_last` at 5% of the clusters, two
+  kept in place; the long-form fixes. The noise floor measured: two runs of one prompt overlap 0.43 at the median.
+- **The histogram and the colour bar**: the histogram counts the selection, follows the year filter, plots purity in
+  purity mode, has gridlines, a hover tooltip, click and drag to select; the colour bar glows over the selection and
+  the search results, leaves empty columns empty, and in purity mode is the purities.
+- **A heading's keywords are links** that select the items mentioning them (title or abstract), with the combine modes.
+- The canonicalization goes through the answer cache now, so a re-import with unchanged prompts is quick.
+
+## Next: Wednesday 2026-12-02, the AOKK meeting
+
+- **Critical: the tables from the two AOKK variants**, the datasets the meeting looks at. The re-imports with year
+  keywords and embeddings were running at the end of 2026-11-30, from the worktree `.claude/worktrees/reimport-years`,
+  to `investigations/cluster-keywords/data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`. When both exist:
+  export each variant's clusters (by number, and ranked by size and by purity) and years, as `.docx` and `.xlsx`,
+  then remove the worktree (`git worktree remove .claude/worktrees/reimport-years`). If a run did not finish, run
+  `investigations/cluster-keywords/run_aokk_years.sh` again; the cluster answers are cached.
+- **Waiting on the team**: the hand check of `03a-CHECK-BY-HAND.xlsx`, which fixes the final keeps.
+- **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started.
+
+## Next, this week
+
+- **Author search and abstract search** (`TODO.md`, the author-search item, for 0.2.11), with the snippet view; the
+  search is cheap, the GUI is the design work.
+- **Then the headings' keyword links search instead of select** (decided 2026-11-30, `TODO.md`, under the
+  abbreviation search): a click writes the keyword into the search bar, which then says what was clicked. Considered
+  and set aside the same day: a header saying how the selection came about, since part of a selection can be painted
+  by hand and has no description.
+- **The whole-selection copy**: Ctrl-click (text) and Ctrl+Shift-click (Markdown) on the copy button copies every
+  selected item, not only what the panel shows (decided 2026-11-30; `TODO.md`, the full report item).
+- **The trends window**, filed (`TODO.md`), probably one window with the keywords display; after the salient terms
+  are seen in use.
 
 ## In progress: cluster keywords (2026-11-24)
 
