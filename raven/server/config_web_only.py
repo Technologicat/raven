@@ -1,7 +1,8 @@
 """Web-tools-only alternative config: `websearch` and `webfetch`, and none of the AI models.
 
 For a server whose only job is web search and page fetch, for example behind `raven-mcp` for an LLM frontend.
-Neither module loads an AI model.
+Neither module loads an AI model, and the server then imports none of the AI libraries (torch, spaCy and the
+rest), since it imports only the modules its config enables.
 
 To use this, start the server with:
 

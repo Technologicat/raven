@@ -64,27 +64,14 @@ with timer() as tim:
     from flask_compress import Compress
     from waitress import serve
 
-    import torch
-
     from .. import __version__
 
-    from ..common import deviceinfo
     from ..common import netutil
     from ..common import text as common_text
-    from ..common.video.postprocessor import Postprocessor  # available image filters
 
-    from .modules import avatar
-    from .modules import classify
-    from .modules import embeddings
-    from .modules import imagefx
-    from .modules import natlang
-    from .modules import sanitize
-    from .modules import stt
-    from .modules import translate
-    from .modules import tts
-    from .modules import websearch
-    from .modules import webfetch
     from . import util as serverutil
+    # The server modules are imported once the config says which are enabled; see `_server_module`. Most of
+    # them load torch or spaCy, which a server running only `websearch` and `webfetch` does not need.
 logger.info(f"Libraries loaded in {tim.dt:0.6g}s.")
 
 # --------------------------------------------------------------------------------
@@ -794,6 +781,7 @@ def api_avatar_get_available_filters():
     if not (avatar.is_available() or imagefx.is_available()):
         abort(403, "Neither of modules 'avatar' or 'imagefx' is running")
     logger.debug("api_avatar_get_available_filters: capabilities requested")
+    from ..common.video.postprocessor import Postprocessor  # noqa: PLC0415 -- torch; only `avatar` and `imagefx` need it
     return jsonify({"filters": Postprocessor.get_filters()})
 
 # ----------------------------------------
@@ -1885,12 +1873,45 @@ try:
 except ModuleNotFoundError:
     print(f"{Fore.RED}{Style.BRIGHT}Server config '{args.config}' (Python module) not found.{Style.RESET_ALL}")
     raise
-try:
-    deviceinfo.validate(server_config.enabled_modules)  # modifies in-place if CPU fallback needed
-except AttributeError:  # very basic sanity check while at it
+if not hasattr(server_config, "enabled_modules"):  # very basic sanity check while at it
     print(f"{Fore.RED}{Style.BRIGHT}Server config '{args.config}' (Python module) does not seem to be a Raven server config module.{Style.RESET_ALL}")
-    raise
-deviceinfo.cuda_sanity_check()  # surfaces broken NVRTC up-front instead of letting it explode mid-request
+    raise AttributeError(f"Server config '{args.config}' has no `enabled_modules`")
+
+# Devices, only when an enabled module runs a model: `deviceinfo` imports torch.
+uses_devices = any("device_string" in record for record in server_config.enabled_modules.values())
+if uses_devices:
+    from ..common import deviceinfo
+    deviceinfo.validate(server_config.enabled_modules)  # modifies in-place if CPU fallback needed
+    deviceinfo.cuda_sanity_check()  # surfaces broken NVRTC up-front instead of letting it explode mid-request
+
+
+class _DisabledModule:
+    """Stands in for a server module the config leaves out. Every route asks `is_available()` first, which says no."""
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def is_available(self) -> bool:
+        return False
+
+
+def _server_module(name: str):
+    """The server module `name` if the config enables it, imported now; else a `_DisabledModule`."""
+    if name in server_config.enabled_modules:
+        return importlib.import_module(f".modules.{name}", __package__)
+    return _DisabledModule(name)
+
+
+avatar = _server_module("avatar")
+classify = _server_module("classify")
+embeddings = _server_module("embeddings")
+imagefx = _server_module("imagefx")
+natlang = _server_module("natlang")
+sanitize = _server_module("sanitize")
+stt = _server_module("stt")
+translate = _server_module("translate")
+tts = _server_module("tts")
+websearch = _server_module("websearch")
+webfetch = _server_module("webfetch")
 
 port = args.port if args.port else server_config.default_port
 host = "0.0.0.0" if args.listen else "localhost"
@@ -1925,7 +1946,8 @@ if max_content_length is not None:
 def init_server_modules():  # keep global namespace clean
     # Which models fit on which card is a per-machine question, so measure it here rather than
     # estimate it elsewhere. Loading only; see `VRAMLedger` for what that does and does not count.
-    vram_ledger = deviceinfo.VRAMLedger()
+    # Without a module that runs a model there is nothing to measure, and no `deviceinfo`.
+    maybe_vram_ledger = deviceinfo.VRAMLedger() if uses_devices else None
 
     def get_maybe_shared_spacy_device_string(module_name):
         # Seems slightly faster to run sentence-splitting on the CPU, at least for short-ish (chat message) inputs.
@@ -1942,45 +1964,46 @@ def init_server_modules():  # keep global namespace clean
         device_string, dtype = record["device_string"], record["dtype"]
         # One of 'standard_float', 'separable_float', 'standard_half', 'separable_half'.
         # FP16 boosts the rendering performance by ~1.5x, but is only supported on GPU.
+        import torch  # noqa: PLC0415 -- only the avatar's dtype needs it here
         tha3_model_variant = "separable_half" if dtype is torch.float16 else "separable_float"
-        with vram_ledger.measure("avatar", device_string):
+        with maybe_vram_ledger.measure("avatar", device_string):
             avatar.init_module(config_module_name, device_string, tha3_model_variant)
 
     if (record := server_config.enabled_modules.get("classify", None)) is not None:
         device_string, dtype = record["device_string"], record["dtype"]
-        with vram_ledger.measure("classify", device_string):
+        with maybe_vram_ledger.measure("classify", device_string):
             classify.init_module(server_config.classification_model, device_string, dtype)
 
     if (record := server_config.enabled_modules.get("embeddings", None)) is not None:
         device_string, dtype = record["device_string"], record["dtype"]
-        with vram_ledger.measure("embeddings", device_string):
+        with maybe_vram_ledger.measure("embeddings", device_string):
             embeddings.init_module(config_module_name, device_string, dtype)
 
     if (record := server_config.enabled_modules.get("imagefx", None)) is not None:
         device_string, dtype = record["device_string"], record["dtype"]
-        with vram_ledger.measure("imagefx", device_string):
+        with maybe_vram_ledger.measure("imagefx", device_string):
             imagefx.init_module(device_string, dtype)
 
     if (record := server_config.enabled_modules.get("natlang", None)) is not None:
         device_string = record["device_string"]  # no configurable dtype
-        with vram_ledger.measure("natlang", device_string):
+        with maybe_vram_ledger.measure("natlang", device_string):
             natlang.init_module(server_config.spacy_model,
                                 device_string)
 
     if (record := server_config.enabled_modules.get("sanitize", None)) is not None:
         device_string = record["device_string"]  # no configurable dtype
-        with vram_ledger.measure("sanitize", device_string):
+        with maybe_vram_ledger.measure("sanitize", device_string):
             sanitize.init_module(server_config.dehyphenation_model, device_string)
 
     if (record := server_config.enabled_modules.get("stt", None)) is not None:
         device_string, dtype = record["device_string"], record["dtype"]
-        with vram_ledger.measure("stt", device_string):
+        with maybe_vram_ledger.measure("stt", device_string):
             stt.init_module(config_module_name, device_string, dtype)
 
     if (record := server_config.enabled_modules.get("translate", None)) is not None:
         device_string, dtype = record["device_string"], record["dtype"]
         spacy_device_string = get_maybe_shared_spacy_device_string("translate")
-        with vram_ledger.measure("translate", device_string):
+        with maybe_vram_ledger.measure("translate", device_string):
             translate.init_module(config_module_name,
                                   device_string,
                                   server_config.spacy_model,
@@ -1989,7 +2012,7 @@ def init_server_modules():  # keep global namespace clean
 
     if (record := server_config.enabled_modules.get("tts", None)) is not None:
         device_string = record["device_string"]  # no configurable dtype
-        with vram_ledger.measure("tts", device_string):
+        with maybe_vram_ledger.measure("tts", device_string):
             tts.init_module(config_module_name, device_string)
 
     if (record := server_config.enabled_modules.get("websearch", None)) is not None:  # no device/dtype settings; if a record exists (regardless of whether blank), this module is enabled.
@@ -1997,6 +2020,11 @@ def init_server_modules():  # keep global namespace clean
     if (record := server_config.enabled_modules.get("webfetch", None)) is not None:  # no device/dtype settings; if a record exists (regardless of whether blank), this module is enabled.
         webfetch.init_module(config_module_name)
 
+    if maybe_vram_ledger is None:
+        if args.vram_report is not None:
+            print(f"{Fore.YELLOW}{Style.BRIGHT}No enabled module runs a model, so there is no VRAM report to write.{Style.RESET_ALL}")
+        return
+    vram_ledger = maybe_vram_ledger
     print(vram_ledger.format_report())
     if args.vram_report is not None:
         report_path = pathlib.Path(args.vram_report).expanduser().resolve()
