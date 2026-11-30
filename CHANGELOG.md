@@ -71,6 +71,7 @@
   - `year_keywords` in `raven.visualizer.config` turns them off at import.
 - **Colour the map by the clusters' size or purity**, beside cluster and year (**F2**, or the *Colour by* selector).
   - The largest or purest cluster comes first and brightest, in the info panel, the tooltip and the colour bar.
+  - In purity mode, the colour bar's columns are the clusters' purities, as the histogram's bars are.
   - The histogram becomes a ranked bar chart, each bar labelled with its cluster's number.
 - **The colour bar glows where the selection and the search results are**: a column holding selected records pulses in the selection's colour, and one holding search results in theirs, in the opposite phase as on the map. The larger the share of a column they are, the stronger the glow.
 - **A histogram for print**: the selected records per cluster or per year, in the colour bar's colours, in a window of its own, saved as a PNG, a PDF or an SVG.

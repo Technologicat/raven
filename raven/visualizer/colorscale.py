@@ -13,6 +13,7 @@ __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_ran
 import dearpygui.dearpygui as dpg
 
 import matplotlib.colors
+import numpy as np
 
 from unpythonic import unbox
 from unpythonic.env import env
@@ -250,8 +251,17 @@ def draw(ds) -> None:
     bottom, top = h - 2, 2  # the columns' baseline, and how high the tallest reaches
     # Each column on a 1 px base strip, a pixel taller for one record; a value with no record shown has neither, its
     # width left empty, so that it does not read as one record.
-    heights = numutils.histogram_adjusted_heights(counts, low=1, high=bottom - 1 - top)
-    compressed = numutils.needs_histogram_adjustment(counts, low=1, high=bottom - 1 - top)
+    if grouping == displaystate.PURITY:
+        # Each cluster at its purity, on a linear scale to 100 %, as the histogram plots it in this mode: the bar is in
+        # purity order, and record counts as heights would hide that order.
+        purities = getattr(ds.file_content, "cluster_purities", None) or []
+        heights = np.array([(bottom - 1 - top) * purities[value]
+                            if count and value < len(purities) and purities[value] is not None else 0.0
+                            for value, count in zip(values, counts)])
+        compressed = False
+    else:
+        heights = numutils.histogram_adjusted_heights(counts, low=1, high=bottom - 1 - top)
+        compressed = numutils.needs_histogram_adjustment(counts, low=1, high=bottom - 1 - top)
     for k, (position, height, count) in enumerate(zip(positions, heights, counts)):  # the series' colours, opaque
         if not count:
             continue
