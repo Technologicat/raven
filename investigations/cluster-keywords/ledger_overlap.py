@@ -8,7 +8,9 @@ before it means anything.
     python investigations/cluster-keywords/ledger_overlap.py OLD.jsonl NEW.jsonl
 
 Prints how many prompts the two share, the overlap (Jaccard) of the keywords on each shared prompt, as a whole and
-for the first six, and the spread. Keywords are compared as `keyphrases` compares repeats.
+for the first six, and the spread. A reply is read as the importer reads it (`importer._parse_keyword_reply`), so one
+that ignored the requested format and wrote a list under some prose still counts; keywords are compared as
+`keyphrases` compares repeats.
 """
 
 import json
@@ -16,6 +18,7 @@ import statistics
 import sys
 
 from raven.common import keyphrases
+from raven.visualizer import importer
 
 
 def answers(path: str) -> dict[str, str]:
@@ -30,7 +33,7 @@ def answers(path: str) -> dict[str, str]:
 
 
 def keywords(reply: str) -> list[str]:
-    return [term.strip() for term in reply.split(",") if term.strip()]
+    return importer._parse_keyword_reply(reply, -1) or []
 
 
 def jaccard(a: list[str], b: list[str]) -> float:

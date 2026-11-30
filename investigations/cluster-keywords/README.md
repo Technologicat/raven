@@ -35,7 +35,12 @@ thousands of records, where the LLM keyworder's prompt does not.
   fresh sample would.
 - **`ledger_overlap.py OLD.jsonl NEW.jsonl`**: the LLM's noise floor, as the overlap of two answers to the very same
   prompt, from two importer answer ledgers (`llm/cluster-keywords-*.jsonl`); an import run with its ledger held aside
-  asks everything afresh, and the prompts the two ledgers share were asked twice, word for word.
+  asks everything afresh, and the prompts the two ledgers share were asked twice, word for word. Replies are read with
+  the importer's own parser, so one that wrote its list under some prose counts. Measured 2026-11-30 on arXiv, the
+  import of 2026-11-27 against `data/arxiv-repeat-2026-11-30b.pickle` (the same settings, the ledger held aside): 66
+  prompts asked twice, whose answers overlap **0.43 at the median** (quartiles 0.36 / 0.50, 0.11 to 0.88), the first
+  six the same. Asked the same thing twice, the model gives back fewer than half of the same keywords; the re-asked
+  clusters between 11-26b and 11-27 overlapped 0.43 too, so what changed there was noise.
 - **`compare_year_thresholds.py DATASET.pickle [UMBRELLA:SHARED ...]`**: each year's Themes line under a few settings
   of `years_keyword_umbrella_fraction` and `years_keyword_shared_fraction`, side by side; written when both were
   first guesses (2026-11-30).
