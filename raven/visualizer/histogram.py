@@ -57,6 +57,7 @@ _LABEL_GAP = 4.0  # points, between the axis and a label sitting at its tick
 _LEADER_GAP = 14.0  # points, between the axis and a label moved off its tick, leaving room for the leader
 _LINE = 1.25  # a label's height, in font sizes, the least distance between two labels
 _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
+_GRID_ALPHA = 0.18  # the gridlines' opacity, in the text colour: there to read by, not to be seen first
 
 
 # --------------------------------------------------------------------------------
@@ -131,6 +132,10 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     ax.tick_params(colors=foreground, which="both")
     for text in (ax.xaxis.label, ax.title):
         text.set_color(foreground)
+    # Faint lines across at the vertical axis's ticks, behind the bars, to read a height off. None down: each bar
+    # stands on its own value already.
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(True, which="major", color=foreground, alpha=_GRID_ALPHA, linewidth=0.5)
 
     def label_axis(axes_height_pt: float) -> None:
         """The height scale, its ticks and their labels, for axes `axes_height_pt` points tall."""

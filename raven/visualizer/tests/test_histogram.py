@@ -82,6 +82,11 @@ class TestTheFigure:
         assert ax.get_ylim()[1] == pytest.approx(100.0)
         assert ax.get_ylabel() == "Purity"
 
+    def test_gridlines_run_across_at_the_ticks_and_not_down(self):
+        ax = figure(COUNTS, tallest=2).axes[0]
+        assert any(line.get_visible() for line in ax.yaxis.get_gridlines())
+        assert not any(line.get_visible() for line in ax.xaxis.get_gridlines())
+
     def test_an_unknown_scale_is_an_error(self):
         with pytest.raises(ValueError):
             figure([1, 2], scale="cubic")
