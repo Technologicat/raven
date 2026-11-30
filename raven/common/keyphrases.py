@@ -30,7 +30,7 @@ __all__ = ["EXTRACTION_VERSION",
            "casing_table", "recase", "normalize",
            "rank_terms", "umbrella_terms", "fuse",
            "label_groups",
-           "top_terms",
+           "top_terms", "salient_terms",
            "display_forms", "without_umbrella_terms", "shared_last", "lead_with"]
 
 import collections
@@ -707,6 +707,50 @@ def top_terms(record_terms: Sequence[set[str]], top: int, *,
     ranked = sorted(((term, count, count) for term, count in counts.items() if term not in exclude),
                     key=lambda item: (-item[1], item[0]))
     return [(term, int(count)) for term, count in _pick(ranked, top)]
+
+
+def salient_terms(terms: Sequence[set[str]], groups: Sequence[Hashable | None], *, top: int,
+                  z_min: float = 1.96) -> dict[Hashable, list[tuple[str, float]]]:
+    """Each group's most characteristic terms: those its records use more often than the other groups' records do.
+
+    `terms`: each record's terms, as `normalize` returns them.
+    `groups`: each record's group, in the same order; `None` for a record in none.
+    `top`: how many terms to return per group at most.
+    `z_min`: the least z-score a term must reach; 1.96 by default, the conventional 95 % two-sided. A group whose
+             records are too few for any term to reach it gets none.
+
+    Scored by the log-odds ratio with an informative Dirichlet prior, z-scored: Monroe, Colaresi & Quinn (2008),
+    "Fightin' Words", *Political Analysis* 16(4), https://doi.org/10.1093/pan/mpn018, section 3.5. A term's count is
+    the number of a group's records using it, and the prior is the counts over all the groups.
+
+    Returns `{group: [(term, z), ...]}`, the highest z first, for every group that has a record.
+    """
+    by_group: dict[Hashable, collections.Counter] = collections.defaultdict(collections.Counter)
+    for record_terms, group in zip(terms, groups):
+        if group is not None:
+            by_group[group].update(set(record_terms))
+    corpus: collections.Counter = collections.Counter()
+    for counts in by_group.values():
+        corpus.update(counts)
+    # The prior is the corpus's own counts, weighing as much as the data. A term only one or two records use is then
+    # pulled toward the corpus's rate and cannot score high on so little, and the z-score divides by the estimate's
+    # spread for the same reason.
+    a0 = sum(corpus.values())
+    out = {}
+    for group, counts in by_group.items():
+        n_group = sum(counts.values())
+        n_rest = a0 - n_group
+        scored = []
+        for term, a in corpus.items():
+            y_i = counts.get(term, 0)
+            y_j = a - y_i
+            delta = math.log((y_i + a) / (n_group + a0 - y_i - a)) - math.log((y_j + a) / (n_rest + a0 - y_j - a))
+            z = delta / math.sqrt(1.0 / (y_i + a) + 1.0 / (y_j + a))
+            if z >= z_min:
+                scored.append((term, z))
+        scored.sort(key=lambda item: (-item[1], item[0]))
+        out[group] = scored[:top]
+    return out
 
 
 def _comparable(term: str) -> str:

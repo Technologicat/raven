@@ -153,6 +153,11 @@ years_keyword_shared_fraction = 0.15
 # As `clusters_keyword_shown`, for a year: twice as many.
 years_keyword_shown = 12
 
+# A year's Quoted line shows its most characteristic phrases, those its records use more than the other years' do
+# (`raven.common.keyphrases.salient_terms`), as many as reach this z-score: 1.96 is the conventional 95 %. A year with
+# too few records for any phrase to reach it shows none.
+years_salient_z_min = 1.96
+
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the
 # abbreviation after it ("FWP" becomes "fast weight programmer (FWP)").

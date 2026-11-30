@@ -626,3 +626,48 @@ class TestDisplayForms:
     def test_a_term_naming_its_own_abbreviation_or_with_no_phrase_stays(self):
         terms = ["reinforcement learning from human feedback (RLHF)", "AI alignment"]
         assert keyphrases.display_forms(terms, self.display) == terms
+
+
+class TestSalientTerms:
+    @staticmethod
+    def corpus(n_per_group=60):
+        """Two groups of records. Every record uses "model"; most of group 2's use "chatbot", few of group 1's do; one
+        record of group 2 uses "rare"."""
+        terms, groups = [], []
+        for group in (1, 2):
+            for k in range(n_per_group):
+                record = {"model", f"filler {k % 7}"}
+                if (group == 2 and k % 2 == 0) or (group == 1 and k % 20 == 0):
+                    record.add("chatbot")
+                if group == 2 and k == 0:
+                    record.add("rare")
+                terms.append(record)
+                groups.append(group)
+        return terms, groups
+
+    def test_a_term_the_group_over_uses_is_salient_for_it(self):
+        terms, groups = self.corpus()
+        salient = keyphrases.salient_terms(terms, groups, top=5)
+        assert [t for t, _z in salient[2]][:1] == ["chatbot"]
+        assert "chatbot" not in [t for t, _z in salient[1]]
+
+    def test_a_term_every_group_uses_alike_is_salient_for_none(self):
+        terms, groups = self.corpus()
+        salient = keyphrases.salient_terms(terms, groups, top=5)
+        assert all("model" not in [t for t, _z in lst] for lst in salient.values())
+
+    def test_a_term_one_record_uses_is_not_salient(self):
+        terms, groups = self.corpus()
+        assert "rare" not in [t for t, _z in keyphrases.salient_terms(terms, groups, top=5)[2]]
+        # control: with no floor at all, the same term does score above zero for its group
+        unfloored = keyphrases.salient_terms(terms, groups, top=50, z_min=-100.0)
+        assert dict(unfloored[2])["rare"] > 0
+
+    def test_too_few_records_give_no_salient_term(self):
+        terms, groups = self.corpus(n_per_group=4)
+        assert keyphrases.salient_terms(terms, groups, top=5) == {1: [], 2: []}
+
+    def test_a_record_in_no_group_is_left_out(self):
+        terms, groups = self.corpus()
+        groups[0] = None
+        assert set(keyphrases.salient_terms(terms, groups, top=5)) == {1, 2}

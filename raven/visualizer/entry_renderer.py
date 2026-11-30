@@ -239,7 +239,10 @@ def _keyword_source(file_content, grouping: str):
         return env(index=lambda year: positions.get(year, -1),
                    labels=maybe_years["keywords"],
                    llm_lists=maybe_years["llm_keywords"],
-                   phrase_lists=maybe_years["keyword_lists"],
+                   # Its most characteristic phrases, where the dataset has them: a year's commonest phrases are its
+                   # field's standing vocabulary.
+                   phrase_lists=(maybe_years["salient"] if maybe_years.get("salient") is not None
+                                 else maybe_years["keyword_lists"]),
                    umbrella=visualizer_config.years_keyword_umbrella_fraction,
                    shared=visualizer_config.years_keyword_shared_fraction,
                    shown=visualizer_config.years_keyword_shown)

@@ -61,6 +61,10 @@
 
 #### Raven-visualizer
 
+- **A year has keywords of its own**, shown under its heading in the info panel and the tooltip when colouring by year, in a dataset imported with them.
+  - **Themes**, the LLM's keywords for the year's studies, without those most years share.
+  - **Quoted**, the phrases the year's studies use more than the other years' do, where significantly so.
+  - `year_keywords` in `raven.visualizer.config` turns them off at import.
 - **Colour the map by the clusters' size or purity**, beside cluster and year (**F2**, or the *Colour by* selector).
   - The largest or purest cluster comes first and brightest, in the info panel, the tooltip and the colour bar.
   - The histogram becomes a ranked bar chart, each bar labelled with its cluster's number.

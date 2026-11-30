@@ -590,7 +590,25 @@ offer purity.
 
 **The tooltip and the info panel group the same way**: by year, each year is a heading, earliest first, with
 *No year* last. **Ctrl+U**, **Ctrl+N**, **Ctrl+P** and **F7** then go by year, as they go by cluster otherwise.
-A year has no purity and, for now, no keywords.
+A year has no purity.
+
+**A year has keywords of its own**, in a dataset imported with them (`year_keywords` in `raven.visualizer.config`,
+on by default): the importer keywords each year as it keywords the clusters, by the same method, and its heading
+shows them as a cluster's does, up to twelve to a line (`years_keyword_shown`).
+
+- **Themes**, the LLM's keywords for the year's studies. The model sees one year at a time, so what sets a year
+  apart is decided afterwards, from every year's themes: a theme at least 30% of the years have is left out, and
+  past a year's first two themes shared with at least 15% of the years, the rest go after its own
+  (`years_keyword_umbrella_fraction`, `years_keyword_shared_fraction`). A field's standing terms then give way to
+  what changed from year to year.
+- **Quoted**, the phrases the year's studies use more than the other years' studies do: its most characteristic
+  phrases, rather than its commonest, which for a year are its field's standing vocabulary. They are scored by the
+  log-odds ratio with an informative Dirichlet prior (Monroe, Colaresi & Quinn 2008,
+  [*Fightin' Words*](https://doi.org/10.1093/pan/mpn018)), and shown only where the year over-uses them significantly
+  (`years_salient_z_min`, 1.96 by default, the conventional 95%). A phrase only one or two studies use cannot reach
+  that, and a year with few studies may show no Quoted line at all.
+- **The LLM is given the year's commonest phrases, not its most characteristic**, beside the studies it is shown, as
+  it is for a cluster: those describe what the whole year contains, which is what it is asked to name.
 
 **F2** switches the colouring, and **Shift+F2** back; or **Ctrl+B** (for *by*) puts the keyboard on the
 selector. Like the filters, the colouring starts at *cluster* whenever a dataset is loaded, and a dataset whose

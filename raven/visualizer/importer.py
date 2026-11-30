@@ -1933,8 +1933,10 @@ def _collect_year_keywords(vis_data, all_vectors, **kwargs):
 
     `kwargs`: passed on to `_collect_cluster_keywords`, which see.
 
-    Returns `(years, vis_keywords_by_year, maybe_keyword_lists_by_year, maybe_llm_keywords_by_year)`, `years` sorted and
-    each list indexed as it is; a record with no year is in none.
+    Returns `(years, vis_keywords_by_year, maybe_keyword_lists_by_year, maybe_llm_keywords_by_year,
+    maybe_salient_by_year)`, `years` sorted and each list indexed as it is; a record with no year is in none. The last is
+    each year's most characteristic phrases, `(phrase, z)` pairs, by `keyphrases.salient_terms`, where the records'
+    phrases were given (`keyphrase_terms`); else `None`.
     """
     record_years = [displaystate.year_of(entry) for entry in vis_data]
     years = sorted({year for year in record_years if year is not None})
@@ -1945,7 +1947,13 @@ def _collect_year_keywords(vis_data, all_vectors, **kwargs):
         umbrella_fraction=visualizer_config.years_keyword_umbrella_fraction,
         extraction_prompt=visualizer_config.years_llm_keyword_extraction_prompt,
         evidence_prompt=visualizer_config.years_llm_keyword_evidence_prompt, **kwargs)
-    return years, keywords, lists, llm_keywords
+    maybe_salient = None
+    if kwargs.get("keyphrase_terms") is not None:
+        salient = keyphrases.salient_terms(kwargs["keyphrase_terms"], [g if g >= 0 else None for g in group_ids],
+                                           top=visualizer_config.years_keyword_shown,
+                                           z_min=visualizer_config.years_salient_z_min)
+        maybe_salient = [salient.get(k, []) for k in range(len(years))]
+    return years, keywords, lists, llm_keywords, maybe_salient
 
 
 def _normalize_keyphrases(input_data, vis_data):
@@ -2414,12 +2422,12 @@ def import_bibtex(status_update_callback, output_filename, *input_filenames, llm
         maybe_year_keywords = None
         if maybe_llm_themes is None and visualizer_config.extract_keywords and visualizer_config.year_keywords:
             _update_status_and_log("Extracting keywords for each year...", log_indent=1)
-            years, year_keywords, year_keyword_lists, year_llm_keywords = _collect_year_keywords(
+            years, year_keywords, year_keyword_lists, year_llm_keywords, year_salient = _collect_year_keywords(
                 vis_data, all_vectors,
                 keyphrase_terms=keyphrase_terms, keyphrase_display=keyphrase_display, casing=keyphrase_casing,
                 maybe_answer_directory=answer_directory)
             maybe_year_keywords = {"years": years, "keywords": year_keywords, "keyword_lists": year_keyword_lists,
-                                   "llm_keywords": year_llm_keywords}
+                                   "llm_keywords": year_llm_keywords, "salient": year_salient}
         progress.tock()
         if _is_cancelled():
             return False
@@ -2484,7 +2492,8 @@ def import_bibtex(status_update_callback, output_filename, *input_filenames, llm
                            "keyphrase_display": keyphrase_display,
                            # The same keywords for each year, where `config.year_keywords` asked for them: a dict
                            # of `"years"`, sorted, and `"keywords"`, `"keyword_lists"` and `"llm_keywords"`, each
-                           # indexed as `"years"` is and shaped as its cluster counterpart; else `None`.
+                           # indexed as `"years"` is and shaped as its cluster counterpart, and `"salient"`, each
+                           # year's most characteristic phrases (`keyphrases.salient_terms`); else `None`.
                            "year_keywords": maybe_year_keywords,
                            "cluster_purities": cluster_purities,  # per cluster ID, see `_cluster_purities`; `None` where undefined
                            "dataset_purity": maybe_dataset_purity}  # `None` when no record is in a cluster

@@ -320,6 +320,15 @@ class TestYearKeywords:
         cluster_line = dict(entry_renderer.format_group_keywords(fc, displaystate.CLUSTER, 0))["Themes"]
         assert len(year_line.split(", ")) == 12 and len(cluster_line.split(", ")) == 6
 
+    def test_a_year_s_quoted_line_is_its_salient_phrases_where_the_dataset_has_them(self):
+        fc = self.content(keywords=[["k"], ["k"]], llm_keywords=[["x"], ["chatbots"]],
+                          keyword_lists=[[("model", 0.9)], [("model", 0.9), ("student", 0.5)]],
+                          salient=[[], [("ChatGPT", 2.6), ("GPT-4", 3.5)]])
+        lines = dict(entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023))
+        assert lines["Quoted"] == "ChatGPT, GPT-4"
+        # control: the year with no salient phrase shows no Quoted line, rather than falling back to its commonest
+        assert "Quoted" not in dict(entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2021))
+
     def test_a_phrases_only_dataset_shows_the_year_s_label(self):
         fc = self.content(keywords=[["survey"], ["chatbot", "student"]], llm_keywords=None, keyword_lists=None)
         assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023) == [(None, "[chatbot, student]")]
