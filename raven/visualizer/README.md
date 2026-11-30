@@ -317,6 +317,12 @@ quote what they say. The two catch different things, the themes the ideas the st
 phrases the names they use: *double descent* is a theme, *ImageNet* a quoted phrase.
 
 - **A theme the LLM gave most clusters is left out**, as is a quoted phrase repeating a theme.
+- **A cluster's own themes come before those it shares**: a theme at least 5% of the clusters have is shared, and
+  past a cluster's first two of those, the rest go after its own themes, so the line shows what tells the cluster
+  apart (`clusters_keyword_shared_fraction` in `raven.visualizer.config`). On a small corpus, any theme another
+  cluster also has counts as shared.
+- **Themes are written as the studies write them**: in the corpus's own casing, and with the abbreviation where the
+  studies spell one out, as in *reinforcement learning from human feedback (RLHF)*.
 - **A tooltip over more than two clusters shows the themes alone**, to leave room for the titles.
 
 **LLM cluster keywords are made comparable across clusters**, if you have set `clusters_keyword_method =
@@ -562,6 +568,16 @@ The **Colour by** selector, at the end of the years row, colours the map by **cl
 clusters ranked by **size** or by **purity**. By year, each year takes a colour from the plot's colour scale,
 earliest to latest, and a record with no year takes the *Misc* colour. The bar beside the selector shows the scale,
 with its first and last year, or its first and last cluster when colouring by cluster.
+
+**The colour bar is also a sparkline**: each column's height is how many records of that cluster or year are shown in
+colour, and where a few large columns would flatten the rest, the heights are compressed so that the small ones show.
+
+- **Hovering a column names it** in a tooltip: its cluster or year, how many records it shows, and a cluster's purity.
+- **Clicking a column selects** that cluster or year: **Shift** adds it to the selection, **Ctrl** subtracts it, and
+  **Ctrl+Shift** intersects.
+- **A column glows where the selection is**, pulsing in the selection's colour, and where the search results are, in
+  theirs, the two in opposite phases, as on the map. The larger the share of the column they make up, the stronger
+  the glow, so the bar shows at a glance which clusters or years a selection or a search reaches.
 
 **Size and purity still group by cluster, and change the order and the colours**: the largest or purest cluster
 first and brightest. A cluster's size is how many records the import put in it, so the order holds still while

@@ -98,6 +98,7 @@
   - Each filter has a reset of its own, beside the one that shows everything, so one can be undone while the other is kept.
 - **A cluster shows its themes, and phrases quoted from its studies.** Where the LLM keyworded a dataset along with the phrases, a cluster's header in the info panel and in the plot tooltip has two lines: **Themes**, the LLM's, which name what the cluster's studies share, and **Quoted**, the phrases, which quote what they say.
   - A theme the LLM gave most clusters is left out, and so is a quoted phrase repeating a theme.
+  - A cluster's own themes come before those it shares with other clusters, past its first two shared ones, so the line shows what tells it apart.
   - Themes are written as the studies write them, with an abbreviation they spell out: *reinforcement learning from human feedback (RLHF)*.
   - A tooltip over more than two clusters shows the themes alone, to leave room for the titles.
   - Other datasets show their keywords on one line, as before.
