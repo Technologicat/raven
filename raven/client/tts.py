@@ -29,7 +29,6 @@ from unpythonic.env import env as envcls
 from . import api  # for calling the avatar_* functions during lipsync
 from . import util
 
-from ..common.audio import player as audio_player
 from ..common.audio.speech import datatypes as speech_datatypes
 from ..common.audio.speech import lipsync as speech_lipsync
 from ..common.audio.speech import playback as speech_playback
@@ -122,6 +121,14 @@ phoneme_to_morph = {
 
 # --------------------------------------------------------------------------------
 # API
+
+def _require_player():
+    """Return the audio player, raising if `raven.common.audio.initialize` has not set one up.
+
+    Imported on first use: the player is pygame, which only playback needs.
+    """
+    from ..common.audio import player as audio_player  # noqa: PLC0415 -- see above
+    return audio_player.require()
 
 def tts_info() -> Dict[str, Any]:
     """Get metadata about the speech synthesizer (native sample rate, HF repo name).
@@ -351,7 +358,7 @@ def tts_speak(text: str,
     When we obtain the precomputed audio from `prep`, then `on_audio_ready` triggers.
     """
     util.require()
-    player = audio_player.require()  # fail-fast before submitting the background task
+    player = _require_player()  # fail-fast before submitting the background task
 
     # We run this in the background
     def speak(task_env) -> None:
@@ -414,7 +421,7 @@ def tts_speak_lipsynced(instance_id: str,
     When we obtain the precomputed audio from `prep`, then `on_audio_ready` triggers.
     """
     util.require()
-    audio_player.require()  # fail-fast before submitting the background task
+    _require_player()  # fail-fast before submitting the background task
 
     def speak(task_env: envcls) -> None:
         if prep is None:
@@ -507,7 +514,7 @@ def play_encoded_with_avatar_lipsync(audio_bytes: bytes,
         "mouth_delta": 0.0,
     }
 
-    player = audio_player.require()
+    player = _require_player()
 
     def on_tick(t: float) -> sym:
         if not player.is_playing():

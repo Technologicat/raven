@@ -110,8 +110,6 @@ if TYPE_CHECKING:
 
     from .config import Retry
 
-from ..vendor.kokoro_fastapi.streaming_audio_writer import StreamingAudioWriter
-
 # --------------------------------------------------------------------------------
 # Initialization
 
@@ -1086,6 +1084,7 @@ def stt_transcribe_array(audio_data: np.array,
         raise TypeError(f"stt_transcribe_array: expected np.int16 or floating-point dtype; got {audio_data.dtype}.")
 
     logger.info(f"stt_transcribe_array: encoding {len(audio_data) / sample_rate:0.6g}s of audio for sending to server.")
+    from ..vendor.kokoro_fastapi.streaming_audio_writer import StreamingAudioWriter  # noqa: PLC0415 -- PyAV, only when there is audio to send
     audio_encoder = StreamingAudioWriter(format="flac",
                                          sample_rate=sample_rate,
                                          channels=1)
