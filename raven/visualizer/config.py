@@ -133,6 +133,10 @@ clusters_keyword_pool = 30
 # there are five) cannot say how one differs, so it is never among the rest; it can still come first.
 clusters_keyword_umbrella_fraction = 0.1
 
+# For the LLM's themes: a theme found in at least this share of the clusters (and in two, at least) is shared, and only
+# a cluster's first two shared themes keep their place; the rest go after the cluster's own, past the cut on screen.
+clusters_keyword_shared_fraction = 0.05
+
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the
 # abbreviation after it ("FWP" becomes "fast weight programmer (FWP)").

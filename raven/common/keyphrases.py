@@ -758,17 +758,22 @@ def without_umbrella_terms(lists: Sequence[Sequence[str]], *, threshold_fraction
     return [[t for t in terms if _comparable(t) not in umbrella] for terms in lists]
 
 
-def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 1, shared_by: int = 2) -> list[list[str]]:
+def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 2, shared_fraction: float = 0.05,
+                shared_by: int | None = None) -> list[list[str]]:
     """Each of `lists` with the terms other lists share too moved to its end, except the first `keep` of them.
 
-    `shared_by`: how many of the lists must have a term for it to count as shared; two, by default, so a term any
-    other list has.
+    `shared_fraction`: the share of the lists that must have a term for it to count as shared, and at least two of
+        them. So on a large corpus a term a few clusters have stays where its list put it, and on a small one any
+        repeat counts.
+    `shared_by`: how many of the lists must, in place of `shared_fraction`.
 
     Terms are compared as `without_umbrella_terms` compares them, and order is kept otherwise. So where an LLM
     gives *Education for Sustainable Development* and *curriculum* to several clusters, a cluster keeps the
     first as its lead and shows its own *SDG integration* before the second, and a label cut short shows what
     tells the clusters apart.
     """
+    if shared_by is None:
+        shared_by = max(2, math.ceil(shared_fraction * len(lists)))
     support = collections.Counter(c for terms in lists for c in {_comparable(t) for t in terms})
     out = []
     for terms in lists:

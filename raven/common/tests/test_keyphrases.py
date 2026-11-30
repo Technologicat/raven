@@ -223,8 +223,20 @@ class TestNormalize:
 class TestSharedLast:
     def test_a_shared_term_after_the_first_moves_to_the_end(self):
         lists = [["ESD", "curriculum", "transformative learning"], ["ESD", "curriculum", "SDG integration"]]
-        assert keyphrases.shared_last(lists) == [["ESD", "transformative learning", "curriculum"],
-                                                  ["ESD", "SDG integration", "curriculum"]]
+        assert keyphrases.shared_last(lists, keep=1) == [["ESD", "transformative learning", "curriculum"],
+                                                          ["ESD", "SDG integration", "curriculum"]]
+
+    def test_by_default_the_first_two_shared_terms_keep_their_place(self):
+        lists = [["ESD", "curriculum", "pedagogy", "own"], ["ESD", "curriculum", "pedagogy"]]
+        assert keyphrases.shared_last(lists)[0] == ["ESD", "curriculum", "own", "pedagogy"]
+
+    def test_on_a_large_corpus_a_term_few_lists_share_is_not_shared(self):
+        # 60 lists: 5 % is three. A term two lists have stays put; one three lists have moves.
+        filler = [[f"t{i}"] for i in range(57)]
+        lists = [["a", "b", "pair", "own"], ["pair"], ["a", "b", "trio", "own2"], ["trio"], ["trio"]] + filler[:55]
+        out = keyphrases.shared_last(lists, keep=0)
+        assert out[0] == ["a", "b", "pair", "own"]  # shared by two of sixty
+        assert out[2] == ["a", "b", "own2", "trio"]  # control: three of sixty is shared, and moves
 
     def test_unshared_terms_keep_their_order(self):
         """Control for the test above: with nothing shared, nothing moves."""
