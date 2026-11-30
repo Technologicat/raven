@@ -800,7 +800,7 @@ In the documentation as well as in the source code docstrings and comments, we r
     - The backdrop image is loaded from [`raven/avatar/assets/backdrops/`](raven/avatar/assets/backdrops).
 - `raven.server.config` → [`raven/server/config.py`](raven/server/config.py)
   - AI model settings, except LLM.
-  - A low-VRAM variant is also available, for systems with 8 GB or less VRAM.
+  - A low-VRAM variant is also available, for systems with 8 GB or less VRAM. It runs the avatar on the GPU, and everything else on the CPU.
     - `raven.server.config_lowvram` → [`raven/server/config_lowvram.py`](raven/server/config_lowvram.py)
     - To use it, start *Raven-server* as `raven-server --config raven.server.config_lowvram`
   - An avatar-only variant runs just the modules `raven-avatar-settings-editor` needs.
