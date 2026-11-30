@@ -59,6 +59,7 @@ _LABEL_GAP = 4.0  # points, between the axis and a label sitting at its tick
 _LEADER_GAP = 14.0  # points, between the axis and a label moved off its tick, leaving room for the leader
 _LINE = 1.25  # a label's height, in font sizes, the least distance between two labels
 _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
+_SHORTEST_BAR = 8.0  # points: the height of the smallest positive count, on the adaptive and log scales
 _GRID_ALPHA = 0.18  # the gridlines' opacity, in the text colour: there to read by, not to be seen first
 
 
@@ -146,8 +147,8 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         """The height scale, its ticks and their labels, for axes `axes_height_pt` points tall."""
         for text in list(ax.texts):  # the previous pass's labels
             text.remove()
-        # The scale's heights are in points, from one point, the shortest bar that still shows, to the axes' height.
-        low, high = 1.0, axes_height_pt
+        # The scale's heights are in points, from the shortest bar, the smallest count's, to the axes' height.
+        low, high = _SHORTEST_BAR, axes_height_pt
         if scale == "linear":
             forward, inverse = numutils.linear_scale([*counts, top], high=high)
         elif scale == "log":
