@@ -357,8 +357,8 @@ def update_hover() -> bool:
     if _layout.compressed:
         help_lines.append("Heights are compressed, so that the small ones show.")
     _show_tooltip(describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
-                                _layout.counts[column], "shown in colour"),
-                 help_lines)
+                                 _layout.counts[column], "shown in colour"),
+                  help_lines)
     return True
 
 
