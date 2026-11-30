@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "bar_at", "bar_at_mouse", "update_hover", "add_tooltip", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",

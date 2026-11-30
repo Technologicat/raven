@@ -8,8 +8,7 @@ is the app's (`hovered`).
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
            "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw", "update_glow", "pulse",
-           "describe_group", "show_tooltip", "hide_tooltip",
-           "hovered", "update_hover"]
+           "hovered", "update_hover", "describe_group"]
 
 import dearpygui.dearpygui as dpg
 
@@ -357,7 +356,7 @@ def update_hover() -> bool:
     help_lines = [_CLICK_HELP]
     if _layout.compressed:
         help_lines.append("Heights are compressed, so that the small ones show.")
-    show_tooltip(describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
+    _show_tooltip(describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
                                 _layout.counts[column], "shown in colour"),
                  help_lines)
     return True
@@ -376,9 +375,8 @@ def describe_group(file_content, grouping: str, group: int, count: int, what: st
             + (f", {maybe_purity}" if maybe_purity is not None else ""))
 
 
-def show_tooltip(text: str, help_lines: list[str]) -> None:
-    """Show the tooltip window beside the mouse, saying `text`, with `help_lines` beneath it in gray. The colour bar's,
-    and the histogram's, for the bar under the mouse."""
+def _show_tooltip(text: str, help_lines: list[str]) -> None:
+    """Show the tooltip window beside the mouse, saying `text`, with `help_lines` beneath it in gray."""
     dpg.set_value("color_bar_tooltip_value_text", text)  # tag
     dpg.set_value("color_bar_tooltip_help_text", "\n".join(help_lines))  # tag
     # Off the cursor, so that the mouse stays on the bar and a click reaches it, as the plot's tooltip does.
@@ -392,7 +390,3 @@ def show_tooltip(text: str, help_lines: list[str]) -> None:
     dpg.set_item_pos(_TOOLTIP_WINDOW, [x, y])
     dpg.show_item(_TOOLTIP_WINDOW)
 
-
-def hide_tooltip() -> None:
-    """Hide the tooltip window."""
-    dpg.hide_item(_TOOLTIP_WINDOW)
