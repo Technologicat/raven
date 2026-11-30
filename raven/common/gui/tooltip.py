@@ -178,11 +178,17 @@ def _note_work(queue: set, tooltip: "Tooltip") -> None:
         updater = _updater
     gui_animation.animator.add(updater)  # outside the lock, per the lock-order rule where it is declared
 
+def _line_counts(*captions: str) -> tuple[int, ...]:
+    """How many lines each of `captions` takes, an empty one none: what moves a tooltip's edges when it changes."""
+    return tuple(caption.count("\n") + 1 if caption else 0 for caption in captions)
+
+
 class Tooltip:
     def __init__(self,
                  target: Union[str, int],
                  text: str = "",
                  *,
+                 note: str = "",
                  tag: Optional[str] = None,
                  wrap: int = -1,
                  offset: int | tuple[int, int] = (25, 10),
@@ -205,6 +211,10 @@ class Tooltip:
                   that widget, and goes away when the mouse leaves.
 
         `text`: the initial text. Change it later by assigning to `text`.
+
+        `note`: secondary text beneath it, in `guiutils.DIM_TEXT_COLOR`, such as how to use the target; changed by
+                assigning to `note`, as `text` is. Each of the two is left out while empty, so a tooltip can say
+                only its note.
 
         `tag`: DPG tag for the tooltip window, if you want one. IDs are used internally either way.
 
@@ -250,6 +260,7 @@ class Tooltip:
         self.y_algorithm = y_algorithm
         self._shown = False
         self._pending_text = None  # queued by `text`, applied by `_advance` on the render thread
+        self._pending_note = None  # ...and likewise by `note`
         self._settle_countdown = 0  # ...and placed once this many further frames have gone by offscreen
         self._resize_on_show = False  # the text changed while hidden, so the next hover settles it offscreen first
         self._text_lock = threading.Lock()
@@ -273,7 +284,10 @@ class Tooltip:
                                      # dead zone over whatever is beneath.
                                      min_size=[1, 1],
                                      **({"tag": tag} if tag is not None else {}))
-        self.caption = dpg.add_text(text, wrap=wrap, parent=self.window)
+        self.wrap = wrap
+        self.caption = dpg.add_text(text, wrap=wrap, show=bool(text), parent=self.window)
+        self.note_caption = dpg.add_text(note, wrap=wrap, color=guiutils.DIM_TEXT_COLOR, show=bool(note),
+                                         parent=self.window)
 
         # DPG has `add_item_hover_handler` and no un-hover counterpart, so appearing is event-driven and
         # disappearing is swept. Both halves are needed: a handler alone never learns that the mouse left.
@@ -301,8 +315,9 @@ class Tooltip:
         """Set the text, keeping the window's size correct on every frame that reaches the screen.
 
         Callable from any thread, including the render loop. The change is queued and applied by the updater,
-        so this returns before the new text is on screen. A tooltip on screen takes it over the next three
-        frames; a hidden one takes the text on the next frame and resizes when it next appears.
+        so this returns before the new text is on screen. A tooltip on screen takes it on the next frame where
+        the number of lines stays the same, and over the next three where it changes; a hidden one takes the
+        text on the next frame and resizes when it next appears.
         """
         with self._text_lock:
             self._pending_text = text
@@ -312,11 +327,27 @@ class Tooltip:
                     doc="""The tooltip's text. Assigning to it resizes the window without a visible glitch.
 
                         Assignable from any thread. The assignment returns before the new text is on
-                        screen: making the window the right size for it, and being able to read that size
-                        back, takes a frame each, so on a tooltip that is showing the change is applied over
-                        the next three. A hidden tooltip puts no window on the screen for it: the text lands
+                        screen. On a tooltip that is showing, a change keeping the number of lines lands on
+                        the next frame, in place; one changing it takes the next three, since making the
+                        window the right size for it, and being able to read that size back, takes a frame
+                        each. A hidden tooltip puts no window on the screen for it: the text lands
                         on the next frame, and the resize happens offscreen when the tooltip next appears,
                         which delays that appearance by two frames.""")
+
+    def _get_note(self) -> str:
+        """The note currently in the tooltip."""
+        with guiutils.nonexistent_ok():
+            return dpg.get_value(self.note_caption)
+        return ""
+
+    def _set_note(self, note: str) -> None:
+        """Set the note, as `_set_text` sets the text, which see."""
+        with self._text_lock:
+            self._pending_note = note
+        _note_work(_pending, self)
+
+    note = property(fget=_get_note, fset=_set_note,
+                    doc="""Secondary text beneath the tooltip's text, in a dimmed colour; assigned as `text` is.""")
 
     def _advance(self) -> None:
         """Carry a queued text change one frame further. Called by the updater, on the render thread.
@@ -335,11 +366,14 @@ class Tooltip:
         """
         with self._text_lock:
             pending, self._pending_text = self._pending_text, None
+            pending_note, self._pending_note = self._pending_note, None
 
-        if pending is not None:
+        if pending is not None or pending_note is not None:
             applied = False
             with guiutils.nonexistent_ok():
-                if dpg.get_value(self.caption) != pending:
+                changes = [(item, value) for item, value in ((self.caption, pending), (self.note_caption, pending_note))
+                           if value is not None and dpg.get_value(item) != value]
+                if changes:
                     # Not shown: apply the text and leave the resize to the next hover. Showing the window
                     # here, even offscreen, gives it the keyboard focus for the frames it is up, whatever
                     # `no_focus_on_appearing` says (measured on DPG 2.3.1, see `dpg-notes.md`) — which took
@@ -347,13 +381,31 @@ class Tooltip:
                     #
                     # Decided under the lock, so a hover landing meanwhile either sees the flag or has
                     # already set `_shown` and gets the offscreen settle below.
+                    #
+                    # A change keeping the number of lines is applied in place, with no settling: the one frame
+                    # at the old size is a few characters wide of the new, which does not show, where hiding the
+                    # tooltip to settle it does, as a blink on every change of a tooltip that reports as the mouse
+                    # moves (seen on Raven-visualizer's colour bar, 2026-11-30).
+                    before = _line_counts(dpg.get_value(self.caption), dpg.get_value(self.note_caption))
+                    after = dict(((self.caption, dpg.get_value(self.caption)), (self.note_caption, dpg.get_value(self.note_caption))))
+                    after.update(changes)
+                    # Wrapped text can change its number of lines without a newline, so only unwrapped text has
+                    # a shape that can be read off the strings.
+                    same_shape = (self.wrap == -1 and
+                                  before == _line_counts(after[self.caption], after[self.note_caption]))
                     with self._text_lock:
                         shown = self._shown
-                        if not shown:
+                        if not shown and not same_shape:
                             self._resize_on_show = True
+                    if shown and same_shape:
+                        for item, value in changes:
+                            dpg.set_value(item, value)
+                        return
                     if shown:
                         guiutils.park_offscreen(self.window)  # offscreen, but drawn
-                    dpg.set_value(self.caption, pending)
+                    for item, value in changes:
+                        dpg.set_value(item, value)
+                        dpg.configure_item(item, show=bool(value))  # an empty caption would leave a blank line
                     if shown:
                         dpg.show_item(self.window)
                         applied = True
@@ -382,7 +434,7 @@ class Tooltip:
                     dpg.hide_item(self.window)
 
         with self._text_lock:
-            at_rest = self._pending_text is None and not self._settle_countdown
+            at_rest = self._pending_text is None and self._pending_note is None and not self._settle_countdown
         if at_rest:
             with _update_lock:
                 _pending.discard(self)
@@ -397,7 +449,7 @@ class Tooltip:
         mis-sized frame this class exists to avoid.
         """
         with self._text_lock:
-            mid_change = self._pending_text is not None or self._settle_countdown
+            mid_change = self._pending_text is not None or self._pending_note is not None or self._settle_countdown
         if mid_change:
             return
         with guiutils.nonexistent_ok():
@@ -424,11 +476,11 @@ class Tooltip:
         if self._shown:
             return
         with self._text_lock:
-            upcoming = self._pending_text
-        if not (self.text if upcoming is None else upcoming):
+            upcoming, upcoming_note = self._pending_text, self._pending_note
+        if not ((self.text if upcoming is None else upcoming) or (self.note if upcoming_note is None else upcoming_note)):
             return  # nothing to say: an empty caption would come up as an empty box
         with self._text_lock:
-            in_flight = self._pending_text is not None or self._settle_countdown
+            in_flight = self._pending_text is not None or self._pending_note is not None or self._settle_countdown
             settle = self._resize_on_show and not in_flight
             self._resize_on_show = False
             self._shown = True
@@ -466,6 +518,7 @@ class Tooltip:
         self._hide()
         with self._text_lock:  # a change still in flight has nowhere to land now
             self._pending_text = None
+            self._pending_note = None
             self._settle_countdown = 0
             self._resize_on_show = False
         with _update_lock:

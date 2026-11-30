@@ -16,6 +16,7 @@ import pytest
 dpg = pytest.importorskip("dearpygui.dearpygui", reason="dearpygui not installed (GUI toolkit absent in CI)")
 
 from raven.common.gui import animation, tooltip as tooltip_module  # noqa: E402 -- after importorskip by design
+from raven.common.gui import utils as guiutils  # noqa: E402
 from raven.common.gui.tooltip import Tooltip  # noqa: E402
 
 
@@ -103,12 +104,12 @@ class TestText:
         monkeypatch.setattr(dpg, "is_item_hovered", lambda item: True)
         tip = Tooltip(target, "before")
         tip._on_hover(None, None, None)
-        tip.text = "after"
+        tip.text = "after,\nover two lines"  # a change of line count: one that keeps it lands in place, below
         assert tip.text == "before", "queued, not yet applied"
         assert tip in tooltip_module._pending
 
         animation.animator.render_frame()
-        assert tip.text == "after", "applied, and the window is resizing offscreen"
+        assert tip.text == "after,\nover two lines", "applied, and the window is resizing offscreen"
         assert dpg.get_item_pos(tip.window)[1] >= dpg.get_viewport_client_height(), "parked while it resizes"
 
         for _ in range(tooltip_module._SETTLE_FRAMES - 1):
@@ -266,7 +267,7 @@ class TestVisibility:
         tip = Tooltip(target, "hi")
         tip._on_hover(None, None, None)
 
-        tip.text = "a considerably longer caption"
+        tip.text = "a considerably longer caption,\nover two lines"
         animation.animator.render_frame()  # applies the text and parks the window offscreen
 
         parked = list(dpg.get_item_pos(tip.window))
@@ -398,3 +399,72 @@ class TestUpdaterLifetime:
 
         first.finish()  # arriving late, after the replacement is already in the slot
         assert tooltip_module._updater is second, "a stopped updater evicted the one running now"
+
+
+class TestNote:
+    def test_a_note_is_a_dimmed_second_caption(self, target):
+        tip = Tooltip(target, "value", note="how to use it")
+        assert tip.note == "how to use it"
+        assert dpg.is_item_shown(tip.note_caption) and dpg.is_item_shown(tip.caption)
+        color = dpg.get_item_configuration(tip.note_caption)["color"][:3]  # DPG reports it in [0, 1], as a float32
+        assert color == pytest.approx([c / 255 for c in guiutils.DIM_TEXT_COLOR], abs=1e-6)
+
+    def test_an_empty_caption_is_left_out(self, target):
+        tip = Tooltip(target, "", note="help only")
+        assert not dpg.is_item_shown(tip.caption), "no blank line where the empty text would be"
+        assert dpg.is_item_shown(tip.note_caption)
+
+    def test_a_note_alone_is_something_to_say(self, target):
+        # The control is `test_a_tooltip_with_nothing_to_say_stays_down`: no text and no note stays down.
+        tip = Tooltip(target, "", note="help only")
+        tip._on_hover(None, None, None)
+        assert tip._shown
+
+    def test_a_note_change_to_a_shown_tooltip_settles_offscreen_like_a_text_change(self, target, monkeypatch):
+        monkeypatch.setattr(dpg, "is_item_hovered", lambda item: True)
+        tip = Tooltip(target, "value")
+        tip._on_hover(None, None, None)
+        tip.note = "a second line"
+        assert tip.note == "", "queued, not yet applied"
+        animation.animator.render_frame()
+        assert tip.note == "a second line" and dpg.is_item_shown(tip.note_caption)
+        assert dpg.get_item_pos(tip.window)[1] >= dpg.get_viewport_client_height(), "parked while it resizes"
+        for _ in range(tooltip_module._SETTLE_FRAMES):
+            animation.animator.render_frame()
+        assert tip not in tooltip_module._pending, "settled"
+
+    def test_emptying_the_text_hides_its_caption(self, target):
+        tip = Tooltip(target, "value", note="help")
+        tip.text = ""
+        animation.animator.render_frame()
+        assert not dpg.is_item_shown(tip.caption)
+
+
+class TestInPlaceChange:
+    def test_a_change_keeping_the_line_count_lands_in_place_without_hiding(self, target, monkeypatch):
+        monkeypatch.setattr(dpg, "is_item_hovered", lambda item: True)
+        tip = Tooltip(target, "#5: 12 records")
+        tip._on_hover(None, None, None)
+        tip.text = "#6: 1 record"
+        animation.animator.render_frame()
+        assert tip.text == "#6: 1 record"
+        assert dpg.get_item_pos(tip.window)[1] < dpg.get_viewport_client_height(), "not parked: no blink"
+        assert tip not in tooltip_module._pending or not tip._settle_countdown, "nothing to settle"
+
+    def test_a_change_of_line_count_still_settles_offscreen(self, target, monkeypatch):
+        """Control for the test above: the same tooltip, the same change of words, with a line more."""
+        monkeypatch.setattr(dpg, "is_item_hovered", lambda item: True)
+        tip = Tooltip(target, "#5: 12 records")
+        tip._on_hover(None, None, None)
+        tip.text = "#6: 1 record\nand a second line"
+        animation.animator.render_frame()
+        assert dpg.get_item_pos(tip.window)[1] >= dpg.get_viewport_client_height(), "parked while it resizes"
+
+    def test_wrapped_text_always_settles(self, target, monkeypatch):
+        """Its line count can change without a newline, so the strings cannot say it kept its shape."""
+        monkeypatch.setattr(dpg, "is_item_hovered", lambda item: True)
+        tip = Tooltip(target, "short", wrap=100)
+        tip._on_hover(None, None, None)
+        tip.text = "a caption long enough to wrap at a hundred pixels, which it will"
+        animation.animator.render_frame()
+        assert dpg.get_item_pos(tip.window)[1] >= dpg.get_viewport_client_height(), "parked while it resizes"

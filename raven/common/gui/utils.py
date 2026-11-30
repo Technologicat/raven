@@ -10,6 +10,7 @@ __all__ = ["screen_to_content", "content_to_screen", "zoom_keep_point",  # re-ex
            "compute_zoom_to_fit", "compute_tooltip_position_scalar",  # ...ditto
 
            "DISABLED_TEXT_COLOR", "DEFAULT_TEXT_COLOR", "DEFAULT_BUTTON_BG_COLOR",  # what the default theme draws
+           "DIM_TEXT_COLOR",  # secondary text: a hint, the help beneath a value
            "CAUTION_COLOR",  # "read this, but nothing has gone wrong"
            "SEARCH_HIGHLIGHT_COLOR",  # a search match, inside otherwise normally coloured text
            "SECTION_SEPARATOR_SPACING",  # the constellation's vertical rhythm
@@ -100,6 +101,10 @@ DEFAULT_TEXT_COLOR = (255, 255, 255)
 # so the fade ran to a colour a shade too dark and snapped at the end. Declaring it is what stops a
 # transcription of a default from drifting away from the default.
 DEFAULT_BUTTON_BG_COLOR = (51, 51, 55)
+
+# Secondary text, read after the text beside it: a hint, a count in brackets, the help beneath a tooltip's value.
+# Unlike `DISABLED_TEXT_COLOR` it says nothing about whether anything can be used.
+DIM_TEXT_COLOR = (140, 140, 140)
 
 # The constellation's "read this, but nothing has gone wrong" orange.
 #
