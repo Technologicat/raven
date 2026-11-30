@@ -22,6 +22,17 @@ thousands of records, where the LLM keyworder's prompt does not.
 - **`shortlist_clusters.py CORPUS ...`**: the clusters of a new import worth a person's reading, picked as decided
   below (*Reviewing the next imports*), each shown as the Visualizer shows it, Themes and Terms, now and in the
   previous import.
+- **`compare_shared_last.py CORPUS:CLUSTER,... ...`**: the Themes line of chosen clusters under three settings of
+  `keyphrases.shared_last` (keep 1 or 2 shared themes in place; a theme shared at 2 or at 4 clusters), as the
+  Visualizer shows it. Written 2026-11-30, when the setting was undecided; `out/shared-last-variants.md` holds the
+  run on arXiv's and AOKK's known clusters.
+- **`themes_overlap.py BEFORE.pickle AFTER.pickle [CLUSTERS]`**: how much two imports' LLM themes agree, per
+  cluster (Jaccard), with the spread and where chosen clusters fall in it. The importer keeps the LLM's answers in a
+  ledger and asks again only where a cluster's prompt changed, so between two imports an identical list is a cache
+  hit; read the clusters asked again. Measured 2026-11-30 on arXiv's imports of 2026-11-26b and 11-27: 27 of the
+  68 clusters were asked again, and their themes overlap 0.43 at the median, against 0.40 for two runs of one
+  prompt on 11-20 (six-keyword labels, no evidence). So a re-asked cluster typically changes about as much as a
+  fresh sample would.
 - **`run_new_imports.sh`**: each corpus again after the changes of 2026-11-24, with LLM keywords given the
   evidence and with hybrid keywords; resumable one import at a time, smallest corpora first. Before the first
   run, the previous evidence datasets are renamed `CORPUS-evidence-2026-11-23.pickle` (and `.log`), so that

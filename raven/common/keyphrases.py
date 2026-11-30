@@ -758,8 +758,11 @@ def without_umbrella_terms(lists: Sequence[Sequence[str]], *, threshold_fraction
     return [[t for t in terms if _comparable(t) not in umbrella] for terms in lists]
 
 
-def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 1) -> list[list[str]]:
+def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 1, shared_by: int = 2) -> list[list[str]]:
     """Each of `lists` with the terms other lists share too moved to its end, except the first `keep` of them.
+
+    `shared_by`: how many of the lists must have a term for it to count as shared; two, by default, so a term any
+    other list has.
 
     Terms are compared as `without_umbrella_terms` compares them, and order is kept otherwise. So where an LLM
     gives *Education for Sustainable Development* and *curriculum* to several clusters, a cluster keeps the
@@ -771,7 +774,7 @@ def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 1) -> list[list[s
     for terms in lists:
         own, kept, moved = [], 0, []
         for t in terms:
-            if support[_comparable(t)] > 1:
+            if support[_comparable(t)] >= shared_by:
                 if kept >= keep:
                     moved.append(t)
                     continue
