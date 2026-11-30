@@ -27,9 +27,9 @@ No DPG here: `raven.visualizer.plotter.refresh_series` is what puts the groups o
 """
 
 __all__ = ["SHOWN", "GRAYED", "HIDDEN", "MISC_MODES", "YEAR_MODES",
-           "CLUSTER", "YEAR", "GROUPINGS",
+           "CLUSTER", "YEAR", "SIZE", "PURITY", "GROUPINGS", "groups_are_clusters",
            "init", "relabel_by_purity",
-           "misc_verdict", "year_of", "group_of", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
+           "misc_verdict", "year_of", "group_of", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
            "combine", "apply_filters",
            "points_by_label", "points_with_visibility", "visibility_counts", "summary",
            "interactable", "on_screen"]
@@ -48,8 +48,16 @@ MISC_MODES = (SHOWN, GRAYED, HIDDEN)
 YEAR_MODES = (GRAYED, HIDDEN)
 CLUSTER = "cluster"
 YEAR = "year"
-#: What the records can be grouped by, in the order a control cycles through them.
-GROUPINGS = (CLUSTER, YEAR)
+SIZE = "size"
+PURITY = "purity"
+#: What the records can be grouped by, in the order a control cycles through them. Size and purity group by cluster, as
+#: `CLUSTER` does, and differ in the clusters' order and colours: largest or purest first (`rank_clusters`).
+GROUPINGS = (CLUSTER, YEAR, SIZE, PURITY)
+
+
+def groups_are_clusters(grouping: str) -> bool:
+    """Whether the groups of `grouping` are the clusters: true of all but `YEAR`."""
+    return grouping in (CLUSTER, SIZE, PURITY)
 #: How restrictive each visibility is, for `combine`.
 _RESTRICTIVENESS = {SHOWN: 0, GRAYED: 1, HIDDEN: 2}
 
@@ -111,12 +119,42 @@ def group_of(entry, grouping: str) -> int:
 
     A record with no year is in Misc (-1) when grouping by year.
     """
-    if grouping == CLUSTER:
+    if groups_are_clusters(grouping):
         return entry.current_label_id
     if grouping == YEAR:
         maybe_year = year_of(entry)
         return maybe_year if maybe_year is not None else -1
     raise ValueError(f"group_of: unknown grouping {grouping!r}; known: {GROUPINGS}")
+
+
+def rank_clusters(entries, maybe_cluster_purities, grouping: str) -> list[int]:
+    """The clusters of `entries` in the order `grouping` shows them, `SIZE` or `PURITY`: the largest or the purest first.
+
+    `entries`: `dataset.sorted_entries`. A cluster's size is how many records the importer put in it (`cluster_id`),
+               whatever the filters show, so that the order holds still while they change.
+    `maybe_cluster_purities`: the dataset's `cluster_purities`, indexed by cluster ID, or `None`. A cluster with no
+                              purity comes after those with one.
+
+    Ties go to the lower cluster number. Misc (-1) is not ranked.
+    """
+    sizes = collections.Counter(entry.cluster_id for entry in entries if entry.cluster_id >= 0)
+    if grouping == SIZE:
+        return sorted(sizes, key=lambda c: (-sizes[c], c))
+    if grouping == PURITY:
+        def purity_of(c):
+            if maybe_cluster_purities is None or c >= len(maybe_cluster_purities) or maybe_cluster_purities[c] is None:
+                return None
+            return maybe_cluster_purities[c]
+        return sorted(sizes, key=lambda c: (purity_of(c) is None, -(purity_of(c) or 0.0), c))
+    raise ValueError(f"rank_clusters: {grouping!r} is not a ranking; rankings: {SIZE!r}, {PURITY!r}")
+
+
+def available_groupings(entries, maybe_cluster_purities) -> tuple[str, ...]:
+    """The groupings a dataset supports, in `GROUPINGS` order: by year where its records have years, by purity where it
+    records the clusters' purity."""
+    has_years = year_bounds(entries) is not None
+    return tuple(g for g in GROUPINGS
+                 if not (g == YEAR and not has_years) and not (g == PURITY and maybe_cluster_purities is None))
 
 
 def year_bounds(entries) -> tuple[int, int] | None:

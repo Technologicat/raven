@@ -119,7 +119,7 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
     def format_cluster_annotation(cluster_id, *, themes_only=False):
         # The metadata for the group. Only a cluster has keywords, and Misc has none computed.
         cluster_title = format_group_title(cluster_id, grouping)
-        if grouping == displaystate.CLUSTER and cluster_id != -1 and dataset.file_content.keywords_available:
+        if displaystate.groups_are_clusters(grouping) and cluster_id != -1 and dataset.file_content.keywords_available:
             cluster_keywords = format_cluster_keywords(dataset.file_content, cluster_id, themes_only=themes_only)
         else:
             cluster_keywords = []
@@ -171,14 +171,16 @@ def format_selection_heading(n_items: int, cluster_ids, *, grouping: str = displ
     return f"[{n_items} item{'s' if n_items != 1 else ''} total in {' + '.join(parts)}]"
 
 
-def order_cluster_ids(cluster_ids):
-    """Sort `cluster_ids` ascending, with the misc group (`-1`) moved to the end.
+def order_cluster_ids(cluster_ids, *, maybe_ranking=None):
+    """Sort `cluster_ids` ascending, or in the order of `maybe_ranking`, with the misc group (`-1`) moved to the end.
+
+    `maybe_ranking`: the clusters in the order to show them, such as `colorscale.ranked_clusters` gives when colouring
+                     by size or purity; one not in it comes after those that are, ascending. `None` sorts ascending.
 
     Returns a new list. Duplicate IDs are removed.
     """
-    out = list(sorted(set(cluster_ids)))
-    if out and out[0] == -1:  # move the misc group (if any) to the end
-        out = out[1:] + [-1]
+    rank_of = {cluster_id: rank for rank, cluster_id in enumerate(maybe_ranking or ())}
+    out = sorted(set(cluster_ids), key=lambda c: (c == -1, rank_of.get(c, len(rank_of)), c))
     return out
 
 

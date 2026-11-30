@@ -496,11 +496,11 @@ def select_group(grouping: str, group: int) -> None:
 
 
 def cycle_grouping(direction: int = 1) -> None:
-    """Colour the map by the next grouping along `displaystate.GROUPINGS` (`direction` 1), or the previous one (-1).
-    Hotkey handler."""
-    if app_state.dataset is None or app_state.dataset.year_bounds is None:
+    """Colour the map by the next grouping the dataset supports (`direction` 1), or the previous one (-1), in
+    `displaystate.GROUPINGS` order. Hotkey handler."""
+    if app_state.dataset is None:
         return
-    groupings = displaystate.GROUPINGS
+    groupings = app_state.dataset.available_groupings
     set_grouping(groupings[(groupings.index(app_state.grouping) + direction) % len(groupings)])
 
 
@@ -1131,8 +1131,8 @@ with timer() as tim:
                                  "While focused: Left, Right to move the years; with Shift the first year only, with Ctrl the last",
                                  tag="year_mode_tooltip_text")
                 with dpg.tooltip("color_by_combo", tag="color_by_tooltip"):  # tag
-                    dpg.add_text("What the map is coloured by: the cluster, or the year. A record with no year takes the "
-                                 "Misc colour.\n\n"
+                    dpg.add_text("What the map is coloured by: the cluster, the year, or the clusters ranked by size or by\n"
+                                 "purity, the largest or purest brightest. A record with no year takes the Misc colour.\n\n"
                                  "[F2] next, [Shift+F2] previous\n"
                                  "[Ctrl+B] to focus; then Up, Down, Home, End to choose, Esc to leave",
                                  tag="color_by_tooltip_text")
@@ -1364,7 +1364,7 @@ hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a d
                # The plotter itself: what it shows, and stepping back through what was selected in it.
                helpcard.hotkey_blank_entry,
                env(key_indent=0, key="Ctrl+Home", action_indent=0, action="Reset the plotter's zoom", notes=""),
-               env(key_indent=0, key="F2 / Shift+F2", action_indent=0, action="Colour the map by cluster or year", notes="The info panel groups the same way"),
+               env(key_indent=0, key="F2 / Shift+F2", action_indent=0, action="Colour by cluster, year, size, purity", notes="The info panel groups the same way"),
                env(key_indent=1, key="Ctrl+B", action_indent=0, action="Focus the colour selector", notes='"by"; then Up, Down, Home, End'),
                env(key_indent=0, key="F4 / Shift+F4", action_indent=0, action="Show Misc the next or previous way", notes="Shown, grayed, hidden"),
                env(key_indent=1, key="Ctrl+M", action_indent=0, action="Focus the Misc selector", notes="Then Up, Down, Home, End"),

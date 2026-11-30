@@ -49,12 +49,13 @@ class TestBarValues:
         from unpythonic.env import env
         years = [2020, 2021, 2021, 2022, 2023, 2023, 2023]
         labels = [0, 0, 1, 1, 2, 2, -1]
-        entries = [env(year=str(y), current_label_id=c, visibility="shown") for y, c in zip(years, labels)]
-        return env(sorted_entries=entries, sorted_labels=sorted(labels), year_bounds=(2020, 2023))
+        entries = [env(year=str(y), current_label_id=c, cluster_id=c, visibility="shown") for y, c in zip(years, labels)]
+        return env(sorted_entries=entries, sorted_labels=sorted(labels), year_bounds=(2020, 2023),
+                   file_content=env(cluster_purities=[0.4, 0.9, 0.7]))
 
     def test_by_default_every_record_shown_counts(self):
         values = colorscale.bar_values(self.dataset(), "cluster")
-        assert (values.first, values.counts) == (0, [2, 2, 2]), "Misc is not on the scale"
+        assert (values.groups, values.counts) == ([0, 1, 2], [2, 2, 2]), "Misc is not on the scale"
 
     def test_given_records_count_instead(self):
         values = colorscale.bar_values(self.dataset(), "cluster", data_idxs=[0, 4, 5, 6])
@@ -64,5 +65,12 @@ class TestBarValues:
         ds = self.dataset()
         whole = colorscale.bar_values(ds, "year")
         narrowed = colorscale.bar_values(ds, "year", data_idxs=range(7), year_range=(2021, 2022))
-        assert (narrowed.first, narrowed.counts) == (2021, [2, 1])
+        assert (narrowed.groups, narrowed.counts) == ([2021, 2022], [2, 1])
         assert narrowed.positions == whole.positions[1:3], "a year's colour does not depend on the range"
+
+    def test_a_ranking_orders_the_clusters_and_colours_the_first_brightest(self):
+        ds = self.dataset()
+        by_purity = colorscale.bar_values(ds, "purity")
+        assert by_purity.groups == [1, 2, 0], "purest first"
+        assert by_purity.positions == sorted(by_purity.positions, reverse=True), "the first the brightest"
+        assert by_purity.counts == [2, 2, 2]

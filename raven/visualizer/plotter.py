@@ -413,6 +413,18 @@ def load_dataset(ds):
             _add_series(f"my_year_series_{year}", f"my_year_theme_{year}",  # tag
                         colorscale.series_color(colorscale.year_color_position(year, ds.year_bounds)))
 
+        # For colouring by size or purity, a series per cluster for each, coloured by its rank and empty until the
+        # grouping asks for it. The groups are the clusters either way; only the colour differs.
+        ds.available_groupings = displaystate.available_groupings(ds.sorted_entries,
+                                                                  getattr(ds.file_content, "cluster_purities", None))
+        for grouping in (displaystate.SIZE, displaystate.PURITY):
+            if grouping not in ds.available_groupings:
+                continue
+            ranked = colorscale.ranked_clusters(ds, grouping)
+            for rank, label in enumerate(ranked):
+                _add_series(f"my_{grouping}_series_{label}", f"my_{grouping}_theme_{label}",  # tag
+                            colorscale.series_color(colorscale.rank_color_position(rank, len(ranked))))
+
         ds.plot_label = f"Semantic map [{os.path.basename(ds.absolute_filename)}]"
         dpg.set_item_label("plot", ds.plot_label)  # tag
 
@@ -429,6 +441,7 @@ def load_dataset(ds):
                 dpg.set_value(item, value)
         dpg.set_value("year_mode_combo", displaystate.GRAYED)  # tag
         app_state.grouping = displaystate.CLUSTER
+        dpg.configure_item("color_by_combo", items=list(ds.available_groupings))  # tag
         dpg.set_value("color_by_combo", displaystate.CLUSTER)  # tag
         colorscale.draw(ds)
         histogram.update(only_if_visible=True)  # a dataset opened while it is open
@@ -456,9 +469,9 @@ def refresh_series(ds) -> None:
     """Refill the scatter series of `ds` from each record's `current_label_id` and `visibility` (see
     `raven.visualizer.displaystate`), and put what is not in full colour into the plot's title.
 
-    The series are the ones `load_dataset` made: one per label the importer found, plus Misc, one per year, plus one
-    gray series for the grayed records. Which of them are filled is decided by `app_state.grouping`
-    (`displaystate.group_of`); Misc serves both groupings. A series whose group no shown record currently has is
+    The series are the ones `load_dataset` made: one per label the importer found, plus Misc, one per year, one per
+    cluster for each ranking (size, purity), plus one gray series for the grayed records. Which of them are filled is
+    decided by `app_state.grouping` (`displaystate.group_of`); Misc serves every grouping. A series whose group no shown record currently has is
     emptied, and hidden records are in none. The records' order, and so every `data_idx`, is untouched.
     """
     def points(idxs):
@@ -474,6 +487,12 @@ def refresh_series(ds) -> None:
     for year in ds.series_years:
         in_use = grouping == displaystate.YEAR
         dpg.set_value(f"my_year_series_{year}", points(groups.get(year, []) if in_use else []))  # tag
+    for ranking in (displaystate.SIZE, displaystate.PURITY):
+        if ranking not in ds.available_groupings:
+            continue
+        for label in colorscale.ranked_clusters(ds, ranking):
+            in_use = grouping == ranking
+            dpg.set_value(f"my_{ranking}_series_{label}", points(groups.get(label, []) if in_use else []))  # tag
     dpg.set_value(GRAYED_SERIES, points(displaystate.points_with_visibility(ds.sorted_entries, displaystate.GRAYED)))
     maybe_summary = displaystate.summary(ds.sorted_entries)
     dpg.set_item_label("plot", ds.plot_label + (f" [{maybe_summary}]" if maybe_summary else ""))  # tag

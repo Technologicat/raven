@@ -252,3 +252,30 @@ class TestTheInfoPanelAndTooltipGroupByTheLabelShown:
         entries_by_cluster, _ = entry_renderer.get_entries_for_selection(range(3), dataset=dataset)
         assert sorted(entries_by_cluster) == [-1, 0]
         assert [data_idx for data_idx, _ in entries_by_cluster[-1]] == [1, 2]
+
+
+class TestRankingClusters:
+    @staticmethod
+    def entries(cluster_ids):
+        from unpythonic.env import env
+        return [env(cluster_id=c) for c in cluster_ids]
+
+    def test_by_size_the_largest_first_and_ties_by_number(self):
+        entries = self.entries([0, 1, 1, 2, 2, 2, 3, 3, -1, -1, -1, -1])
+        assert displaystate.rank_clusters(entries, None, displaystate.SIZE) == [2, 1, 3, 0], "Misc is not ranked"
+
+    def test_by_purity_the_purest_first_and_the_undefined_last(self):
+        entries = self.entries([0, 1, 2, 3])
+        assert displaystate.rank_clusters(entries, [0.5, None, 0.9, 0.5], displaystate.PURITY) == [2, 0, 3, 1]
+
+    def test_a_ranking_groups_by_cluster(self):
+        from unpythonic.env import env
+        entry = env(current_label_id=4, year="2021")
+        assert displaystate.group_of(entry, displaystate.SIZE) == displaystate.group_of(entry, displaystate.CLUSTER) == 4
+
+    def test_the_groupings_a_dataset_supports(self):
+        from unpythonic.env import env
+        with_years = [env(cluster_id=0, year="2021")]
+        without = [env(cluster_id=0, year="")]
+        assert displaystate.available_groupings(with_years, [0.5]) == displaystate.GROUPINGS
+        assert displaystate.available_groupings(without, None) == (displaystate.CLUSTER, displaystate.SIZE)

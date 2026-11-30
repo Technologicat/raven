@@ -19,7 +19,8 @@ def labels_of(fig):
 
 def figure(counts, **kwargs):
     kwargs.setdefault("grouping", displaystate.CLUSTER)
-    return histogram.build_figure(counts, ["C0"] * len(counts), first=0, **kwargs)
+    kwargs.setdefault("values", range(len(counts)))
+    return histogram.build_figure(counts, ["C0"] * len(counts), **kwargs)
 
 
 # Wide-ranging counts, crowded at the low end, as a clustered corpus tends to give.
@@ -60,6 +61,17 @@ class TestTheFigure:
         ax = fig.axes[0]
         assert [t.get_text() for t in ax.texts] == ["Nothing selected"]
         assert all(bar.get_height() == 0 for bar in ax.patches), "no bar has a height"
+
+    def test_a_ranking_labels_each_bar_with_its_cluster(self):
+        fig = figure([30, 20, 10], values=[7, 2, 5], grouping=displaystate.SIZE)
+        ax = fig.axes[0]
+        assert [t.get_text() for t in ax.get_xticklabels()] == ["7", "2", "5"]
+        assert ax.get_xlabel() == "Cluster, by size"
+
+    def test_consecutive_values_keep_a_numeric_axis(self):
+        """Control for the test above: clusters by number are not labelled bar by bar."""
+        fig = figure([3] * 20, values=range(20))
+        assert len(fig.axes[0].get_xticklabels()) < 20
 
     def test_an_unknown_scale_is_an_error(self):
         with pytest.raises(ValueError):

@@ -41,7 +41,7 @@
     - [How tight the clusters are, and showing loose ones as Misc](#how-tight-the-clusters-are-and-showing-loose-ones-as-misc)
     - [Gray out or hide Misc](#gray-out-or-hide-misc)
     - [Show only some years](#show-only-some-years)
-    - [Colour the map by year](#colour-the-map-by-year)
+    - [Colour the map by year, size or purity](#colour-the-map-by-year-size-or-purity)
     - [Create a word cloud](#create-a-word-cloud)
         - [Save the word cloud as PNG](#save-the-word-cloud-as-png)
     - [Draw a histogram for print](#draw-a-histogram-for-print)
@@ -556,12 +556,18 @@ The selector beside them chooses how the records outside the range are shown: **
 A dataset whose records carry no year has nothing to filter by, so the year fields do not appear.
 
 
-## Colour the map by year
+## Colour the map by year, size or purity
 
-The **Colour by** selector, at the end of the years row, colours the map by **cluster** or by **year**. By year,
-each year takes a colour from the plot's colour scale, earliest to latest, and a record with no year takes the
-*Misc* colour. The bar beside the selector shows the scale, with its first and last year, or its first and last
-cluster when colouring by cluster.
+The **Colour by** selector, at the end of the years row, colours the map by **cluster**, by **year**, or by the
+clusters ranked by **size** or by **purity**. By year, each year takes a colour from the plot's colour scale,
+earliest to latest, and a record with no year takes the *Misc* colour. The bar beside the selector shows the scale,
+with its first and last year, or its first and last cluster when colouring by cluster.
+
+**Size and purity still group by cluster, and change the order and the colours**: the largest or purest cluster
+first and brightest. A cluster's size is how many records the import put in it, so the order holds still while
+the filters change; purity is the share of each record's closest neighbours in its own cluster (see the Misc cutoff
+above). The colour bar, the info panel, the tooltip and the histogram then go in that order: the histogram becomes
+a ranked bar chart, each bar labelled with its cluster's number. A dataset without purities does not offer purity.
 
 **The tooltip and the info panel group the same way**: by year, each year is a heading, earliest first, with
 *No year* last. **Ctrl+U**, **Ctrl+N**, **Ctrl+P** and **F7** then go by year, as they go by cluster otherwise.
@@ -569,7 +575,7 @@ A year has no purity and, for now, no keywords.
 
 **F2** switches the colouring, and **Shift+F2** back; or **Ctrl+B** (for *by*) puts the keyboard on the
 selector. Like the filters, the colouring starts at *cluster* whenever a dataset is loaded, and a dataset whose
-records carry no year does not offer it.
+records carry no year does not offer colouring by year.
 
 
 ## Create a word cloud
@@ -669,7 +675,7 @@ it, and Ctrl+Shift intersects with it. The tables below spell each combination o
 
 | Key | Action |
 |---|---|
-| `F2` / `Shift+F2` | Colour the map by cluster or by year; the tooltip and the info panel group the same way |
+| `F2` / `Shift+F2` | Colour the map by cluster, year, size or purity; the tooltip and the info panel group the same way |
 | `Ctrl+B` | Put the keyboard on the *Colour by* selector: then `Up`, `Down`, `Home` and `End` choose, and `Esc` leaves it |
 | `F4` / `Shift+F4` | Show *Misc* the next / previous way: shown, grayed out, hidden |
 | `Ctrl+M` | Put the keyboard on the *Misc* selector: then `Up`, `Down`, `Home` and `End` choose, and `Esc` leaves it |

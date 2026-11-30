@@ -406,3 +406,8 @@ class TestGroupTitle:
     def test_a_year_is_its_number_and_no_year_named(self):
         assert entry_renderer.format_group_title(2022, "year") == "2022"
         assert entry_renderer.format_group_title(-1, "year") == "No year"
+
+
+def test_clusters_can_be_listed_in_a_ranked_order_with_misc_last():
+    assert entry_renderer.order_cluster_ids([3, -1, 0, 7], maybe_ranking=[7, 0, 3]) == [7, 0, 3, -1]
+    assert entry_renderer.order_cluster_ids([3, -1, 0, 7]) == [0, 3, 7, -1], "without a ranking, by number"

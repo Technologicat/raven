@@ -122,6 +122,7 @@ from ..common.gui import widgetfinder
 from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
 from ..vendor import DearPyGui_Markdown as dpg_markdown
 
+from . import colorscale
 from . import config as visualizer_config
 from . import displaystate
 from . import entry_renderer
@@ -1375,7 +1376,8 @@ def _update_info_panel(*, task_env=None, env=None):
 
         cluster_ids_in_selection_new.clear()
         cluster_id_to_display_idx_new.clear()
-        cluster_ids = entry_renderer.order_cluster_ids(entries_by_cluster.keys())
+        cluster_ids = entry_renderer.order_cluster_ids(entries_by_cluster.keys(),
+                                                       maybe_ranking=colorscale.maybe_cluster_ranking(ds, grouping))
         cluster_ids_in_selection_new.extend(cluster_ids)
         cluster_id_to_display_idx_new.update({cluster_id: display_idx for display_idx, cluster_id in enumerate(cluster_ids_in_selection_new)})
 
@@ -1469,7 +1471,7 @@ def _update_info_panel(*, task_env=None, env=None):
             dpg.set_item_user_data(cluster_title_widget, ("cluster_title", cluster_id))  # for `_is_cluster_title`
             plural_s = "s" if len(entries_by_cluster[cluster_id]) != 1 else ""
             maybe_purity_text = (entry_renderer.format_cluster_purity(ds.file_content, cluster_id)  # a year has no purity
-                                 if grouping == displaystate.CLUSTER else None)
+                                 if displaystate.groups_are_clusters(grouping) else None)
             purity_part = f", {maybe_purity_text}" if maybe_purity_text is not None else ""
             entries_text = f"[{len(entries_by_cluster[cluster_id])} item{plural_s}{purity_part}]"
             dpg.add_text(entries_text, wrap=0, color=(140, 140, 140), tag=f"cluster_{cluster_id}_item_count_build{env.internal_build_number}", parent=cluster_header_group)

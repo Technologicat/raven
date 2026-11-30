@@ -5,7 +5,8 @@ The bar names the value under the mouse in a tooltip and outlines its column (`u
 is the app's (`hovered`).
 """
 
-__all__ = ["series_color", "foreground_for", "colormap_range_for", "year_color_position", "colormap_position",
+__all__ = ["series_color", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
+           "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw",
            "hovered", "update_hover"]
 
@@ -65,6 +66,30 @@ def year_color_position(year: int, bounds: tuple[int, int]) -> float:
     return colormap_position(year - first, last - first)
 
 
+def rank_color_position(rank: int, n_ranked: int) -> float:
+    """Where on the colormap the cluster at `rank` takes its colour when colouring by size or purity, in (0, 1], given
+    how many are ranked: the first, the largest or purest, the brightest. Misc keeps 0, below them all."""
+    return colormap_position(n_ranked - 1 - rank, n_ranked - 1)
+
+
+def ranked_clusters(ds, grouping: str) -> list[int]:
+    """The clusters of `ds` in the order `grouping` (`displaystate.SIZE` or `PURITY`) ranks them, largest or purest
+    first (`displaystate.rank_clusters`). Worked out once per dataset and kept on it."""
+    cache = getattr(ds, "cluster_ranks", None)
+    if cache is None:
+        cache = ds.cluster_ranks = {}
+    if grouping not in cache:
+        cache[grouping] = displaystate.rank_clusters(ds.sorted_entries,
+                                                     getattr(ds.file_content, "cluster_purities", None), grouping)
+    return cache[grouping]
+
+
+def maybe_cluster_ranking(ds, grouping: str) -> list[int] | None:
+    """The clusters of `ds` in their ranked order when `grouping` ranks them (size, purity), for the info panel and the
+    tooltip to list them in; `None` when it does not, the clusters then going in number order."""
+    return ranked_clusters(ds, grouping) if grouping in (displaystate.SIZE, displaystate.PURITY) else None
+
+
 def colormap_position(label: int, max_label: int) -> float:
     """Where on the colormap cluster `label` takes its colour, in [0, 1], given the largest label `max_label`.
 
@@ -110,15 +135,17 @@ _DIGIT_WIDTH_EM = 1171 / 2048  # the advance of every digit in OpenSans Regular
 
 
 def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int] | None = None) -> env | None:
-    """What the colour bar of `ds` shows for `grouping`: the records shown in full colour per year, or per cluster,
-    from the first to the last. Misc is not among them: in neither grouping does it sit on the scale.
+    """What the colour bar of `ds` shows for `grouping`: the records shown in full colour per year, from the first to
+    the last; per cluster, by number; or per cluster, largest or purest first (`ranked_clusters`). Misc is not among
+    them: in no grouping does it sit on the scale.
 
     `data_idxs`: count these records instead, such as the selection, whatever they are shown as.
     `year_range`: grouping by year, the years to give values for, within the dataset's; all of them if not given.
 
-    Returns `env(first, positions, counts)`: the first year or cluster, and per value from it on, its place on the
-    colormap (`year_color_position`, `colormap_position`) and its count. A year keeps its colour when a range leaves
-    out others. `None` where there is nothing to show: no dataset, no years in a dataset grouped by year, or Misc alone.
+    Returns `env(groups, positions, counts)`: the years or the clusters in the order shown, and for each its place on
+    the colormap (`year_color_position`, `colormap_position`, `rank_color_position`) and its count. A year keeps its
+    colour when a range leaves out others. `None` where there is nothing to show: no dataset, no years in a dataset
+    grouped by year, or Misc alone.
     """
     if ds is None:
         return None
@@ -130,27 +157,36 @@ def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int]
             first, last = max(first, year_range[0]), min(last, year_range[1])
             if last < first:
                 return None
-        positions = [year_color_position(year, ds.year_bounds) for year in range(first, last + 1)]
-    else:
-        first, last = 0, int(ds.sorted_labels[-1])
-        if last < first:  # Misc alone
+        values = list(range(first, last + 1))
+        positions = [year_color_position(year, ds.year_bounds) for year in values]
+    elif grouping == displaystate.CLUSTER:
+        last = int(ds.sorted_labels[-1])
+        if last < 0:  # Misc alone
             return None
-        positions = [colormap_position(label, last) for label in range(first, last + 1)]
-    if data_idxs is None:
-        groups = displaystate.points_by_label(ds.sorted_entries, grouping=grouping)
-        counts = [len(groups.get(first + k, ())) for k in range(len(positions))]
+        values = list(range(0, last + 1))
+        positions = [colormap_position(label, last) for label in values]
     else:
-        counts = [0] * len(positions)
+        values = ranked_clusters(ds, grouping)
+        if not values:  # Misc alone
+            return None
+        positions = [rank_color_position(rank, len(values)) for rank in range(len(values))]
+    index_of = {value: k for k, value in enumerate(values)}
+    counts = [0] * len(values)
+    if data_idxs is None:
+        for value, idxs in displaystate.points_by_label(ds.sorted_entries, grouping=grouping).items():
+            if value in index_of:
+                counts[index_of[value]] = len(idxs)
+    else:
         for data_idx in data_idxs:
-            k = displaystate.group_of(ds.sorted_entries[data_idx], grouping) - first
-            if 0 <= k < len(counts):  # Misc, or a year outside the range, has no value to count toward
+            k = index_of.get(displaystate.group_of(ds.sorted_entries[data_idx], grouping))
+            if k is not None:  # Misc, or a year outside the range, has no value to count toward
                 counts[k] += 1
-    return env(first=first, positions=positions, counts=counts)
+    return env(groups=values, positions=positions, counts=counts)
 
 
 def draw(ds) -> None:
-    """Draw the colour bar of `ds` for `app_state.grouping`: a column per year, or per cluster, between the first and the
-    last, as tall as the number of records shown in full colour there. Misc is not on it: in neither grouping does it
+    """Draw the colour bar of `ds` for `app_state.grouping`: a column per year, or per cluster, in the order
+    `bar_values` gives, as tall as the number of records shown in full colour there. Misc is not on it: in no grouping does it
     sit on the scale."""
     global _layout, _hovered, _highlight
     dpg.delete_item(COLOR_BAR, children_only=True)
@@ -160,8 +196,7 @@ def draw(ds) -> None:
     maybe_values = bar_values(ds, grouping)
     if maybe_values is None:
         return
-    first, positions, counts = maybe_values.first, maybe_values.positions, maybe_values.counts
-    last = first + len(positions) - 1
+    values, positions, counts = maybe_values.groups, maybe_values.positions, maybe_values.counts
     w, h = COLOR_BAR_SIZE
     text_size = 16
     label_w = 40  # a four-digit year, at that size
@@ -171,6 +206,8 @@ def draw(ds) -> None:
     # Not by `dpg.get_text_size`: this also runs at startup, before the first frame, and there the call hung the app.
     # The labels are digits, all 1171/2048 em wide in OpenSans, the UI font, an advance that includes some blank
     # space after the glyph, which is why the gap to the bar is smaller than the last label's.
+    # The ends are the first and the last value in the bar's order: the largest and the smallest cluster, ranked.
+    first, last = values[0], values[-1]
     first_w = len(str(first)) * _DIGIT_WIDTH_EM * text_size
     dpg.draw_text((label_w - 1 - first_w, text_y), str(first), size=text_size, color=text_color, parent=COLOR_BAR)
     dpg.draw_text((w - label_w + 4, text_y), str(last), size=text_size, color=text_color, parent=COLOR_BAR)
@@ -185,7 +222,7 @@ def draw(ds) -> None:
         left, right = x0 + (x1 - x0) * k / len(positions), x0 + (x1 - x0) * (k + 1) / len(positions)
         column_top = bottom - 1 - height
         dpg.draw_rectangle((left, column_top), (right, bottom), color=color, fill=color, parent=COLOR_BAR)
-    _layout = env(grouping=grouping, first=first, counts=counts, heights=heights, x0=x0, x1=x1, top=top,
+    _layout = env(grouping=grouping, groups=values, counts=counts, heights=heights, x0=x0, x1=x1, top=top,
                   bottom=bottom, compressed=compressed)
 
 
@@ -205,7 +242,7 @@ def hovered() -> tuple[str, int] | None:
     """The column under the mouse as `(grouping, value)`, the value a cluster's number or a year, or `None`."""
     if _hovered is None:
         return None
-    return _layout.grouping, _layout.first + _hovered
+    return _layout.grouping, _layout.groups[_hovered]
 
 
 def update_hover() -> bool:
@@ -233,8 +270,8 @@ def update_hover() -> bool:
     _highlight = dpg.draw_rectangle((left - 1, column_top - 1), (right + 1, _layout.bottom + 1),
                                     color=(255, 255, 255), thickness=1, parent=COLOR_BAR)
 
-    value = _layout.first + column
-    name = f"#{value}" if _layout.grouping == displaystate.CLUSTER else str(value)
+    value = _layout.groups[column]
+    name = f"#{value}" if displaystate.groups_are_clusters(_layout.grouping) else str(value)
     count = _layout.counts[column]
     dpg.set_value("color_bar_tooltip_value_text",  # tag
                   f"{name}: {count} record{'s' if count != 1 else ''} shown in colour")

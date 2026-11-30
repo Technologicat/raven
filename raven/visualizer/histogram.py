@@ -50,6 +50,8 @@ gui_config = visualizer_config.gui_config
 SCALES = ("adaptive", "log", "linear")
 
 _TICK_FONT_SIZE = 8.0  # points
+_AXIS_TITLES = {displaystate.YEAR: "Year", displaystate.CLUSTER: "Cluster",
+                displaystate.SIZE: "Cluster, by size", displaystate.PURITY: "Cluster, by purity"}
 _LABEL_GAP = 4.0  # points, between the axis and a label sitting at its tick
 _LEADER_GAP = 14.0  # points, between the axis and a label moved off its tick, leaving room for the leader
 _LINE = 1.25  # a label's height, in font sizes, the least distance between two labels
@@ -59,15 +61,17 @@ _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
 # --------------------------------------------------------------------------------
 # The figure
 
-def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "adaptive",
+def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptive",
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
                  title: str = "", background="white", empty_message: str = "Nothing to show",
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
-    """A bar chart of `counts`, one bar per year or cluster from `first` on, for display or for saving.
+    """A bar chart of `counts`, one bar per year or cluster in `values`, for display or for saving.
 
     `counts`: records per bar. Where none is positive, the axes are drawn without bars, with `empty_message` on them.
     `colors`: each bar's colour, as matplotlib takes one (RGB in [0, 1], say).
-    `grouping`: `displaystate.YEAR` or `displaystate.CLUSTER`, which names the horizontal axis.
+    `values`: the year or the cluster of each bar, in order. Consecutive numbers, as years and clusters by number
+        are, make a numeric axis; any other order, a ranking, gets each bar labelled with its value.
+    `grouping`: one of `displaystate.GROUPINGS`, which names the horizontal axis.
     `scale`: one of `SCALES`.
     `tallest`: label this many of the tallest bars with their counts.
     `unreadable`: label the bars whose counts cannot be read off the axis, as many as fit (`numutils.data_labels`).
@@ -83,7 +87,11 @@ def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "ada
     if scale not in SCALES:
         raise ValueError(f"build_figure: `scale` must be one of {SCALES}, got {scale!r}.")
     counts = np.asarray(counts, dtype=float)
-    xs = np.arange(first, first + len(counts))
+    values = list(values)
+    consecutive = values == list(range(values[0], values[0] + len(values))) if values else True
+    xs = np.asarray(values, dtype=float) if consecutive else np.arange(len(values), dtype=float)
+    if captions is None and not consecutive:  # a ranking: each bar names its cluster
+        captions = [str(value) for value in values]
     vmax = float(counts.max())
     data_values = sorted({float(v) for v in counts if v > 0})
     tallest_values = data_values[-tallest:] if tallest > 0 else []
@@ -93,7 +101,7 @@ def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "ada
     FigureCanvasAgg(fig)
     ax = fig.add_subplot(1, 1, 1, facecolor=background)
     ax.bar(xs, counts, width=0.8, color=colors)
-    ax.set_xlim(first - 0.6, xs[-1] + 0.6)
+    ax.set_xlim(xs[0] - 0.6, xs[-1] + 0.6)
     if captions is not None:
         # Small enough that neighbouring captions do not overlap: a line of text per bar, the axes taking roughly
         # the width of the figure. Down to a floor, past which they overlap rather than vanish.
@@ -107,7 +115,7 @@ def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "ada
     else:
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.tick_params(axis="x", labelsize=_TICK_FONT_SIZE)
-    ax.set_xlabel("Year" if grouping == displaystate.YEAR else "Cluster", fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_xlabel(_AXIS_TITLES.get(grouping, "Cluster"), fontsize=_TICK_FONT_SIZE + 1)
     if title:
         ax.set_title(title, fontsize=_TICK_FONT_SIZE + 1)
     for side in ("top", "right"):
@@ -320,11 +328,10 @@ def _figure_for(ds, *, dpi: float):
     colors = [[c / 255 for c in colorscale.series_color(p, colormap_range=colormap_range)[:3]]
               for p in maybe_values.positions]
     captions = None
-    if _themes and grouping == displaystate.CLUSTER:
-        captions = [f"{maybe_values.first + k} {_cluster_caption(ds.file_content, maybe_values.first + k)}".strip()
-                    for k in range(len(maybe_values.counts))]
+    if _themes and displaystate.groups_are_clusters(grouping):
+        captions = [f"{value} {_cluster_caption(ds.file_content, value)}".strip() for value in maybe_values.groups]
     title = pathlib.Path(ds.filename).stem if getattr(ds, "filename", None) else ""
-    return build_figure(maybe_values.counts, colors, first=maybe_values.first, grouping=grouping, scale=_scale,
+    return build_figure(maybe_values.counts, colors, values=maybe_values.groups, grouping=grouping, scale=_scale,
                         tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                         captions=captions, title=title, background=gui_config.figure_background_color,
                         empty_message="Nothing selected", figsize=gui_config.histogram_figure_size, dpi=dpi)
