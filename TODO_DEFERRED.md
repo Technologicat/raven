@@ -4134,6 +4134,13 @@ An AMD user on Linux must point it at a ROCm index by hand (since 2026-11-25; RE
 AMD GPU (ROCm)").
 Whether PDM can choose the torch index per platform is unknown and is the first thing to probe.
 
+**The hand edit is a standing cost on the machine that carries it.** On the AI server (ROCm) the
+`pytorch-gpu` URL lives as an uncommitted change to `pyproject.toml`, so every `git pull` needs
+`--autostash` (three times on 2026-11-30), and an upstream commit touching that block would conflict.
+A second thing to probe, untried: whether PDM's own configuration, which lives outside the repository, can
+override a named source's URL for one machine. If it can, the AMD and Mac cases become a one-line setting
+per machine, and the tree stays clean.
+
 Raven's `[cuda]` extra currently pulls a torch / torchaudio / torchvision combo pinned to one CUDA toolchain (currently `+cu128`). The PyTorch project ships these via `--index-url https://download.pytorch.org/whl/cuXXX`, and the matching `nvidia-cuda-runtime-cuYY` runtime is also installable as a Python package — so a Raven install could in principle bundle a complete CUDA stack from PyPI without touching the host's toolchain.
 
 Today, switching between machines on different CUDA versions (e.g. one at CUDA 12.8, another at CUDA 13) requires hand-editing `pyproject.toml` and re-running `pdm install`. Worse, a plain `pdm install` quietly upgraded `torchaudio` from `2.10.0+cu128` to `2.11.0` (the latter wants CUDA 13 and silently broke imports on the CUDA-12.8 machine). The fix: pin torch + torchaudio + torchvision together as a CUDA-version-matched group, expose `pdm install -G cuda12` / `-G cuda13` extras, and document the per-machine choice.
