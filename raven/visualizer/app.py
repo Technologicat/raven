@@ -668,6 +668,7 @@ class PlotterPulsatingGlow(gui_animation.Animation):  # this animation is instal
                                                           gui_config.n_many_selection)
         dpg.set_value(search_results_highlight_color, (*gui_config.plotter_search_results_highlight_color, alpha_search))
         dpg.set_value(selection_highlight_color, (*gui_config.plotter_selection_highlight_color, alpha_selection))
+        colorscale.pulse(animation_pos)
 
         return gui_animation.action_continue
 

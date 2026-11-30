@@ -45,6 +45,7 @@ from unpythonic import box, unbox
 from ..common import utils as common_utils
 
 from .app_state import app_state
+from . import colorscale
 from . import displaystate
 
 # --------------------------------------------------------------------------------
@@ -153,6 +154,7 @@ def update(wait=True):
     # Send the new data into the boxes
     search_string_box << search_string
     search_result_data_idxs_box << search_result_data_idxs
+    colorscale.update_glow()
 
     if len(search_result_data_idxs):
         # Highlight the search result data points (by plotting them as another series on top): those on screen.

@@ -7,13 +7,14 @@ is the app's (`hovered`).
 
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
            "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
-           "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw",
+           "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover"]
 
 import dearpygui.dearpygui as dpg
 
 import matplotlib.colors
 
+from unpythonic import unbox
 from unpythonic.env import env
 
 from ..common import color
@@ -122,6 +123,11 @@ _TOOLTIP_WINDOW = "color_bar_tooltip_window"  # tag
 _layout = None  # what the last `draw` drew, for finding the column under the mouse; `None` while no bar is drawn
 _hovered = None  # the index of the column under the mouse, or `None`
 _highlight = None  # DPG ID of the outline around that column, or `None`
+# The glow over the columns holding selected records, and over those holding search results: per kind, a list of
+# `(DPG ID of the overlay, its strength in [0, 1])`, recoloured each frame by `pulse`.
+_glow = {"selection": [], "search": []}
+_GLOW_ALPHA = 220  # the glow's opacity at the top of its pulse, at full strength, out of 255
+_GLOW_FLOOR = 0.3  # the strength of a column with one selected record among very many: visible, if faint
 
 
 def add_bar() -> None:
@@ -252,7 +258,52 @@ def draw(ds) -> None:
         column_top = bottom - 1 - height
         dpg.draw_rectangle((left, column_top), (right, bottom), color=color, fill=color, parent=COLOR_BAR)
     _layout = env(grouping=grouping, groups=values, counts=counts, file_content=ds.file_content, heights=heights, x0=x0, x1=x1, top=top,
-                  bottom=bottom, compressed=compressed)
+                  bottom=bottom, compressed=compressed, ds=ds)
+    update_glow()
+
+
+def update_glow() -> None:
+    """Redraw the glow over the bar's columns: over each column holding selected records, in the selection's colour, and
+    over each holding search results, in theirs, the stronger the larger a share of the column they are. Call when the
+    selection or the search results change; `draw` calls it too."""
+    for kind in _glow:
+        for overlay, _strength in _glow[kind]:
+            with guiutils.nonexistent_ok():
+                dpg.delete_item(overlay)
+        _glow[kind] = []
+    if _layout is None:
+        return
+    boxes = {"selection": getattr(app_state, "selection_data_idxs_box", None),
+             "search": getattr(app_state, "search_result_data_idxs_box", None)}
+    n = len(_layout.counts)
+    for kind, maybe_box in boxes.items():
+        data_idxs = unbox(maybe_box) if maybe_box is not None else ()
+        if not len(data_idxs):
+            continue
+        maybe_values = bar_values(_layout.ds, _layout.grouping, data_idxs=data_idxs)
+        if maybe_values is None:
+            continue
+        for k, (marked, shown) in enumerate(zip(maybe_values.counts, _layout.counts)):
+            if not marked:
+                continue
+            share = marked / max(shown, marked)  # a selected record may be grayed, and so not among those shown
+            left = _layout.x0 + (_layout.x1 - _layout.x0) * k / n
+            right = _layout.x0 + (_layout.x1 - _layout.x0) * (k + 1) / n
+            column_top = _layout.bottom - 1 - _layout.heights[k]
+            overlay = dpg.draw_rectangle((left, column_top), (right, _layout.bottom), color=(0, 0, 0, 0),
+                                         fill=(0, 0, 0, 0), parent=COLOR_BAR)
+            _glow[kind].append((overlay, _GLOW_FLOOR + (1.0 - _GLOW_FLOOR) * share))
+
+
+def pulse(phase: float) -> None:
+    """Recolour the glow for animation `phase` in [0, 1]: the search results brightest at 1 and the selection at 0, as
+    the plot's own highlights pulse, so that the two read apart where they overlap. Per frame, from the app's pulse."""
+    for kind, rgb, x in (("selection", gui_config.plotter_selection_highlight_color, 1.0 - phase),
+                         ("search", gui_config.plotter_search_results_highlight_color, phase)):
+        for overlay, strength in _glow[kind]:
+            alpha = int(_GLOW_ALPHA * strength * (0.25 + 0.75 * x))
+            with guiutils.nonexistent_ok():  # the bar may be redrawing on another thread
+                dpg.configure_item(overlay, fill=(*rgb[:3], alpha))
 
 
 def _column_at_mouse() -> int | None:

@@ -32,6 +32,7 @@ from ..common import navhistory
 from ..common import utils as common_utils
 
 from .app_state import app_state
+from . import colorscale
 from . import displaystate
 from . import histogram
 from . import word_cloud
@@ -137,6 +138,7 @@ def _show(new_selection_data_idxs, *, wait: bool) -> None:
     app_state.update_mouse_hover(force=True, wait=wait)
     word_cloud.update(new_selection_data_idxs, only_if_visible=True, wait=wait)
     histogram.update(only_if_visible=True)
+    colorscale.update_glow()
 
 
 def undo():
@@ -243,6 +245,7 @@ def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, 
     app_state.update_mouse_hover(force=True, wait=wait)
     word_cloud.update(new_selection_data_idxs, only_if_visible=True, wait=wait)
     histogram.update(only_if_visible=True)
+    colorscale.update_glow()
 
     return True  # the selection has changed (or `force=True`)
 
