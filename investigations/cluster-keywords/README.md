@@ -33,6 +33,12 @@ thousands of records, where the LLM keyworder's prompt does not.
   68 clusters were asked again, and their themes overlap 0.43 at the median, against 0.40 for two runs of one
   prompt on 11-20 (six-keyword labels, no evidence). So a re-asked cluster typically changes about as much as a
   fresh sample would.
+- **`ledger_overlap.py OLD.jsonl NEW.jsonl`**: the LLM's noise floor, as the overlap of two answers to the very same
+  prompt, from two importer answer ledgers (`llm/cluster-keywords-*.jsonl`); an import run with its ledger held aside
+  asks everything afresh, and the prompts the two ledgers share were asked twice, word for word.
+- **`compare_year_thresholds.py DATASET.pickle [UMBRELLA:SHARED ...]`**: each year's Themes line under a few settings
+  of `years_keyword_umbrella_fraction` and `years_keyword_shared_fraction`, side by side; written when both were
+  first guesses (2026-11-30).
 - **`run_new_imports.sh`**: each corpus again after the changes of 2026-11-24, with LLM keywords given the
   evidence and with hybrid keywords; resumable one import at a time, smallest corpora first. Before the first
   run, the previous evidence datasets are renamed `CORPUS-evidence-2026-11-23.pickle` (and `.log`), so that
