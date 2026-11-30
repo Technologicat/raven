@@ -82,6 +82,14 @@ class TestTheFigure:
         assert ax.get_ylim()[1] == pytest.approx(100.0)
         assert ax.get_ylabel() == "Purity"
 
+    def test_two_bars_printing_as_the_same_percentage_share_one_label(self):
+        purities = [83.3, 70.4, 69.6, 52.0, 30.2, 29.8, 22.0]
+        fig = figure(purities, values=[2, 7, 1, 4, 9, 3, 5], grouping=displaystate.PURITY, scale="linear",
+                     quantity="Purity", unit="%", ymax=100.0, tallest=1, unreadable=True)
+        texts = [t.get_text() for t in fig.axes[0].texts]
+        assert "30%" in texts and "70%" in texts, texts  # the control: the close pairs are labelled at all
+        assert len(texts) == len(set(texts)), f"a label written twice: {texts}"
+
     def test_gridlines_run_across_at_the_ticks_and_not_down(self):
         ax = figure(COUNTS, tallest=2).axes[0]
         assert any(line.get_visible() for line in ax.yaxis.get_gridlines())

@@ -100,7 +100,10 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         captions = [str(value) for value in values]
     vmax = float(counts.max())
     top = float(ymax) if ymax is not None else vmax
-    data_values = sorted({float(v) for v in counts if v > 0})
+    # The values labels may name, at the labels' resolution: two bars printing as the same number share one label.
+    # Counts are whole already; a percentage is not.
+    data_values = sorted({float(round(v)) for v in counts if round(v) > 0})
+    labelled_vmax = float(round(vmax))
     tallest_values = data_values[-tallest:] if tallest > 0 else []
 
     foreground = colorscale.foreground_for(background)
@@ -159,15 +162,15 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
             return float(forward(value)) / high
         if scale == "linear":
             ticks = [float(t) for t in MaxNLocator(nbins=6, integer=True).tick_values(0, top) if 0 <= t <= top]
-            ticks = sorted(set(ticks) | {vmax} | set(tallest_values))
+            ticks = sorted(set(ticks) | {labelled_vmax} | set(tallest_values))
         else:
             ticks = numutils.decade_ticks(position, data_values[0], vmax, spacing=spacing,
-                                          include=(0.0, vmax, *tallest_values), resolution=1.0)
+                                          include=(0.0, labelled_vmax, *tallest_values), resolution=1.0)
         unreadable_values = (numutils.data_labels(position, data_values, ticks, spacing=spacing,
                                                   low=-spacing / 2, high=1 + spacing / 2) if unreadable else [])
         ticks = sorted(set(ticks) | set(unreadable_values))
         any_moved = _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, unit=unit,
-                                      marked={vmax, *tallest_values, *unreadable_values})
+                                      marked={labelled_vmax, *tallest_values, *unreadable_values})
         for text in ax.texts:
             text.set_color(foreground)
         widest = max(len(f"{t:.0f}{unit}") for t in ticks)
