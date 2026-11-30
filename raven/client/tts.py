@@ -33,7 +33,7 @@ from ..common.audio import player as audio_player
 from ..common.audio.speech import datatypes as speech_datatypes
 from ..common.audio.speech import lipsync as speech_lipsync
 from ..common.audio.speech import playback as speech_playback
-from ..common.audio.speech import tts as speech_tts
+from ..common.audio.speech import ttsoutput
 
 # --------------------------------------------------------------------------------
 # Data
@@ -173,7 +173,7 @@ def _empty_encoded_result(get_metadata: bool, format: str = "flac") -> speech_da
     """
     return speech_datatypes.EncodedTTSResult(audio_bytes=b"",
                                              audio_format=format,
-                                             sample_rate=speech_tts.SAMPLE_RATE,
+                                             sample_rate=ttsoutput.SAMPLE_RATE,
                                              duration=0.0,
                                              word_metadata=[] if get_metadata else None)
 
@@ -263,7 +263,7 @@ def tts_prepare(text: str,
     if get_metadata:
         logger.info("tts_prepare: postprocessing per-word phoneme data")
         with timer() as tim:
-            timings = speech_tts.finalize_metadata(timings)
+            timings = ttsoutput.finalize_metadata(timings)
 
             logger.info("tts_prepare: timestamped phonemes:")
             for timing in timings:
@@ -277,7 +277,7 @@ def tts_prepare(text: str,
 
     return speech_datatypes.EncodedTTSResult(audio_bytes=audio_bytes,
                                              audio_format=format,
-                                             sample_rate=speech_tts.SAMPLE_RATE,
+                                             sample_rate=ttsoutput.SAMPLE_RATE,
                                              duration=total_audio_duration,
                                              word_metadata=timings)
 
@@ -316,7 +316,7 @@ def tts_prepare_decoded_cached(text: str,
     float natively and encodes on top; remote receives encoded natively and
     decodes on top.
     """
-    return speech_tts.decode(tts_prepare_cached(text, voice, speed=speed, get_metadata=get_metadata, format="flac"))
+    return ttsoutput.decode(tts_prepare_cached(text, voice, speed=speed, get_metadata=get_metadata, format="flac"))
 
 
 def tts_speak(text: str,

@@ -6,6 +6,8 @@
 
 This document is the reading guide, not the authoritative record — git log is. Use this to decide which diffs to read carefully and which to skim.
 
+(Since 2026-11-30, the engine-free half of `speech_tts` below — `SAMPLE_RATE`, the diphthong table, `clean_timestamps`, `expand_phoneme_diphthongs`, `finalize_metadata`, `encode`, `decode` — is `raven.common.audio.speech.ttsoutput`, so that the client can use it without loading Kokoro.)
+
 ## TL;DR
 
 Kokoro (TTS) and Whisper (STT) are no longer tied to the Flask server. Both can be called in-process from any Raven app, and the server modules are now thin transport wrappers. `raven.client.mayberemote` gained `TTS` and `STT` services so apps can transparently use the server when available or run locally otherwise. `raven.client.tts.tts_prepare` was rewritten to return an `EncodedTTSResult` dataclass at the wire boundary, with `WordTiming` dataclasses everywhere in-process; the dict-of-dicts legacy format is gone.

@@ -46,6 +46,7 @@ from ..common.audio.speech import datatypes as speech_datatypes
 from ..common.audio.speech import playback as speech_playback
 from ..common.audio.speech import stt as speech_stt
 from ..common.audio.speech import tts as speech_tts
+from ..common.audio.speech import ttsoutput
 from ..common.video.postprocessor import Postprocessor as _LocalPostprocessor
 from ..common.video.upscaler import Upscaler as _LocalUpscaler
 
@@ -607,7 +608,7 @@ class TTS(MaybeRemoteService):
 
         `word_metadata` is populated identically in both shapes when
         `get_metadata=True` — a list of `WordTiming` post-processed for lipsync
-        via `speech_tts.finalize_metadata`.
+        via `ttsoutput.finalize_metadata`.
 
         Pure 2×2 dispatch; caching lives in the bottom layers. Local mode
         calls `speech_tts.prepare_cached` or `speech_tts.prepare_encoded_cached`
@@ -712,7 +713,7 @@ class TTS(MaybeRemoteService):
             if prep is None:
                 final = speech_tts.prepare_encoded_cached(self._local_model, voice=voice, text=text, speed=speed, get_metadata=True, format="flac")
             elif isinstance(prep, speech_datatypes.TTSResult):
-                final = speech_tts.encode(prep, format="flac")
+                final = ttsoutput.encode(prep, format="flac")
             else:
                 final = prep
             if not final.audio_bytes:
@@ -746,7 +747,7 @@ def _to_encoded(prep: Optional[Union[speech_datatypes.TTSResult, speech_datatype
         return None
     if isinstance(prep, speech_datatypes.EncodedTTSResult):
         return prep
-    return speech_tts.encode(prep, format=format)
+    return ttsoutput.encode(prep, format=format)
 
 
 class Postprocessor(MaybeRemoteService):
