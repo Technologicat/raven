@@ -1279,7 +1279,7 @@ logger.info(f"    Done in {tim.dt:0.6g}s.")
 # --------------------------------------------------------------------------------
 # Annotation tooltip subsystem wire-up
 annotation.build_window()
-colorscale.build_tooltip_window()
+colorscale.build_tooltip()
 app_state.update_mouse_hover = annotation.update  # Published here (not inside the module) so cross-module callers can reach it via `app_state`.
 
 # --------------------------------------------------------------------------------

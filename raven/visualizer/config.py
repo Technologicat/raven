@@ -209,18 +209,18 @@ clusters_llm_keyword_evidence_prompt = textwrap.dedent("""
 """).strip()
 
 # For the years' keywords (`year_keywords`), with "llm" and "hybrid": as the clusters' prompts, for the records of one
-# year rather than of one cluster. The answer's format is the clusters' (`clusters_llm_keyword_format_prompt`).
+# year rather than of one cluster. The answer's format is the clusters' (`clusters_llm_keyword_format_prompt`). The
+# model sees one year at a time, so the prompt asks for no comparison; what sets a year apart from the others is
+# decided afterwards, from every year's keywords (`years_keyword_umbrella_fraction`, `years_keyword_shared_fraction`).
 years_llm_keyword_extraction_prompt = textwrap.dedent("""
     **Instructions**
 
     Look at the titles (and abstracts where available) provided below, after these instructions.
 
-    All of these items are from a larger dataset of research literature, and all were published in the same
-    year. The items may span several topics; the dataset as a whole is about one field.
+    All of these items are from a larger collection, and all of them are from the same year. They may span
+    several topics.
 
     Please identify the main theme(s) of this year's items, and suggest up to fifteen keywords accordingly.
-    Prefer what sets this year's work apart, such as a method, a model or a question that is new or prominent
-    in it, to what any year of this field would be about.
 
     The keywords can be any nouns, noun phrases, or proper names that you think describe this set of items.
     The keywords will be shown in a visualizer app, to show the topics of each year to the user.

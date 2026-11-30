@@ -406,9 +406,12 @@ def _render_worker(*, task_env) -> None:
         bars = _bar_extents(fig, rgba.shape[0], maybe_figure.grouping, maybe_figure.groups)
         if bars is not None:
             bars.counts, bars.file_content = maybe_figure.counts, maybe_figure.file_content
-    global _bars
+    global _bars, _hovered
     _bars = bars
     dpg.set_value("histogram_texture", array.array("f", image.ravel()))  # tag
+    # The counts under the mouse may have changed, the selection being what is counted: name the bar afresh.
+    _hovered = None
+    update_hover()
     dpg.show_item("histogram_window")  # tag
     logger.debug(f"_render_worker: {task_env.task_name}: histogram drawn ({_scale}).")
 

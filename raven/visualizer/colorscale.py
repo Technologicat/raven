@@ -7,7 +7,7 @@ is the app's (`hovered`).
 
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
            "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
-           "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw", "update_glow", "pulse",
+           "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover", "describe_group"]
 
 import dearpygui.dearpygui as dpg
@@ -19,7 +19,7 @@ from unpythonic.env import env
 
 from ..common import color
 from ..common import numutils
-from ..common.gui import layout_math
+from ..common.gui import tooltip as gui_tooltip
 from ..common.gui import utils as guiutils
 
 from . import config as visualizer_config
@@ -118,7 +118,7 @@ COLOR_BAR = "color_bar_drawlist"  # tag
 COLOR_BAR_SIZE = (200, 26)
 # A drawlist answers no hover test, so the bar sits in a group, which does.
 _COLOR_BAR_GROUP = "color_bar_group"  # tag
-_TOOLTIP_WINDOW = "color_bar_tooltip_window"  # tag
+_tooltip = None  # the `Tooltip` naming the column under the mouse, made by `build_tooltip`
 
 _layout = None  # what the last `draw` drew, for finding the column under the mouse; `None` while no bar is drawn
 _hovered = None  # the index of the column under the mouse, or `None`
@@ -136,17 +136,13 @@ def add_bar() -> None:
         dpg.add_drawlist(*COLOR_BAR_SIZE, tag=COLOR_BAR)
 
 
-def build_tooltip_window() -> None:
-    """Create the window that names the column under the mouse."""
-    # A window rather than a DPG tooltip, so that it can be placed clear of the bar: a tooltip sits at a fixed offset
-    # below and right of the mouse, and on a bar this short it would cover the columns the mouse is moving onto. The
-    # price is a window's z-order: the histogram's window, once clicked, draws over it, which is acceptable here.
-    window = dpg.add_window(show=False, modal=False, no_title_bar=True, tag=_TOOLTIP_WINDOW,
-                            no_collapse=True, no_scrollbar=True, no_focus_on_appearing=True, no_move=True,
-                            autosize=True,
-                            min_size=[1, 1])  # without it the window is at least 100x100, whatever it holds
-    dpg.add_text("", tag="color_bar_tooltip_value_text", parent=window)
-    dpg.add_text("", color=(140, 140, 140), tag="color_bar_tooltip_help_text", parent=window)
+def build_tooltip() -> None:
+    """Create the tooltip that names the column under the mouse. After `add_bar`."""
+    global _tooltip
+    # A `Tooltip` rather than a DPG tooltip, so that it can sit clear of the bar: a DPG tooltip sits close below and
+    # right of the mouse, and on a bar this short it would cover the columns the mouse is moving onto. The price is a
+    # window's z-order: the histogram's window, once clicked, draws over it, which is acceptable here.
+    _tooltip = gui_tooltip.Tooltip(_COLOR_BAR_GROUP, note=_CLICK_HELP, offset=(25, COLOR_BAR_SIZE[1] + 6))
 # The advance of each character an end label can hold, in OpenSans Regular, the UI font: every digit, and the percent
 # sign of a purity. Read from the font's `hmtx` table.
 _ADVANCE_EM = {**{digit: 1171 / 2048 for digit in "0123456789"}, "%": 1693 / 2048}
@@ -228,7 +224,8 @@ def draw(ds) -> None:
     global _layout, _hovered, _highlight
     dpg.delete_item(COLOR_BAR, children_only=True)
     _layout, _hovered, _highlight = None, None, None
-    dpg.hide_item(_TOOLTIP_WINDOW)
+    if _tooltip is not None:
+        _tooltip.text = ""
     grouping = app_state.grouping
     maybe_values = bar_values(ds, grouping)
     if maybe_values is None:
@@ -251,17 +248,21 @@ def draw(ds) -> None:
     dpg.draw_text((w - label_w + 4, text_y), last, size=text_size, color=text_color, parent=COLOR_BAR)
     x0, x1 = label_w, w - label_w
     bottom, top = h - 2, 2  # the columns' baseline, and how high the tallest reaches
-    # A 1 px strip at the base for every value, so the scale reads where nothing is shown, and the column on it, at
-    # least a pixel tall for one record.
+    # Each column on a 1 px base strip, a pixel taller for one record; a value with no record shown has neither, its
+    # width left empty, so that it does not read as one record.
     heights = numutils.histogram_adjusted_heights(counts, low=1, high=bottom - 1 - top)
     compressed = numutils.needs_histogram_adjustment(counts, low=1, high=bottom - 1 - top)
-    for k, (position, height) in enumerate(zip(positions, heights)):  # the series' colours, without their translucency
+    for k, (position, height, count) in enumerate(zip(positions, heights, counts)):  # the series' colours, opaque
+        if not count:
+            continue
         color = series_color(position)[:3] + [255]
         left, right = x0 + (x1 - x0) * k / len(positions), x0 + (x1 - x0) * (k + 1) / len(positions)
         column_top = bottom - 1 - height
         dpg.draw_rectangle((left, column_top), (right, bottom), color=color, fill=color, parent=COLOR_BAR)
     _layout = env(grouping=grouping, groups=values, counts=counts, file_content=ds.file_content, heights=heights, x0=x0, x1=x1, top=top,
                   bottom=bottom, compressed=compressed, ds=ds)
+    if _tooltip is not None:
+        _tooltip.note = _CLICK_HELP + ("\nHeights are compressed, so that the small ones show." if compressed else "")
     update_glow()
 
 
@@ -341,8 +342,9 @@ def update_hover() -> bool:
     if _highlight is not None:
         dpg.delete_item(_highlight)
         _highlight = None
-    if column is None:
-        dpg.hide_item(_TOOLTIP_WINDOW)
+    if column is None:  # off the columns, the tooltip says only how to select
+        if _tooltip is not None:
+            _tooltip.text = ""
         return False
 
     n = len(_layout.counts)
@@ -353,12 +355,9 @@ def update_hover() -> bool:
     _highlight = dpg.draw_rectangle((left - 1, column_top - 1), (right + 1, _layout.bottom + 1),
                                     color=(255, 255, 255), thickness=1, parent=COLOR_BAR)
 
-    help_lines = [_CLICK_HELP]
-    if _layout.compressed:
-        help_lines.append("Heights are compressed, so that the small ones show.")
-    _show_tooltip(describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
-                                 _layout.counts[column], "shown in colour"),
-                  help_lines)
+    if _tooltip is not None:
+        _tooltip.text = describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
+                                       _layout.counts[column], "shown in colour")
     return True
 
 
@@ -374,19 +373,4 @@ def describe_group(file_content, grouping: str, group: int, count: int, what: st
     return (f"{name}: {count} record{'s' if count != 1 else ''} {what}"
             + (f", {maybe_purity}" if maybe_purity is not None else ""))
 
-
-def _show_tooltip(text: str, help_lines: list[str]) -> None:
-    """Show the tooltip window beside the mouse, saying `text`, with `help_lines` beneath it in gray."""
-    dpg.set_value("color_bar_tooltip_value_text", text)  # tag
-    dpg.set_value("color_bar_tooltip_help_text", "\n".join(help_lines))  # tag
-    # Off the cursor, so that the mouse stays on the bar and a click reaches it, as the plot's tooltip does.
-    w, h = dpg.get_item_rect_size("main_window")  # tag
-    tooltip_w, tooltip_h = dpg.get_item_rect_size(_TOOLTIP_WINDOW)
-    mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
-    x = layout_math.compute_tooltip_position_scalar(algorithm="snap", cursor_pos=mouse_x,
-                                                    tooltip_size=max(tooltip_w, 300), viewport_size=w)
-    y = layout_math.compute_tooltip_position_scalar(algorithm="snap", cursor_pos=mouse_y,
-                                                    tooltip_size=max(tooltip_h, 50), viewport_size=h)
-    dpg.set_item_pos(_TOOLTIP_WINDOW, [x, y])
-    dpg.show_item(_TOOLTIP_WINDOW)
 
