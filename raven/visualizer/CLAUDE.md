@@ -10,7 +10,7 @@ checks this table against the package, including whether every module is in it.
 importer.py       (~2.4k) — BibTeX import pipeline: parse, embed, cluster, reduce, keywords, LLM summarize
 info_panel.py     (~1.8k) — the info panel: its header and navigation bar, content build, scrolling,
                             navigation, anchors
-app.py            (~2.1k) — GUI app: window layout, event wiring, the main render loop
+app.py            (~2.2k) — GUI app: window layout, event wiring, the main render loop
 annotation.py     (~500)  — datapoint annotations and their tooltips
 config.py         (~450)  — Configuration-as-code (import settings, models, GUI settings). The
                             stopword lists are `raven.common.text.stopwords`.
@@ -27,6 +27,8 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~630)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
+tables.py         (~79)   — the table of the clusters or the years, with each one's size and keywords, for a
+                            spreadsheet: rows as a pure function of the dataset, written by `raven.common.tabular`
 entry_renderer.py (~320)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
 search.py         (~210)  — the title scan and the cluster-number search, and the three GUI elements

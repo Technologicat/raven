@@ -61,6 +61,8 @@
 
 #### Raven-visualizer
 
+- **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, and its keywords, from a toolbar button, as `.xlsx`, `.ods` or `.tsv`.
+  - It follows the colouring: by size or purity, the clusters are ranked, the largest or the purest first.
 - **A year has keywords of its own**, shown under its heading in the info panel and the tooltip when colouring by year, in a dataset imported with them.
   - **Themes**, the LLM's keywords for the year's studies, without those most years share.
   - **Quoted**, the phrases the year's studies use more than the other years' do, where significantly so.

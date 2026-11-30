@@ -134,6 +134,7 @@ with timer() as tim:
     from . import savedstate
     from . import search
     from . import selection
+    from . import tables
     from . import word_cloud
 
     gui_config = visualizer_config.gui_config  # shorthand, this is used a lot
@@ -242,7 +243,7 @@ def is_any_modal_window_visible():
     and doing something else) does not look like a missing line in this function.
     """
     return (is_open_file_dialog_visible() or word_cloud.is_save_dialog_visible() or
-            histogram.is_save_dialog_visible() or importer_gui.is_any_dialog_visible() or
+            histogram.is_save_dialog_visible() or is_export_table_dialog_visible() or importer_gui.is_any_dialog_visible() or
             help_window.is_visible() or
             messagebox.is_visible())
 
@@ -573,6 +574,7 @@ def open_file(filename):
 filedialog_open = None
 app_state.filedialog_save = None
 app_state.filedialog_save_histogram = None
+app_state.filedialog_export_table = None
 
 def initialize_filedialogs(default_path):  # called at app startup, once we parse the default path from cmdline args (or set a default if not specified).
     """Create the file dialogs."""
@@ -597,7 +599,50 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                      filter_list=[".png", ".pdf", ".svg"],
                                                      save_mode=True,
                                                      default_path=default_path)
+    app_state.filedialog_export_table = FileDialog(title="Export a table of the clusters or the years",
+                                                   themes_and_fonts=app_state.themes_and_fonts,
+                                                   tag="export_table_dialog",
+                                                   callback=_export_table_callback,
+                                                   filter_list=[".xlsx", ".ods", ".tsv"],
+                                                   save_mode=True,
+                                                   default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)
+
+
+def show_export_table_dialog():
+    """Button callback. Ask for a file to export the table of the clusters or the years to."""
+    if app_state.dataset is None:
+        return
+    app_state.filedialog_export_table.show_file_dialog()
+    app_state.enter_modal_mode()
+
+
+def is_export_table_dialog_visible() -> bool:
+    """Whether the export dialog is open."""
+    return app_state.filedialog_export_table is not None and app_state.filedialog_export_table.is_visible()
+
+
+def _export_table_callback(selected_files):
+    """When the export dialog closes: write the table of what the map is coloured by, in its order, to the file
+    chosen, if any (`tables.save`), in the background."""
+    app_state.exit_modal_mode()
+    if not selected_files or app_state.dataset is None:
+        return
+    filename, ds, grouping = selected_files[0], app_state.dataset, app_state.grouping
+
+    def write_task():
+        try:
+            tables.save(ds, grouping, filename)
+        except Exception as exc:
+            logger.error(f"_export_table_callback.write_task: could not write '{filename}': {type(exc)}: {exc}")
+            gui_animation.flash_button(button="export_table_button", message=f"Could not write '{filename}'",  # tag
+                                       duration=gui_config.acknowledgment_duration,
+                                       tooltip=app_state.export_table_tooltip, ok=False)
+            return
+        logger.info(f"_export_table_callback.write_task: table saved to '{filename}'.")
+        gui_animation.flash_button(button="export_table_button", message=f"Saved to '{filename}'!",  # tag
+                                   duration=gui_config.acknowledgment_duration, tooltip=app_state.export_table_tooltip)
+    app_state.bg.submit(write_task)
 
 # --------------------------------------------------------------------------------
 # "Open file" dialog
@@ -949,6 +994,18 @@ with timer() as tim:
                 dpg.add_tooltip("histogram_button", tag="histogram_tooltip")  # tag
                 dpg.add_text("Toggle histogram window: records per cluster or per year, for print [F12]",
                              parent="histogram_tooltip")  # tag
+
+                dpg.add_button(label=fa.ICON_TABLE,
+                               tag="export_table_button",
+                               callback=lambda: show_export_table_dialog(),
+                               indent=gui_config.toolbutton_indent,
+                               width=gui_config.toolbutton_w)
+                dpg.bind_item_font("export_table_button", app_state.themes_and_fonts.icon_font_solid)  # tag
+                # Self-sizing: the save flashes its acknowledgment into it.
+                app_state.export_table_tooltip = gui_tooltip.Tooltip("export_table_button",  # tag
+                                                                     "Export a table of the clusters, or of the years, "
+                                                                     "as the map is coloured,\nwith each one's size "
+                                                                     "and keywords: .xlsx, .ods or .tsv")
 
                 # Miscellaneous controls
 

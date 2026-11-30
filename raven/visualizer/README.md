@@ -46,6 +46,7 @@
         - [Save the word cloud as PNG](#save-the-word-cloud-as-png)
     - [Draw a histogram for print](#draw-a-histogram-for-print)
         - [Save the histogram](#save-the-histogram)
+    - [Export a table of the clusters or the years](#export-a-table-of-the-clusters-or-the-years)
 - [Limitations](#limitations)
 - [Other similar tools](#other-similar-tools)
 
@@ -687,6 +688,20 @@ choices are remembered between sessions.
 
 Click the "hard disk" button, or press Ctrl+S while the *histogram window* is open. The save-as dialog offers PNG, PDF
 and SVG: a PNG is written at 300 dpi (`histogram_save_dpi`), and PDF and SVG are vector, for a figure in a paper.
+
+## Export a table of the clusters or the years
+
+The "table" button in the toolbar writes a table for a spreadsheet or an article: a row per cluster, or per year, with
+its size and its keywords. It follows the colouring:
+
+- **By cluster**: the clusters in number order, each with how many records the import put in it, its purity in
+  percent, its Themes and Quoted lines as the info panel shows them, and every theme the LLM gave it.
+- **By size or by purity**: the same table, ranked, the largest or the purest cluster first.
+- **By year**: a row per year, with its records, its Themes and Quoted lines, and every theme the LLM gave it.
+
+The save-as dialog offers `.xlsx` and `.ods`, which open in a spreadsheet as they are, and `.tsv`, plain text with tabs.
+The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone has no
+themes; its label goes in the Quoted column.
 
 
 ## Keyboard reference
