@@ -479,7 +479,7 @@ def add_tooltip() -> None:
     tooltip = dpg.add_tooltip("histogram_image", tag="histogram_bar_tooltip")  # tag
     dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip)
     dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
-                 "Drag across bars to select them all.", color=(140, 140, 140), parent=tooltip)
+                 "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip)
 
 
 def bar_at_mouse() -> tuple[str, int] | None:

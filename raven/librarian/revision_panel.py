@@ -33,8 +33,6 @@ from . import config as librarian_config
 
 gui_config = librarian_config.gui_config
 
-DIM_TEXT = (140, 140, 140)
-
 
 class DPGRevisionPanel:
     """The "Revisions" panel for one chat message at a time.
@@ -308,7 +306,7 @@ class DPGRevisionPanel:
         dpg.add_text("Each revision is a saved version of this message. The one the chat shows is marked.\n"
                      "Enter or a click shows a revision, and again closes this list; Delete, pressed twice,\n"
                      "deletes it; Esc closes.",
-                     color=DIM_TEXT, parent=self.window_id)
+                     color=guiutils.DIM_TEXT_COLOR, parent=self.window_id)
         self._table = dpg.add_table(header_row=True, policy=dpg.mvTable_SizingFixedFit,
                                     borders_innerH=False, borders_outerH=False,
                                     borders_innerV=False, borders_outerV=False,
@@ -361,7 +359,7 @@ class DPGRevisionPanel:
                                             user_data=revision_id,
                                             tag=f"revision_panel_row_{revision_id}_build{self._build_count}",
                                             parent=row)
-            dpg.add_text(description["datetime"], color=DIM_TEXT, parent=row)
+            dpg.add_text(description["datetime"], color=guiutils.DIM_TEXT_COLOR, parent=row)
             dpg.add_text(description["opening"] or "(no text)", parent=row)
             delete_button = dpg.add_button(label=fa.ICON_TRASH_CAN,
                                            width=gui_config.toolbutton_w,

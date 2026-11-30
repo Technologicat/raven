@@ -211,7 +211,7 @@ class DPGCleanupDialog:
                                 self._image_slots.append(env(entry=entry, cell_group_id=cell))
                                 dpg.add_text(common_text.ellipsize(entry.display_name, 22, middle=True))
                                 with dpg.group(horizontal=True):
-                                    dpg.add_text(cleanup.format_size(entry.total_bytes), color=(140, 140, 140))
+                                    dpg.add_text(cleanup.format_size(entry.total_bytes), color=guiutils.DIM_TEXT_COLOR)
                                     self._add_open_button(entry)
                                     self._add_rescue_button(entry)
 
@@ -231,7 +231,7 @@ class DPGCleanupDialog:
                     icon_id = dpg.add_text(fa.ICON_FILE_LINES)
                     dpg.bind_item_font(icon_id, self.themes_and_fonts.icon_font_solid)
                     dpg.add_text(entry.display_name)
-                    dpg.add_text(f"({cleanup.format_size(entry.total_bytes)})", color=(140, 140, 140))
+                    dpg.add_text(f"({cleanup.format_size(entry.total_bytes)})", color=guiutils.DIM_TEXT_COLOR)
 
     def _add_open_button(self, entry: cleanup.SidecarEntry) -> None:
         """Add this attachment's "open it in the default application" button, into the current DPG container.

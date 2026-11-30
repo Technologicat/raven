@@ -998,7 +998,7 @@ with timer() as tim:
                 # The plotter can't take height=-1 if it's the first item, so for now, put the search at the top.
                 with dpg.group(tag="search_group",
                                horizontal=True):
-                    dpg.add_text("Search", color=(140, 140, 140), tag="search_header_text")  # tag  # TODO: DRY duplicate definitions for labels
+                    dpg.add_text("Search", color=guiutils.DIM_TEXT_COLOR, tag="search_header_text")  # tag  # TODO: DRY duplicate definitions for labels
 
                     def clear_search():
                         """Empty the search field and the search it committed. The button and Ctrl+Shift+F.
@@ -1058,7 +1058,7 @@ with timer() as tim:
                         dpg.add_table_column(width_fixed=True)
                         with dpg.table_row():
                             with dpg.group(horizontal=True):
-                                dpg.add_text("", tag="dataset_purity_text", color=(140, 140, 140))
+                                dpg.add_text("", tag="dataset_purity_text", color=guiutils.DIM_TEXT_COLOR)
                                 # Says that not every record is in full colour, and is the way back: present exactly
                                 # while a display filter grays or hides something.
                                 filters_pill = pill.Pill(tag="filters",
@@ -1066,7 +1066,7 @@ with timer() as tim:
                                                          callback=lambda: show_all())
                             with dpg.group(horizontal=True):
                                 _add_filter_reset_button("reset_misc_cutoff_button", callback=lambda: reset_misc_cutoff())
-                                dpg.add_text("Misc", color=(140, 140, 140), tag="misc_mode_label_text")
+                                dpg.add_text("Misc", color=guiutils.DIM_TEXT_COLOR, tag="misc_mode_label_text")
                                 dpg.add_combo(items=list(displaystate.MISC_MODES),
                                               default_value=displaystate.SHOWN,
                                               tag="misc_mode_combo",
@@ -1074,7 +1074,7 @@ with timer() as tim:
                                               callback=lambda: apply_display_filters())
                                 with dpg.group(tag="purity_cutoff_controls", horizontal=True):
                                     dpg.add_spacer(width=8)
-                                    dpg.add_text("Misc cutoff", color=(140, 140, 140), tag="purity_cutoff_label_text")
+                                    dpg.add_text("Misc cutoff", color=guiutils.DIM_TEXT_COLOR, tag="purity_cutoff_label_text")
                                     dpg.add_slider_int(tag="purity_cutoff_slider",
                                                        min_value=0,
                                                        max_value=100,
@@ -1098,10 +1098,10 @@ with timer() as tim:
                             # sets the range to the dataset's span, and hides these where no record has a year.
                             with dpg.group(tag="year_filter_controls", horizontal=True):
                                 _add_filter_reset_button("reset_years_button", callback=lambda: reset_years())
-                                dpg.add_text("Years", color=(140, 140, 140), tag="year_filter_label_text")
+                                dpg.add_text("Years", color=guiutils.DIM_TEXT_COLOR, tag="year_filter_label_text")
                                 dpg.add_input_int(tag="year_from_input", width=100, step=1,
                                                   callback=lambda: set_year_range(moved_first=True))
-                                dpg.add_text("to", color=(140, 140, 140), tag="year_filter_to_text")
+                                dpg.add_text("to", color=guiutils.DIM_TEXT_COLOR, tag="year_filter_to_text")
                                 dpg.add_input_int(tag="year_to_input", width=100, step=1,
                                                   callback=lambda: set_year_range(moved_first=False))
                                 dpg.add_combo(items=list(displaystate.YEAR_MODES),
@@ -1110,7 +1110,7 @@ with timer() as tim:
                                               width=80,
                                               callback=lambda: apply_display_filters())
                                 dpg.add_spacer(width=8)
-                                dpg.add_text("Colour by", color=(140, 140, 140), tag="color_by_label_text")
+                                dpg.add_text("Colour by", color=guiutils.DIM_TEXT_COLOR, tag="color_by_label_text")
                                 dpg.add_combo(items=list(displaystate.GROUPINGS),
                                               default_value=displaystate.CLUSTER,
                                               tag="color_by_combo",

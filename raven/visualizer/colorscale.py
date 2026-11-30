@@ -234,7 +234,7 @@ def draw(ds) -> None:
     w, h = COLOR_BAR_SIZE
     text_size = 16
     label_w = 40  # a four-digit year, at that size
-    text_color = (140, 140, 140)
+    text_color = guiutils.DIM_TEXT_COLOR
     text_y = (h - text_size) / 2
     # A drawlist has no text alignment, so the first label is right-aligned against the bar by computing its width.
     # Not by `dpg.get_text_size`: this also runs at startup, before the first frame, and there the call hung the app.

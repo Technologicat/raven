@@ -325,14 +325,14 @@ def _render_worker(*, task_env, env=None):
                     maybe_purity_text = (entry_renderer.format_cluster_purity(ds.file_content, cluster_id)  # a year has no purity
                                          if displaystate.groups_are_clusters(grouping) else None)
                     if maybe_purity_text is not None:
-                        dpg.add_text(f"[{maybe_purity_text}]", color=(140, 140, 140), tag=f"cluster_{cluster_id}_annotation_purity_text_build{env.internal_build_number}", parent=cluster_title_group)  # "[purity 62%]"
+                        dpg.add_text(f"[{maybe_purity_text}]", color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_annotation_purity_text_build{env.internal_build_number}", parent=cluster_title_group)  # "[purity 62%]"
                     keywords_group = dpg.add_group(tag=f"cluster_{cluster_id}_annotation_keywords_group_build{env.internal_build_number}", parent=cluster_title_group)
                     for k, (caption, text) in enumerate(cluster_keywords):  # "Themes: ...", "Quoted: ...", or "[keyword0, ...]"
                         line_group = dpg.add_group(horizontal=True, tag=f"cluster_{cluster_id}_annotation_keywords_line{k}_build{env.internal_build_number}", parent=keywords_group)
                         if caption is not None:
                             caption_widget = dpg.add_text(f"{caption}:", color=(180, 180, 180), tag=f"cluster_{cluster_id}_annotation_keywords_caption{k}_build{env.internal_build_number}", parent=line_group)
                             dpg.bind_item_font(caption_widget, bold_font)
-                        dpg.add_text(text, wrap=0, color=(140, 140, 140), tag=f"cluster_{cluster_id}_annotation_keywords_text{k}_build{env.internal_build_number}", parent=line_group)
+                        dpg.add_text(text, wrap=0, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_annotation_keywords_text{k}_build{env.internal_build_number}", parent=line_group)
                     for data_idx, entry in cluster_content:  # `data_idx`: item index into `sorted_xxx`
                         if task_env is not None and task_env.cancelled:
                             break
@@ -355,7 +355,7 @@ def _render_worker(*, task_env, env=None):
 
                         maybe_year_text = entry_renderer.format_year_prefix(entry)
                         if maybe_year_text is not None:
-                            dpg.add_text(maybe_year_text, color=(140, 140, 140), tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_year_build{env.internal_build_number}", parent=item_group)  # "(2022)"
+                            dpg.add_text(maybe_year_text, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_year_build{env.internal_build_number}", parent=item_group)  # "(2022)"
 
                         # Per-fragment search highlighting in the title (when matched), the same as in the info panel.
                         if common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
@@ -379,7 +379,7 @@ def _render_worker(*, task_env, env=None):
                 # ----------------------------------------
                 # Help
                 # TODO: performance: we could render the help statically just once (with elements that can be optionally shown/hidden)
-                hint_color = (140, 140, 140)
+                hint_color = guiutils.DIM_TEXT_COLOR
 
                 help_separator = dpg.add_drawlist(width=gui_config.annotation_tooltip_w, height=1, tag=f"annotation_help_separator_build{env.internal_build_number}", parent=annotation_target_group)
                 dpg.draw_line((0, 0), (gui_config.annotation_tooltip_w - 1, 0), color=(140, 140, 140, 255), thickness=1, parent=help_separator)

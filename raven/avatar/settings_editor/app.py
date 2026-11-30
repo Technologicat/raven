@@ -568,7 +568,7 @@ class PostprocessorSettingsEditorGUI:
                     dpg.add_button(label="Load emotion templates [Ctrl+Shift+E]", width=self.button_width, callback=show_open_json_dialog, tag="open_json_button")
                     dpg.add_tooltip("open_json_button", tag="open_json_tooltip")  # tag
                     dpg.add_text("Load emotion templates JSON file\n(format as in raven/avatar/assets/emotions/_defaults.json)", parent="open_json_tooltip")  # tag
-                    dpg.add_text("[Use raven.avatar.editor to edit templates.]", color=(140, 140, 140))
+                    dpg.add_text("[Use raven.avatar.editor to edit templates.]", color=guiutils.DIM_TEXT_COLOR)
 
                     # Main animator settings
                     dpg.add_text("Animator [Ctrl+click to set a numeric value]")
