@@ -33,9 +33,9 @@ def ds():
 class TestGroupTable:
     def test_clusters_by_number_with_size_purity_and_keywords(self, ds):
         _comments, columns, rows = tables.group_table(ds, displaystate.CLUSTER)
-        assert columns == ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes", "Example titles"]
+        assert columns == ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "More themes", "Example titles"]
         assert [row[:3] for row in rows] == [[0, 3, 50.0], [1, 2, 90.0], [2, 1, None]]
-        assert rows[0][3:6] == ["chatbots, LLMs", "student", "chatbots, LLMs"]
+        assert rows[0][3:6] == ["chatbots, LLMs", "student", None], "nothing more than the Themes line"
 
     def test_ranked_groupings_order_the_same_rows(self, ds):
         _, _, by_purity = tables.group_table(ds, displaystate.PURITY)
@@ -43,14 +43,23 @@ class TestGroupTable:
         assert [row[0] for row in by_purity] == [1, 0, 2]  # a cluster with no purity last
         assert [row[0] for row in by_size] == [0, 1, 2]
 
-    def test_an_unknown_topic_is_left_out_of_all_themes(self, ds):
+    def test_more_themes_are_those_the_themes_line_left_out(self, ds):
+        everything = ["chatbots", "LLMs", "tutoring", "ethics", "assessment", "feedback", "writing", "coding"]
+        ds.file_content.cluster_llm_keywords[0] = everything
         _, _, rows = tables.group_table(ds, displaystate.CLUSTER)
-        assert rows[1][5] == "simulation"
+        themes, more = rows[0][3].split(", "), rows[0][5].split(", ")
+        assert len(themes) == 6 and not set(themes) & set(more), (themes, more)
+        assert set(themes) | set(more) == set(everything), "together they say everything the LLM gave"
+
+    def test_an_unknown_topic_is_left_out_of_more_themes(self, ds):
+        ds.file_content.cluster_llm_keywords[1] = [f"theme {i}" for i in range(6)] + ["<unknown topic>", "lab work"]
+        _, _, rows = tables.group_table(ds, displaystate.CLUSTER)
+        assert rows[1][5] == "lab work"
 
     def test_years_with_their_records_themes_and_salient_phrases(self, ds):
         _, columns, rows = tables.group_table(ds, displaystate.YEAR)
-        assert columns == ["Year", "Records", "Themes", "Quoted", "All themes", "Example titles"]
-        assert [row[:5] for row in rows] == [[2021, 3, "early", None, "early"], [2023, 3, "ChatGPT", "GPT-4", "ChatGPT"]]
+        assert columns == ["Year", "Records", "Themes", "Quoted", "More themes", "Example titles"]
+        assert [row[:5] for row in rows] == [[2021, 3, "early", None, None], [2023, 3, "ChatGPT", "GPT-4", None]]
 
 
 class TestSave:

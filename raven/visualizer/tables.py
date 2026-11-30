@@ -84,7 +84,7 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
     comments = [f"Raven-visualizer: {name}, one row per {'year' if grouping == displaystate.YEAR else 'cluster'}.",
                 "Records: how many records of the dataset are in it, whatever the display filters show.",
-                "Themes, Quoted: the keywords as the info panel shows them. All themes: every keyword the LLM gave it.",
+                "Themes, Quoted: the keywords as the info panel shows them. More themes: the LLM's other keywords for it.",
                 f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line."]
     members = _members(file_content, grouping)
 
@@ -95,9 +95,12 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
         lines = entry_renderer.format_group_keywords(file_content, grouping, group)
         captioned = dict(line for line in lines if line[0] is not None)
         label = next((text.strip("[]") for caption, text in lines if caption is None), None)
-        all_themes = (", ".join(t for t in keyphrases.display_forms(maybe_all_themes, display) if t != "<unknown topic>")
-                      if maybe_all_themes else None)
-        return [captioned.get("Themes"), captioned.get("Quoted", label), all_themes]
+        themes = captioned.get("Themes")
+        # The LLM's keywords not already on the Themes line, so the two say everything it gave without repeating.
+        shown = {keyphrases._comparable(t) for t in themes.split(", ")} if themes else set()
+        more = [t for t in keyphrases.display_forms(maybe_all_themes or [], display)
+                if t != "<unknown topic>" and keyphrases._comparable(t) not in shown]
+        return [themes, captioned.get("Quoted", label), ", ".join(more) or None]
 
     if grouping == displaystate.YEAR:
         counts = collections.Counter(displaystate.year_of(entry) for entry in ds.sorted_entries)
@@ -107,7 +110,7 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
         rows = [[year, counts.get(year, 0), *keyword_cells(year, maybe_llm[k] if maybe_llm is not None else None),
                  examples(year)]
                 for k, year in enumerate(years)]
-        return comments, ["Year", "Records", "Themes", "Quoted", "All themes", "Example titles"], rows
+        return comments, ["Year", "Records", "Themes", "Quoted", "More themes", "Example titles"], rows
 
     sizes = displaystate.cluster_sizes(ds.sorted_entries)
     purities = getattr(file_content, "cluster_purities", None)
@@ -124,7 +127,7 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
         rows.append([int(cluster_id), int(sizes.get(cluster_id, 0)),
                      round(100 * float(purity), 1) if purity is not None else None,
                      *keyword_cells(cluster_id, all_themes), examples(cluster_id)])
-    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes", "Example titles"], rows
+    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "More themes", "Example titles"], rows
 
 
 def group_document(ds, grouping: str) -> list[tuple]:
@@ -141,7 +144,7 @@ def group_document(ds, grouping: str) -> list[tuple]:
         if cells.get("Purity (%)") is not None:
             figures += f", purity {cells['Purity (%)']:g}%"
         blocks.append(docwrite.paragraph(figures))
-        for label in ("Themes", "Quoted", "All themes"):
+        for label in ("Themes", "Quoted", "More themes"):
             if cells.get(label):
                 blocks.append(docwrite.paragraph(docwrite.bold(f"{label}:"), f" {cells[label]}"))
         if cells["Example titles"]:

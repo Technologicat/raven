@@ -696,9 +696,10 @@ The "table" button in the toolbar writes a table for a spreadsheet or an article
 its size, its keywords and five example titles. It follows the colouring:
 
 - **By cluster**: the clusters in number order, each with how many records the import put in it, its purity in
-  percent, its Themes and Quoted lines as the info panel shows them, and every theme the LLM gave it.
+  percent, its Themes and Quoted lines as the info panel shows them, and its *More themes*: the LLM's other
+  themes for it, those the Themes line had no room for or left out as too common.
 - **By size or by purity**: the same table, ranked, the largest or the purest cluster first.
-- **By year**: a row per year, with its records, its Themes and Quoted lines, and every theme the LLM gave it.
+- **By year**: a row per year, with its records, its Themes and Quoted lines, and its More themes.
 
 The save-as dialog offers spreadsheets, `.xlsx` and `.ods`, which open as they are, and `.tsv`, plain text with tabs;
 and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, for reading or for pasting into an
