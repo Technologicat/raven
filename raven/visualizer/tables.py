@@ -1,22 +1,70 @@
 """A table of the clusters, or of the years, for a spreadsheet or an article: each with its size and its keywords.
 
 The table follows the map's colouring: by cluster, the clusters in number order; by size or purity, the same clusters
-ranked, the largest or the purest first; by year, the years. Written by `raven.common.tabular`, in the format the
-file's extension names (`.xlsx`, `.ods`, `.tsv`).
+ranked, the largest or the purest first; by year, the years. Each row carries a few example titles, picked from the
+group's core outwards. Written in the format the file's extension names: a spreadsheet (`.xlsx`, `.ods`, `.tsv`, by
+`raven.common.tabular`), or a document with a section per group (`.md`, `.docx`, `.odt`, by `raven.common.docwrite`).
 
 No DPG: the rows are a pure function of the dataset, and the save dialog lives in `app.py`.
 """
 
-__all__ = ["group_table", "save"]
+__all__ = ["FORMATS", "N_EXAMPLES", "example_records", "group_table", "group_document", "save"]
 
 import collections
 import pathlib
 
+import numpy as np
+
+from ..common import docwrite
 from ..common import keyphrases
 from ..common import tabular
 
 from . import displaystate
 from . import entry_renderer
+
+
+FORMATS = tabular.FORMATS + docwrite.FORMATS  # what `save` writes, by the file's extension
+
+N_EXAMPLES = 5  # example titles per group
+
+
+def example_records(file_content, member_idxs, n: int = N_EXAMPLES) -> list:
+    """`n` of the records at `member_idxs` (indices into `file_content.vis_data`) to stand for them, from their core
+    outwards: ranked by similarity to their mean embedding, and picked at even steps along that ranking, so the most
+    typical record comes first and the edges get a proportional say. A dataset without embeddings (imported before
+    they were kept) gives even steps through the records in their order instead.
+    """
+    member_idxs = list(member_idxs)
+    if len(member_idxs) <= n:
+        order = member_idxs
+    else:
+        maybe_vectors = getattr(file_content, "vectors", None)
+        if maybe_vectors is not None:
+            vectors = np.asarray(maybe_vectors[member_idxs], dtype=np.float32)
+            vectors /= np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+            center = vectors.mean(axis=0)
+            center /= max(float(np.linalg.norm(center)), 1e-12)
+            order = [member_idxs[k] for k in np.argsort(-(vectors @ center), kind="stable")]
+        else:
+            order = member_idxs
+        picks = np.linspace(0, len(order) - 1, n).round().astype(int)
+        order = [order[k] for k in picks]
+    return [file_content.vis_data[k] for k in order]
+
+
+def _describe(entry) -> str:
+    """A record as the info panel shows it: "Coenen et al. (2021): Wordcraft: ..."."""
+    return f"{entry.author} ({entry.year}): {entry.title}"
+
+
+def _members(file_content, grouping: str) -> dict[int, list[int]]:
+    """Indices into `file_content.vis_data` of each cluster's records, or each year's, by the importer's grouping."""
+    members = collections.defaultdict(list)
+    for k, entry in enumerate(file_content.vis_data):
+        group = displaystate.year_of(entry) if grouping == displaystate.YEAR else int(entry.cluster_id)
+        if group is not None and group >= 0:
+            members[group].append(k)
+    return members
 
 
 def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[object]]]:
@@ -36,7 +84,12 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
     comments = [f"Raven-visualizer: {name}, one row per {'year' if grouping == displaystate.YEAR else 'cluster'}.",
                 "Records: how many records of the dataset are in it, whatever the display filters show.",
-                "Themes, Quoted: the keywords as the info panel shows them. All themes: every keyword the LLM gave it."]
+                "Themes, Quoted: the keywords as the info panel shows them. All themes: every keyword the LLM gave it.",
+                f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line."]
+    members = _members(file_content, grouping)
+
+    def examples(group: int) -> str:
+        return "\n".join(_describe(entry) for entry in example_records(file_content, members.get(group, [])))
 
     def keyword_cells(group: int, maybe_all_themes) -> list[object]:
         lines = entry_renderer.format_group_keywords(file_content, grouping, group)
@@ -51,9 +104,10 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
         maybe_years = getattr(file_content, "year_keywords", None)
         years = maybe_years["years"] if maybe_years is not None else sorted(y for y in counts if y is not None)
         maybe_llm = maybe_years["llm_keywords"] if maybe_years is not None else None
-        rows = [[year, counts.get(year, 0), *keyword_cells(year, maybe_llm[k] if maybe_llm is not None else None)]
+        rows = [[year, counts.get(year, 0), *keyword_cells(year, maybe_llm[k] if maybe_llm is not None else None),
+                 examples(year)]
                 for k, year in enumerate(years)]
-        return comments, ["Year", "Records", "Themes", "Quoted", "All themes"], rows
+        return comments, ["Year", "Records", "Themes", "Quoted", "All themes", "Example titles"], rows
 
     sizes = displaystate.cluster_sizes(ds.sorted_entries)
     purities = getattr(file_content, "cluster_purities", None)
@@ -69,11 +123,37 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
         # Plain Python numbers: a NumPy integer is not an `int`, and `write_table` would write it as text.
         rows.append([int(cluster_id), int(sizes.get(cluster_id, 0)),
                      round(100 * float(purity), 1) if purity is not None else None,
-                     *keyword_cells(cluster_id, all_themes)])
-    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes"], rows
+                     *keyword_cells(cluster_id, all_themes), examples(cluster_id)])
+    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes", "Example titles"], rows
+
+
+def group_document(ds, grouping: str) -> list[tuple]:
+    """The same as `group_table`, as a document for `docwrite.write_document`: a section per cluster or year, its
+    figures and keywords as labelled lines, and its example titles as a list."""
+    comments, columns, rows = group_table(ds, grouping)
+    kind = "Years" if grouping == displaystate.YEAR else "Clusters"
+    blocks = [docwrite.heading(1, f"{kind}: {comments[0].removeprefix('Raven-visualizer: ').split(',')[0]}"),
+              docwrite.paragraph(" ".join(comments[1:]))]
+    for row in rows:
+        cells = dict(zip(columns, row))
+        blocks.append(docwrite.heading(2, f"{columns[0]} {row[0]}"))
+        figures = f"{cells['Records']} record{'s' if cells['Records'] != 1 else ''}"
+        if cells.get("Purity (%)") is not None:
+            figures += f", purity {cells['Purity (%)']:g}%"
+        blocks.append(docwrite.paragraph(figures))
+        for label in ("Themes", "Quoted", "All themes"):
+            if cells.get(label):
+                blocks.append(docwrite.paragraph(docwrite.bold(f"{label}:"), f" {cells[label]}"))
+        if cells["Example titles"]:
+            blocks.append(docwrite.bullets(cells["Example titles"].split("\n")))
+    return blocks
 
 
 def save(ds, grouping: str, path: str | pathlib.Path) -> None:
-    """Write `group_table(ds, grouping)` to `path`, in the format its extension names (`tabular.FORMATS`)."""
-    comments, columns, rows = group_table(ds, grouping)
-    tabular.write_table(path, comments, columns, rows)
+    """Write the table of `ds`'s clusters or years under `grouping` to `path`, in the format its extension names
+    (`FORMATS`): a spreadsheet (`group_table`) or a document (`group_document`)."""
+    if pathlib.Path(path).suffix.lower().lstrip(".") in docwrite.FORMATS:
+        docwrite.write_document(path, group_document(ds, grouping))
+    else:
+        comments, columns, rows = group_table(ds, grouping)
+        tabular.write_table(path, comments, columns, rows)

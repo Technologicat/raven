@@ -27,8 +27,9 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~630)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
-tables.py         (~79)   — the table of the clusters or the years, with each one's size and keywords, for a
-                            spreadsheet: rows as a pure function of the dataset, written by `raven.common.tabular`
+tables.py         (~160)  — the table of the clusters or the years, with each one's size, keywords and example
+                            titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
+                            (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~320)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
 search.py         (~210)  — the title scan and the cluster-number search, and the three GUI elements

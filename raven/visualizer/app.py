@@ -603,7 +603,7 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                    themes_and_fonts=app_state.themes_and_fonts,
                                                    tag="export_table_dialog",
                                                    callback=_export_table_callback,
-                                                   filter_list=[".xlsx", ".ods", ".tsv"],
+                                                   filter_list=[".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md"],
                                                    save_mode=True,
                                                    default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)
@@ -1004,8 +1004,9 @@ with timer() as tim:
                 # Self-sizing: the save flashes its acknowledgment into it.
                 app_state.export_table_tooltip = gui_tooltip.Tooltip("export_table_button",  # tag
                                                                      "Export a table of the clusters, or of the years, "
-                                                                     "as the map is coloured,\nwith each one's size "
-                                                                     "and keywords: .xlsx, .ods or .tsv")
+                                                                     "as the map is coloured,\nwith each one's size, "
+                                                                     "keywords and example titles:\na spreadsheet "
+                                                                     "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md)")
 
                 # Miscellaneous controls
 

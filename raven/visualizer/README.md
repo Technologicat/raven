@@ -692,16 +692,22 @@ and SVG: a PNG is written at 300 dpi (`histogram_save_dpi`), and PDF and SVG are
 ## Export a table of the clusters or the years
 
 The "table" button in the toolbar writes a table for a spreadsheet or an article: a row per cluster, or per year, with
-its size and its keywords. It follows the colouring:
+its size, its keywords and five example titles. It follows the colouring:
 
 - **By cluster**: the clusters in number order, each with how many records the import put in it, its purity in
   percent, its Themes and Quoted lines as the info panel shows them, and every theme the LLM gave it.
 - **By size or by purity**: the same table, ranked, the largest or the purest cluster first.
 - **By year**: a row per year, with its records, its Themes and Quoted lines, and every theme the LLM gave it.
 
-The save-as dialog offers `.xlsx` and `.ods`, which open in a spreadsheet as they are, and `.tsv`, plain text with tabs.
-The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone has no
-themes; its label goes in the Quoted column.
+The save-as dialog offers spreadsheets, `.xlsx` and `.ods`, which open as they are, and `.tsv`, plain text with tabs;
+and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, for reading or for pasting into an
+article. The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone
+has no themes; its label goes in the Quoted column.
+
+**The example titles are picked from the group's core outwards**: its records ranked by how close each is to their
+average in meaning, and taken at even steps along that ranking, so the most typical comes first and the edges get a
+say too. That needs the records' embeddings, which a dataset keeps since 2026-11-30; in an older one, import it again,
+or the titles are even steps through its records in order.
 
 
 ## Keyboard reference

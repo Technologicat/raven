@@ -9,8 +9,9 @@ from raven.common import tabular
 from raven.visualizer import displaystate, tables
 
 
-def entry(cluster_id: int, year: str):
-    return env(cluster_id=np.int64(cluster_id), current_label_id=np.int64(cluster_id), year=year, title="t")
+def entry(cluster_id: int, year: str, title: str = "t"):
+    return env(cluster_id=np.int64(cluster_id), current_label_id=np.int64(cluster_id), year=year, title=title,
+               author="Author")
 
 
 @pytest.fixture
@@ -25,15 +26,16 @@ def ds():
                                           llm_keywords=[["early"], ["ChatGPT"]],
                                           keyword_lists=[[("model", 0.9)], [("model", 0.9)]],
                                           salient=[[], [("GPT-4", 3.5)]]))
+    file_content.vis_data = entries
     return env(file_content=file_content, sorted_entries=entries, filename="/data/test.pickle")
 
 
 class TestGroupTable:
     def test_clusters_by_number_with_size_purity_and_keywords(self, ds):
         _comments, columns, rows = tables.group_table(ds, displaystate.CLUSTER)
-        assert columns == ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes"]
+        assert columns == ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "All themes", "Example titles"]
         assert [row[:3] for row in rows] == [[0, 3, 50.0], [1, 2, 90.0], [2, 1, None]]
-        assert rows[0][3:] == ["chatbots, LLMs", "student", "chatbots, LLMs"]
+        assert rows[0][3:6] == ["chatbots, LLMs", "student", "chatbots, LLMs"]
 
     def test_ranked_groupings_order_the_same_rows(self, ds):
         _, _, by_purity = tables.group_table(ds, displaystate.PURITY)
@@ -47,8 +49,8 @@ class TestGroupTable:
 
     def test_years_with_their_records_themes_and_salient_phrases(self, ds):
         _, columns, rows = tables.group_table(ds, displaystate.YEAR)
-        assert columns == ["Year", "Records", "Themes", "Quoted", "All themes"]
-        assert rows == [[2021, 3, "early", None, "early"], [2023, 3, "ChatGPT", "GPT-4", "ChatGPT"]]
+        assert columns == ["Year", "Records", "Themes", "Quoted", "All themes", "Example titles"]
+        assert [row[:5] for row in rows] == [[2021, 3, "early", None, "early"], [2023, 3, "ChatGPT", "GPT-4", "ChatGPT"]]
 
 
 class TestSave:
@@ -68,3 +70,45 @@ class TestSave:
     def test_a_path_as_a_string_works_too(self, ds, tmp_path):
         tables.save(ds, displaystate.YEAR, str(tmp_path / "years.tsv"))
         assert (tmp_path / "years.tsv").exists()
+
+
+class TestExampleRecords:
+    @staticmethod
+    def content(vectors):
+        """Nine records along a line in embedding space, titled by their position; the middle is the core."""
+        entries = [entry(0, "2022", title=f"r{k}") for k in range(9)]
+        return env(vis_data=entries, vectors=vectors)
+
+    def test_the_core_comes_first_and_the_edges_follow(self):
+        # Points on a circle's arc, `r4` at the middle: the mean direction points at it.
+        angles = np.linspace(-1.0, 1.0, 9)
+        fc = self.content(np.stack([np.cos(angles), np.sin(angles)], axis=1).astype(np.float16))
+        picked = [e.title for e in tables.example_records(fc, range(9), n=3)]
+        # Ranked by closeness to the core, the steps fall at ranks 0, 4 and 8: the core, halfway out, the edge.
+        assert picked[0] == "r4", picked
+        assert picked[1] in {"r2", "r6"} and picked[2] in {"r0", "r8"}, picked
+
+    def test_without_embeddings_the_picks_step_through_the_records(self):
+        """Control for the test above: the same records with no embeddings give even steps in their order."""
+        picked = [e.title for e in tables.example_records(self.content(None), range(9), n=3)]
+        assert picked == ["r0", "r4", "r8"]
+
+    def test_a_small_group_gives_all_its_records(self):
+        assert len(tables.example_records(self.content(None), [2, 5], n=5)) == 2
+
+
+class TestDocument:
+    def test_a_section_per_group_with_its_keywords_and_examples(self, ds, tmp_path):
+        path = tmp_path / "clusters.md"
+        tables.save(ds, displaystate.CLUSTER, path)
+        text = path.read_text(encoding="utf-8")
+        assert "## Cluster 0" in text and "3 records, purity 50%" in text
+        assert "**Themes:** chatbots, LLMs" in text
+        assert "- Author (2021): t" in text
+
+    @pytest.mark.parametrize("suffix", [".docx", ".odt"])
+    def test_word_and_opendocument_are_written_too(self, ds, tmp_path, suffix):
+        from raven.common import docextract
+        path = tmp_path / f"years{suffix}"
+        tables.save(ds, displaystate.YEAR, path)
+        assert "Year 2023" in docextract.extract_text(path)
