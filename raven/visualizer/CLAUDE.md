@@ -8,7 +8,7 @@ checks this table against the package, including whether every module is in it.
 
 ```
 importer.py       (~2.4k) — BibTeX import pipeline: parse, embed, cluster, reduce, keywords, LLM summarize
-info_panel.py     (~1.8k) — the info panel: its header and navigation bar, content build, scrolling,
+info_panel.py     (~1.9k) — the info panel: its header and navigation bar, content build, scrolling,
                             navigation, anchors
 app.py            (~2.2k) — GUI app: window layout, event wiring, the main render loop
 annotation.py     (~500)  — datapoint annotations and their tooltips
@@ -32,7 +32,7 @@ tables.py         (~160)  — the table of the clusters or the years, with each 
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~320)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
-search.py         (~210)  — the title scan and the cluster-number search, and the three GUI elements
+search.py         (~250)  — the title scan and the cluster-number search, which items mention a keyword, and the three GUI elements
                             reporting the result
 importer_cli.py   (~140)  — `raven-importer` entry point
 llmclustering.py  (~240)  — `clustering_method = "llm"`: one LLM call groups a small corpus into named themes, laid

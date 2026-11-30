@@ -126,6 +126,7 @@ from . import colorscale
 from . import config as visualizer_config
 from . import displaystate
 from . import entry_renderer
+from . import search
 from . import selection
 from .app_state import app_state
 
@@ -387,6 +388,98 @@ def _get_content_area_size():
     """Return `(width, height)`, the size of the content area, in pixels."""
     update_height()  # HACK: at app startup the main window reports height=100.
     return guiutils.get_widget_size("item_information_panel")  # tag
+
+
+# --------------------------------------------------------------------------------
+# A heading's keywords, as links that select the records mentioning them
+
+_KEYWORD_LINK_HELP = ("Click a keyword to select the items mentioning it, in a title or an abstract.\n"
+                      "    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect")
+_link_theme = None  # DPG ID of the theme colouring a keyword as a link, made on first use
+_no_match_theme = None  # ...and of the one it flashes in when no item mentions it
+
+
+def _text_width(text: str, font=None) -> float:
+    """The width `text` takes in the UI font, or in `font`, in pixels."""
+    maybe_size = dpg.get_text_size(text, font=font) if font is not None else dpg.get_text_size(text)
+    return maybe_size[0] if maybe_size else 10.0 * len(text)  # a guess, if DPG cannot say yet
+
+
+def _text_theme(color) -> int:
+    """A theme colouring a selectable's text `color`. Explicit parents: the panel is built in a background thread."""
+    theme = dpg.add_theme()
+    component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
+    dpg.add_theme_color(dpg.mvThemeCol_Text, color, parent=component)
+    return theme
+
+
+def _get_link_theme():
+    global _link_theme
+    if _link_theme is None:
+        _link_theme = _text_theme(guiutils.LINK_COLOR)
+    return _link_theme
+
+
+def _flash_no_match(link) -> None:
+    """Turn keyword `link` red for a moment: no item mentions it."""
+    global _no_match_theme
+    if _no_match_theme is None:
+        _no_match_theme = _text_theme((255, 96, 96))
+    with guiutils.nonexistent_ok():
+        dpg.bind_item_theme(link, _no_match_theme)
+
+    def restore():
+        with guiutils.nonexistent_ok():  # the panel may have been rebuilt meanwhile
+            dpg.bind_item_theme(link, _get_link_theme())
+    timer = threading.Timer(gui_config.acknowledgment_duration, restore)
+    timer.daemon = True
+    timer.start()
+
+
+def _select_records_mentioning(sender, app_data, user_data) -> None:
+    """Keyword link callback: select the items whose title or abstract mentions the keyword (`user_data`), in the
+    combine mode the keyboard says (`selection.keyboard_state_to_mode`)."""
+    dpg.set_value(sender, False)  # a selectable remembers being clicked; this one is a link, not a choice
+    ds = app_state.dataset
+    if ds is None:
+        return
+    data_idxs = displaystate.interactable(ds.sorted_entries, search.records_mentioning(ds, user_data),
+                                          grayed_selectable=app_state.grayed_selectable)
+    if not len(data_idxs):
+        logger.info(f"_select_records_mentioning: no item that can be selected mentions '{user_data}'.")
+        _flash_no_match(sender)
+        return
+    selection.update(data_idxs, selection.keyboard_state_to_mode(), wait=False)
+
+
+def _add_keyword_links(terms: list[str], *, parent, width: float) -> None:
+    """Add `terms` to `parent` as links, comma-separated, in rows that fit in `width` pixels. A row is broken here,
+    since a horizontal group does not wrap."""
+    terms = [term for term in terms if term]
+    rows = dpg.add_group(parent=parent)
+    row, row_w = None, 0.0
+    for k, term in enumerate(terms):
+        label = f"{term}," if k < len(terms) - 1 else term
+        # A term too long for a row of its own is split at its spaces into pieces that fit, each selecting the term,
+        # since a selectable does not wrap.
+        pieces, piece = [], ""
+        for word in label.split(" "):
+            candidate = f"{piece} {word}" if piece else word
+            if piece and _text_width(candidate) > width:
+                pieces.append(piece)
+                piece = word
+            else:
+                piece = candidate
+        pieces.append(piece)
+        for piece in pieces:
+            w = _text_width(piece)
+            if row is None or (row_w > 0 and row_w + w > width):
+                row, row_w = dpg.add_group(horizontal=True, horizontal_spacing=4, parent=rows), 0.0
+            # A selectable rather than text, for ImGui's hover highlight, sized to the text so it lights up only itself.
+            link = dpg.add_selectable(label=piece, width=w, user_data=term, callback=_select_records_mentioning,
+                                      parent=row)
+            dpg.bind_item_theme(link, _get_link_theme())
+            row_w += w + 4
 
 
 # --------------------------------------------------------------------------------
@@ -1477,12 +1570,20 @@ def _update_info_panel(*, task_env=None, env=None):
             dpg.add_text(entries_text, wrap=0, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_item_count_build{env.internal_build_number}", parent=cluster_header_group)
             keywords_group = dpg.add_group(tag=f"cluster_{cluster_id}_keywords_build{env.internal_build_number}", parent=cluster_header_group)
             bold_font = guiutils.load_extra_font(app_state.themes_and_fonts, gui_config.font_size, "OpenSans", "Bold")[1]
+            # The width the keyword lines have: the panel's, less what the heading puts before them on its row.
+            heading_w = (2 * (gui_config.font_size + 2 * guiutils.DPG_FRAME_PADDING_Y)  # the two arrow buttons
+                         + _text_width(cluster_title) + _text_width(entries_text) + 4 * guiutils.DPG_ITEM_SPACING_X)
             for k, (caption, text) in enumerate(cluster_keywords):  # "Themes: ...", "Quoted: ...", or "[keyword0, ...]"
                 line_group = dpg.add_group(horizontal=True, tag=f"cluster_{cluster_id}_keywords_line{k}_build{env.internal_build_number}", parent=keywords_group)
+                caption_w = 0
                 if caption is not None:
                     caption_widget = dpg.add_text(f"{caption}:", color=(180, 180, 180), tag=f"cluster_{cluster_id}_keywords_caption{k}_build{env.internal_build_number}", parent=line_group)
                     dpg.bind_item_font(caption_widget, bold_font)
-                dpg.add_text(text, wrap=0, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_keywords_text{k}_build{env.internal_build_number}", parent=line_group)
+                    dpg.add_text(_KEYWORD_LINK_HELP, parent=dpg.add_tooltip(caption_widget))
+                    caption_w = _text_width(f"{caption}:", font=bold_font) + guiutils.DPG_ITEM_SPACING_X
+                width = (gui_config.info_panel_w - heading_w - caption_w
+                         - 2 * guiutils.DPG_WINDOW_PADDING - guiutils.DPG_SCROLLBAR_SIZE)
+                _add_keyword_links(text.strip("[]").split(", "), parent=line_group, width=width)
 
             # Report: cluster heading
             report_cluster_heading_text = f"{cluster_title} {entries_text} {entry_renderer.format_keyword_lines(cluster_keywords)}".strip()

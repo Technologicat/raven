@@ -323,3 +323,30 @@ class TestWhoGetsTold:
         gui.dpg.values[SEARCH_FIELD] = "cat"
         search.search_field_callback(SEARCH_FIELD, "cat", None)
         assert unbox(search.search_string_box) == "cat"
+
+
+class TestRecordsMentioning:
+    @staticmethod
+    def dataset():
+        def entry(title, abstract=""):
+            return env(title=title, abstract=abstract, normalized_title=title)
+        return env(sorted_entries=[entry("Training LLM agents"),
+                                   entry("A study", "We use chain-of-thought prompting."),
+                                   entry("RLHF at scale"),
+                                   entry("Unrelated", "Nothing about it; WORLDHF is not an abbreviation we use.")])
+
+    def test_a_phrase_in_the_title_or_the_abstract(self):
+        assert list(search.records_mentioning(self.dataset(), "LLM agent")) == [0]
+        assert list(search.records_mentioning(self.dataset(), "chain of thought")) == [1], "hyphens read as spaces"
+
+    def test_a_plural_term_finds_the_singular(self):
+        assert list(search.records_mentioning(self.dataset(), "LLM agents")) == [0]
+
+    def test_a_term_naming_its_abbreviation_also_matches_the_abbreviation_alone(self):
+        found = list(search.records_mentioning(self.dataset(), "reinforcement learning from human feedback (RLHF)"))
+        assert found == [2]
+        # control: the abbreviation inside another word does not match
+        assert 3 not in found
+
+    def test_a_term_nothing_mentions_finds_nothing(self):
+        assert len(search.records_mentioning(self.dataset(), "goal misgeneralization")) == 0

@@ -61,6 +61,9 @@
 
 #### Raven-visualizer
 
+- **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase selects the items mentioning it, in a title or an abstract.
+  - Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as everywhere else.
+  - A keyword nothing mentions flashes red, and the selection stays as it was.
 - **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, its keywords and five example titles, from a toolbar button.
   - As a spreadsheet (`.xlsx`, `.ods`, `.tsv`) or a document with a section per cluster or year (`.docx`, `.odt`, `.md`).
   - It follows the colouring: by size or purity, the clusters are ranked, the largest or the purest first.

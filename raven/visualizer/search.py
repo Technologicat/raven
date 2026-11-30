@@ -24,6 +24,7 @@ writing to the search field.
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
            "find_matches",
+           "records_mentioning",
            "update",
            "interactable_matches",
            "format_match_count",
@@ -133,6 +134,31 @@ def find_matches(dataset, search_string):
                  if matches_search(entry.normalized_title)]
     # The dtype is explicit because these are used to slice with, and NumPy types an empty list as
     # float64 — which a search that matched nothing produces, and which raises when indexed with.
+    return np.array(data_idxs, dtype=np.int64)
+
+
+def records_mentioning(dataset, term: str) -> np.ndarray:
+    """The indices (into `sorted_xxx`) of the entries whose title or abstract mentions `term`, a keyword as a heading
+    shows it, such as a theme or a quoted phrase.
+
+    Matched as a phrase, without case, hyphens read as spaces and a plural "s" on its last word ignored, so "LLM agents"
+    finds "LLM agent" and "chain of thought" finds "chain-of-thought". A term naming its abbreviation, as in
+    "reinforcement learning from human feedback (RLHF)", also matches the abbreviation alone, as a whole word and with
+    its case. Empty for a term no entry mentions, which an LLM's theme, worded as the model words it, can be.
+    """
+    def plain(text: str) -> str:
+        return " ".join(text.lower().replace("-", " ").split())
+    maybe_parts = re.fullmatch(r"\s*(.*?)\s*\(([^()]+)\)\s*", term)
+    long_form, maybe_abbreviation = (maybe_parts.group(1), maybe_parts.group(2)) if maybe_parts else (term, None)
+    phrase = plain(long_form)
+    if phrase.endswith("s") and not phrase.endswith("ss") and len(phrase) > 3:
+        phrase = phrase[:-1]  # the stem matches the singular and the plural alike
+    maybe_abbreviation_re = (re.compile(rf"\b{re.escape(maybe_abbreviation)}s?\b") if maybe_abbreviation else None)
+    data_idxs = []
+    for data_idx, entry in enumerate(dataset.sorted_entries):
+        text = f"{entry.title} {getattr(entry, 'abstract', '') or ''}"
+        if (phrase and phrase in plain(text)) or (maybe_abbreviation_re is not None and maybe_abbreviation_re.search(text)):
+            data_idxs.append(data_idx)
     return np.array(data_idxs, dtype=np.int64)
 
 

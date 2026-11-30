@@ -13,6 +13,7 @@ __all__ = ["screen_to_content", "content_to_screen", "zoom_keep_point",  # re-ex
            "DIM_TEXT_COLOR",  # secondary text: a hint, the help beneath a value
            "CAUTION_COLOR",  # "read this, but nothing has gone wrong"
            "SEARCH_HIGHLIGHT_COLOR",  # a search match, inside otherwise normally coloured text
+           "LINK_COLOR",  # text that does something when clicked
            "SECTION_SEPARATOR_SPACING",  # the constellation's vertical rhythm
            "DEBUG_OVERLAY_COLOR", "DEBUG_OVERLAY_FONT_SIZE", "DEBUG_OVERLAY_INSET",  # how a numbers overlay looks
 
@@ -116,6 +117,10 @@ CAUTION_COLOR = (255, 180, 120)
 
 # What a search match is drawn in, inside otherwise normally coloured text, in every app that highlights one.
 SEARCH_HIGHLIGHT_COLOR = (255, 0, 0)
+
+# Text that does something when clicked: the Markdown renderer's link colour (`DearPyGui_Markdown`'s
+# `text_attributes`), so a clickable word outside Markdown reads as the links inside it do.
+LINK_COLOR = (85, 135, 205)
 
 # Blank space above and below a horizontal rule that divides one block of GUI from the next.
 #

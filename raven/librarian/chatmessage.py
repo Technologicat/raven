@@ -56,7 +56,6 @@ _EDITOR_EXTRA_H = 24  # pixels
 # The grey line above a message is drawn as separate widgets, so the revision number can be a link. The
 # spacing between them stands in for the single space the line had as one string.
 _METADATA_SPACING = 5  # pixels
-_LINK_COLOR = (85, 135, 205)  # the Markdown renderer's link colour, in `DearPyGui_Markdown`'s `text_attributes`
 
 
 role_to_colors = {"assistant": {"front": gui_config.chat_color_ai_front, "back": gui_config.chat_color_ai_back},
@@ -362,7 +361,7 @@ class DPGChatMessage:
             # to see, it is drawn as a link and the line says how many revisions there are.
             n_revisions = len(self.parent_view.chat_controller.datastore.get_revisions(node_id))
             if n_revisions > 1:
-                revision_link = self._add_clickable_text(revision_label, parent=metadata_row, color=_LINK_COLOR,
+                revision_link = self._add_clickable_text(revision_label, parent=metadata_row, color=guiutils.LINK_COLOR,
                                                          action=lambda: self.parent_view.chat_controller.open_revision_history(node_id))
                 dpg.add_text(f"Revision {node_active_revision} of this message. Click to see all its revisions [Ctrl+Shift+E]",
                              parent=dpg.add_tooltip(revision_link))

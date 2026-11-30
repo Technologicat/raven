@@ -325,6 +325,10 @@ phrases the names they use: *double descent* is a theme, *ImageNet* a quoted phr
 - **Themes are written as the studies write them**: in the corpus's own casing, and with the abbreviation where the
   studies spell one out, as in *reinforcement learning from human feedback (RLHF)*.
 - **A tooltip over more than two clusters shows the themes alone**, to leave room for the titles.
+- **In the info panel, each keyword is a link**: clicking it selects the items that mention it, in a title or an
+  abstract. **Shift** adds them to the selection, **Ctrl** subtracts them, and **Ctrl+Shift** intersects. A term
+  naming its abbreviation, as in *reinforcement learning from human feedback (RLHF)*, finds the abbreviation alone
+  too. A theme worded as the LLM words it may be mentioned nowhere; it then flashes red and the selection stays.
 
 **LLM cluster keywords are made comparable across clusters**, if you have set `clusters_keyword_method =
 "llm"`. Each cluster is keyworded on its own, so one concept can come back under several spellings — an
