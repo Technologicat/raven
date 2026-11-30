@@ -41,7 +41,7 @@ def server(monkeypatch):
     monkeypatch.setattr(api.util.api_config, "raven_default_headers", {}, raising=False)
     monkeypatch.setattr(api.util.api_config, "network_timeout", None, raising=False)
     monkeypatch.setattr(api, "_load_file", lambda filename: b"")
-    monkeypatch.setattr(api.avatarutil, "scan_addon_cels", lambda filename: {})
+    monkeypatch.setattr(api.avatar_cels, "scan_addon_cels", lambda filename: {})
     monkeypatch.setattr(api, "_hold", lambda instance_id: None)  # no heartbeat thread in a test
     monkeypatch.setattr(api, "_avatar_states", {})
     state.calls = calls

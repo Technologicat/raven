@@ -97,7 +97,7 @@ from unpythonic.env import env
 
 from ..common import deviceinfo
 from ..common import netutil
-from ..server.modules import avatarutil
+from ..avatar import cels as avatar_cels
 
 from .tts import tts_info, tts_list_voices, tts_prepare, tts_prepare_cached, tts_prepare_decoded_cached, tts_speak, tts_speak_lipsynced, tts_warmup  # noqa: F401 -- re-export
 from .web import websearch_search, webfetch_fetch  # noqa: F401 -- re-export
@@ -261,7 +261,7 @@ def avatar_load(filename: pathlib.Path | str) -> str:
     files = {"file": (str(filename), _load_file(filename), "application/octet-stream")}
 
     # Any supported cels, if present in the same folder
-    for celname, cel_filename in avatarutil.scan_addon_cels(filename).items():
+    for celname, cel_filename in avatar_cels.scan_addon_cels(filename).items():
         files[celname] = (str(cel_filename), _load_file(cel_filename), "application/octet-stream")
 
     # Flask expects the file as multipart/form-data. `requests` sets this automatically when we send files, if we don't set a 'Content-Type' header.
@@ -289,7 +289,7 @@ def avatar_reload(instance_id: str, filename: pathlib.Path | str) -> None:
              "file": (str(filename), _load_file(filename), "application/octet-stream")}
 
     # Any supported cels, if present in the same folder
-    for celname, cel_filename in avatarutil.scan_addon_cels(filename).items():
+    for celname, cel_filename in avatar_cels.scan_addon_cels(filename).items():
         files[celname] = (str(cel_filename), _load_file(cel_filename), "application/octet-stream")
 
     # Flask expects the file as multipart/form-data. `requests` sets this automatically when we send files, if we don't set a 'Content-Type' header.

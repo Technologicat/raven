@@ -120,6 +120,8 @@ with timer() as tim:
     from ...server import config as server_config  # NOTE: default config (can be overridden on the command line when starting the server)
     from ...server.modules import avatarutil
 
+    from .. import cels as avatar_cels
+
     from . import render as poserender
 logger.info(f"Libraries loaded in {tim.dt:0.6g}s.")
 
@@ -971,8 +973,8 @@ class PoseEditorGUI:
             # This sets up which cels are actually available for this character.
             # The compositor skips any effects for which the current character has no cel, so we don't need to worry about that.
             # Here in the pose editor, we also skip all animefx cels by only loading `supported_cels` (cels for the semi-realistic cel blend effects).
-            cels_filenames = avatarutil.scan_addon_cels(image_file_name)
-            self.torch_cels = {celname: _load(filename) for celname, filename in cels_filenames.items() if celname in avatarutil.supported_cels}
+            cels_filenames = avatar_cels.scan_addon_cels(image_file_name)
+            self.torch_cels = {celname: _load(filename) for celname, filename in cels_filenames.items() if celname in avatar_cels.supported_cels}
 
             # Load all supported cels into the stack, but set the blend strengths to zero.
             # The live animator needs all cels to be present in the emotion template, even "waver2"
@@ -984,7 +986,7 @@ class PoseEditorGUI:
             # The "data*" cels are only controlled programmatically by client software (particularly Raven-librarian).
             # The "data1" cel blend sets the animation strength.
             self.celstack.clear()
-            for celname in avatarutil.supported_cels:
+            for celname in avatar_cels.supported_cels:
                 self.celstack.append((celname, 0.0))
 
             self.render_needed = True
@@ -1056,7 +1058,7 @@ class PoseEditorGUI:
             panel.write_to_pose(current_pose)
         for panel in self.non_morph_control_panels.values():
             panel.write_to_pose(current_pose)
-        current_celstack = [(celname, 0.0) for celname in avatarutil.supported_cels]
+        current_celstack = [(celname, 0.0) for celname in avatar_cels.supported_cels]
         for cel_control_panel in self.cel_control_panels.values():
             cel_control_panel.write_to_celstack(current_celstack)
         return current_pose, current_celstack

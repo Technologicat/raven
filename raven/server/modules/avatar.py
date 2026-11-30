@@ -80,6 +80,8 @@ from ...vendor.tha3.poser.modes.load_poser import load_poser
 from ...vendor.tha3.poser.poser import Poser
 from ...vendor.tha3.util import torch_linear_to_srgb
 
+from ...avatar import cels as avatar_cels
+
 from . import avatarutil
 
 logger = logging.getLogger(__name__)
@@ -1314,7 +1316,7 @@ class Animator:
         logger.debug(f"set_overrides: got data {overrides}")  # too spammy as info (when lipsyncing)
         # Validate
         for key in overrides:
-            if key not in avatarutil.posedict_key_to_index and key not in avatarutil.supported_cels:
+            if key not in avatarutil.posedict_key_to_index and key not in avatar_cels.supported_cels:
                 logger.error(f"set_overrides: unknown animation key '{key}', rejecting overrides")
                 raise ValueError(f"Unknown animation key '{key}'; see `raven.server.modules.avatarutil` for available morph and cel blend keys.")
         # Save
@@ -1336,7 +1338,7 @@ class Animator:
             logger.error(f"modify_overrides: unknown action '{action}', rejecting overrides. Valid: 'set', 'unset'.")
             raise ValueError(f"Unknown action '{action}', rejecting overrides. Valid: 'set', 'unset'.")
         for key in overrides:
-            if key not in avatarutil.posedict_key_to_index and key not in avatarutil.supported_cels:
+            if key not in avatarutil.posedict_key_to_index and key not in avatar_cels.supported_cels:
                 logger.error(f"modify_overrides: unknown animation key '{key}', rejecting overrides")
                 raise ValueError(f"Unknown animation key '{key}'; see `raven.server.modules.avatarutil` for available morph and cel blend keys.")
         # Save
@@ -1369,7 +1371,7 @@ class Animator:
             if key in avatarutil.posedict_key_to_index:
                 idx = avatarutil.posedict_key_to_index[key]
                 new_pose[idx] = value
-            else:  # key in avatarutil.supported_cels:
+            else:  # key in avatar_cels.supported_cels:
                 idx = compositor.get_cel_index_in_stack(key, new_celstack)
                 new_celstack[idx] = (key, value)
         return new_pose, new_celstack
@@ -1813,7 +1815,7 @@ class Animator:
         current_emotion_template = self.emotions[self.emotion]
         def valid_cels_from_emotion_template():
             # In an emotion template, accept only the known cels for the semi-realistic effects that render on the character itself
-            return [(celname, strength) for celname, strength in current_emotion_template["cels"] if celname in avatarutil.supported_cels]
+            return [(celname, strength) for celname, strength in current_emotion_template["cels"] if celname in avatar_cels.supported_cels]
         if self.current_pose is None:  # initialize character pose at startup
             # `current_pose` and `current_celstack` hold the character's instantaneous state.
             self.current_pose = avatarutil.posedict_to_pose(current_emotion_template["pose"])
