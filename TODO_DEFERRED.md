@@ -27,6 +27,23 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## Memory-tune the RAG index: a frontend holds about a gigabyte of it
+
+*Cluster: ? · Cost: ? · Gate: none · Filed: 2026-11-30 · See also: `investigations/client-import-weight/`*
+
+`hybridir` was built for simplicity, and a frontend that opens the RAG index holds all of it in memory. With the
+ML libraries gone from the client stack, that is most of what is left: `raven-minichat`, talking to Raven-server,
+peaks at about 1.5 GiB against about 0.2 GiB for `raven-indexer` run on a small corpus.
+
+Measured on the maintainer's own index: loading `fulldocs/data.json` (145 MB on disk) costs about 440 MiB on its
+own, the chunks and their metadata as Python objects; the embeddings are in `embeddings.npz` beside it. The
+chromadb index (279 MB on disk) and the BM25 index (57 MB) make up the rest, by inference from their size on disk,
+not measured separately. So the first step is to measure each store's share, then decide what to keep out of
+memory: the full texts, the second copy of the embeddings, or the chunk texts duplicated into chromadb's metadata,
+which a `TODO` in `HybridIR._add_document_to_vector_collection` already notes is unused.
+
+Discovered while measuring the client stack's import weight (2026-11-30).
+
 ## Port SAVU's `pool_opening.m`, an ensemble uncertainty analysis of a pool opening shot, as a test and as a JS toy
 
 *Cluster: hdr-plotting · Cost: M · Gate: none · Filed: 2026-11-27 · See also: the SAVU HDR plotting item below*
