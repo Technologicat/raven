@@ -76,11 +76,13 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   export each variant's clusters (by number, and ranked by size and by purity) and years, as `.docx` and `.xlsx`,
   then remove the worktree (`git worktree remove .claude/worktrees/reimport-years`). If a run did not finish, run
   `investigations/cluster-keywords/run_aokk_years.sh` again; the cluster answers are cached.
-- **Waiting on the team**: the hand check of `03a-CHECK-BY-HAND.xlsx`, which fixes the final keeps.
-- **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started.
+- **After the meeting, on the team's side**: the hand check of `03a-CHECK-BY-HAND.xlsx`, which fixes the final keeps.
+- **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started. Tuesday's task, or after
+  the meeting (the maintainer, 2026-11-30).
 
 ## Next, this week
 
+- **Tuesday 2026-12-01: the cluster-count sweep, or the search work below**, the maintainer's choice on the day.
 - **Author search and abstract search** (`TODO.md`, the author-search item, for 0.2.11), with the snippet view; the
   search is cheap, the GUI is the design work.
 - **Then the headings' keyword links search instead of select** (decided 2026-11-30, `TODO.md`, under the
