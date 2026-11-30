@@ -112,16 +112,16 @@ def main() -> None:
     logger = logging.getLogger(__name__)
 
     import requests  # noqa: PLC0415 -- not needed to parse
-    from ..client import api  # noqa: PLC0415 -- not needed to parse
     from ..client import config as client_config  # noqa: PLC0415 -- not needed to parse
     from ..client import util as client_util  # noqa: PLC0415 -- not needed to parse
+    from ..client import web  # noqa: PLC0415 -- not needed to parse; `raven.client.api` would load torch for nothing
 
     raven_server_url = opts.server_url if opts.server_url is not None else client_config.raven_server_url
     if opts.server_url is not None:
         logger.info(f"main: using Raven server '{raven_server_url}' from --server-url, overriding the configured '{client_config.raven_server_url}'.")
-    api.initialize(raven_server_url=raven_server_url,
-                   maybe_network_retry=client_config.network_retry_batch,
-                   raven_api_key_file=(opts.api_key_file if opts.api_key_file is not None else client_config.raven_api_key_file))
+    client_util.initialize_api(raven_server_url=raven_server_url,
+                               maybe_network_retry=client_config.network_retry_batch,
+                               raven_api_key_file=(opts.api_key_file if opts.api_key_file is not None else client_config.raven_api_key_file))
 
     timeout = None
     if opts.timeout is not None:
@@ -133,10 +133,10 @@ def main() -> None:
 
     try:
         if opts.verb == "search":
-            result = api.websearch_search(opts.query, engine=opts.engine, max_links=opts.max_links,
+            result = web.websearch_search(opts.query, engine=opts.engine, max_links=opts.max_links,
                                           timeout=timeout, on_progress=on_progress)
         else:
-            result = api.webfetch_fetch(opts.url, output_format=opts.output_format,
+            result = web.webfetch_fetch(opts.url, output_format=opts.output_format,
                                         timeout=timeout, on_progress=on_progress)
     except KeyboardInterrupt:
         # Exiting closes the connection, which is also what tells the server to stop the job.

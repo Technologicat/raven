@@ -5,6 +5,8 @@ connection. The MCP layer itself is real, the client connecting to the server ob
 """
 
 import asyncio
+import subprocess
+import sys
 from unittest.mock import patch
 
 import pytest
@@ -147,3 +149,31 @@ class TestOverMCP:
             result = self._run(calling)
         assert result.is_error
         assert "server on fire" in result.content[0].text
+
+
+class TestImportWeight:
+    """`raven-mcp` only reaches Raven-server over HTTP, so its process should not load the ML stack."""
+
+    # What `main` does after parsing, in a fresh interpreter: build the server, and initialize the client the
+    # way a tool call does. Prints the heavy modules found in `sys.modules`. With an argument, it first imports
+    # that module too — the negative control.
+    _CHILD = """
+import sys
+if len(sys.argv) > 1:
+    __import__(sys.argv[1])
+from raven.tools import mcpserver
+from raven.librarian import llmtools
+mcpserver._make_server(lorebook=False)
+llmtools._client_web()
+print(" ".join(name for name in ("torch", "spacy", "pygame") if name in sys.modules))
+"""
+
+    def _heavy_modules(self, *extra_imports: str) -> set[str]:
+        result = subprocess.run([sys.executable, "-c", self._CHILD, *extra_imports],
+                                capture_output=True, text=True, timeout=300, check=True)
+        return set(result.stdout.split())
+
+    def test_serving_and_initializing_loads_no_torch(self):
+        assert "torch" in self._heavy_modules("raven.common.deviceinfo"), \
+            "importing deviceinfo did not show torch, so this check cannot see torch being loaded"
+        assert self._heavy_modules() == set()

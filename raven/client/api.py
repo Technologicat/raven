@@ -21,15 +21,15 @@ We support all modules served by `raven.server.app`:
   - tts         - text-to-speech with and without lipsyncing the AI avatar
   - websearch   - search the web, and parse results for consumption by an LLM
 
-This module must be initialized before any API function is used; see `init_module`.
-Suggested default settings for the parameters of `init_module` are provided
+This module must be initialized before any API function is used; see `initialize`.
+Suggested default settings for the parameters of `initialize` are provided
 in `raven.client.config`.
 
 This module is licensed under the 2-clause BSD license.
 """
 
-__all__ = [  # Re-exported: TTS was the one subsystem large enough to want its own module, and these come
-           # from it rather than from here. The rest of the client's remote mode is inlined below.
+__all__ = [  # Re-exported from `tts`: TTS is large enough to want its own module. The rest of the client's
+           # remote mode is inlined below, except for the web tools.
            "tts_info",
            "tts_list_voices",
            "tts_prepare",
@@ -37,6 +37,10 @@ __all__ = [  # Re-exported: TTS was the one subsystem large enough to want its o
            "tts_prepare_decoded_cached",
            "tts_speak", "tts_speak_lipsynced",
            "tts_warmup",
+
+           # ...these from `web`, which a process needing only them imports without the rest of this module,
+           "websearch_search",
+           "webfetch_fetch",
 
            "require",  # ...and this one from `util`, beside `initialize`
 
@@ -65,13 +69,12 @@ __all__ = [  # Re-exported: TTS was the one subsystem large enough to want its o
            "sanitize_info", "sanitize_dehyphenate",
            "stt_info",
            "stt_transcribe", "stt_transcribe_file", "stt_transcribe_array",
-           "translate_info", "translate_translate",
-           "websearch_search",
-           "webfetch_fetch"]
+           "translate_info", "translate_translate"]
 
 import logging
 logger = logging.getLogger(__name__)
 
+import concurrent.futures
 import copy
 import io
 import json
@@ -96,20 +99,61 @@ import torch  # noqa: F401 -- import torch before spaCy, so that spaCy finds the
 
 import spacy
 
+from ..common import deviceinfo
 from ..common import netutil
 from ..common import nlptools
 from ..server.modules import avatarutil
 
 from .tts import tts_info, tts_list_voices, tts_prepare, tts_prepare_cached, tts_prepare_decoded_cached, tts_speak, tts_speak_lipsynced, tts_warmup  # noqa: F401 -- re-export
+from .web import websearch_search, webfetch_fetch  # noqa: F401 -- re-export
 from . import util  # for `util.require()` and `util.api_config`
 
 from .util import api_config, require, yell_on_error  # noqa: F401 -- re-export
-from .util import initialize_api as initialize  # noqa: F401 -- re-export
 
 if TYPE_CHECKING:
-    from .config import Timeout
+    from .config import Retry
 
 from ..vendor.kokoro_fastapi.streaming_audio_writer import StreamingAudioWriter
+
+# --------------------------------------------------------------------------------
+# Initialization
+
+_devices_validated = False
+_devices_validated_lock = threading.Lock()
+
+def initialize(*, raven_server_url: str,
+               raven_api_key_file: pathlib.Path | str | None,
+               maybe_network_retry: "Retry | None",
+               executor: concurrent.futures.Executor | None = None) -> None:
+    """Initialize the client API, and validate the local-mode device settings in `raven.client.config.devices`.
+
+    The arguments are those of `raven.client.util.initialize_api`, which see; as there, only the settings given
+    first in the process take. The device validation (CUDA → CPU fallback, dtype adjustments, `device_name`
+    injection) runs once per process, on the first call to this function, whether or not something called
+    `raven.client.util.initialize_api` before it.
+
+    `raven.client.util.initialize_api` alone is enough for the remote-only functions in `raven.client.web`,
+    and spares a process loading torch.
+    """
+    util.initialize_api(raven_server_url=raven_server_url,
+                        raven_api_key_file=raven_api_key_file,
+                        maybe_network_retry=maybe_network_retry,
+                        executor=executor,
+                        _stacklevel=3)  # report our caller as the one who initialized
+    _validate_devices_once()
+
+def _validate_devices_once() -> None:
+    # Its own guard rather than `util.api_initialized`: a light initialization may have run first, which sets
+    # that flag without validating anything. Validation rewrites the config dicts in place (a fallback device,
+    # an injected name), so it must not run twice; a raise leaves the flag clear, to be tried again.
+    global _devices_validated
+    with _devices_validated_lock:
+        if _devices_validated:
+            return
+        # Deferred: importing `raven.client.config` at module top-level would cycle via `raven.server.config`.
+        from . import config as client_config  # noqa: PLC0415 -- intentional deferred import
+        deviceinfo.validate(client_config.devices)
+        _devices_validated = True
 
 # --------------------------------------------------------------------------------
 # General utilities
@@ -1093,70 +1137,3 @@ def translate_translate(text: str | list[str], source_lang: str, target_lang: st
 # TTS (text to speech, AI speech synthesizer)
 
 # This part is pretty long due to lipsync code; see `tts.py`.
-
-# --------------------------------------------------------------------------------
-# Websearch
-
-def websearch_search(query: str, engine: str = "duckduckgo", max_links: int = 10,
-                     timeout: "Timeout | None" = None,
-                     maybe_abort: netutil.Abort | None = None,
-                     on_progress: Callable[[str], None] | None = None) -> dict:
-    """Perform a websearch, using Raven-server to handle the interaction with the search engine and the parsing of the results page.
-
-    Uses the "/api/websearch2" endpoint on the server, which see. Returns its output dict: `"results"`,
-    `"data"`, and `"engineAnswered"`, which is false when the search engine did not answer.
-
-    `timeout`: a `raven.client.config.Timeout`, or `None` for the configured `network_timeout`. Its read
-               timeout bounds the whole search.
-
-    `maybe_abort`: A `raven.common.netutil.Abort` handle, if the search should be abandonable from another
-                   thread; firing it raises `netutil.Aborted` here, and the server stops the search. See
-                   `raven.client.util.post_streamed_job`.
-
-    `on_progress`: If given, called with each line the server reports about the search's progress, such as
-                   `"Loading the page…"`.
-    """
-    util.require()
-    input_data = {"query": query,
-                  "engine": engine,
-                  "max_links": max_links}
-    return util.post_streamed_job(f"{util.api_config.raven_server_url}/api/websearch2", input_data,
-                                  timeout=(timeout if timeout is not None else util.api_config.network_timeout),
-                                  maybe_abort=maybe_abort,
-                                  on_progress=on_progress)
-
-# --------------------------------------------------------------------------------
-# Webfetch
-
-def webfetch_fetch(url: str, output_format: str = "markdown",
-                   timeout: "Timeout | None" = None,
-                   maybe_abort: netutil.Abort | None = None,
-                   on_progress: Callable[[str], None] | None = None) -> dict:
-    """Retrieve a web page's main content as clean text/markdown, via Raven-server.
-
-    Uses the "/api/webfetch" endpoint on the server, which see. The server handles the
-    two-tier fetch (requests + readability, then a headless browser for JS-rendered pages),
-    SSRF / scheme blocking, URL rewriting, and content normalization.
-
-    Returns the server's result dict `{"content": str, "url": str, "fetched": bool, "spaSuspected": bool,
-    "title": str | None}`. `content` is the extracted text (or a canonical user-facing message for a refusal /
-    limit), and `fetched` says which.
-    `title` is the page title on a successful fetch, `None` for a refusal or a titleless page.
-
-    `timeout`: a `raven.client.config.Timeout`, or `None` for the configured `network_timeout`. Its read
-               timeout bounds the whole fetch.
-
-    `maybe_abort`: A `raven.common.netutil.Abort` handle, if the fetch should be abandonable from another
-                   thread; firing it raises `netutil.Aborted` here, and the server stops the fetch. See
-                   `raven.client.util.post_streamed_job`.
-
-    `on_progress`: If given, called with each line the server reports about the fetch's progress, such as
-                   `"Loading the page…"`.
-    """
-    util.require()
-    input_data = {"url": url,
-                  "format": output_format}
-    return util.post_streamed_job(f"{util.api_config.raven_server_url}/api/webfetch", input_data,
-                                  timeout=(timeout if timeout is not None else util.api_config.network_timeout),
-                                  maybe_abort=maybe_abort,
-                                  on_progress=on_progress)

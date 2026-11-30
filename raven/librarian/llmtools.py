@@ -246,18 +246,21 @@ EXTERNAL_SOURCE_TOOL_NAMES = NETWORK_TOOL_NAMES | DOCUMENT_TOOL_NAMES
 # ------------------------------------------------------------------------------------------------
 
 
-def _client_api():
-    """Return `raven.client.api`, imported on first use and initialized.
+def _client_web():
+    """Return `raven.client.web`, imported on first use, with the client initialized.
 
-    `initialize_api` is idempotent — first settings win, later calls are logged and ignored — so an app that
-    wants its own executor (as `librarian.app` does) simply initializes at startup, before any tool can run.
+    `raven.client.web` rather than `raven.client.api`, so that a process using only these tools — `raven-mcp` —
+    loads no torch. `initialize_api` is idempotent — first settings win, later calls are logged and ignored — so
+    an app that wants its own executor (as `librarian.app` does) simply initializes at startup, before any tool
+    can run.
     """
-    from ..client import api  # noqa: PLC0415 -- deferred on purpose; see the note above
-    from ..client import config as client_config  # noqa: PLC0415 -- same
-    api.initialize(raven_server_url=client_config.raven_server_url,
-                   maybe_network_retry=client_config.network_retry_batch,
-                   raven_api_key_file=client_config.raven_api_key_file)  # let it create a default executor
-    return api
+    from ..client import config as client_config  # noqa: PLC0415 -- deferred on purpose; see the note above
+    from ..client import util as client_util  # noqa: PLC0415 -- same
+    from ..client import web  # noqa: PLC0415 -- same
+    client_util.initialize_api(raven_server_url=client_config.raven_server_url,
+                               maybe_network_retry=client_config.network_retry_batch,
+                               raven_api_key_file=client_config.raven_api_key_file)  # let it create a default executor
+    return web
 
 # Per-turn "request context" passed to tool entrypoints, in the manner of Racket's `parameterize`
 # (https://docs.racket-lang.org/reference/parameters.html) or Flask's request-global `g`: state
@@ -345,9 +348,9 @@ def websearch(query: str,
         return (CANONICAL_EMPTY_SEARCH_QUERY, {"grounding": False})
     if engine is None:
         engine = librarian_config.websearch_engine
-    api = _client_api()
+    web = _client_web()
     try:
-        websearch_results = api.websearch_search(query,
+        websearch_results = web.websearch_search(query,
                                                  engine,
                                                  librarian_config.web_num_results,
                                                  timeout=librarian_config.web_tool_timeout,
@@ -496,9 +499,9 @@ def webfetch(url: str, format: str = "markdown",
         logger.info(f"webfetch: unknown format {format!r}; fetching as markdown.")
         format = "markdown"
 
-    api = _client_api()
+    web = _client_web()
     try:
-        result = api.webfetch_fetch(url, output_format=format, timeout=librarian_config.web_tool_timeout,  # server enforces SSRF/scheme, fetches, returns {"content", "url", "fetched", "spaSuspected", "title"}
+        result = web.webfetch_fetch(url, output_format=format, timeout=librarian_config.web_tool_timeout,  # server enforces SSRF/scheme, fetches, returns {"content", "url", "fetched", "spaSuspected", "title"}
                                     maybe_abort=getattr(dyn.tool_context, "maybe_abort", None),
                                     on_progress=getattr(dyn.tool_context, "report_progress", None))
     except requests.Timeout:

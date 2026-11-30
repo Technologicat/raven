@@ -143,16 +143,17 @@ def main() -> None:
     from ..common import logsetup
     logsetup.configure(level=getattr(logging, opts.log_level), logfile=opts.log)
 
-    from ..client import api
     from ..client import config as client_config
+    from ..client import util as client_util
     raven_server_url = opts.server_url if opts.server_url is not None else client_config.raven_server_url
     if opts.server_url is not None:
         logger.info(f"main: using Raven-server '{raven_server_url}' from --server-url, overriding the configured '{client_config.raven_server_url}'.")
     # First settings win, so this is what the tools use. A tool call is part of somebody's chat turn, hence
-    # the interactive retry, short enough not to stall it.
-    api.initialize(raven_server_url=raven_server_url,
-                   maybe_network_retry=client_config.network_retry_interactive,
-                   raven_api_key_file=client_config.raven_api_key_file)
+    # the interactive retry, short enough not to stall it. `initialize_api` rather than `api.initialize`,
+    # whose device validation would load torch for nothing: the tools only reach Raven-server.
+    client_util.initialize_api(raven_server_url=raven_server_url,
+                               maybe_network_retry=client_config.network_retry_interactive,
+                               raven_api_key_file=client_config.raven_api_key_file)
 
     server = _make_server(lorebook=opts.lorebook, max_chars=opts.max_chars)
     if opts.stdio:

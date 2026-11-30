@@ -435,7 +435,8 @@ Full list of Python API functions follows.
 - `initialize`: **Must be called first.**
   - This sets the server URL and API key the other functions use, and creates the client's background task manager.
   - It does not start audio. Audio playback and capture are local to the client, and an app that needs them (TTS playback, speech recording) also calls `raven.common.audio.initialize(...)`.
-  - The implementation of this one client API function actually lives in `raven.client.util`; see function `initialize_api`.
+  - It also validates the device settings in `raven.client.config.devices`, which the local-mode fallbacks run on, once per process. This loads torch.
+  - A client that only searches and fetches can call `raven.client.util.initialize_api` instead, which does all of the above except the device validation, and import the two functions from `raven.client.web` rather than from `raven.client.api`. That keeps torch, spaCy and the audio stack out of the process; `raven-mcp` and `raven-web` work this way.
 - `require`: Raise `RuntimeError` if `initialize` has not been called yet.
 - `test_connection`: Test the connection to *Raven-server*.
 - `raven_server_available`: Check whether the client can connect to *Raven-server* (whose URL was specified when `initialize` was called).

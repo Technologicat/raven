@@ -28,7 +28,6 @@ from unpythonic import dyn, equip_with_traceback
 from unpythonic.env import env as envcls
 
 from ..common import bgtask
-from ..common import deviceinfo
 from ..common import netutil
 
 if TYPE_CHECKING:
@@ -39,10 +38,13 @@ api_config = envcls(raven_default_headers={})
 def initialize_api(*, raven_server_url: str,
                    raven_api_key_file: Optional[Union[pathlib.Path, str]],
                    maybe_network_retry: "Retry | None",
-                   executor: Optional[concurrent.futures.Executor] = None):
+                   executor: Optional[concurrent.futures.Executor] = None,
+                   _stacklevel: int = 2):
     """Set up URLs and API keys, and create the client-side background task manager.
 
-    Call this before calling any of the actual API functions in `raven.client.api`.
+    Call this before calling any of the API functions in `raven.client.web`. The rest of `raven.client.api`
+    wants `raven.client.api.initialize`, which calls this and also validates the local-mode device settings;
+    this alone does not, which is what keeps torch out of a process that only uses `raven.client.web`.
 
     Suggested values for the `raven_*` arguments are provided in `raven.client.config`.
 
@@ -64,7 +66,7 @@ def initialize_api(*, raven_server_url: str,
 
     # HACK: Here it is very useful to know where the call came from, to debug mysterious extra initializations (since only the settings sent the first time will take).
     dummy_exc = Exception()
-    dummy_exc = equip_with_traceback(dummy_exc, stacklevel=2)  # 2 = ignore `equip_with_traceback` itself, and its caller, i.e. us
+    dummy_exc = equip_with_traceback(dummy_exc, stacklevel=_stacklevel)  # 2 = ignore `equip_with_traceback` itself, and its caller, i.e. us; one more per wrapper, as `raven.client.api.initialize` is
     tb = traceback.extract_tb(dummy_exc.__traceback__)
     top_frame = tb[-1]
     called_from = f"{top_frame[0]}:{top_frame[1]}"  # e.g. "/home/xxx/foo.py:52"
@@ -78,11 +80,12 @@ def initialize_api(*, raven_server_url: str,
 
     if executor is None:
         executor = concurrent.futures.ThreadPoolExecutor()
-    api_config.task_manager = bgtask.TaskManager(name="raven_client_api",
-                                                 mode="concurrent",
-                                                 executor=executor)
+    task_manager = bgtask.TaskManager(name="raven_client_api",
+                                      mode="concurrent",
+                                      executor=executor)
+    api_config.task_manager = task_manager
     def clear_background_tasks():
-        api_config.task_manager.clear(wait=False)  # signal background tasks to exit
+        task_manager.clear(wait=False)  # signal background tasks to exit
     atexit.register(clear_background_tasks)
 
     api_config.raven_server_url = raven_server_url
@@ -93,12 +96,8 @@ def initialize_api(*, raven_server_url: str,
         if maybe_authorization is not None:  # the server reads the token of a bearer credential; see `raven.server.app`
             api_config.raven_default_headers["Authorization"] = maybe_authorization
 
-    # Validate local-mode fallback device settings (CUDA → CPU fallback, dtype adjustments,
-    # device_name injection). Deferred import of `raven.client.config` — importing it at
-    # module top-level would cycle via `raven.server.config`. Accessed in place: `validate`
-    # modifies the config dicts so downstream readers see the validated values.
+    # Deferred import of `raven.client.config`: importing it at module top-level would cycle via `raven.server.config`.
     from . import config as client_config  # noqa: PLC0415 -- intentional deferred import
-    deviceinfo.validate(client_config.devices)
 
     # Network timeouts, sourced from config so `raven.client.api`/`tts` read them from the runtime
     # config namespace rather than importing `client_config` (which would risk the import cycle above).

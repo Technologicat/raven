@@ -2,7 +2,7 @@
 
 Currently focused on the client-side webfetch allowlist gating in `webfetch` —
 the security-critical decision of whether a URL the model wants to fetch is permitted.
-The actual fetch (`api.webfetch_fetch`, HTTP to the server) is monkeypatched.
+The actual fetch (`web.webfetch_fetch`, HTTP to the server) is monkeypatched.
 """
 
 import http.server
@@ -39,7 +39,7 @@ def _same_setting(a, b):
 # This module used to open with an `importorskip` on `llmclient`, because importing it reached
 # `raven.client.api` and so required `spacy` and `av`, neither of which CI installs. That import is now
 # deferred to the two network tool wrappers — which is also why the tests below patch
-# `llmtools._client_api` rather than `llmclient.api`. Patching through the seam is what lets this file
+# `llmtools._client_web` rather than `llmclient.api`. Patching through the seam is what lets this file
 # exercise the wrappers without the real client module being importable at all.
 
 
@@ -48,12 +48,11 @@ def _history(text):
     return [{"role": "user", "content": [chatutil.text_content_part(text)]}]
 
 
-class _StubClientAPI:
-    """Stands in for `raven.client.api` in the network-tool tests.
+class _StubClientWeb:
+    """Stands in for `raven.client.web` in the network-tool tests.
 
-    Patched over `llmtools._client_api`, which is the seam the tool wrappers reach the real module through.
-    Going through the seam rather than through the real module is what keeps this test file importable
-    without `spacy` and `av` — the two the client stack pulls in and CI does not install.
+    Patched over `llmtools._client_web`, which is the seam the tool wrappers reach the real module through,
+    so that no test initializes the client or reaches a server.
     """
 
     def __init__(self, **entrypoints):
@@ -70,7 +69,7 @@ def fake_fetch(monkeypatch):
         fetched_urls.append(url)
         return {"content": f"CONTENT of {url}", "url": url, "fetched": True, "spaSuspected": False, "title": f"TITLE of {url}"}
 
-    monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=_fake))
+    monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_fake))
     return fetched_urls
 
 
@@ -347,7 +346,7 @@ class TestWebfetchResultHeader:
         def _refuse(url, output_format="markdown", timeout=None, maybe_abort=None, on_progress=None):
             return {"content": "This site doesn't render its content as static HTML and can't be fetched as text.",
                     "url": "https://old.x.example/p", "fetched": False, "spaSuspected": True, "title": None}
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=_refuse))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_refuse))
         _set_allowlist(monkeypatch, None)
         text, metadata = llmclient.webfetch("https://x.example/p")
         assert text.startswith("**Webfetch result for** [https://old.x.example/p](https://old.x.example/p):")
@@ -799,8 +798,8 @@ class TestWebsearchWrapper:
 
     @staticmethod
     def _patch_search(monkeypatch, data):
-        monkeypatch.setattr(llmtools, "_client_api",
-                            lambda: _StubClientAPI(websearch_search=lambda *a, **k: {"data": data, "engineAnswered": True}))
+        monkeypatch.setattr(llmtools, "_client_web",
+                            lambda: _StubClientWeb(websearch_search=lambda *a, **k: {"data": data, "engineAnswered": True}))
 
     def test_one_text_part_per_result_with_markdown_links(self, monkeypatch):
         self._patch_search(monkeypatch, [
@@ -832,12 +831,12 @@ class TestWebsearchWrapper:
 
     @staticmethod
     def _patch_capture_engine(monkeypatch):
-        """Patch `api.websearch_search` to record the engine it was called with; return the capture dict."""
+        """Patch `web.websearch_search` to record the engine it was called with; return the capture dict."""
         captured = {}
         def fake_search(query, engine, num, timeout=None, maybe_abort=None, on_progress=None):
             captured["engine"] = engine
             return {"data": [], "engineAnswered": True}
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(websearch_search=fake_search))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(websearch_search=fake_search))
         return captured
 
     def test_uses_configured_engine_by_default(self, monkeypatch):
@@ -863,7 +862,7 @@ class TestWebsearchFailures:
 
     @staticmethod
     def _patch(monkeypatch, fake_search):
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(websearch_search=fake_search))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(websearch_search=fake_search))
 
     @pytest.mark.parametrize("query", ["", "   \n"])
     def test_an_empty_query_says_so_without_asking_the_server(self, monkeypatch, query):
@@ -937,7 +936,7 @@ class TestWebfetchFailures:
     def _patch(monkeypatch, exc):
         def fake_fetch(url, output_format="markdown", timeout=None, maybe_abort=None, on_progress=None):
             raise exc
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=fake_fetch))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=fake_fetch))
         _set_allowlist(monkeypatch, None)
 
     def test_a_timeout_says_the_page_did_not_load(self, monkeypatch):
@@ -961,7 +960,7 @@ class TestWebfetchFailures:
         def fake_fetch(url, output_format="markdown", timeout=None, maybe_abort=None, on_progress=None):
             captured["on_progress"] = on_progress
             return {"content": "x", "url": url, "fetched": True, "title": None}
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=fake_fetch))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=fake_fetch))
         _set_allowlist(monkeypatch, None)
         reporter = lambda text: None  # noqa: E731 -- compared by identity
         with dyn.let(tool_context=env(report_progress=reporter)):
@@ -3991,7 +3990,7 @@ class TestWebfetchFormat:
             seen.append(output_format)
             return {"content": "BODY", "url": url, "fetched": True, "spaSuspected": False, "title": None}
 
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=_fake))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_fake))
         _set_allowlist(monkeypatch, None)
         return seen
 
@@ -4025,7 +4024,7 @@ class TestWebfetchSpan:
         def _fake(url, output_format="markdown", timeout=None, maybe_abort=None, on_progress=None):
             return {"content": outcome["content"], "url": url, "fetched": outcome["fetched"], "spaSuspected": False, "title": None}
 
-        monkeypatch.setattr(llmtools, "_client_api", lambda: _StubClientAPI(webfetch_fetch=_fake))
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_fake))
         _set_allowlist(monkeypatch, None)
         return outcome
 

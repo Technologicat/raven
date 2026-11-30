@@ -124,7 +124,8 @@ afterwards. Keep the wall where it works; do not propagate it to callers it cann
 > initialize it explicitly
 > (Librarian, minichat, `pdf2bib`, and Visualizer in its LLM keyword mode), which is the honest form: an app
 > declares what it will use. The description below is of the state *before* that, and its `llmclient.py:81`
-> pointer no longer resolves.
+> pointer no longer resolves. (`_client_api` has since moved to `llmtools` with the tools, and on 2026-11-30
+> became `llmtools._client_web`, which initializes only the light client in `raven.client.web`.)
 >
 > The dividend was larger than the item: importing `llmclient` no longer drags in `spacy`, `transformers` or
 > `av`, so `test_scaffold` runs in CI instead of being skipped there, and `llmclient.configure` can be called
