@@ -1489,7 +1489,7 @@ def render_windows_help(self: helpcard.HelpWindow,
                 - {c_hig}Log{c_end}: the height is linear in the logarithm of the count.
                 - {c_hig}Linear{c_end}: the height is proportional to the count.
             """).strip(),
-            f"{c_hig}Tallest{c_end} writes the counts of the tallest bars on the axis, {c_hig}Unreadable{c_end} those that cannot be read off it, as many as fit, and {c_hig}Themes{c_end} writes each cluster's leading theme under its bar. A count that would crowd another moves aside, with a line back to its tick.")])
+            f"{c_hig}Tallest{c_end} writes the counts of the tallest bars on the axis, {c_hig}Between ticks{c_end} those that cannot be read off it, as many as fit, and {c_hig}Themes{c_end} writes each cluster's leading theme under its bar. A count that would crowd another moves aside, with a line back to its tick.")])
 
 
 # Pages split by scope rather than to find room — though it does find some, and the keys needed it.

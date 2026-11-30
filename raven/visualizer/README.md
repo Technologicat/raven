@@ -656,7 +656,7 @@ Three height scales, chosen by the radio buttons at the bottom of the window, or
 Which counts are written on the axis, besides its round numbers:
 
 - **Tallest**: the counts of the two tallest bars (`histogram_tallest_labelled` in `raven.visualizer.config`).
-- **Unreadable**: the counts that cannot be read off the axis, because they fall in a wide gap between its round
+- **Between ticks**: the counts that cannot be read off the axis, because they fall in a wide gap between its round
   numbers; as many as fit.
 - **Themes**, when colouring by cluster: each cluster's leading theme is written under its bar, beside its number, or
   its leading quoted phrase where it has no theme. The figure grows taller to fit them, and with many clusters they

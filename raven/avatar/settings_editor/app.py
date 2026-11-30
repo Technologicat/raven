@@ -1021,7 +1021,6 @@ class PostprocessorSettingsEditorGUI:
                         dpg.add_text("Load the postprocessor chain defaults from animator.json", parent="postprocessor_default_tooltip")  # tag
 
                         dpg.add_checkbox(label="Postprocessor [Ctrl+click to set a numeric value]", default_value=True, callback=self.on_toggle_postprocessor)
-                    # dpg.add_text("[For advanced setup, edit animator.json.]", color=(140, 140, 140))
                     build_postprocessor_gui()
 
     def load_backdrop_image(self, filename: Optional[Union[pathlib.Path, str]]) -> None:

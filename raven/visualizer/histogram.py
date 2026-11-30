@@ -292,7 +292,7 @@ def add_controls() -> None:
                          tag="histogram_scale_radio", callback=lambda sender, app_data: set_scale(app_data.lower()))
     dpg.add_checkbox(label="Tallest", default_value=_tallest, tag="histogram_tallest_checkbox",
                      callback=lambda sender, app_data: set_labels(tallest=app_data))
-    dpg.add_checkbox(label="Unreadable", default_value=_unreadable, tag="histogram_unreadable_checkbox",
+    dpg.add_checkbox(label="Between ticks", default_value=_unreadable, tag="histogram_unreadable_checkbox",
                      callback=lambda sender, app_data: set_labels(unreadable=app_data))
     dpg.add_checkbox(label="Themes", default_value=_themes, tag="histogram_themes_checkbox",
                      callback=lambda sender, app_data: set_labels(themes=app_data))
