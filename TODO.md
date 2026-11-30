@@ -207,12 +207,16 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
   rendered with matplotlib as the histogram is, with a click on a term selecting its records and a hover giving the
   share and the count. **After** the per-year salient terms (the log-odds scorer, as the years' Quoted line) and the
   year table in the export have shown the scorer picks the right terms; the window is that table, made explorable.
+  - **Probably one window with the keywords/themes display below** (maintainer, 2026-11-30): the themes and salient
+    terms as a list beside their heatmap over the years.
 
 - **[Medium]** Configurable coloring modes: by cluster (current default), by year (newer = brighter), by input BibTeX filename (to see new data at a glance). Store import-source metadata in the dataset. Handle Misc/outlier items for year-coloring (toggle show/hide?).
 
 - **[Medium]** Full report of all selected items, bypassing the info panel bottleneck. Suggested hotkeys: Ctrl+F8 for plain text (whole selection), Ctrl+Shift+F8 for Markdown. Separate the report generator from the info panel renderer (`_update_info_panel`).
 
 - **[Medium]** Show most common keywords: currently printed to console only. Add GUI display, clipboard copy, save with dataset, button to recall at any time.
+  - **Probably one window with the trends window**, under *Visualization and display* (maintainer, 2026-11-30): the
+    window that lets a reader discover what to search for.
 
 - **[Medium]** BibTeX entry type support: show type per entry (article, inproceedings, book, patent, ...); show count by type in current selection; allow filtering by type.
 
