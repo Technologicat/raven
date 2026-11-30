@@ -44,6 +44,11 @@ thousands of records, where the LLM keyworder's prompt does not.
 - **`compare_year_thresholds.py DATASET.pickle [UMBRELLA:SHARED ...]`**: each year's Themes line under a few settings
   of `years_keyword_umbrella_fraction` and `years_keyword_shared_fraction`, side by side; written when both were
   first guesses (2026-11-30).
+- **`year_salient_terms.py DATASET.pickle NLP_CACHE.pickle [N]`**: each year's most characteristic phrases, by the
+  log-odds ratio with an informative Dirichlet prior (Monroe, Colaresi & Quinn 2008), beside the year's Quoted line.
+  Run 2026-11-30 on arXiv (`out/year-salient-arxiv.md`): the large years come out as their history has them (2023
+  GPT-4, ChatGPT, stable diffusion; 2025 reasoning model, DeepSeek-R1, verifiable reward), with no tuning, the prior
+  being the corpus's own counts; years under about 120 records give only phrases at z 1.3 to 1.9, none significant.
 - **`run_new_imports.sh`**: each corpus again after the changes of 2026-11-24, with LLM keywords given the
   evidence and with hybrid keywords; resumable one import at a time, smallest corpora first. Before the first
   run, the previous evidence datasets are renamed `CORPUS-evidence-2026-11-23.pickle` (and `.log`), so that
