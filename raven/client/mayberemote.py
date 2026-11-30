@@ -46,6 +46,8 @@ from ..common.audio.speech import ttsoutput
 if TYPE_CHECKING:
     import torch
 
+    from ..common import spacydocs
+
     from ..common.video.upscaler import Upscaler as _LocalUpscaler
 
 
@@ -398,6 +400,24 @@ class NLP(MaybeRemoteService):
                                           text,
                                           pipes)
         return docs
+
+    def tokens(self,
+               text: Union[str, List[str]],
+               pipes: Optional[List[str]] = None) -> List[List["spacydocs.WireToken"]]:
+        """Perform NLP analysis on `text`, and return only the tokens: text, lemma, part of speech and lexical flags.
+
+        `pipes`: as for `analyze`.
+
+        Returns one list of `raven.common.spacydocs.WireToken` per text. In remote mode this loads no spaCy,
+        where `analyze` must, to rebuild the documents. The local mode serializes its documents and reads
+        them back the same way, so the two modes give the same tokens by construction.
+        """
+        if not self.is_local():
+            return api.natlang_tokens(text, pipes)
+        from ..common import nlptools  # noqa: PLC0415 -- local mode only
+        from ..common import spacydocs  # noqa: PLC0415 -- same
+        docs = nlptools.spacy_analyze(self._local_model, text, pipes)
+        return spacydocs.tokens_from_json(spacydocs.serialize_spacy_docs(docs))
 
 
 class Translator(MaybeRemoteService):

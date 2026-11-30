@@ -1107,6 +1107,34 @@ class TestKeywordTokens:
         assert not {"we", "it", "with", "the", ",", "."} & set(tokens)
         assert "effect" in tokens
 
+    # Each text leans on a different attribute: `like_num` for spelled-out and punctuated numbers, `is_alpha`
+    # against alphanumerics, the lemma for an inflected word and a mangled name, a curly apostrophe for the
+    # tokenizer's contractions.
+    WIRE_TEXTS = ["We sampled ten sites, 1,000 cells and 3.5 litres in 2024.",
+                  "Larger samples gave larger effects.",
+                  "Copyright © 2024 Elsevier B.V. All rights reserved.",
+                  "Qwen3 split H2O; it didn’t scale — see Fig. 3(b)."]
+
+    @pytest.mark.parametrize("text", WIRE_TEXTS)
+    def test_tokens_read_from_the_wire_agree_with_spacys(self, nlp, text):
+        """Keyword search in remote mode reads the server's JSON without spaCy; it must give spaCy's tokens."""
+        from raven.common import spacydocs
+        from raven.common.text.english_stopwords import english_stopwords
+        doc = nlp(text.lower())
+        wire = spacydocs.tokens_from_json(spacydocs.serialize_spacy_docs(doc))[0]
+        assert hybridir.keyword_tokens(wire, english_stopwords) == hybridir.keyword_tokens(doc, english_stopwords)
+
+    def test_the_wire_texts_need_the_flags_sent_with_them(self, nlp):
+        from raven.common import spacydocs
+        from raven.common.text.english_stopwords import english_stopwords
+        docs = [nlp(text.lower()) for text in self.WIRE_TEXTS]
+        wire = spacydocs.tokens_from_json(spacydocs.serialize_spacy_docs(docs))
+        for flag in spacydocs.LEXICAL_FLAGS:
+            without = [[token._replace(**{flag: False}) for token in tokens] for tokens in wire]
+            assert any(hybridir.keyword_tokens(a, english_stopwords) != hybridir.keyword_tokens(b, english_stopwords)
+                       for a, b in zip(wire, without)), \
+                f"no wire text depends on `{flag}`, so the agreement test cannot show it is sent"
+
 
 class TestScriptDigits:
     def test_a_subscript_reads_as_its_plain_digit(self, retriever):

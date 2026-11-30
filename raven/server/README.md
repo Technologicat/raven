@@ -201,7 +201,7 @@ We provide the following server modules:
   - Used by `raven-avatar-settings-editor` to blur the background.
   - The `imagefx` module is useful when you want to process still images on the server's GPU. But the network roundtrip time (including image encoding and decoding) means it is not fast enough for processing a video stream.
   - If you want to use the same features locally, from Python (on the client's GPU), then don't use this module. Instead, use `raven.common.video.postprocessor` and `raven.common.video.upscaler` directly; those are fast enough for realtime. The `imagefx` module is just a web API wrapper for those.
-- `natlang`: server-side [spaCy](https://spacy.io/) NLP. Python clients only.
+- `natlang`: server-side [spaCy](https://spacy.io/) NLP, answered in JSON.
   - Just like calling spaCy locally in the client process, but the model runs on the server's GPU.
   - Supports e.g. part-of-speech (POS) tagging, lemmatization, named entity recognition, and splitting into sentences.
 - `sanitize`: Fix text broken by hyphenation, such as that extracted from scientific paper PDFs.
@@ -230,7 +230,7 @@ We provide the following server modules:
 
 Many of the NLP modules have an automatic CPU fallback in their loader: `classify`, `embeddings`, `natlang`, `sanitize`, and `translate`. If loading on GPU fails, these modules will note this in the server log, and auto-retry on the CPU. The rule of thumb is that, for a given module, if a slow response won't completely break the UX, then that module has a loader with a CPU fallback.
 
-The `natlang` module is the only one that only works with Python clients. It needs a compatible instance of spaCy on the client side, to read the internal binary format (which is essentially a Python *pickle*). It was felt this is necessary to support arbitrary use cases of spaCy without overcomplicating the web API, or increasing *Raven-server*'s need of maintenance too much.
+The `natlang` module answers with spaCy's own JSON for each document, `Doc.to_json()`, plus the lexical flags spaCy computes for each token by language-specific rules (`is_alpha`, `like_num`). So a client without spaCy, in any language, can read the tokens exactly as spaCy would. A Python client with spaCy can also rebuild the full documents.
 
 All other modules can be used with a client written in any programming language.
 
@@ -435,7 +435,7 @@ Full list of Python API functions follows.
 - `initialize`: **Must be called first.**
   - This sets the server URL and API key the other functions use, and creates the client's background task manager.
   - It does not start audio. Audio playback and capture are local to the client, and an app that needs them (TTS playback, speech recording) also calls `raven.common.audio.initialize(...)`.
-  - It loads no ML library. Neither does the rest of the client in remote mode: spaCy is imported by `natlang_analyze`, to rebuild the documents, and the audio libraries by the functions that play or send audio. The local fallbacks in `raven.client.mayberemote` load their models, and resolve their devices, only when a service goes local.
+  - It loads no ML library. Neither does the rest of the client in remote mode: spaCy is imported by `natlang_analyze`, to rebuild the documents (`natlang_tokens` needs none), and the audio libraries by the functions that play or send audio. The local fallbacks in `raven.client.mayberemote` load their models, and resolve their devices, only when a service goes local.
   - The implementation of this one client API function actually lives in `raven.client.util`; see function `initialize_api`.
   - The web search and fetch also live in `raven.client.web`, which needs only `raven.client.util`: a client using only those can import that and call `raven.client.util.initialize_api`, as `raven-mcp` and `raven-web` do.
 - `require`: Raise `RuntimeError` if `initialize` has not been called yet.
@@ -586,8 +586,8 @@ API:
 ## Server-side spaCy NLP
 
 - `natlang_analyze`: Run text through a spaCy pipeline on the server, using the loaded spaCy model, and send the results to the client.
-  - The transport is spaCy's binary format (which uses Python's *pickle*), so the client must be running a compatible spaCy with a compatible version of Python.
-  - The client loads an empty English pipeline to receive the results. This behaves as if the result came from a local spaCy instance in the client process: you can look at tokens, their parts of speech and lemmas, sentences, ...
+  - The transport is JSON, which the client rebuilds into spaCy documents on a blank pipeline of each document's language. So this needs spaCy on the client. The documents behave as if they came from a local spaCy instance in the client process: you can look at tokens, their parts of speech and lemmas, sentences, ...
+- `natlang_tokens`: The same analysis, returning only the tokens, without spaCy on the client: each token's text, lemma, part of speech and lexical flags, as a `raven.common.spacydocs.WireToken` with a spaCy token's attribute names.
   - You can optionally specify which spaCy pipes to enable. This is useful to speed up processing by skipping unnecessary pipes, if e.g. just sentence splitting is needed (`pipes=["tok2vec", "parser", "senter"]`).
 
 ## Text cleanup
@@ -1257,7 +1257,8 @@ The NLP analysis is done via spaCy using the `spacy_model` set in the server con
 lemmatization, and named entity recognition.
 
 :exclamation: *The most convenient way to call this endpoint from Python is `natlang_analyze`
-in `raven.client.api`, which reconstructs the response into spaCy `Doc` objects.* :exclamation:
+in `raven.client.api`, which reconstructs the response into spaCy `Doc` objects, or `natlang_tokens`, which
+reads the tokens from it without spaCy.* :exclamation:
 
 Input is JSON:
 
@@ -1291,7 +1292,12 @@ Output is a JSON list. Each item describes one analyzed document:
 
     [{"lang": "en",
       "doc": {...spaCy's `Doc.to_json()` output...},
+      "lexical": [{"is_alpha": true, "like_num": false}, ...],  // one per token, in order
       "vectors": {"dim": 96, "b64": "..."}}]    // present only when with_vectors=true
+
+The `lexical` field carries what spaCy computes for each token by language-specific rules rather than
+predicts with the model, so a client without spaCy has it too. Each token's text (a slice of `doc.text`
+by its `start` and `end`), lemma and part of speech are already in `doc`.
 
 The `lang` field is authoritative per-item (makes the format naturally multilingual-ready for
 future server configurations that load multiple pipelines). The `doc` field is spaCy's own

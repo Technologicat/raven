@@ -65,8 +65,8 @@ from ..common import bgtask
 from ..common import datastorelock
 from ..common import docextract
 from ..common import filewatch
-from ..common import nlptools
 from ..common import text as common_text
+from ..common.text.english_stopwords import english_stopwords
 from ..common import utils as common_utils
 
 from . import config as librarian_config
@@ -106,7 +106,8 @@ TOKENIZER_VERSION = 2
 def keyword_tokens(doc: Any, stopwords: Container[str]) -> List[str]:
     """The keyword-search tokens of one analyzed text: each word's lemma, plus its surface form where they differ.
 
-    `doc`: a spaCy `Doc` of the text, lowercased.
+    `doc`: the analyzed text, lowercased: a spaCy `Doc`, or the `raven.common.spacydocs.WireToken`s read from one,
+           which carry the attributes used here under the same names.
     `stopwords`: words to drop, compared against the surface form.
 
     A word counts if it is alphabetic, numeric, or alphanumeric with a digit in it — so "2024", "3.5", "qwen3"
@@ -506,7 +507,7 @@ class HybridIR:
                                    model_name=librarian_config.spacy_model,
                                    device_string=client_config.devices["nlp"]["device_string"])
 
-        self._stopwords = nlptools.default_stopwords
+        self._stopwords = english_stopwords
 
         # Which tokenizer made the stored tokens. Every save writes this rather than the current version, so
         # a store saved before its tokens are migrated still says it needs migrating. A store made by an
@@ -675,9 +676,9 @@ class HybridIR:
             return []
         # `normalize_search_string` turns sub- and superscripts into plain digits, as the Visualizer's search
         # does, so a query typed as "h2o" finds a paper that writes "H₂O".
-        docs = self.nlp.analyze([common_utils.normalize_search_string(text).lower() for text in texts])
-        assert len(docs) == len(texts)
-        return [keyword_tokens(doc, self._stopwords) for doc in docs]
+        token_lists = self.nlp.tokens([common_utils.normalize_search_string(text).lower() for text in texts])
+        assert len(token_lists) == len(texts)
+        return [keyword_tokens(tokens, self._stopwords) for tokens in token_lists]
 
     def needs_retokenizing(self) -> bool:
         """Return whether the stored tokens were made by an older tokenizer, so that the next `commit` migrates them."""

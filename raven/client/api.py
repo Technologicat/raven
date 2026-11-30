@@ -65,7 +65,7 @@ __all__ = [  # Re-exported from `tts`: TTS is large enough to want its own modul
            "embeddings_compute",
            "imagefx_process", "imagefx_process_file", "imagefx_process_array",
            "imagefx_upscale", "imagefx_upscale_file", "imagefx_upscale_array",
-           "natlang_info", "natlang_analyze",
+           "natlang_info", "natlang_analyze", "natlang_tokens",
            "sanitize_info", "sanitize_dehyphenate",
            "stt_info",
            "stt_transcribe", "stt_transcribe_file", "stt_transcribe_array",
@@ -106,6 +106,8 @@ from .util import initialize_api as initialize  # noqa: F401 -- re-export
 
 if TYPE_CHECKING:
     import spacy
+
+    from ..common import spacydocs
 
 # --------------------------------------------------------------------------------
 # General utilities
@@ -905,8 +907,27 @@ def natlang_analyze(text: str | list[str],
                     on the returned docs. Default `False` to keep the wire small.
 
     Returns a `list` of spaCy documents (even if just one `text`). The documents are reconstructed
-    from the server's JSON response; see `raven.common.spacydocs.deserialize_spacy_docs`.
+    from the server's JSON response; see `raven.common.spacydocs.deserialize_spacy_docs`. This imports spaCy;
+    `natlang_tokens` reads the same answer without it.
     """
+    doc_items = _natlang_request(text, pipes, with_vectors)
+    from ..common import spacydocs  # noqa: PLC0415 -- spaCy loads torch, so only a caller who asks for documents pays for it
+    return spacydocs.deserialize_spacy_docs(doc_items)
+
+def natlang_tokens(text: str | list[str],
+                   pipes: list[str] | None = None) -> "list[list[spacydocs.WireToken]]":
+    """Perform NLP analysis on input text, and return only the tokens, without loading spaCy.
+
+    `pipes`: as for `natlang_analyze`.
+
+    Returns one list of `raven.common.spacydocs.WireToken` per text (even if just one `text`): each token's
+    text, lemma, part of speech and lexical flags, under the names a spaCy token has them.
+    """
+    from ..common import spacydocs  # noqa: PLC0415 -- light, but only this function needs it
+    return spacydocs.tokens_from_json(_natlang_request(text, pipes, with_vectors=False))
+
+def _natlang_request(text: str | list[str], pipes: list[str] | None, with_vectors: bool) -> list[dict]:
+    """POST to the server's `natlang` analysis, and return its serialized documents; see `raven.common.spacydocs`."""
     util.require()
     headers = copy.copy(util.api_config.raven_default_headers)
     headers["Content-Type"] = "application/json"
@@ -917,10 +938,7 @@ def natlang_analyze(text: str | list[str],
         input_data["with_vectors"] = True
     response = util.post(f"{util.api_config.raven_server_url}/api/natlang/analyze", json=input_data, headers=headers, timeout=util.api_config.network_timeout)
     util.yell_on_error(response)
-
-    doc_items = response.json()  # list of {lang, doc, vectors?} dicts
-    from ..common import spacydocs  # noqa: PLC0415 -- spaCy loads torch, so only a caller who asks for documents pays for it
-    return spacydocs.deserialize_spacy_docs(doc_items)
+    return response.json()  # list of {lang, doc, lexical, vectors?} dicts
 
 # --------------------------------------------------------------------------------
 # Sanitize

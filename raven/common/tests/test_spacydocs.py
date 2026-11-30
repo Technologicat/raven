@@ -113,3 +113,46 @@ def test_serialize_deserialize_spacy_docs_with_vectors(spacy_pipe):
     # `token.vector` falls through to `doc.tensor[i]` on the blank-vocab reconstructed Doc.
     for orig_tok, rec_tok in zip(docs[0], recovered[0]):
         assert np.array_equal(orig_tok.vector, rec_tok.vector)
+
+
+ATTRIBUTES = ("text", "lemma_", "pos_", "tag_") + spacydocs.LEXICAL_FLAGS
+
+
+def _assert_wire_tokens_match(doc):
+    data = spacydocs.serialize_spacy_docs(doc)
+    assert len(data[0]["lexical"]) == len(doc)
+    (wire,) = spacydocs.tokens_from_json(data)
+    assert [tuple(getattr(t, a) for a in ATTRIBUTES) for t in wire] == \
+           [tuple(getattr(t, a) for a in ATTRIBUTES) for t in doc]
+
+
+@pytest.mark.ml
+def test_wire_tokens_carry_spacys_attributes(spacy_pipe):
+    """Read from the JSON without spaCy, each token has the text, lemma, tags and lexical flags spaCy gives it."""
+    doc = _analyze(spacy_pipe, "Ten samples, 1,000 cells and 3.5 litres: larger than H2O’s.")[0]
+    assert any(t.like_num and not t.is_alpha for t in doc), "nothing here is a number only by `like_num`"
+    _assert_wire_tokens_match(doc)
+
+
+def test_wire_tokens_without_a_lemmatizer_or_tagger_match_spacys_blanks():
+    doc = spacy.blank("en")("ten apples")
+    assert doc[0].lemma_ == "" and doc[0].pos_ == "", "a blank pipeline now fills these in; the case is moot"
+    _assert_wire_tokens_match(doc)
+
+
+def test_reading_tokens_needs_no_spacy():
+    """The reader works on the JSON alone, as a client without spaCy has it."""
+    item = {"lang": "en",
+            "doc": {"text": "ten apples", "tokens": [{"id": 0, "start": 0, "end": 3, "lemma": "ten", "pos": "NUM"},
+                                                      {"id": 1, "start": 4, "end": 10, "lemma": "apple"}]},
+            "lexical": [{"is_alpha": True, "like_num": True}, {"is_alpha": True, "like_num": False}]}
+    (tokens,) = spacydocs.tokens_from_json([item])
+    assert tokens == [spacydocs.WireToken("ten", "ten", "NUM", "", True, True),
+                      spacydocs.WireToken("apples", "apple", "", "", True, False)]
+
+
+def test_a_document_from_an_older_server_says_so():
+    """Without the flags the tokens cannot be read as spaCy would; the error names the likely cause."""
+    item = {"lang": "en", "doc": {"text": "ten", "tokens": [{"id": 0, "start": 0, "end": 3}]}}
+    with pytest.raises(ValueError, match="restart Raven-server"):
+        spacydocs.tokens_from_json([item])

@@ -1138,6 +1138,7 @@ def api_natlang_analyze():
 
         [{"lang": "en",
           "doc": <spaCy's `Doc.to_json()` output>,
+          "lexical": [{"is_alpha": true, "like_num": false}, ...],  # one per token, in order
           "vectors": {"dim": 96, "b64": "..."}}]   # present only when with_vectors=true
 
     The `lang` field is authoritative per-item (makes the format naturally multilingual-ready).
@@ -1145,9 +1146,13 @@ def api_natlang_analyze():
     consume the endpoint directly — the schema is documented upstream at
     https://spacy.io/api/doc#to_json
 
+    The `lexical` field carries the flags spaCy computes per token by language-specific rules, so a
+    client without spaCy reads the tokens as spaCy would.
+
     Python clients: the most convenient way to call this endpoint is `natlang_analyze`
     in `raven.client.api`, which deserializes the response back into spaCy `Doc` objects via
-    `raven.common.spacydocs.deserialize_spacy_docs`.
+    `raven.common.spacydocs.deserialize_spacy_docs`, or `natlang_tokens`, which reads the tokens
+    without spaCy via `raven.common.spacydocs.tokens_from_json`.
     """
     if not natlang.is_available():
         abort(403, "Module 'natlang' not running")
