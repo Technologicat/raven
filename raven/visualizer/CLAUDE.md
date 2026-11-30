@@ -12,7 +12,7 @@ info_panel.py     (~1.8k) — the info panel: its header and navigation bar, con
                             navigation, anchors
 app.py            (~2.1k) — GUI app: window layout, event wiring, the main render loop
 annotation.py     (~500)  — datapoint annotations and their tooltips
-config.py         (~400)  — Configuration-as-code (import settings, models, GUI settings). The
+config.py         (~450)  — Configuration-as-code (import settings, models, GUI settings). The
                             stopword lists are `raven.common.text.stopwords`.
                             Compute devices live in `raven.client.config.devices` — one map for the
                             constellation, since these stages are `mayberemote` services
@@ -27,8 +27,8 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~590)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where a click or a drag across the bars selects, and
                             saved as PNG, PDF or SVG
-entry_renderer.py (~280)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
-                            the themes and terms lines
+entry_renderer.py (~320)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
+                            the themes and terms lines, a cluster's or a year's
 search.py         (~210)  — the title scan and the cluster-number search, and the three GUI elements
                             reporting the result
 importer_cli.py   (~140)  — `raven-importer` entry point
