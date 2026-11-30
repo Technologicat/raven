@@ -464,6 +464,9 @@ class WidgetFlash(Animation):
           - A **text item** has no background, so its own color is faded from `text_color` back to the
             color it rests in. Applied per-item (`configure_item`), which is the only thing that overrides
             an `add_text(color=...)`.
+          - A **selectable** has none either, at rest, and its text color can only come from a theme. So it
+            gets a theme of its own for the flash, its text faded from `text_color` back to the text color of
+            the theme it had bound (a link's, say), or to the default text color where it had none.
           - **Everything else** has a background, faded from `flash_color` by an animated theme. Such a
             widget usually also has a label, and that is held at `text_color` for the duration rather than
             faded with the background, so it stays readable while the thing behind it flashes.
@@ -556,6 +559,25 @@ class WidgetFlash(Animation):
         self.start()
 
     @staticmethod
+    def _is_selectable(widget: str | int) -> bool:
+        """Whether `widget` is a DPG selectable: no background at rest, its text colored by a theme."""
+        with guiutils.nonexistent_ok():
+            return dpg.get_item_type(widget).endswith("mvSelectable")
+        return False
+
+    @staticmethod
+    def _themed_text_color(theme) -> list[float] | None:
+        """The text color `theme` (a DPG theme ID, or `None`) sets, as `[r, g, b, a]` in 0-255, or `None`."""
+        if theme is None:
+            return None
+        with guiutils.nonexistent_ok():
+            for component in dpg.get_item_children(theme, slot=1):
+                for color in dpg.get_item_children(component, slot=1):
+                    if dpg.get_item_configuration(color).get("target") == dpg.mvThemeCol_Text:
+                        return list(dpg.get_value(color))
+        return None
+
+    @staticmethod
     def _is_text_item(widget: str | int) -> bool:
         """Whether `widget` is a DPG text item, which is what decides how it flashes.
 
@@ -592,8 +614,14 @@ class WidgetFlash(Animation):
         if not dpg.does_item_exist(self.target):
             return action_finish
 
-        # Each text item fades its own color toward the color it rests in, keeping the alpha it had.
+        # Each text item fades its own color toward the color it rests in, keeping the alpha it had; a
+        # selectable does the same through the theme it was given for the flash.
         for record in self.painted:
+            if record.own_text_color is not None:
+                with guiutils.nonexistent_ok():
+                    faded = common_color.mix(self.text_color[:3], record.resting_color[:3], r)
+                    dpg.set_value(record.own_text_color, faded + (record.resting_color[3],))
+                continue
             if not record.is_text:
                 continue
             with guiutils.nonexistent_ok():
@@ -742,7 +770,27 @@ class WidgetFlash(Animation):
             if resting_color[0] < 0.0:
                 resting_color[:3] = guiutils.DEFAULT_TEXT_COLOR
             return env(widget=widget, is_text=True, original_theme=None,
-                       original_color=original_color, resting_color=resting_color)
+                       original_color=original_color, resting_color=resting_color, own_theme=None, own_text_color=None)
+
+        if self._is_selectable(widget):
+            original_theme = None
+            with guiutils.nonexistent_ok():
+                original_theme = dpg.get_item_theme(widget)
+            resting_color = self._themed_text_color(original_theme) or [*guiutils.DEFAULT_TEXT_COLOR, 255.0]
+            # Explicit parents: a flash is built mid-session, off the main thread.
+            own_theme = dpg.add_theme()
+            component = dpg.add_theme_component(dpg.mvAll, parent=own_theme)
+            own_text_color = dpg.add_theme_color(dpg.mvThemeCol_Text, self.text_color, parent=component)
+            bound = False
+            with guiutils.nonexistent_ok():
+                dpg.bind_item_theme(widget, own_theme)
+                bound = True
+            if not bound:
+                with guiutils.nonexistent_ok():
+                    dpg.delete_item(own_theme)
+                return None
+            return env(widget=widget, is_text=False, original_theme=original_theme, original_color=None,
+                       resting_color=resting_color, own_theme=own_theme, own_text_color=own_text_color)
 
         # Capture what was bound before we take the widget over, so `finish` puts back exactly that.
         # `get_item_theme` returns `None` for an unbound widget and `bind_item_theme` accepts `None` to
@@ -757,7 +805,7 @@ class WidgetFlash(Animation):
         if not bound:
             return None
         return env(widget=widget, is_text=False, original_theme=original_theme,
-                   original_color=None, resting_color=None)
+                   original_color=None, resting_color=None, own_theme=None, own_text_color=None)
 
     def finish(self) -> None:
         """Clean up resources upon the end of the animation."""
@@ -782,6 +830,9 @@ class WidgetFlash(Animation):
                         dpg.configure_item(record.widget, color=record.original_color)
                     else:
                         dpg.bind_item_theme(record.widget, record.original_theme)
+                if record.own_theme is not None:
+                    with guiutils.nonexistent_ok():
+                        dpg.delete_item(record.own_theme)
             self.painted = []
 
             if self.original_message is not None:  # `None`: there was no message to put back

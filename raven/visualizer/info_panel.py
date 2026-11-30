@@ -396,7 +396,6 @@ def _get_content_area_size():
 _KEYWORD_LINK_HELP = ("Click a keyword to select the items mentioning it, in a title or an abstract.\n"
                       "    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect")
 _link_theme = None  # DPG ID of the theme colouring a keyword as a link, made on first use
-_no_match_theme = None  # ...and of the one it flashes in when no item mentions it
 
 
 def _text_width(text: str, font=None) -> float:
@@ -405,35 +404,14 @@ def _text_width(text: str, font=None) -> float:
     return maybe_size[0] if maybe_size else 10.0 * len(text)  # a guess, if DPG cannot say yet
 
 
-def _text_theme(color) -> int:
-    """A theme colouring a selectable's text `color`. Explicit parents: the panel is built in a background thread."""
-    theme = dpg.add_theme()
-    component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
-    dpg.add_theme_color(dpg.mvThemeCol_Text, color, parent=component)
-    return theme
-
-
 def _get_link_theme():
     global _link_theme
-    if _link_theme is None:
-        _link_theme = _text_theme(guiutils.LINK_COLOR)
+    if _link_theme is None:  # explicit parents: the panel is built in a background thread
+        theme = dpg.add_theme()
+        component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
+        dpg.add_theme_color(dpg.mvThemeCol_Text, guiutils.LINK_COLOR, parent=component)
+        _link_theme = theme
     return _link_theme
-
-
-def _flash_no_match(link) -> None:
-    """Turn keyword `link` red for a moment: no item mentions it."""
-    global _no_match_theme
-    if _no_match_theme is None:
-        _no_match_theme = _text_theme((255, 96, 96))
-    with guiutils.nonexistent_ok():
-        dpg.bind_item_theme(link, _no_match_theme)
-
-    def restore():
-        with guiutils.nonexistent_ok():  # the panel may have been rebuilt meanwhile
-            dpg.bind_item_theme(link, _get_link_theme())
-    timer = threading.Timer(gui_config.acknowledgment_duration, restore)
-    timer.daemon = True
-    timer.start()
 
 
 def _select_records_mentioning(sender, app_data, user_data) -> None:
@@ -447,7 +425,7 @@ def _select_records_mentioning(sender, app_data, user_data) -> None:
                                           grayed_selectable=app_state.grayed_selectable)
     if not len(data_idxs):
         logger.info(f"_select_records_mentioning: no item that can be selected mentions '{user_data}'.")
-        _flash_no_match(sender)
+        gui_animation.flash_button(button=sender, duration=gui_config.acknowledgment_duration, ok=False)
         return
     selection.update(data_idxs, selection.keyboard_state_to_mode(), wait=False)
 

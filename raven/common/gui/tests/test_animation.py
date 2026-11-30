@@ -309,6 +309,60 @@ class TestButtonTarget:
         assert dpg.get_value(text) == "ready"
 
 
+class TestSelectableTarget:
+    """A selectable has no background at rest and its text color comes from a theme, so it flashes its text through
+    a theme of its own, back to the text color of the theme it had."""
+
+    @staticmethod
+    def link(dpg_context):
+        window = dpg.add_window()
+        selectable = dpg.add_selectable(label="keyword", parent=window)
+        theme = dpg.add_theme()
+        component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
+        dpg.add_theme_color(dpg.mvThemeCol_Text, (85, 135, 205), parent=component)
+        dpg.bind_item_theme(selectable, theme)
+        return window, selectable, theme
+
+    def test_the_text_fades_to_the_link_color_and_the_link_theme_comes_back(self, dpg_context):
+        window, selectable, theme = self.link(dpg_context)
+        try:
+            animation.animator.add(animation.WidgetFlash(target=selectable, duration=10.0, text_color=(255, 96, 96)))
+            flash = animation.WidgetFlash.instances[selectable]
+            record = flash.painted[0]
+            assert dpg.get_item_theme(selectable) not in (None, theme), "its own flash theme is bound"
+
+            def sample_at(r):
+                flash.t0 = time.monotonic_ns() - int(r * flash.duration * 10**9)
+                animation.animator.render_frame()
+                return [round(c) for c in dpg.get_value(record.own_text_color)[:3]]
+            assert sample_at(0.0) == [255, 96, 96]
+            assert sample_at(0.999) == [85, 135, 205], "the fade lands on the link color, read from its theme"
+
+            own_theme = record.own_theme
+            flash.duration = 0.01
+            _run_flash_to_completion(selectable)
+            assert dpg.get_item_theme(selectable) == theme, "the link theme is bound again"
+            assert not dpg.does_item_exist(own_theme), "and the flash's own theme is gone"
+        finally:
+            animation.animator.clear()
+            dpg.delete_item(window)
+
+    def test_with_no_theme_the_fade_lands_on_the_default_text_color(self, dpg_context):
+        """Control for the test above: nothing to read, so the default."""
+        window = dpg.add_window()
+        selectable = dpg.add_selectable(label="keyword", parent=window)
+        try:
+            animation.animator.add(animation.WidgetFlash(target=selectable, duration=10.0, text_color=(255, 96, 96)))
+            flash = animation.WidgetFlash.instances[selectable]
+            assert flash.painted[0].resting_color[:3] == list(animation.guiutils.DEFAULT_TEXT_COLOR)
+            flash.duration = 0.01
+            _run_flash_to_completion(selectable)
+            assert dpg.get_item_theme(selectable) is None
+        finally:
+            animation.animator.clear()
+            dpg.delete_item(window)
+
+
 class TestPaintList:
     def test_each_widget_is_painted_by_the_channel_it_has(self, dpg_context):
         """One list, two kinds of widget, and the widget decides — not the argument it arrived in.
