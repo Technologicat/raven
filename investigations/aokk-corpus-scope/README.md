@@ -1197,6 +1197,7 @@ it was, and the ledgers written with the prefix kept. The data is in
 | File | What it is |
 |---|---|
 | `judge_scope.py` | The classifier. `--pilot N` and `--thin` are the two calibration runs; a plain run does both passes and writes the outputs. Re-running resumes |
+| `make_kept_and_held.py` | A run's keeps and the records it held for a person, in one BibTeX file, the held ones byte for byte from the run's preprocessed corpus: the corpus as it stands if every held record is kept. Written for the 11-25 run's re-import (2026-11-30) |
 | `review_drops.py` | The second reader over `dropped.tsv`, asked whether a case can be made *for* each record, with kept records mixed in unlabelled as the control. `--skip`/`--limit` take a slice, `--control-strata` draws the control per confidence level |
 | `score_review.py` | Scores a review against the judge's own cells — which drops are contested, and whether the control was easier than what it was compared against. The table in *Reviewing the drops* above is its output. `--contested` also writes the hand-check list |
 | `blind-sample-design.md` | The planned test of the revised definition against people: a stratified sample rated without seeing the tool's answers. A draft; nothing has run |
