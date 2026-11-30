@@ -2,7 +2,7 @@
   "run": "raven.visualizer.app",
   "args": [],
   "how": "stopped before show_viewport",
-  "maxrss_mib": 999,
+  "maxrss_mib": 1001,
   "loaded": [
     "torch",
     "spacy",

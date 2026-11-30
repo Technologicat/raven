@@ -1,0 +1,34 @@
+{
+  "run": "raven.avatar.settings_editor.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 683,
+  "loaded": [
+    "torch",
+    "pygame"
+  ],
+  "first_import": {
+    "torch": [
+      "raven/avatar/settings_editor/app.py:85 <module>",
+      "raven/common/video/upscaler.py:11 <module>"
+    ],
+    "pygame": [
+      "raven/avatar/settings_editor/app.py:95 <module>",
+      "raven/client/avatar_controller.py:52 <module>",
+      "raven/common/audio/player.py:38 <module>"
+    ]
+  },
+  "direct_importers": {
+    "torch": [
+      "raven.client.mayberemote",
+      "raven.common.image.lanczos",
+      "raven.common.video.upscaler"
+    ],
+    "spacy": [
+      "raven.client.api"
+    ],
+    "pygame": [
+      "raven.common.audio.player"
+    ]
+  }
+}

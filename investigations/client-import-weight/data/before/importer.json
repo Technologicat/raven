@@ -1,10 +1,12 @@
 {
-  "run": "raven.tools.dehyphenate",
+  "run": "raven.visualizer.importer_cli",
   "args": [
-    "/tmp/tmp.62zlbzsyAi/hyphenated.txt"
+    "--no-llm",
+    "/tmp/tmp.ChoaW93XhU/three.pickle",
+    "/tmp/tmp.ChoaW93XhU/three.bib"
   ],
   "how": "exit",
-  "maxrss_mib": 922,
+  "maxrss_mib": 951,
   "loaded": [
     "torch",
     "spacy",
@@ -18,50 +20,50 @@
   ],
   "first_import": {
     "torch": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:98 <module>"
     ],
     "spacy": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:100 <module>"
     ],
     "transformers": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>"
     ],
     "sentence_transformers": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:41 <module>"
     ],
     "flair": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:46 <module>"
     ],
     "kokoro": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:36 <module>",
       "raven/common/audio/speech/tts.py:50 <module>"
     ],
     "pygame": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:32 <module>",
       "raven/common/audio/player.py:38 <module>"
     ],
     "av": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>",
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:2613 __getattr__",
@@ -72,8 +74,8 @@
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:76 _is_package_available"
     ],
     "cupy": [
-      "raven/tools/dehyphenate.py:78 <module>",
-      "raven/tools/dehyphenate.py:32 main",
+      "raven/visualizer/importer_cli.py:141 <module>",
+      "raven/visualizer/importer_cli.py:73 main",
       "raven/client/api.py:100 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/__init__.py:6 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/errors.py:3 <module>",
@@ -97,7 +99,8 @@
       "raven.common.nlptools",
       "raven.common.video.postprocessor",
       "raven.common.video.upscaler",
-      "raven.server.modules.avatarutil"
+      "raven.server.modules.avatarutil",
+      "raven.visualizer.importer"
     ],
     "spacy": [
       "raven.client.api",

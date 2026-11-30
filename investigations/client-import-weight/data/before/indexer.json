@@ -1,8 +1,12 @@
 {
-  "run": "raven.librarian.minichat",
-  "args": [],
-  "how": "stopped before input",
-  "maxrss_mib": 2337,
+  "run": "raven.librarian.indexer",
+  "args": [
+    "-d",
+    "/tmp/tmp.ChoaW93XhU/index",
+    "/tmp/tmp.ChoaW93XhU/docs"
+  ],
+  "how": "exit",
+  "maxrss_mib": 986,
   "loaded": [
     "torch",
     "spacy",
@@ -16,42 +20,50 @@
   ],
   "first_import": {
     "torch": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:98 <module>"
     ],
     "spacy": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:100 <module>"
     ],
     "transformers": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>"
     ],
     "sentence_transformers": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:41 <module>"
     ],
     "flair": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:46 <module>"
     ],
     "kokoro": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:36 <module>",
       "raven/common/audio/speech/tts.py:50 <module>"
     ],
     "pygame": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:32 <module>",
       "raven/common/audio/player.py:38 <module>"
     ],
     "av": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>",
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:2613 __getattr__",
@@ -62,7 +74,8 @@
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:76 _is_package_available"
     ],
     "cupy": [
-      "raven/librarian/minichat.py:62 <module>",
+      "raven/librarian/indexer.py:153 <module>",
+      "raven/librarian/indexer.py:93 main",
       "raven/client/api.py:100 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/__init__.py:6 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/errors.py:3 <module>",

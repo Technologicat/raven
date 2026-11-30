@@ -1,17 +1,8 @@
 {
-  "run": "raven.papers.pdf2bib_cli",
-  "args": [
-    "--slug",
-    "probe",
-    "--year",
-    "2026",
-    "-i",
-    "/tmp/tmp.62zlbzsyAi/pdfs",
-    "-o",
-    "/tmp/tmp.62zlbzsyAi/pdfs-out"
-  ],
-  "how": "stopped after _initialize_client_api",
-  "maxrss_mib": 944,
+  "run": "raven.avatar.settings_editor.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 945,
   "loaded": [
     "torch",
     "spacy",
@@ -25,58 +16,42 @@
   ],
   "first_import": {
     "torch": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
-      "raven/client/api.py:98 <module>"
+      "raven/avatar/settings_editor/app.py:85 <module>",
+      "raven/common/video/upscaler.py:11 <module>"
     ],
     "spacy": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:100 <module>"
     ],
     "transformers": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>"
     ],
     "sentence_transformers": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:41 <module>"
     ],
     "flair": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:46 <module>"
     ],
     "kokoro": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:36 <module>",
       "raven/common/audio/speech/tts.py:50 <module>"
     ],
     "pygame": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:107 <module>",
       "raven/client/tts.py:32 <module>",
       "raven/common/audio/player.py:38 <module>"
     ],
     "av": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:104 <module>",
       "raven/common/nlptools.py:40 <module>",
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:2613 __getattr__",
@@ -87,9 +62,7 @@
       "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:76 _is_package_available"
     ],
     "cupy": [
-      "raven/papers/pdf2bib_cli.py:69 <module>",
-      "raven/papers/pdf2bib_cli.py:64 main",
-      "raven/papers/pdf2bib.py:38 <module>",
+      "raven/avatar/settings_editor/app.py:93 <module>",
       "raven/client/api.py:100 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/__init__.py:6 <module>",
       "raven/.venv/lib/python3.12/site-packages/spacy/errors.py:3 <module>",

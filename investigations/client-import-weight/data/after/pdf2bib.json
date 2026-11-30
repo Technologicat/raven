@@ -1,0 +1,25 @@
+{
+  "run": "raven.papers.pdf2bib_cli",
+  "args": [
+    "--slug",
+    "probe",
+    "--year",
+    "2026",
+    "-i",
+    "/tmp/tmp.gHgf1kQF8M/pdfs",
+    "-o",
+    "/tmp/tmp.gHgf1kQF8M/pdfs-out"
+  ],
+  "how": "stopped after _initialize_client_api",
+  "maxrss_mib": 114,
+  "loaded": [],
+  "first_import": {},
+  "direct_importers": {
+    "torch": [
+      "raven.client.mayberemote"
+    ],
+    "spacy": [
+      "raven.client.api"
+    ]
+  }
+}

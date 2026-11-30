@@ -1,13 +1,18 @@
 #!/bin/bash
 # Run `probe.py` over every entry point that uses Raven's client API, with Raven-server up, so that each takes
-# its remote path. One JSON report per entry point goes to `data/`. GUI apps stop just before their window
+# its remote path. One JSON report per entry point goes to `data/NAME/`, NAME being the first argument
+# (default `latest`). GUI apps stop just before their window
 # would map, so nothing takes the keyboard; the REPL stops at its prompt.
 #
-# Run from the repository root (or a worktree's root), with Raven-server running at the configured URL.
+# Measures the tree this script lives in, with Raven-server running at the configured URL. A script's
+# `sys.path` starts at its own directory, so without `PYTHONPATH` the probe would import `raven` through the
+# editable install, which may be another checkout.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
+export PYTHONPATH="$ROOT"
 PROBE="$HERE/probe.py"
-DATA="$HERE/data"
+DATA="$HERE/data/${1:-latest}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK:?}"' EXIT
 mkdir -p "$DATA"

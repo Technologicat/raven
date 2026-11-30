@@ -1,13 +1,14 @@
-cherrypick         1150 MiB  stopped before show_viewport       torch
-conference-timer     50 MiB  exit                               -
-dehyphenate         922 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-importer            951 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-indexer             985 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-librarian          2355 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-minichat           2337 MiB  stopped before input               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-pdf2bib             944 MiB  stopped after _initialize_client_api torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-pose-editor         613 MiB  stopped before show_viewport       torch
-scopebib-server     923 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-settings-editor     944 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-visualizer          999 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
-xdot-viewer          84 MiB  stopped before show_viewport       -
+entry point          before    after   heavy packages after
+cherrypick         1151 MiB 1151 MiB   torch
+conference-timer     50 MiB   50 MiB   -
+dehyphenate         926 MiB   82 MiB   -
+importer            951 MiB  901 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+indexer             986 MiB  937 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+librarian          2355 MiB 2318 MiB   torch,spacy,transformers,sentence_transformers,flair,pygame,av,cupy
+minichat           2338 MiB 2289 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+pdf2bib             952 MiB  114 MiB   -
+pose-editor        1188 MiB 1091 MiB   torch
+scopebib-server     923 MiB   84 MiB   -
+settings-editor     945 MiB  683 MiB   torch,pygame
+visualizer         1001 MiB  960 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+xdot-viewer          83 MiB   84 MiB   -

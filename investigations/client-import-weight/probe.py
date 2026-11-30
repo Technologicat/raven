@@ -12,6 +12,9 @@ stops a GUI app with everything built and no window mapped; `builtins:input` sto
 
 Without `--stop`, the report is written at exit.
 
+Run with `PYTHONPATH` set to the tree to measure: `sys.path` starts at this script's directory, so otherwise
+`raven` comes from the editable install, which may be another checkout. `run_all.sh` sets it.
+
 For each heavy package, the report names the Raven frames on the stack when the package was first looked
 for: the outermost is where the run started, the innermost the line that imported it.
 

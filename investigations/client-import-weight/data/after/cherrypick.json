@@ -2,7 +2,7 @@
   "run": "raven.cherrypick.app",
   "args": [],
   "how": "stopped before show_viewport",
-  "maxrss_mib": 1150,
+  "maxrss_mib": 1151,
   "loaded": [
     "torch"
   ],

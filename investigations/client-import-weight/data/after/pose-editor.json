@@ -2,7 +2,7 @@
   "run": "raven.avatar.pose_editor.app",
   "args": [],
   "how": "stopped before show_viewport",
-  "maxrss_mib": 613,
+  "maxrss_mib": 1091,
   "loaded": [
     "torch"
   ],
