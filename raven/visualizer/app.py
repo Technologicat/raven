@@ -1257,6 +1257,7 @@ with timer() as tim:
                     label="Histogram",
                     no_scrollbar=True, autosize=True):
         dpg.add_image("histogram_texture", tag="histogram_image")
+        histogram.add_tooltip()
         with dpg.group(horizontal=True, tag="histogram_toolbar"):
             dpg.add_button(label=fa.ICON_HARD_DRIVE,
                            tag="histogram_save_button",
@@ -1682,7 +1683,8 @@ def mouse_move_callback():
     """
     _on_any_input()
     plotter.clear_select_radius_indicator()
-    colorscale.update_hover()
+    if not colorscale.update_hover():  # one tooltip window serves both
+        histogram.update_hover()
     if histogram.is_dragging():
         histogram.update_drag()
         return

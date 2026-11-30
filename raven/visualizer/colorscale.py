@@ -8,6 +8,7 @@ is the app's (`hovered`).
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
            "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw", "update_glow", "pulse",
+           "describe_group", "show_tooltip", "hide_tooltip",
            "hovered", "update_hover"]
 
 import dearpygui.dearpygui as dpg
@@ -137,13 +138,16 @@ def add_bar() -> None:
 
 
 def build_tooltip_window() -> None:
-    """Create the window that names the column under the mouse. A window rather than a DPG tooltip, so that it can sit
-    off the cursor, which leaves the bar clickable."""
-    with dpg.window(show=False, modal=False, no_title_bar=True, tag=_TOOLTIP_WINDOW,
-                    no_collapse=True, no_scrollbar=True, no_focus_on_appearing=True, no_move=True, autosize=True,
-                    min_size=[1, 1]):  # without it the window is at least 100x100, whatever it holds
-        dpg.add_text("", tag="color_bar_tooltip_value_text")
-        dpg.add_text("", color=(140, 140, 140), tag="color_bar_tooltip_help_text")
+    """Create the window that names the column under the mouse."""
+    # A window rather than a DPG tooltip, so that it can be placed clear of the bar: a tooltip sits at a fixed offset
+    # below and right of the mouse, and on a bar this short it would cover the columns the mouse is moving onto. The
+    # price is a window's z-order: the histogram's window, once clicked, draws over it, which is acceptable here.
+    window = dpg.add_window(show=False, modal=False, no_title_bar=True, tag=_TOOLTIP_WINDOW,
+                            no_collapse=True, no_scrollbar=True, no_focus_on_appearing=True, no_move=True,
+                            autosize=True,
+                            min_size=[1, 1])  # without it the window is at least 100x100, whatever it holds
+    dpg.add_text("", tag="color_bar_tooltip_value_text", parent=window)
+    dpg.add_text("", color=(140, 140, 140), tag="color_bar_tooltip_help_text", parent=window)
 # The advance of each character an end label can hold, in OpenSans Regular, the UI font: every digit, and the percent
 # sign of a purity. Read from the font's `hmtx` table.
 _ADVANCE_EM = {**{digit: 1171 / 2048 for digit in "0123456789"}, "%": 1693 / 2048}
@@ -350,19 +354,33 @@ def update_hover() -> bool:
     _highlight = dpg.draw_rectangle((left - 1, column_top - 1), (right + 1, _layout.bottom + 1),
                                     color=(255, 255, 255), thickness=1, parent=COLOR_BAR)
 
-    value = _layout.groups[column]
-    name = f"#{value}" if displaystate.groups_are_clusters(_layout.grouping) else str(value)
-    count = _layout.counts[column]
-    maybe_purity = (entry_renderer.format_cluster_purity(_layout.file_content, value)
-                    if displaystate.groups_are_clusters(_layout.grouping) else None)
-    dpg.set_value("color_bar_tooltip_value_text",  # tag
-                  f"{name}: {count} record{'s' if count != 1 else ''} shown in colour"
-                  + (f", {maybe_purity}" if maybe_purity is not None else ""))
-    help_lines = ["Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects."]
+    help_lines = [_CLICK_HELP]
     if _layout.compressed:
         help_lines.append("Heights are compressed, so that the small ones show.")
-    dpg.set_value("color_bar_tooltip_help_text", "\n".join(help_lines))  # tag
+    show_tooltip(describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
+                                _layout.counts[column], "shown in colour"),
+                 help_lines)
+    return True
 
+
+_CLICK_HELP = "Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects."
+
+
+def describe_group(file_content, grouping: str, group: int, count: int, what: str) -> str:
+    """One line naming cluster or year `group`, under `grouping`, with `count` of its records and what they are (`what`,
+    such as "shown in colour"), and a cluster's purity: "#10: 16 records shown in colour, purity 75%"."""
+    name = f"#{group}" if displaystate.groups_are_clusters(grouping) else str(group)
+    maybe_purity = (entry_renderer.format_cluster_purity(file_content, group)
+                    if displaystate.groups_are_clusters(grouping) else None)
+    return (f"{name}: {count} record{'s' if count != 1 else ''} {what}"
+            + (f", {maybe_purity}" if maybe_purity is not None else ""))
+
+
+def show_tooltip(text: str, help_lines: list[str]) -> None:
+    """Show the tooltip window beside the mouse, saying `text`, with `help_lines` beneath it in gray. The colour bar's,
+    and the histogram's, for the bar under the mouse."""
+    dpg.set_value("color_bar_tooltip_value_text", text)  # tag
+    dpg.set_value("color_bar_tooltip_help_text", "\n".join(help_lines))  # tag
     # Off the cursor, so that the mouse stays on the bar and a click reaches it, as the plot's tooltip does.
     w, h = dpg.get_item_rect_size("main_window")  # tag
     tooltip_w, tooltip_h = dpg.get_item_rect_size(_TOOLTIP_WINDOW)
@@ -373,4 +391,8 @@ def update_hover() -> bool:
                                                     tooltip_size=max(tooltip_h, 50), viewport_size=h)
     dpg.set_item_pos(_TOOLTIP_WINDOW, [x, y])
     dpg.show_item(_TOOLTIP_WINDOW)
-    return True
+
+
+def hide_tooltip() -> None:
+    """Hide the tooltip window."""
+    dpg.hide_item(_TOOLTIP_WINDOW)

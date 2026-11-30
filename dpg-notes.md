@@ -559,6 +559,8 @@ the second table below: a window ImGui has not laid out before is withheld for a
 fitted, which is why a static tooltip has never been seen to flash on first hover. `Tooltip` there costs a
 registration and a updater visit and buys nothing. The trigger for reaching for the class is *the text
 changes*, and most sharply *the number of lines changes*, since that is what moves the window's edges.
+A `dpg.add_tooltip` whose line changes by a few characters as the mouse moves shows nothing amiss: the
+Visualizer's histogram names the bar under the mouse that way, and was seen not to flicker (2026-11-30).
 
 So, at a call site: `record_audio_message_tooltip` says what a click does *now* and changes each time
 recording starts or stops → `Tooltip`. `DPGVUMeter`'s caption explains what the colours mean and never

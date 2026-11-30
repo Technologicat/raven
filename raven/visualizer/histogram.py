@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "bar_at", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "bar_at", "bar_at_mouse", "update_hover", "add_tooltip", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -307,16 +307,15 @@ def add_controls() -> None:
              "Write the counts that cannot be read off the axis, as many as fit"),
             ("histogram_themes_checkbox",  # tag
              "Write each cluster's leading theme under its bar, when colouring by cluster")):
-        with dpg.tooltip(widget):
-            dpg.add_text(caption)
+        dpg.add_text(caption, parent=dpg.add_tooltip(widget))
 
 
 # --------------------------------------------------------------------------------
 # Rendering
 
 _task_manager = None  # bgtask.TaskManager, created on the first `update` (needs `app_state.bg`)
-# Where the shown figure's bars are, for finding the one under the mouse: `env(grouping, groups, lefts, rights, top,
-# bottom)`, in the image's pixels, each bar widened to the middle of the gap beside it; `None` while no bars are shown.
+# Where the shown figure's bars are, for finding the one under the mouse: `env(grouping, groups, counts, file_content,
+# lefts, rights, top, bottom)`, the counts being the selected records', in the image's pixels, each bar widened to the middle of the gap beside it; `None` while no bars are shown.
 _bars = None
 
 
@@ -367,7 +366,8 @@ def _figure_for(ds, *, dpi: float):
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=gui_config.histogram_figure_size, dpi=dpi)
-    return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups))
+    return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
+                  file_content=ds.file_content)
 
 
 def update(*, only_if_visible: bool = False) -> None:
@@ -404,6 +404,8 @@ def _render_worker(*, task_env) -> None:
         rh, rw = min(h, rgba.shape[0]), min(w, rgba.shape[1])
         image[:rh, :rw] = rgba[:rh, :rw]
         bars = _bar_extents(fig, rgba.shape[0], maybe_figure.grouping, maybe_figure.groups)
+        if bars is not None:
+            bars.counts, bars.file_content = maybe_figure.counts, maybe_figure.file_content
     global _bars
     _bars = bars
     dpg.set_value("histogram_texture", array.array("f", image.ravel()))  # tag
@@ -439,6 +441,42 @@ def bar_at(x: float, y: float) -> tuple[str, int] | None:
         if left <= x < right:
             return bars.grouping, group
     return None
+
+
+_hovered = None  # the bar under the mouse, as `(grouping, value)`, or `None`
+
+
+def update_hover() -> bool:
+    """Name the bar under the mouse in a tooltip, as the colour bar does its columns, or hide it. Mouse-move handler.
+
+    Returns whether the mouse is on a bar.
+    """
+    global _hovered
+    maybe_bar = bar_at_mouse() if not is_dragging() else None
+    if maybe_bar == _hovered:
+        return maybe_bar is not None
+    _hovered = maybe_bar
+    bars = _bars
+    if maybe_bar is None or bars is None:
+        dpg.hide_item("histogram_tooltip_text")  # tag  # off the bars, the tooltip says only how to select
+        return False
+    grouping, group = maybe_bar
+    count = bars.counts[bars.groups.index(group)]
+    dpg.set_value("histogram_tooltip_text",  # tag
+                  colorscale.describe_group(bars.file_content, grouping, group, count, "selected"))
+    dpg.show_item("histogram_tooltip_text")  # tag
+    return True
+
+
+def add_tooltip() -> None:
+    """The tooltip naming the bar under the mouse, on the window's image. An ImGui tooltip rather than a window, as the
+    colour bar's is: a window falls behind the histogram's window when that is clicked, where a tooltip draws above
+    every window, and takes no input, so a click still reaches the bar."""
+    # Explicit parents rather than `with`: DPG's container stack is one process-wide global.
+    tooltip = dpg.add_tooltip("histogram_image", tag="histogram_bar_tooltip")  # tag
+    dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip)
+    dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
+                 "Drag across bars to select them all.", color=(140, 140, 140), parent=tooltip)
 
 
 def bar_at_mouse() -> tuple[str, int] | None:
