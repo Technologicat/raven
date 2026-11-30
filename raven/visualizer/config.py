@@ -143,8 +143,9 @@ year_keywords = True
 # For the years' keywords: as `clusters_keyword_umbrella_fraction` and `clusters_keyword_shared_fraction`. Adjacent
 # years share most of what they are about, where clusters split it, so a theme says less about a year only once far
 # more of the years have it.
-years_keyword_umbrella_fraction = 0.5
-years_keyword_shared_fraction = 0.25
+# Chosen from three settings read on arXiv's years (`investigations/cluster-keywords/compare_year_thresholds.py`).
+years_keyword_umbrella_fraction = 0.3
+years_keyword_shared_fraction = 0.15
 
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the

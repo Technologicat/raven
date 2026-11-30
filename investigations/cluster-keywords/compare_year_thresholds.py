@@ -7,8 +7,8 @@ when both were first guesses.
 
     python investigations/cluster-keywords/compare_year_thresholds.py DATASET.pickle [UMBRELLA:SHARED ...]
 
-Defaults to three settings: 0.3:0.15, 0.5:0.25 (the shipped default) and 0.7:0.4. Writes Markdown to stdout, the
-LLM's own list first for each year, and the Quoted line of the shipped setting last.
+Defaults to three settings: 0.3:0.15 (chosen 2026-11-30, and shipped), 0.5:0.25 and 0.7:0.4. Writes Markdown to
+stdout, the LLM's own list first for each year, and the Quoted line last.
 """
 
 import pickle
@@ -44,7 +44,7 @@ def main() -> None:
         print(f"- LLM's list: {', '.join(llm_keywords)}")
         for umbrella, shared in settings:
             print(f"- **{umbrella:g} : {shared:g}**: {themes_line(file_content, year, umbrella, shared)}")
-        themes_line(file_content, year, 0.5, 0.25)
+        themes_line(file_content, year, 0.3, 0.15)
         quoted = dict(entry_renderer.format_group_keywords(file_content, displaystate.YEAR, year)).get("Quoted", "")
         print(f"- Quoted: {quoted}\n")
 
