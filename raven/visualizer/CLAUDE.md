@@ -18,8 +18,9 @@ config.py         (~400)  — Configuration-as-code (import settings, models, GU
                             constellation, since these stages are `mayberemote` services
 plotter.py        (~520)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
                             refilling the series when the display state changes
-colorscale.py     (~330)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
-                            records shown per value, with a tooltip and a click that selects
+colorscale.py     (~380)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
+                            records shown per value, with a tooltip, a click that selects, and a glow over the
+                            selection and the search results
 importer_gui.py   (~580)  — the importer's window, its two file dialogs, and its start/stop lifecycle
 selection.py      (~280)  — selection state, its combine modes and undo history, and the display filters applied to it
 word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the clusters' themes
