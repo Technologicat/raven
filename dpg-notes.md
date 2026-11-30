@@ -763,6 +763,11 @@ crop overlay had such a switch and the FPS counter did not, so the counter drew 
 and over every modal in two apps — the second half unnoticed for as long as the first. They share one flag
 now, because a caller fixing one had no reason to think of the other.
 
+**A drag that starts on an image does not move its window**, so an image can take mouse drags of its own: only
+the title bar moves a DPG window. Checked by hand in the Visualizer's word cloud and histogram windows (2026-11-30),
+whose histogram now selects bars by dragging across them, through an item-clicked handler on the image and a viewport
+drawlist for the preview, which exists only while the drag does.
+
 ## A modal window does not stack over another modal window
 
 `show_item` on a second modal while one is already up does nothing visible. The call succeeds, no error

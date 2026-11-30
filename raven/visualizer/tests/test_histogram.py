@@ -212,3 +212,27 @@ class TestBarAt:
     def test_with_nothing_drawn_nothing_is_found(self, monkeypatch):
         monkeypatch.setattr(histogram, "_bars", None)
         assert histogram.bar_at(10.0, 10.0) is None
+
+
+class TestBarsBetween:
+    def _install(self, monkeypatch, values):
+        fig = figure([10] * len(values), values=values, scale="linear")
+        rgba = histogram._render_rgba(fig)
+        bars = histogram._bar_extents(fig, rgba.shape[0], displaystate.CLUSTER, list(values))
+        monkeypatch.setattr(histogram, "_bars", bars)
+        return fig
+
+    def test_a_span_takes_every_bar_it_meets_in_either_direction(self, monkeypatch):
+        fig = self._install(monkeypatch, [5, 6, 7, 8])
+        patches = fig.axes[0].patches
+        a = (patches[1].get_window_extent().x0 + patches[1].get_window_extent().x1) / 2
+        b = (patches[2].get_window_extent().x0 + patches[2].get_window_extent().x1) / 2
+        assert histogram.bars_between(a, b) == (displaystate.CLUSTER, [6, 7])
+        assert histogram.bars_between(b, a) == (displaystate.CLUSTER, [6, 7])
+
+    def test_a_span_beside_the_bars_takes_none(self, monkeypatch):
+        self._install(monkeypatch, [5, 6])
+        left = histogram._bars.lefts[0]
+        assert histogram.bars_between(left - 30.0, left - 10.0) is None
+        # control: reaching into the first column takes that bar
+        assert histogram.bars_between(left - 30.0, left + 1.0) == (displaystate.CLUSTER, [5])

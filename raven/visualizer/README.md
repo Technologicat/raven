@@ -640,7 +640,8 @@ cutoff. Colouring by year, its bars span the years the year filter shows. With n
 
 Clicking a bar selects that cluster or year, as clicking the colour bar does: **Shift** adds it to the selection,
 **Ctrl** subtracts it, and **Ctrl+Shift** intersects. A bar is clicked anywhere in its column, so a short bar, or one
-with nothing selected in it, is as easy to hit as a tall one.
+with nothing selected in it, is as easy to hit as a tall one. **Dragging across the bars** selects all the clusters or
+years it covers, the same keys combining them; a band over the bars shows what the drag reaches.
 
 Three height scales, chosen by the radio buttons at the bottom of the window, or stepped through with **Shift+F12**:
 

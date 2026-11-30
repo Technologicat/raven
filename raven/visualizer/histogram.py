@@ -11,7 +11,8 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "bar_at", "bar_at_mouse", "texture_size", "toggle_window",
+           "update", "bar_at", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
            "clear_tasks"]
@@ -447,6 +448,79 @@ def bar_at_mouse() -> tuple[str, int] | None:
     mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
     image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
     return bar_at(mouse_x - image_x, mouse_y - image_y)
+
+
+def bars_between(x0: float, x1: float) -> tuple[str, list[int]] | None:
+    """The bars whose columns meet the span from `x0` to `x1` of the histogram's image, in pixels from its left, in
+    either order, as `(grouping, [value, ...])`; or `None` if no bar does, or none are shown."""
+    bars = _bars
+    if bars is None:
+        return None
+    lo, hi = min(x0, x1), max(x0, x1)
+    groups = [group for group, left, right in zip(bars.groups, bars.lefts, bars.rights) if left < hi and lo < right]
+    return (bars.grouping, groups) if groups else None
+
+
+# A drag across the bars, from a press on the image to the release: `env(start_x, x, drawlist)`, `x` in the image's
+# pixels; `None` while no drag is under way. The preview is drawn on a viewport drawlist, above the image, which covers
+# any drawlist inside its window; it exists only for the drag, as a viewport drawlist draws over everything.
+_drag = None
+_DRAG_THRESHOLD = 4  # pixels; a press moving less than this is a click
+
+
+def _mouse_image_x() -> float:
+    mouse_x, _mouse_y = dpg.get_mouse_pos(local=False)
+    image_x, _image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return mouse_x - image_x
+
+
+def begin_drag() -> None:
+    """Start a drag across the bars, at the mouse. Click handler of the window's image."""
+    global _drag
+    end_drag()
+    if _bars is None:
+        return
+    x = _mouse_image_x()
+    _drag = envcls(start_x=x, x=x, drawlist=None)
+
+
+def is_dragging() -> bool:
+    """Whether a drag across the bars is under way."""
+    return _drag is not None
+
+
+def update_drag() -> None:
+    """Follow the mouse with the drag's preview: a translucent band over the bars it covers. Mouse-move handler."""
+    drag, bars = _drag, _bars
+    if drag is None or bars is None:
+        return
+    drag.x = _mouse_image_x()
+    if abs(drag.x - drag.start_x) < _DRAG_THRESHOLD:
+        return
+    if drag.drawlist is None:
+        drag.drawlist = dpg.add_viewport_drawlist(front=True)
+    dpg.delete_item(drag.drawlist, children_only=True)
+    image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    lo, hi = sorted((drag.start_x, drag.x))
+    lo, hi = max(lo, bars.lefts[0]), min(hi, bars.rights[-1])  # the band stays over the bars
+    rgb = gui_config.plotter_selection_highlight_color[:3]
+    dpg.draw_rectangle((image_x + lo, image_y + bars.top), (image_x + hi, image_y + bars.bottom),
+                       color=(*rgb, 160), fill=(*rgb, 48), parent=drag.drawlist)
+
+
+def end_drag():
+    """End a drag across the bars, removing its preview. Returns the bars it covered, as `bars_between` gives them, or
+    `None` where nothing was dragged across, the press having been a click."""
+    global _drag
+    drag, _drag = _drag, None
+    if drag is None:
+        return None
+    if drag.drawlist is not None:
+        with guiutils.nonexistent_ok():
+            dpg.delete_item(drag.drawlist)
+    if abs(drag.x - drag.start_x) < _DRAG_THRESHOLD:
+        return None
+    return bars_between(drag.start_x, drag.x)
 
 
 def texture_size() -> tuple[int, int]:

@@ -486,11 +486,17 @@ def set_grouping(grouping: str) -> None:
 def select_group(grouping: str, group: int) -> None:
     """Select the records of cluster or year `group` (`displaystate.group_of` under `grouping`) that can be interacted
     with, in the combine mode the keyboard says (`selection.keyboard_state_to_mode`)."""
+    select_groups(grouping, [group])
+
+
+def select_groups(grouping: str, groups) -> None:
+    """Like `select_group`, for the records of any of `groups` at once."""
     ds = app_state.dataset
     if ds is None:
         return
+    groups = set(groups)
     data_idxs = [data_idx for data_idx, entry in enumerate(ds.sorted_entries)
-                 if displaystate.group_of(entry, grouping) == group]
+                 if displaystate.group_of(entry, grouping) in groups]
     selection.update(displaystate.interactable(ds.sorted_entries, data_idxs, grayed_selectable=app_state.grayed_selectable),
                      selection.keyboard_state_to_mode(), wait=False)
 
@@ -1677,6 +1683,9 @@ def mouse_move_callback():
     _on_any_input()
     plotter.clear_select_radius_indicator()
     colorscale.update_hover()
+    if histogram.is_dragging():
+        histogram.update_drag()
+        return
 
     if not mouse_inside_plot_widget():
         annotation.clear_mouse_hover()
@@ -1702,6 +1711,13 @@ def mouse_release_callback(sender, app_data):
     global lmb_pressed_inside_plot
     drag_was_in_plot = lmb_pressed_inside_plot
     lmb_pressed_inside_plot = False  # finalize the drag
+
+    # A drag across the histogram's bars selects their clusters or years.
+    if histogram.is_dragging():
+        maybe_dragged = histogram.end_drag()
+        if app_data == dpg.mvMouseButton_Left and maybe_dragged is not None:
+            select_groups(*maybe_dragged)
+            return
 
     # A click on the colour bar, or on a bar of the histogram, selects the cluster or the year under it, unless it ends
     # a drag begun in the plot.
@@ -1964,6 +1980,9 @@ with dpg.item_handler_registry(tag="plot_handler_registry") as registry:
     # dpg.add_item_hover_handler(callback=mouse_move_callback)
     dpg.add_item_clicked_handler(tag="plot_mouse_click_handler", callback=mouse_click_callback)  # button=dpg.mvMouseButton_Left
 dpg.bind_item_handler_registry("plot", registry)  # tag
+with dpg.item_handler_registry(tag="histogram_handler_registry") as registry:
+    dpg.add_item_clicked_handler(button=dpg.mvMouseButton_Left, callback=lambda sender, app_data: histogram.begin_drag())
+dpg.bind_item_handler_registry("histogram_image", registry)  # tag
 
 # --------------------------------------------------------------------------------
 # App exit, in two phases, both called from the render loop's `finally`
