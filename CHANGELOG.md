@@ -106,6 +106,7 @@
 - **Every module that loads a model says which**, at `GET /api/<module>/info`: the model's name, and its version where it reports one.
   - For scripts, every `raven.client.mayberemote` service that holds a model carries the same in `model_info`, in either mode: the server's model in remote mode, which its configuration decides, rather than the one asked for.
   - `allow_remote=False` keeps a service local whether or not the server is running, the counterpart of `allow_local=False`: for a result that must not depend on how the server is configured.
+- **A web-tools-only config**, `raven-server --config raven.server.config_web_only`: web search and page fetch, and none of the AI models. For a server behind `raven-mcp` that does only those.
 
 #### Raven-fixbib
 

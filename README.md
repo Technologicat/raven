@@ -803,6 +803,9 @@ In the documentation as well as in the source code docstrings and comments, we r
   - A low-VRAM variant is also available, for systems with 8 GB or less VRAM.
     - `raven.server.config_lowvram` → [`raven/server/config_lowvram.py`](raven/server/config_lowvram.py)
     - To use it, start *Raven-server* as `raven-server --config raven.server.config_lowvram`
+  - A web-tools-only variant runs just web search and page fetch, with no AI models: for a server that only backs `raven-mcp`'s web tools.
+    - `raven.server.config_web_only` → [`raven/server/config_web_only.py`](raven/server/config_web_only.py)
+    - To use it, start *Raven-server* as `raven-server --config raven.server.config_web_only`
 - `raven.client.config` → [`raven/client/config.py`](raven/client/config.py)
   - *Raven-server* URL, shared between all client apps.
   - Audio device selection for voice mode (TTS/STT, i.e. speech synthesizer and speech recognition).
