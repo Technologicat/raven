@@ -267,6 +267,36 @@ class TestClusterKeywordCanonicalization:
         mapping = importer._parse_canonicalization_mapping("a -> b\nb -> c\n", known)
         assert mapping == {"b": "c"}
 
+    def test_a_saved_canonicalization_is_reused_without_asking(self, monkeypatch):
+        clusters = [["LLM"], ["Large Language Models"]]
+        asked = []
+
+        def fake_turn(settings, prompt, **kwargs):
+            asked.append(prompt)
+            return FakeRecord("LLM -> Large Language Models")
+        monkeypatch.setattr(importer, "agent", type("_FakeAgent", (), {"turn": staticmethod(fake_turn)}), raising=False)
+        monkeypatch.setattr(importer, "llm_settings", object(), raising=False)
+        monkeypatch.setattr(importer, "llmclient",
+                            type("_FakeLLMClient", (),
+                                 {"make_console_progress_handler": staticmethod(lambda _: None)}),
+                            raising=False)
+
+        class Cache:  # an `_AnswerCache` that holds what it is given
+            def __init__(self):
+                self.saved = {}
+
+            def get(self, prompt):
+                return self.saved.get(prompt)
+
+            def put(self, prompt, record):
+                self.saved[prompt] = {"reply": record.reply, "reasoning": list(record.reasoning)}
+        cache = Cache()
+        first = importer._canonicalize_cluster_keywords(clusters, cache)
+        assert len(asked) == 1, "control: an empty cache asks"
+        second = importer._canonicalize_cluster_keywords(clusters, cache)
+        assert len(asked) == 1, "the saved answer is reused"
+        assert second == first == [["Large Language Models"], ["Large Language Models"]]
+
     def test_canonicalize_cluster_keywords_merges_variants_without_reordering(self, monkeypatch):
         clusters = [["LLM", "Reasoning"],
                     ["Large Language Models", "Benchmarking"],
@@ -341,7 +371,7 @@ class TestOversizedClusters:
                             type("_FakeLLMClient", (),
                                  {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
 
         importer._collect_cluster_keywords(vis_data, 1, all_vectors, max_prompt_entries=5)
 
@@ -375,7 +405,7 @@ class TestOversizedClusters:
                             type("_FakeLLMClient", (),
                                  {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
 
         importer._collect_cluster_keywords(vis_data, 1, all_vectors, max_prompt_entries=60)
 
@@ -955,7 +985,7 @@ def run_keyword_extraction(monkeypatch, fake_turn, caplog, *, wait_for_backend=N
                               "describe_backend_status": staticmethod(real_llmclient.describe_backend_status)}),
                         raising=False)
     monkeypatch.setattr(importer, "llm_settings", env(backend_url="http://fake:8080"), raising=False)
-    monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+    monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
 
     with caplog.at_level("WARNING"):
         vis_keywords_by_cluster, _maybe_lists, _maybe_llm = importer._collect_cluster_keywords(vis_data, 1, all_vectors)
@@ -983,7 +1013,7 @@ class TestLLMAnswersAreKept:
         monkeypatch.setattr(importer, "llm_settings", settings, raising=False)
         monkeypatch.setattr(importer, "llmclient", type("_L", (), {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
         vis_data = [env(title=t, abstract="", cluster_id=0, cluster_probability=1.0) for t in titles]
         keywords, _lists, _llm = importer._collect_cluster_keywords(vis_data, 1, np.ones((len(titles), 4)),
                                                                     maybe_answer_directory=tmp_path / "llm")
@@ -1148,7 +1178,7 @@ class TestLLMKeywordEvidence:
         monkeypatch.setattr(importer, "llm_settings", object(), raising=False)
         monkeypatch.setattr(importer, "llmclient", type("_L", (), {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
         monkeypatch.setattr(importer, "_make_embedder",
                             lambda: type("_E", (), {"encode": staticmethod(lambda texts: np.ones((len(texts), 4)))})())
         vis_data = [env(title=f"paper {i}", abstract="", cluster_id=0, cluster_probability=1.0) for i in range(3)]
@@ -1196,7 +1226,7 @@ class TestHybridKeywords:
         monkeypatch.setattr(importer, "llm_settings", object(), raising=False)
         monkeypatch.setattr(importer, "llmclient", type("_L", (), {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
         monkeypatch.setattr(importer, "_make_embedder",
                             lambda: type("_E", (), {"encode": staticmethod(lambda texts: np.ones((len(texts), 4)))})())
         vis_data = [env(title=f"paper {i}", abstract="", cluster_id=c, cluster_probability=1.0)
@@ -1233,7 +1263,7 @@ class TestHybridKeywords:
         monkeypatch.setattr(importer, "llm_settings", object(), raising=False)
         monkeypatch.setattr(importer, "llmclient", type("_L", (), {"make_console_progress_handler": staticmethod(lambda _: None)}),
                             raising=False)
-        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords: keywords)
+        monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
         vis_data = [env(title=f"paper {i}", abstract="", cluster_id=0, cluster_probability=1.0) for i in range(2)]
         keywords, _lists, _llm = importer._collect_cluster_keywords(vis_data, 1, np.ones((2, 4)),
                                                                     casing={"solomonoff": "Solomonoff"})

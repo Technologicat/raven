@@ -1569,10 +1569,11 @@ def _parse_canonicalization_mapping(text, known_keywords):
             if replacement not in mapping}
 
 
-def _canonicalize_cluster_keywords(vis_keywords_by_cluster):
+def _canonicalize_cluster_keywords(vis_keywords_by_cluster, answer_cache=None):
     """Fold spelling variants of one concept together across clusters, using the LLM.
 
     `vis_keywords_by_cluster`: output of `_collect_cluster_keywords`'s `llm` branch.
+    `answer_cache`: an `_AnswerCache` to look the prompt up in first, and to keep the answer in; `None` asks afresh.
 
     Returns a new list in the same shape, with variants replaced and any duplicates a replacement
     created removed from each cluster (order preserved, first occurrence kept).
@@ -1588,7 +1589,14 @@ def _canonicalize_cluster_keywords(vis_keywords_by_cluster):
     listing = "\n".join(sorted(known_keywords))
     prompt = f"{visualizer_config.clusters_llm_keyword_canonicalization_prompt}\n-----\n\n{listing}"
 
-    record = _llm_turn(prompt, "keyword canonicalization")
+    maybe_saved = answer_cache.get(prompt) if answer_cache is not None else None
+    if maybe_saved is not None:
+        record = env(reply=maybe_saved["reply"], reasoning=maybe_saved.get("reasoning", []))
+        logger.info("        The canonicalization, saved by an earlier run, is reused.")
+    else:
+        record = _llm_turn(prompt, "keyword canonicalization")
+        if answer_cache is not None:
+            answer_cache.put(prompt, record)
     for reasoning in record.reasoning:
         logger.info(f"        LLM thoughts for keyword canonicalization:\n{reasoning}")
     logger.info(f"        LLM output (final answer) for keyword canonicalization:\n{record.reply}")
@@ -1896,7 +1904,7 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
         # Each cluster above was keyworded on its own, so one concept can have come back under several
         # spellings. Fold them together now that the whole vocabulary is known - which is the earliest
         # this can be done, and why it is a second pass rather than part of the loop.
-        vis_keywords_by_cluster = _canonicalize_cluster_keywords(vis_keywords_by_cluster)
+        vis_keywords_by_cluster = _canonicalize_cluster_keywords(vis_keywords_by_cluster, answer_cache)
         if casing is not None:
             vis_keywords_by_cluster = [[keyphrases.recase(k, casing) for k in keywords]
                                        for keywords in vis_keywords_by_cluster]
@@ -2495,6 +2503,10 @@ def import_bibtex(status_update_callback, output_filename, *input_filenames, llm
                            # indexed as `"years"` is and shaped as its cluster counterpart, and `"salient"`, each
                            # year's most characteristic phrases (`keyphrases.salient_terms`); else `None`.
                            "year_keywords": maybe_year_keywords,
+                           # Each record's embedding, in the order of `vis_data`, as float16: what the clusters were
+                           # found in, for whatever needs the records' similarity afterwards, such as picking a
+                           # cluster's example titles from its core outwards.
+                           "vectors": np.asarray(all_vectors, dtype=np.float16) if all_vectors is not None else None,
                            "cluster_purities": cluster_purities,  # per cluster ID, see `_cluster_purities`; `None` where undefined
                            "dataset_purity": maybe_dataset_purity}  # `None` when no record is in a cluster
             with open(output_filename, "wb") as output_file:
