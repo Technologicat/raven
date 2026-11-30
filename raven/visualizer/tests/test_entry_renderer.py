@@ -13,7 +13,7 @@ import pytest
 
 from unpythonic.env import env
 
-from raven.visualizer import entry_renderer
+from raven.visualizer import displaystate, entry_renderer
 from raven.visualizer.app_state import app_state
 
 
@@ -287,6 +287,34 @@ def cluster_of(n):
     """A dataset of `n` items in one cluster, titled so that alphabetical order is index order."""
     return make_dataset([make_entry(f"Item {i:02d}", 0) for i in range(n)],
                         keywords_available=False)  # these tests are about the budget, not the annotation
+
+
+class TestYearKeywords:
+    """A year's keywords, where the dataset was imported with them, show as a cluster's do."""
+
+    @staticmethod
+    def content(**year_fields):
+        return env(vis_keywords_by_cluster=[["cluster term"]],
+                   cluster_llm_keywords=[["a cluster theme"]], cluster_keyword_lists=[[("cluster phrase", 0.5)]],
+                   year_keywords=dict(years=[2021, 2023], **year_fields))
+
+    def test_a_year_shows_its_themes_and_quoted_phrases(self):
+        fc = self.content(keywords=[["k"], ["k"]], llm_keywords=[["early theme"], ["chatbots", "ChatGPT"]],
+                          keyword_lists=[[("survey", 0.4)], [("student", 0.5)]])
+        assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023) == [("Themes", "chatbots, ChatGPT"),
+                                                                                    ("Quoted", "student")]
+        # control: the same dataset's cluster still reads the cluster fields
+        assert entry_renderer.format_group_keywords(fc, displaystate.CLUSTER, 0)[0] == ("Themes", "a cluster theme")
+
+    def test_a_year_with_no_keywords_and_a_dataset_without_them_show_nothing(self):
+        fc = self.content(keywords=[["k"], ["k"]], llm_keywords=[["x"], ["y"]], keyword_lists=[[], []])
+        assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2022) == []  # a year not among them
+        older = env(vis_keywords_by_cluster=[["cluster term"]])
+        assert entry_renderer.format_group_keywords(older, displaystate.YEAR, 2023) == []
+
+    def test_a_phrases_only_dataset_shows_the_year_s_label(self):
+        fc = self.content(keywords=[["survey"], ["chatbot", "student"]], llm_keywords=None, keyword_lists=None)
+        assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023) == [(None, "[chatbot, student]")]
 
 
 class TestTheMaxNBudget:

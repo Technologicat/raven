@@ -60,6 +60,7 @@ from ..common import utils as common_utils
 from ..papers import bibtex
 
 from . import config as visualizer_config
+from . import displaystate
 
 # What a record's bibliographic fields become when its BibTeX entry omits them. Shown, rather than left
 # blank, so that a reader meets a stated fact about the data instead of what looks like a rendering
@@ -1656,15 +1657,21 @@ class _AnswerCache:
         self._answers[item_id] = answer
 
 
-def _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors, keyphrase_terms, keyphrase_display, max_vis_kw):
+def _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors, keyphrase_terms, keyphrase_display, max_vis_kw, *,
+                          group_ids=None, umbrella_fraction=None):
     """Each cluster's list of `(phrase, share)`, best first, by `keyphrases.label_groups`.
 
-    The arguments are `_collect_cluster_keywords`'s, which see. Returns a list indexed by cluster ID.
+    The arguments are `_collect_cluster_keywords`'s, which see. Returns a list indexed by cluster ID, or by group
+    with `group_ids`.
     """
     if keyphrase_terms is None or keyphrase_display is None or len(keyphrase_terms) != len(vis_data):
         raise ValueError("_collect_cluster_keywords: `keyphrase_terms` must hold one item per record of "
                          "`vis_data`, with `keyphrase_display` beside it; see `_normalize_keyphrases`")
-    groups = [int(entry.cluster_id) if entry.cluster_id >= 0 else None for entry in vis_data]
+    if group_ids is None:
+        group_ids = [int(entry.cluster_id) for entry in vis_data]
+    groups = [int(g) if g >= 0 else None for g in group_ids]
+    if umbrella_fraction is None:
+        umbrella_fraction = visualizer_config.clusters_keyword_umbrella_fraction
     embedder = _make_embedder()
 
     def embed_terms(texts):
@@ -1678,14 +1685,21 @@ def _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors, keyphrase_terms
                                     top=visualizer_config.clusters_keyword_list_length,
                                     shown=max_vis_kw,
                                     pool=visualizer_config.clusters_keyword_pool,
-                                    umbrella_fraction=visualizer_config.clusters_keyword_umbrella_fraction)
+                                    umbrella_fraction=umbrella_fraction)
     return [lists.get(cluster_id, []) for cluster_id in range(n_vis_clusters)]
 
 
 def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, keyphrase_terms=None, keyphrase_display=None,
                               casing=None, maybe_answer_directory=None,
-                              max_vis_kw=6, max_prompt_entries=60, max_keyword_attempts=3):
+                              max_vis_kw=6, max_prompt_entries=60, max_keyword_attempts=3,
+                              group_ids=None, group_noun="cluster", umbrella_fraction=None,
+                              extraction_prompt=None, evidence_prompt=None):
     """Collect a set of keywords for each visualization cluster (2D), by `config.clusters_keyword_method`.
+
+    `group_ids`, `group_noun`, `umbrella_fraction`, `extraction_prompt`, `evidence_prompt`: to keyword another
+    grouping of the records than the clusters, such as their years (`_collect_year_keywords`). `group_ids` is each
+    record's group, in the order of `vis_data`, numbered from 0, or -1 for none; `n_vis_clusters` is then the number
+    of groups. `group_noun` names a group in the log. The other three replace their `config.clusters_...` settings.
 
     `vis_data`: output of `_cluster_vis_data`, which see.
     `n_vis_clusters`: output of `_cluster_vis_data`, which see.
@@ -1748,12 +1762,22 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
     # branch here rather than the LLM one it was configured for. Under `llm_required` the two agree, the
     # run having stopped before reaching this.
     keyword_method = _effective_keyword_method()
+    if group_ids is None:
+        group_ids = [int(entry.cluster_id) for entry in vis_data]
+    if umbrella_fraction is None:
+        umbrella_fraction = visualizer_config.clusters_keyword_umbrella_fraction
+    if extraction_prompt is None:
+        extraction_prompt = visualizer_config.clusters_llm_keyword_extraction_prompt
+    if evidence_prompt is None:
+        evidence_prompt = visualizer_config.clusters_llm_keyword_evidence_prompt
     maybe_keyword_lists_by_cluster = None
     maybe_llm_keywords_by_cluster = None
     if keyword_method == "phrases":
         with timer() as tim:
             maybe_keyword_lists_by_cluster = _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors,
-                                                                   keyphrase_terms, keyphrase_display, max_vis_kw)
+                                                                   keyphrase_terms, keyphrase_display, max_vis_kw,
+                                                                   group_ids=group_ids,
+                                                                   umbrella_fraction=umbrella_fraction)
             vis_keywords_by_cluster = [[keyword for keyword, _share in keyword_list[:max_vis_kw]]
                                        for keyword_list in maybe_keyword_lists_by_cluster]
         logger.info(f"        Done in {tim.dt:0.6g}s.")
@@ -1762,23 +1786,25 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
         # `all_vectors` is in the same order as `vis_data` - both are the per-input-file lists
         # concatenated the same way - and the capping below needs the vector for each entry.
         entries_by_cluster = collections.defaultdict(list)  # {cluster_id0: [(idx0, entry0), ...], ...}
-        for idx, entry in enumerate(vis_data):
-            if entry.cluster_id >= 0:  # not an outlier
-                entries_by_cluster[entry.cluster_id].append((idx, entry))
+        for idx, (entry, group_id) in enumerate(zip(vis_data, group_ids)):
+            if group_id >= 0:  # not an outlier
+                entries_by_cluster[group_id].append((idx, entry))
 
         # The phrases over each whole cluster: given to the model as evidence beside the records it is shown,
         # which for a big cluster are a sample, and in hybrid mode the second half of each label. Computed
         # before the loop, being one pass over every cluster.
         if keyword_method == "hybrid" or visualizer_config.clusters_llm_keyword_evidence:
             maybe_keyword_lists_by_cluster = _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors,
-                                                                   keyphrase_terms, keyphrase_display, max_vis_kw)
+                                                                   keyphrase_terms, keyphrase_display, max_vis_kw,
+                                                                   group_ids=group_ids,
+                                                                   umbrella_fraction=umbrella_fraction)
 
         answer_cache = _AnswerCache(maybe_answer_directory, "cluster keywords")
         eta_estimator = ETAEstimator(total=len(entries_by_cluster), keep_last=50)
         vis_keywords_by_cluster = []
         llm_cluster_ids = []  # which cluster each item of `vis_keywords_by_cluster` belongs to
         for cluster_id, indexed_entries in sorted(entries_by_cluster.items()):  # default sort is fine, since the key is the cluster ID
-            logger.info(f"        Extracting keywords for cluster #{cluster_id} (number of clusters: {len(entries_by_cluster.items())}); {eta_estimator.formatted_eta}")
+            logger.info(f"        Extracting keywords for {group_noun} #{cluster_id} (number of {group_noun}s: {len(entries_by_cluster.items())}); {eta_estimator.formatted_eta}")
 
             # A big cluster does not fit in a prompt. Every entry used to go in, which holds while the
             # clusters are small and does not in general: on a corpus whose search aimed at one topic, the
@@ -1813,11 +1839,11 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
 
             # Use two blank lines as an entry separator (works also when the abstract has paragraph breaks; also clearly associates which title goes with which abstract).
             cluster_texts = "\n\n\n".join(_format_entry_for_keyword_extraction(entry).strip() for entry in entries)
-            prompt = f"{visualizer_config.clusters_llm_keyword_extraction_prompt}\n-----\n\n{cluster_texts}"
+            prompt = f"{extraction_prompt}\n-----\n\n{cluster_texts}"
             if visualizer_config.clusters_llm_keyword_evidence and maybe_keyword_lists_by_cluster[cluster_id]:
                 evidence = "\n".join(f"- {phrase} ({share:.0%})"
                                      for phrase, share in maybe_keyword_lists_by_cluster[cluster_id])
-                evidence_intro = visualizer_config.clusters_llm_keyword_evidence_prompt.format(n=len(indexed_entries))
+                evidence_intro = evidence_prompt.format(n=len(indexed_entries))
                 prompt = f"{prompt}\n\n-----\n\n{evidence_intro}\n\n{evidence}"
             prompt = f"{prompt}\n\n-----\n\n{visualizer_config.clusters_llm_keyword_format_prompt}"
 
@@ -1886,8 +1912,7 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
             # The LLM's terms for most clusters ("large language models", in a corpus about them) say what the
             # corpus is about rather than the cluster, and would take a leading place from one that does.
             n_leading = visualizer_config.clusters_keyword_hybrid_llm_count
-            distinctive = keyphrases.without_umbrella_terms(
-                vis_keywords_by_cluster, threshold_fraction=visualizer_config.clusters_keyword_umbrella_fraction)
+            distinctive = keyphrases.without_umbrella_terms(vis_keywords_by_cluster, threshold_fraction=umbrella_fraction)
             for k, (cluster_id, llm_keywords) in enumerate(zip(llm_cluster_ids, vis_keywords_by_cluster)):
                 phrase_list = maybe_keyword_lists_by_cluster[cluster_id]
                 leading = [] if llm_keywords == ["<unknown topic>"] else distinctive[k][:n_leading]
@@ -1900,6 +1925,27 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
         raise ValueError(error_msg)
 
     return vis_keywords_by_cluster, maybe_keyword_lists_by_cluster, maybe_llm_keywords_by_cluster
+
+
+def _collect_year_keywords(vis_data, all_vectors, **kwargs):
+    """Keywords for each year the records have, as `_collect_cluster_keywords` gives them for the clusters, with the
+    years' own prompts and threshold (`config.years_llm_keyword_extraction_prompt` and friends).
+
+    `kwargs`: passed on to `_collect_cluster_keywords`, which see.
+
+    Returns `(years, vis_keywords_by_year, maybe_keyword_lists_by_year, maybe_llm_keywords_by_year)`, `years` sorted and
+    each list indexed as it is; a record with no year is in none.
+    """
+    record_years = [displaystate.year_of(entry) for entry in vis_data]
+    years = sorted({year for year in record_years if year is not None})
+    index = {year: k for k, year in enumerate(years)}
+    group_ids = [index[year] if year is not None else -1 for year in record_years]
+    keywords, lists, llm_keywords = _collect_cluster_keywords(
+        vis_data, len(years), all_vectors, group_ids=group_ids, group_noun="year",
+        umbrella_fraction=visualizer_config.years_keyword_umbrella_fraction,
+        extraction_prompt=visualizer_config.years_llm_keyword_extraction_prompt,
+        evidence_prompt=visualizer_config.years_llm_keyword_evidence_prompt, **kwargs)
+    return years, keywords, lists, llm_keywords
 
 
 def _normalize_keyphrases(input_data, vis_data):
@@ -2365,6 +2411,15 @@ def import_bibtex(status_update_callback, output_filename, *input_filenames, llm
                 maybe_answer_directory=answer_directory)
         else:
             vis_keywords_by_cluster = []
+        maybe_year_keywords = None
+        if maybe_llm_themes is None and visualizer_config.extract_keywords and visualizer_config.year_keywords:
+            _update_status_and_log("Extracting keywords for each year...", log_indent=1)
+            years, year_keywords, year_keyword_lists, year_llm_keywords = _collect_year_keywords(
+                vis_data, all_vectors,
+                keyphrase_terms=keyphrase_terms, keyphrase_display=keyphrase_display, casing=keyphrase_casing,
+                maybe_answer_directory=answer_directory)
+            maybe_year_keywords = {"years": years, "keywords": year_keywords, "keyword_lists": year_keyword_lists,
+                                   "llm_keywords": year_llm_keywords}
         progress.tock()
         if _is_cancelled():
             return False
@@ -2427,6 +2482,10 @@ def import_bibtex(status_update_callback, output_filename, *input_filenames, llm
                            # How each record's `keyphrases` term is displayed; `None` when keywords were not
                            # extracted. The phrase word cloud reads both.
                            "keyphrase_display": keyphrase_display,
+                           # The same keywords for each year, where `config.year_keywords` asked for them: a dict
+                           # of `"years"`, sorted, and `"keywords"`, `"keyword_lists"` and `"llm_keywords"`, each
+                           # indexed as `"years"` is and shaped as its cluster counterpart; else `None`.
+                           "year_keywords": maybe_year_keywords,
                            "cluster_purities": cluster_purities,  # per cluster ID, see `_cluster_purities`; `None` where undefined
                            "dataset_purity": maybe_dataset_purity}  # `None` when no record is in a cluster
             with open(output_filename, "wb") as output_file:

@@ -27,6 +27,7 @@ Public API:
   - `format_cluster_keywords(file_content, cluster_id)` — a cluster's keywords as
     shown, as `(caption, text)` lines: its themes and terms where the dataset has both,
     else its label; `format_keyword_lines` puts them on one line of text.
+    `format_group_keywords(file_content, grouping, group)` is the same for a year too.
 
 Cross-module state read via `app_state`:
   `dataset` (for `sorted_entries`, `file_content.keywords_available`, and
@@ -36,10 +37,12 @@ Cross-module state read via `app_state`:
 __all__ = ["reference_order", "format_year_prefix", "get_entries_for_selection",
            "format_group_title", "format_selection_heading", "order_cluster_ids",
            "PURITY_EXPLANATION", "format_dataset_purity", "format_cluster_purity",
-           "format_cluster_keywords", "format_keyword_lines"]
+           "format_cluster_keywords", "format_group_keywords", "format_keyword_lines"]
 
 import collections
 import math
+
+from unpythonic.env import env
 
 from ..common import keyphrases
 from ..common import utils as common_utils
@@ -117,10 +120,11 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
             max_n = None
 
     def format_cluster_annotation(cluster_id, *, themes_only=False):
-        # The metadata for the group. Only a cluster has keywords, and Misc has none computed.
+        # The metadata for the group. Misc has no keywords computed, and a year has them only in a dataset imported with
+    # them.
         cluster_title = format_group_title(cluster_id, grouping)
-        if displaystate.groups_are_clusters(grouping) and cluster_id != -1 and dataset.file_content.keywords_available:
-            cluster_keywords = format_cluster_keywords(dataset.file_content, cluster_id, themes_only=themes_only)
+        if cluster_id != -1 and dataset.file_content.keywords_available:
+            cluster_keywords = format_group_keywords(dataset.file_content, grouping, cluster_id, themes_only=themes_only)
         else:
             cluster_keywords = []
 
@@ -218,9 +222,39 @@ def format_cluster_purity(file_content, cluster_id: int) -> str | None:
     return f"purity {purities[cluster_id]:.0%}"
 
 
+def _keyword_source(file_content, grouping: str):
+    """Where `grouping`'s keywords are in `file_content`, as `env(index, labels, llm_lists, phrase_lists, umbrella,
+    shared)`, `index` mapping a group to its position in the lists; or `None` where the dataset has none for it."""
+    if displaystate.groups_are_clusters(grouping):
+        return env(index=lambda cluster_id: cluster_id,
+                   labels=file_content.vis_keywords_by_cluster,
+                   llm_lists=getattr(file_content, "cluster_llm_keywords", None),
+                   phrase_lists=getattr(file_content, "cluster_keyword_lists", None),
+                   umbrella=visualizer_config.clusters_keyword_umbrella_fraction,
+                   shared=visualizer_config.clusters_keyword_shared_fraction)
+    maybe_years = getattr(file_content, "year_keywords", None)
+    if grouping == displaystate.YEAR and maybe_years is not None:
+        positions = {year: k for k, year in enumerate(maybe_years["years"])}
+        return env(index=lambda year: positions.get(year, -1),
+                   labels=maybe_years["keywords"],
+                   llm_lists=maybe_years["llm_keywords"],
+                   phrase_lists=maybe_years["keyword_lists"],
+                   umbrella=visualizer_config.years_keyword_umbrella_fraction,
+                   shared=visualizer_config.years_keyword_shared_fraction)
+    return None
+
+
 def format_cluster_keywords(file_content, cluster_id: int, *, n: int = 6,
                             themes_only: bool = False) -> list[tuple[str | None, str]]:
-    """Cluster `cluster_id`'s keywords as the panel and the tooltip show them, as lines of `(caption, text)`.
+    """Cluster `cluster_id`'s keywords as the panel and the tooltip show them, as lines of `(caption, text)`;
+    `format_group_keywords` for a cluster, which see."""
+    return format_group_keywords(file_content, displaystate.CLUSTER, cluster_id, n=n, themes_only=themes_only)
+
+
+def format_group_keywords(file_content, grouping: str, group: int, *, n: int = 6,
+                          themes_only: bool = False) -> list[tuple[str | None, str]]:
+    """The keywords of cluster or year `group`, under `grouping`, as the panel and the tooltip show them, as lines of
+    `(caption, text)`; `[]` where the dataset has none for it, as for a year in a dataset imported without them.
 
     `file_content`: a loaded dataset file (`dataset.file_content`).
     `n`: how many keywords a line shows.
@@ -228,22 +262,25 @@ def format_cluster_keywords(file_content, cluster_id: int, *, n: int = 6,
                    tooltip crowded with clusters.
 
     Where the dataset has both the LLM's keywords and the phrases (`"hybrid"`, or `"llm"` with the evidence on), up to
-    two lines: `("Themes", ...)`, the LLM's keywords, which name what the cluster's papers share, without those it gave
-    too many clusters to tell this one apart (`keyphrases.without_umbrella_terms`); and `("Quoted", ...)`, the
+    two lines: `("Themes", ...)`, the LLM's keywords, which name what the group's papers share, without those it gave
+    too many groups to tell this one apart (`keyphrases.without_umbrella_terms`); and `("Quoted", ...)`, the
     phrases, which quote what the papers say, without a phrase that repeats a theme. Each is left out where it would
-    be empty, so a cluster with neither has no lines. Otherwise `[(None, "[keyword0, ...]")]`, the cluster's label,
-    which every dataset has.
+    be empty, so a group with neither has no lines. Otherwise `[(None, "[keyword0, ...]")]`, the group's label.
     """
+    maybe_source = _keyword_source(file_content, grouping)
+    if maybe_source is None:
+        return []
+    position = maybe_source.index(group)
+
     def at(maybe_lists):
-        return list(maybe_lists[cluster_id]) if maybe_lists is not None and cluster_id < len(maybe_lists) else []
+        return list(maybe_lists[position]) if maybe_lists is not None and 0 <= position < len(maybe_lists) else []
 
-    maybe_llm_lists = getattr(file_content, "cluster_llm_keywords", None)
-    maybe_phrase_lists = getattr(file_content, "cluster_keyword_lists", None)
-    if maybe_llm_lists is None or maybe_phrase_lists is None:  # one list only: the label says it
-        return [(None, f"[{', '.join(file_content.vis_keywords_by_cluster[cluster_id])}]")]
+    if maybe_source.llm_lists is None or maybe_source.phrase_lists is None:  # one list only: the label says it
+        label = at(maybe_source.labels)
+        return [(None, f"[{', '.join(label)}]")] if label else []
 
-    themes = [t for t in at(_distinctive_llm_keywords(file_content)) if t != "<unknown topic>"][:n]
-    phrases = at(maybe_phrase_lists)
+    themes = [t for t in at(_distinctive_llm_keywords(file_content, grouping)) if t != "<unknown topic>"][:n]
+    phrases = at(maybe_source.phrase_lists)
     display = getattr(file_content, "keyphrase_display", None) or {}
     # A small cluster may have no phrase left that a theme does not already say.
     terms = keyphrases.lead_with(themes, phrases, len(themes) + n, display=display, nested=False)[len(themes):]
@@ -258,22 +295,24 @@ def format_keyword_lines(lines: list[tuple[str | None, str]]) -> str:
     return "; ".join(f"{caption}: {text}" if caption else text for caption, text in lines)
 
 
-# One dataset's LLM keywords without the corpus-wide ones, kept for the dataset loaded last: every tooltip and panel
-# build asks, and the answer needs every cluster's list. Keyed by identity, so a newly loaded dataset is computed
-# afresh; holding the object keeps its identity from being reused.
-_distinctive_cache: list = [None, None]  # [file_content, its lists]
+# One dataset's LLM keywords without the corpus-wide ones, per kind of group, kept for the dataset loaded last: every
+# tooltip and panel build asks, and the answer needs every group's list. Keyed by identity, so a newly loaded dataset
+# is computed afresh; holding the object keeps its identity from being reused.
+_distinctive_cache: list = [None, {}]  # [file_content, {"clusters" or "years": its lists}]
 
-def _distinctive_llm_keywords(file_content):
-    """The dataset's `cluster_llm_keywords` without the terms it gave too many clusters, the terms other clusters
-    share too moved after the cluster's own but for the first two (`keyphrases.shared_last`), and each written as the
+def _distinctive_llm_keywords(file_content, grouping: str = displaystate.CLUSTER):
+    """The LLM's keywords for `grouping`'s groups without the terms it gave too many of them, the terms other groups
+    share too moved after the group's own but for the first two (`keyphrases.shared_last`), and each written as the
     corpus writes it (`keyphrases.display_forms`); or `None`."""
     if _distinctive_cache[0] is not file_content:
-        lists = getattr(file_content, "cluster_llm_keywords", None)
+        _distinctive_cache[:] = [file_content, {}]
+    kind = "clusters" if displaystate.groups_are_clusters(grouping) else grouping
+    if kind not in _distinctive_cache[1]:
+        maybe_source = _keyword_source(file_content, grouping)
+        lists = maybe_source.llm_lists if maybe_source is not None else None
         display = getattr(file_content, "keyphrase_display", None) or {}
-        _distinctive_cache[1] = ([keyphrases.display_forms(terms, display) for terms in keyphrases.shared_last(
-                                      keyphrases.without_umbrella_terms(
-                                          lists, threshold_fraction=visualizer_config.clusters_keyword_umbrella_fraction),
-                                      shared_fraction=visualizer_config.clusters_keyword_shared_fraction)]
-                                 if lists is not None else None)
-        _distinctive_cache[0] = file_content
-    return _distinctive_cache[1]
+        _distinctive_cache[1][kind] = ([keyphrases.display_forms(terms, display) for terms in keyphrases.shared_last(
+                                            keyphrases.without_umbrella_terms(lists, threshold_fraction=maybe_source.umbrella),
+                                            shared_fraction=maybe_source.shared)]
+                                       if lists is not None else None)
+    return _distinctive_cache[1][kind]

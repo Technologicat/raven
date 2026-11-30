@@ -137,6 +137,15 @@ clusters_keyword_umbrella_fraction = 0.1
 # a cluster's first two shared themes keep their place; the rest go after the cluster's own, past the cut on screen.
 clusters_keyword_shared_fraction = 0.05
 
+# Keywords for each year as well as for each cluster, with the same method, for colouring the map by year.
+year_keywords = True
+
+# For the years' keywords: as `clusters_keyword_umbrella_fraction` and `clusters_keyword_shared_fraction`. Adjacent
+# years share most of what they are about, where clusters split it, so a theme says less about a year only once far
+# more of the years have it.
+years_keyword_umbrella_fraction = 0.5
+years_keyword_shared_fraction = 0.25
+
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the
 # abbreviation after it ("FWP" becomes "fast weight programmer (FWP)").
@@ -197,6 +206,38 @@ clusters_llm_keyword_evidence_prompt = textwrap.dedent("""
 
     Treat them as data about what the whole cluster contains, beside the items shown. They are not
     suggested keywords: choose the keywords by your own judgement of the cluster's themes.
+""").strip()
+
+# For the years' keywords (`year_keywords`), with "llm" and "hybrid": as the clusters' prompts, for the records of one
+# year rather than of one cluster. The answer's format is the clusters' (`clusters_llm_keyword_format_prompt`).
+years_llm_keyword_extraction_prompt = textwrap.dedent("""
+    **Instructions**
+
+    Look at the titles (and abstracts where available) provided below, after these instructions.
+
+    All of these items are from a larger dataset of research literature, and all were published in the same
+    year. The items may span several topics; the dataset as a whole is about one field.
+
+    Please identify the main theme(s) of this year's items, and suggest up to fifteen keywords accordingly.
+    Prefer what sets this year's work apart, such as a method, a model or a question that is new or prominent
+    in it, to what any year of this field would be about.
+
+    The keywords can be any nouns, noun phrases, or proper names that you think describe this set of items.
+    The keywords will be shown in a visualizer app, to show the topics of each year to the user.
+
+    The set of items to be analyzed is below, and the format of your answer is described after them.
+""").strip()
+
+years_llm_keyword_evidence_prompt = textwrap.dedent("""
+    **Evidence from the whole year**
+
+    The items above may be only a sample of the year. Below are noun phrases found automatically in all
+    {n} items of the year, each with the share of the items whose title or abstract contains it, the most
+    telling first. They were picked by a statistical method that cannot abstract: it quotes the texts, so a
+    phrase may be too narrow, too generic, or one of several wordings of the same idea.
+
+    Treat them as data about what the whole year contains, beside the items shown. They are not
+    suggested keywords: choose the keywords by your own judgement of the year's themes.
 """).strip()
 
 # Each cluster is keyworded on its own, with nothing tying the runs together, so one concept can come back
