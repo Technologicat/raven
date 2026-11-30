@@ -25,10 +25,12 @@ Currently:
   - `stopwords`, the words that say nothing about what a piece of research is
     about. Used by the Visualizer's keyword detection and the papers tools'
     title check.
+  - `english_stopwords`, English's ordinary stopwords, the list spaCy uses, without
+    importing spaCy. Under spaCy's MIT license, as its docstring says.
 
 Submodules are independently importable; this package also re-exports the public
 API, so callers can `from raven.common import text` and use `text.normalize(...)`.
-`entities` and `stopwords` are the exceptions, imported as modules: `decode` and
+`entities`, `stopwords` and `english_stopwords` are the exceptions, imported as modules: `decode` and
 `resolve` say what they do only beside the module name, and so do the word lists.
 """
 

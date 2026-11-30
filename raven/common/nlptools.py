@@ -45,18 +45,14 @@ import dehyphen
 
 from unpythonic import environ_override
 
+from .text.english_stopwords import english_stopwords
+
 # --------------------------------------------------------------------------------
 # Stopword management
 
-def _load_stopwords() -> List[str]:
-    """Load a default list of stopwords (English default list from spaCy)."""
-    from spacy.lang.en import English
-    nlp_en = English()
-    stopwords = nlp_en.Defaults.stop_words
-    return stopwords
-
-# We apply stopwords case-insensitively, so lowercase them now.
-default_stopwords = set(x.lower() for x in _load_stopwords())
+# spaCy's English stopwords, all lowercase, as stopwords are applied case-insensitively. A mutable copy, as some
+# callers extend it with a set operation of their own.
+default_stopwords = set(english_stopwords)
 
 # --------------------------------------------------------------------------------
 # NLP backend: spaCy NLP pipeline
