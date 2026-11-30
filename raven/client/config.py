@@ -133,11 +133,13 @@ stt_vu_peak_hold = 1.0  # seconds
 # is `True` AND the server isn't reachable.
 #
 # Same shape as `raven.server.config.enabled_modules`. One map for the whole constellation:
-# Librarian's RAG backend reads it too, and only the *models* stay per-app. Validated by `raven.common.deviceinfo.validate` during
-# `raven.client.api.initialize` (CUDA → CPU fallback, `device_name` injection).
+# Librarian's RAG backend reads it too, and only the *models* stay per-app.
 #
-# **Read these only after that validation.** A dtype is written here by its name in Torch, which keeps this
-# module from importing Torch; `validate` is what turns it into a `torch.dtype`.
+# A dtype is written here by its name in Torch, which keeps this module from importing Torch. Hand a record to
+# a `MaybeRemote` service as it is: a service that goes local resolves it with
+# `raven.common.deviceinfo.get_device_and_dtype` (`"gpu"` to the backend present, CPU fallback, the dtype
+# name to a `torch.dtype`), and one that goes remote never looks at it. Code that uses a record itself
+# resolves it first, as `raven.common.deviceinfo.validate` does for a whole map.
 # See also `run-on-internal-gpu.sh` for another way to select the GPU when starting an app, without
 # modifying any files.
 devices = {

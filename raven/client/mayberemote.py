@@ -27,11 +27,9 @@ import logging
 logger = logging.getLogger(__name__)
 
 import threading
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
 import numpy as np
-
-import torch
 
 from unpythonic.env import env as _envcls
 
@@ -40,15 +38,15 @@ from ..client import config as client_config
 from ..client import tts as client_tts  # for `play_encoded_with_avatar_lipsync` (used by `TTS.speak_lipsynced` local mode)
 from ..client import util as client_util  # for the client-side task_manager
 
-from ..common import nlptools
-from ..common.audio import player as audio_player
 from ..common.audio.speech import datatypes as speech_datatypes
-from ..common.audio.speech import playback as speech_playback
-from ..common.audio.speech import stt as speech_stt
-from ..common.audio.speech import tts as speech_tts
 from ..common.audio.speech import ttsoutput
-from ..common.video.postprocessor import Postprocessor as _LocalPostprocessor
-from ..common.video.upscaler import Upscaler as _LocalUpscaler
+
+# The local mode's modules (torch, the models' loaders, the speech engines, the video filters, the audio player)
+# are imported where the local mode uses them, so that a client whose services all go remote loads none of them.
+if TYPE_CHECKING:
+    import torch
+
+    from ..common.video.upscaler import Upscaler as _LocalUpscaler
 
 
 class MaybeRemoteService:
@@ -145,6 +143,20 @@ class MaybeRemoteService:
         """Return whether this service is in local mode."""
         return self._local_model is not None  # In local mode, each derived class loads the relevant local model.
 
+    def _resolve_device(self, device_string: str, dtype: Union[str, "torch.dtype", None] = None) -> tuple[str, Optional["torch.dtype"]]:
+        """Resolve the device and dtype a local model is to load on, as `raven.common.deviceinfo.get_device_and_dtype` does.
+
+        `"gpu"` becomes the backend present, a backend that is absent falls back to the CPU, and a dtype name
+        becomes a `torch.dtype` (float32 on the CPU). An already resolved pair comes back as it was.
+
+        Sets `self.device_string` and `self.dtype` to the result, and returns it.
+        """
+        from ..common import deviceinfo  # noqa: PLC0415 -- torch; the remote mode never needs it
+        self.device_string, self.dtype = deviceinfo.get_device_and_dtype({"device_string": device_string, "dtype": dtype})
+        dtype_string = f", dtype {self.dtype}" if self.dtype is not None else ""
+        logger.info(f"{type(self).__name__}._resolve_device: local model on '{self.device_string}'{dtype_string}")
+        return self.device_string, self.dtype
+
 
 class Classifier(MaybeRemoteService):
     def __init__(self,
@@ -152,7 +164,7 @@ class Classifier(MaybeRemoteService):
                  allow_local: bool,
                  model_name: Optional[str] = None,
                  device_string: Optional[str] = None,
-                 dtype: Optional[Union[str, torch.dtype]] = None,
+                 dtype: Optional[Union[str, "torch.dtype"]] = None,
                  allow_remote: bool = True):
         """Text sentiment classification (distilBERT-family, 28-emotion by default).
 
@@ -180,9 +192,8 @@ class Classifier(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"Classifier.__init__: No `classify` module loaded on Raven-server at '{client_config.raven_server_url}', loading classifier model locally.")
-            self._local_model = nlptools.load_classifier(model_name,
-                                                         device_string,
-                                                         dtype)
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
+            self._local_model = nlptools.load_classifier(model_name, *self._resolve_device(device_string, dtype))
             self.model_info = {"model": model_name}
 
     def classify(self, text: str) -> Dict[str, float]:
@@ -195,6 +206,7 @@ class Classifier(MaybeRemoteService):
         """
         if not self.is_local():
             return api.classify(text)
+        from ..common import nlptools  # noqa: PLC0415 -- local mode only
         sorted_records = nlptools.classify(self._local_model, text)  # [{"label": ..., "score": ...}, ...]
         return {record["label"]: record["score"] for record in sorted_records}
 
@@ -237,6 +249,8 @@ class Dehyphenator(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"Dehyphenator.__init__: No `sanitize` module loaded on Raven-server at '{client_config.raven_server_url}', loading dehyphenator model locally.")
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
+            device_string, _ = self._resolve_device(device_string)
             self._local_model = nlptools.load_dehyphenator(model_name,
                                                            device_string)
             self.model_info = {"model": model_name}
@@ -252,6 +266,7 @@ class Dehyphenator(MaybeRemoteService):
         if not self.is_local():
             dehyphenated_text = api.sanitize_dehyphenate(text)
         else:
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
             dehyphenated_text = nlptools.dehyphenate(self._local_model,
                                                      text)
         return dehyphenated_text
@@ -263,7 +278,7 @@ class Embedder(MaybeRemoteService):
                  allow_local: bool,
                  model_name: str,
                  device_string: Optional[str],
-                 dtype: Optional[Union[str, torch.dtype]],
+                 dtype: Optional[Union[str, "torch.dtype"]],
                  allow_remote: bool = True):
         """Semantic embeddings (for e.g. vector storage).
 
@@ -293,9 +308,8 @@ class Embedder(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"Embedder.__init__: No `embeddings` module loaded on Raven-server at '{client_config.raven_server_url}', loading semantic embedding model locally.")
-            self._local_model = nlptools.load_embedder(model_name,
-                                                       device_string,
-                                                       dtype)
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
+            self._local_model = nlptools.load_embedder(model_name, *self._resolve_device(device_string, dtype))
             self.model_info = {"model": model_name}
         # Fail-fast; especially important with remote model. If the requested embeddings model isn't loaded on the server, any attempt to encode will HTTP 400.
         self.encode(["The quick brown fox jumps over the lazy dog"])
@@ -311,6 +325,7 @@ class Embedder(MaybeRemoteService):
         else:
             # A progress bar is wanted here and not on the server: in local mode the caller is an app the
             # user is watching, embedding a whole dataset in one call.
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
             vectors = nlptools.embed_sentences(embedder=self._local_model,
                                                text=text,
                                                show_progress_bar=True)  # -> list, or list of lists (for easy JSONability)
@@ -348,6 +363,8 @@ class NLP(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"NLP.__init__: No `natlang` module loaded on Raven-server at '{client_config.raven_server_url}', loading spaCy NLP model locally.")
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
+            device_string, _ = self._resolve_device(device_string)
             self._local_model = nlptools.load_spacy_pipeline(model_name,
                                                              device_string)
             self.model_info = nlptools.pipeline_info(self._local_model)
@@ -376,6 +393,7 @@ class NLP(MaybeRemoteService):
                                        pipes,
                                        with_vectors=with_vectors)
         else:
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
             docs = nlptools.spacy_analyze(self._local_model,
                                           text,
                                           pipes)
@@ -390,7 +408,7 @@ class Translator(MaybeRemoteService):
                  target_lang: str,
                  model_name: Optional[str] = None,
                  device_string: Optional[str] = None,
-                 dtype: Optional[Union[str, torch.dtype]] = None,
+                 dtype: Optional[Union[str, "torch.dtype"]] = None,
                  spacy_model_name: Optional[str] = None,
                  allow_remote: bool = True):
         """Machine translation between natural languages (Helsinki-NLP / OPUS-MT family).
@@ -432,6 +450,8 @@ class Translator(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"Translator.__init__: No `translate` module loaded on Raven-server at '{client_config.raven_server_url}', loading translation model locally.")
+            from ..common import nlptools  # noqa: PLC0415 -- local mode only
+            device_string, dtype = self._resolve_device(device_string, dtype)
             self._local_model = nlptools.load_translator(model_name,
                                                          device_string,
                                                          dtype,
@@ -450,6 +470,7 @@ class Translator(MaybeRemoteService):
             return api.translate_translate(text,
                                            source_lang=self.source_lang,
                                            target_lang=self.target_lang)
+        from ..common import nlptools  # noqa: PLC0415 -- local mode only
         return nlptools.translate(self._local_model, self._local_nlp, text)
 
 
@@ -459,7 +480,7 @@ class STT(MaybeRemoteService):
                  allow_local: bool,
                  model_name: Optional[str] = None,
                  device_string: Optional[str] = None,
-                 dtype: Optional[Union[str, torch.dtype]] = None,
+                 dtype: Optional[Union[str, "torch.dtype"]] = None,
                  allow_remote: bool = True):
         """Speech-to-text (Whisper).
 
@@ -492,6 +513,8 @@ class STT(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"STT.__init__: No `stt` module loaded on Raven-server at '{client_config.raven_server_url}', loading Whisper model locally.")
+            from ..common.audio.speech import stt as speech_stt  # noqa: PLC0415 -- local mode only
+            device_string, dtype = self._resolve_device(device_string, dtype)
             self._local_model = speech_stt.load_stt_model(model_name=model_name,
                                                           device_string=device_string,
                                                           dtype=dtype)
@@ -522,6 +545,7 @@ class STT(MaybeRemoteService):
             # The server resamples during its container-decode pass, so any sample rate works.
             return api.stt_transcribe_array(audio, sample_rate=sample_rate, prompt=prompt, language=language)
 
+        from ..common.audio.speech import stt as speech_stt  # noqa: PLC0415 -- local mode only
         return speech_stt.transcribe(self._local_model,
                                      audio=audio,
                                      sample_rate=sample_rate,
@@ -568,6 +592,8 @@ class TTS(MaybeRemoteService):
         else:
             if self.server_available:
                 logger.info(f"TTS.__init__: No `tts` module loaded on Raven-server at '{client_config.raven_server_url}', loading Kokoro pipeline locally.")
+            from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
+            device_string, _ = self._resolve_device(device_string)
             self._local_model = speech_tts.load_tts_pipeline(model_name=model_name,
                                                              device_string=device_string,
                                                              lang_code=lang_code)
@@ -578,6 +604,7 @@ class TTS(MaybeRemoteService):
         """List installed voices. Remote uses the server's /api/tts/list_voices; local scans the modelsdir."""
         if not self.is_local():
             return api.tts_list_voices()
+        from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
         return speech_tts.get_voices(self._local_model)
 
     def warmup(self, voice: str) -> None:
@@ -588,6 +615,7 @@ class TTS(MaybeRemoteService):
         """
         if not self.is_local():
             return api.tts_warmup(voice=voice)
+        from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
         speech_tts.warmup(self._local_model, voice=voice)
 
     def synthesize(self,
@@ -622,6 +650,7 @@ class TTS(MaybeRemoteService):
             if format is None:
                 return api.tts_prepare_decoded_cached(text=text, voice=voice, speed=speed, get_metadata=get_metadata)
             return api.tts_prepare_cached(text=text, voice=voice, speed=speed, get_metadata=get_metadata, format=format)
+        from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
         if format is None:
             return speech_tts.prepare_cached(self._local_model, voice=voice, text=text, speed=speed, get_metadata=get_metadata)
         return speech_tts.prepare_encoded_cached(self._local_model, voice=voice, text=text, speed=speed, get_metadata=get_metadata, format=format)
@@ -655,6 +684,9 @@ class TTS(MaybeRemoteService):
                                  on_audio_ready=on_audio_ready, on_start=on_start, on_stop=on_stop,
                                  prep=encoded)
         # Local mode: synthesize (if needed), then submit playback to the task manager.
+        from ..common.audio import player as audio_player  # noqa: PLC0415 -- local mode only
+        from ..common.audio.speech import playback as speech_playback  # noqa: PLC0415 -- same
+        from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
         player = audio_player.require()  # fail-fast before submitting the background task
         def _speak(task_env):
             if prep is None:
@@ -708,6 +740,8 @@ class TTS(MaybeRemoteService):
                                            on_audio_ready=on_audio_ready, on_start=on_start, on_stop=on_stop,
                                            prep=encoded)
         # Local mode: synthesize with metadata, then submit lipsynced playback.
+        from ..common.audio import player as audio_player  # noqa: PLC0415 -- local mode only
+        from ..common.audio.speech import tts as speech_tts  # noqa: PLC0415 -- local mode only
         audio_player.require()  # fail-fast before submitting the background task
         def _speak(task_env):
             if prep is None:
@@ -755,7 +789,7 @@ class Postprocessor(MaybeRemoteService):
                  *,
                  allow_local: bool,
                  device_string: Optional[str] = None,
-                 dtype: Optional[Union[str, torch.dtype]] = None,
+                 dtype: Optional[Union[str, "torch.dtype"]] = None,
                  allow_remote: bool = True):
         """Image postprocessor — applies a filter chain (see `raven.common.video.postprocessor`).
 
@@ -784,7 +818,8 @@ class Postprocessor(MaybeRemoteService):
             if self.server_available:
                 logger.info(f"Postprocessor.__init__: No `imagefx` module loaded on Raven-server at '{client_config.raven_server_url}', instantiating local postprocessor.")
             # Start with an empty chain; callers supply the real chain per `process` call.
-            self._local_model = _LocalPostprocessor(device_string, dtype, chain=[])
+            from ..common.video.postprocessor import Postprocessor as _LocalPostprocessor  # noqa: PLC0415 -- local mode only
+            self._local_model = _LocalPostprocessor(*self._resolve_device(device_string, dtype), chain=[])
             # Guards the `.chain` swap + `render_into` pair across concurrent callers.
             self._local_lock = threading.Lock()
 
@@ -804,6 +839,7 @@ class Postprocessor(MaybeRemoteService):
             return api.imagefx_process_array(image, filters=filters)
 
         # Local path: HWC float → CHW tensor → postprocess in-place → HWC float.
+        import torch  # noqa: PLC0415 -- local mode only
         from ..common.image import utils as imageutils  # deferred: heavy to import when not needed
         image = imageutils.ensure_rgba(image)
         tensor = torch.from_numpy(image).permute(2, 0, 1).to(dtype=self._local_model.dtype,
@@ -819,7 +855,7 @@ class Upscaler(MaybeRemoteService):
                  *,
                  allow_local: bool,
                  device_string: Optional[str] = None,
-                 dtype: Optional[Union[str, torch.dtype]] = None,
+                 dtype: Optional[Union[str, "torch.dtype"]] = None,
                  allow_remote: bool = True):
         """Image upscaler (Anime4K-PyTorch, plus bilinear / bicubic / Lanczos fast paths).
 
@@ -850,7 +886,8 @@ class Upscaler(MaybeRemoteService):
             # Instances are constructed lazily on the first `.upscale` call with a
             # given config; different configs trigger new constructions (each of which
             # loads the underlying Anime4K models, hence the cache).
-            self._local_model: Dict[tuple, _LocalUpscaler] = {}
+            self._resolve_device(device_string, dtype)
+            self._local_model: Dict[tuple, "_LocalUpscaler"] = {}
             self._local_lock = threading.Lock()
 
     def upscale(self,
@@ -881,6 +918,7 @@ class Upscaler(MaybeRemoteService):
                                              quality=quality)
 
         # Local path: ensure RGBA, HWC float → CHW tensor → upscale → HWC float.
+        import torch  # noqa: PLC0415 -- local mode only
         from ..common.image import utils as imageutils  # deferred: heavy to import when not needed
         image = imageutils.ensure_rgba(image)
         tensor = torch.from_numpy(image).permute(2, 0, 1).to(dtype=self.dtype,
@@ -889,6 +927,7 @@ class Upscaler(MaybeRemoteService):
         # Serialized so concurrent callers with the same novel config don't race
         # to construct parallel copies.
         key = (upscaled_width, upscaled_height, preset, quality)
+        from ..common.video.upscaler import Upscaler as _LocalUpscaler  # noqa: PLC0415 -- local mode only
         with self._local_lock:
             if key not in self._local_model:
                 logger.info(f"Upscaler.upscale: constructing new _LocalUpscaler for {key}")

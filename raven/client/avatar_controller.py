@@ -231,8 +231,8 @@ class DPGAvatarController:
         self.tts_output_queue = queue.Queue()  # for TTS and subtitle playback; see `preprocess_task`
         self.gui_updates_safe = True  # At app shutdown, they aren't. Used by the subtitle system.
 
-        # TTS dispatcher — settings come from `raven.client.config`. Device record
-        # validated by `deviceinfo.validate` during `api.initialize`. Apps that want
+        # TTS dispatcher — settings come from `raven.client.config`. The device record is
+        # resolved by the service if it goes local. Apps that want
         # standalone TTS flip `tts_allow_local` to True in `raven/client/config.py`
         # (default False matches today's Librarian — the avatar requires the server anyway).
         self.tts = mayberemote.TTS(allow_local=client_config.tts_allow_local,

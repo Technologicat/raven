@@ -250,7 +250,7 @@ def _client_web():
     """Return `raven.client.web`, imported on first use, with the client initialized.
 
     `raven.client.web` rather than `raven.client.api`, so that a process using only these tools — `raven-mcp` —
-    loads no torch. `initialize_api` is idempotent — first settings win, later calls are logged and ignored — so
+    loads only what the two calls need. `initialize_api` is idempotent — first settings win, later calls are logged and ignored — so
     an app that wants its own executor (as `librarian.app` does) simply initializes at startup, before any tool
     can run.
     """

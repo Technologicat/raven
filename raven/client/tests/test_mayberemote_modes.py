@@ -4,9 +4,13 @@ Needs no server and loads no model: the base class decides the mode, and asking 
 it does that these tests watch.
 """
 
+import sys
+import types
+
 import pytest
 
 from raven.client import api, mayberemote
+from raven.common import deviceinfo
 
 
 @pytest.fixture
@@ -78,3 +82,40 @@ class TestModelInfoInRemoteMode:
     def test_an_embedder_finds_its_model_by_role_or_by_name(self, server, asked, expected):
         embedder = mayberemote.Embedder(allow_local=False, model_name=asked, device_string=None, dtype=None)
         assert embedder.model_info["model"] == expected
+
+
+@pytest.fixture
+def fake_nlptools(monkeypatch):
+    """Stands in for `raven.common.nlptools`, so a local service builds without a model; records what each loader was given."""
+    import raven.common
+    calls = {}
+
+    def recorder(name):
+        def load(model_name, *args):
+            calls[name] = args
+            return object()
+        return load
+    fake = types.SimpleNamespace(load_dehyphenator=recorder("dehyphenator"), load_embedder=recorder("embedder"),
+                                 embed_sentences=lambda **kwargs: [[0.0]])  # the Embedder encodes once at construction, to fail fast
+    monkeypatch.setitem(sys.modules, "raven.common.nlptools", fake)
+    monkeypatch.setattr(raven.common, "nlptools", fake, raising=False)  # `from ..common import nlptools` looks here first
+    return calls
+
+
+class TestLocalDevice:
+    """A service that goes local resolves the device it was given as the configuration writes it."""
+
+    def test_a_local_service_resolves_gpu_to_the_backend_present(self, fake_nlptools):
+        resolved, _ = deviceinfo.get_device_and_dtype({"device_string": "gpu", "dtype": None})
+        assert resolved != "gpu", "resolving left the alias as it was, so this cannot tell a resolved device from a raw one"
+        service = mayberemote.Dehyphenator(allow_local=True, allow_remote=False, model_name="multi", device_string="gpu")
+        assert fake_nlptools["dehyphenator"] == (resolved,)
+        assert service.device_string == resolved
+
+    def test_a_dtype_name_becomes_a_torch_dtype(self, fake_nlptools):
+        resolved_device, resolved_dtype = deviceinfo.get_device_and_dtype({"device_string": "gpu", "dtype": "float16"})
+        assert resolved_dtype != "float16", "resolving left the name as it was, so this cannot tell the two apart"
+        service = mayberemote.Embedder(allow_local=True, allow_remote=False, model_name="some/embedder",
+                                       device_string="gpu", dtype="float16")
+        assert fake_nlptools["embedder"] == (resolved_device, resolved_dtype)
+        assert (service.device_string, service.dtype) == (resolved_device, resolved_dtype)

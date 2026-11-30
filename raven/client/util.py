@@ -38,13 +38,11 @@ api_config = envcls(raven_default_headers={})
 def initialize_api(*, raven_server_url: str,
                    raven_api_key_file: Optional[Union[pathlib.Path, str]],
                    maybe_network_retry: "Retry | None",
-                   executor: Optional[concurrent.futures.Executor] = None,
-                   _stacklevel: int = 2):
+                   executor: Optional[concurrent.futures.Executor] = None):
     """Set up URLs and API keys, and create the client-side background task manager.
 
-    Call this before calling any of the API functions in `raven.client.web`. The rest of `raven.client.api`
-    wants `raven.client.api.initialize`, which calls this and also validates the local-mode device settings;
-    this alone does not, which is what keeps torch out of a process that only uses `raven.client.web`.
+    Call this before calling any of the actual API functions in `raven.client.api` or `raven.client.web`.
+    `raven.client.api` re-exports it as `initialize`.
 
     Suggested values for the `raven_*` arguments are provided in `raven.client.config`.
 
@@ -66,7 +64,7 @@ def initialize_api(*, raven_server_url: str,
 
     # HACK: Here it is very useful to know where the call came from, to debug mysterious extra initializations (since only the settings sent the first time will take).
     dummy_exc = Exception()
-    dummy_exc = equip_with_traceback(dummy_exc, stacklevel=_stacklevel)  # 2 = ignore `equip_with_traceback` itself, and its caller, i.e. us; one more per wrapper, as `raven.client.api.initialize` is
+    dummy_exc = equip_with_traceback(dummy_exc, stacklevel=2)  # 2 = ignore `equip_with_traceback` itself, and its caller, i.e. us
     tb = traceback.extract_tb(dummy_exc.__traceback__)
     top_frame = tb[-1]
     called_from = f"{top_frame[0]}:{top_frame[1]}"  # e.g. "/home/xxx/foo.py:52"

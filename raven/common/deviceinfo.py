@@ -224,8 +224,9 @@ def validate(device_config: Dict[str, Dict[str, Any]]) -> None:
     """Validate every device-configuration record in `device_config`. Modifies in-place.
 
     Run it before anything reads the records: until then a record's dtype may be a name rather than a
-    `torch.dtype`. Where it runs now: `raven.client.api.initialize` for `raven.client.config.devices`, the
-    Visualizer's importer at import, Raven-server at startup, and Raven-cherrypick at startup.
+    `torch.dtype`. Where it runs now: the Visualizer's importer at import, Raven-server at startup, and
+    Raven-cherrypick at startup. `raven.client.mayberemote`'s services resolve their own records with
+    `get_device_and_dtype`, and only when they go local.
 
     Input format::
 

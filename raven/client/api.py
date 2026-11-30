@@ -74,7 +74,6 @@ __all__ = [  # Re-exported from `tts`: TTS is large enough to want its own modul
 import logging
 logger = logging.getLogger(__name__)
 
-import concurrent.futures
 import copy
 import io
 import json
@@ -95,7 +94,6 @@ from mcpyrate import colorizer
 
 from unpythonic.env import env
 
-from ..common import deviceinfo
 from ..common import netutil
 from ..avatar import cels as avatar_cels
 
@@ -104,51 +102,10 @@ from .web import websearch_search, webfetch_fetch  # noqa: F401 -- re-export
 from . import util  # for `util.require()` and `util.api_config`
 
 from .util import api_config, require, yell_on_error  # noqa: F401 -- re-export
+from .util import initialize_api as initialize  # noqa: F401 -- re-export
 
 if TYPE_CHECKING:
     import spacy
-
-    from .config import Retry
-
-# --------------------------------------------------------------------------------
-# Initialization
-
-_devices_validated = False
-_devices_validated_lock = threading.Lock()
-
-def initialize(*, raven_server_url: str,
-               raven_api_key_file: pathlib.Path | str | None,
-               maybe_network_retry: "Retry | None",
-               executor: concurrent.futures.Executor | None = None) -> None:
-    """Initialize the client API, and validate the local-mode device settings in `raven.client.config.devices`.
-
-    The arguments are those of `raven.client.util.initialize_api`, which see; as there, only the settings given
-    first in the process take. The device validation (CUDA → CPU fallback, dtype adjustments, `device_name`
-    injection) runs once per process, on the first call to this function, whether or not something called
-    `raven.client.util.initialize_api` before it.
-
-    `raven.client.util.initialize_api` alone is enough for the remote-only functions in `raven.client.web`,
-    and spares a process loading torch.
-    """
-    util.initialize_api(raven_server_url=raven_server_url,
-                        raven_api_key_file=raven_api_key_file,
-                        maybe_network_retry=maybe_network_retry,
-                        executor=executor,
-                        _stacklevel=3)  # report our caller as the one who initialized
-    _validate_devices_once()
-
-def _validate_devices_once() -> None:
-    # Its own guard rather than `util.api_initialized`: a light initialization may have run first, which sets
-    # that flag without validating anything. Validation rewrites the config dicts in place (a fallback device,
-    # an injected name), so it must not run twice; a raise leaves the flag clear, to be tried again.
-    global _devices_validated
-    with _devices_validated_lock:
-        if _devices_validated:
-            return
-        # Deferred: importing `raven.client.config` at module top-level would cycle via `raven.server.config`.
-        from . import config as client_config  # noqa: PLC0415 -- intentional deferred import
-        deviceinfo.validate(client_config.devices)
-        _devices_validated = True
 
 # --------------------------------------------------------------------------------
 # General utilities

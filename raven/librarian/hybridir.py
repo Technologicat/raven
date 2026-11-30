@@ -74,8 +74,8 @@ from . import config as librarian_config
 # --------------------------------------------------------------------------------
 # Module bootup
 
-# The device records this module uses live in `raven.client.config` and are validated by
-# `raven.client.api.initialize`, which the docstring below already requires callers to have run.
+# The device records this module uses live in `raven.client.config`. It hands them to `MaybeRemote` services
+# as they are, and a service that goes local resolves its own.
 
 # `raven.client.api` must be initialized before any `mayberemote` call (the embedder and the tokenizer both
 # go through one), but initializing it *here* was actively harmful: this module is imported by every

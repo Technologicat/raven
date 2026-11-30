@@ -149,8 +149,7 @@ def main() -> None:
     if opts.server_url is not None:
         logger.info(f"main: using Raven-server '{raven_server_url}' from --server-url, overriding the configured '{client_config.raven_server_url}'.")
     # First settings win, so this is what the tools use. A tool call is part of somebody's chat turn, hence
-    # the interactive retry, short enough not to stall it. `initialize_api` rather than `api.initialize`,
-    # whose device validation would load torch for nothing: the tools only reach Raven-server.
+    # the interactive retry, short enough not to stall it.
     client_util.initialize_api(raven_server_url=raven_server_url,
                                maybe_network_retry=client_config.network_retry_interactive,
                                raven_api_key_file=client_config.raven_api_key_file)

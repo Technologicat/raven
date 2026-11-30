@@ -114,7 +114,7 @@ def main() -> None:
     import requests  # noqa: PLC0415 -- not needed to parse
     from ..client import config as client_config  # noqa: PLC0415 -- not needed to parse
     from ..client import util as client_util  # noqa: PLC0415 -- not needed to parse
-    from ..client import web  # noqa: PLC0415 -- not needed to parse; `raven.client.api` would load torch for nothing
+    from ..client import web  # noqa: PLC0415 -- not needed to parse
 
     raven_server_url = opts.server_url if opts.server_url is not None else client_config.raven_server_url
     if opts.server_url is not None:
