@@ -223,7 +223,7 @@ def extract(doc, *, stopwords: Container[str]) -> dict:
     """The candidate terms of one parsed document, for `normalize`.
 
     `doc`: a spaCy `Doc` with a dependency parse (noun chunks need one), from a pipeline such as
-           `en_core_web_sm`. A document deserialized from `raven.common.nlptools.serialize_spacy_docs`
+           `en_core_web_sm`. A document deserialized from `raven.common.spacydocs.serialize_spacy_docs`
            output serves as well.
     `stopwords`: words that are not a term on their own; typically `nlptools.default_stopwords` together with
                  `raven.common.text.stopwords.academic_stopwords`.

@@ -1147,7 +1147,7 @@ def api_natlang_analyze():
 
     Python clients: the most convenient way to call this endpoint is `natlang_analyze`
     in `raven.client.api`, which deserializes the response back into spaCy `Doc` objects via
-    `raven.common.nlptools.deserialize_spacy_docs`.
+    `raven.common.spacydocs.deserialize_spacy_docs`.
     """
     if not natlang.is_available():
         abort(403, "Module 'natlang' not running")

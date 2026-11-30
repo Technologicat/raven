@@ -20,6 +20,7 @@ from flask import jsonify, Response
 import spacy
 
 from ...common import nlptools
+from ...common import spacydocs
 
 nlp_pipeline: Optional[spacy.Language] = None
 
@@ -60,9 +61,9 @@ def analyze(text: Union[str, List[str]], pipes: Optional[List[str]], with_vector
 
     Returns a Flask JSON response containing a list of per-doc items. Each item carries its own
     language code, making the format naturally multilingual-ready. See
-    `raven.common.nlptools.serialize_spacy_docs` for the exact shape.
+    `raven.common.spacydocs.serialize_spacy_docs` for the exact shape.
     """
     docs = nlptools.spacy_analyze(nlp_pipeline,
                                   text,
                                   pipes)
-    return jsonify(nlptools.serialize_spacy_docs(docs, with_vectors=with_vectors))
+    return jsonify(spacydocs.serialize_spacy_docs(docs, with_vectors=with_vectors))

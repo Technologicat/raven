@@ -95,13 +95,8 @@ from mcpyrate import colorizer
 
 from unpythonic.env import env
 
-import torch  # noqa: F401 -- import torch before spaCy, so that spaCy finds the GPU
-
-import spacy
-
 from ..common import deviceinfo
 from ..common import netutil
-from ..common import nlptools
 from ..server.modules import avatarutil
 
 from .tts import tts_info, tts_list_voices, tts_prepare, tts_prepare_cached, tts_prepare_decoded_cached, tts_speak, tts_speak_lipsynced, tts_warmup  # noqa: F401 -- re-export
@@ -111,6 +106,8 @@ from . import util  # for `util.require()` and `util.api_config`
 from .util import api_config, require, yell_on_error  # noqa: F401 -- re-export
 
 if TYPE_CHECKING:
+    import spacy
+
     from .config import Retry
 
 from ..vendor.kokoro_fastapi.streaming_audio_writer import StreamingAudioWriter
@@ -943,7 +940,7 @@ def natlang_info() -> dict[str, Any]:
 
 def natlang_analyze(text: str | list[str],
                     pipes: list[str] | None = None,
-                    with_vectors: bool = False) -> list[spacy.tokens.Doc]:
+                    with_vectors: bool = False) -> "list[spacy.tokens.Doc]":
     """Perform NLP analysis on input text.
 
     `pipes`: If provided, enable only the listed pipes. Which ones exist depend on the server's loaded spaCy model.
@@ -953,7 +950,7 @@ def natlang_analyze(text: str | list[str],
                     on the returned docs. Default `False` to keep the wire small.
 
     Returns a `list` of spaCy documents (even if just one `text`). The documents are reconstructed
-    from the server's JSON response; see `raven.common.nlptools.deserialize_spacy_docs`.
+    from the server's JSON response; see `raven.common.spacydocs.deserialize_spacy_docs`.
     """
     util.require()
     headers = copy.copy(util.api_config.raven_default_headers)
@@ -967,7 +964,8 @@ def natlang_analyze(text: str | list[str],
     util.yell_on_error(response)
 
     doc_items = response.json()  # list of {lang, doc, vectors?} dicts
-    return nlptools.deserialize_spacy_docs(doc_items)
+    from ..common import spacydocs  # noqa: PLC0415 -- spaCy loads torch, so only a caller who asks for documents pays for it
+    return spacydocs.deserialize_spacy_docs(doc_items)
 
 # --------------------------------------------------------------------------------
 # Sanitize

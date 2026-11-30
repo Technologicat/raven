@@ -17,7 +17,6 @@ Backends:
 __all__ = ["default_stopwords",
            "load_spacy_pipeline", "pipeline_info", "spacy_analyze",
            "serialize_spacy_pipeline", "deserialize_spacy_pipeline",
-           "serialize_spacy_docs", "deserialize_spacy_docs",
            "load_classifier", "classify",
            "load_dehyphenator", "dehyphenate",
            "load_embedder", "embed_sentences",
@@ -27,7 +26,6 @@ __all__ = ["default_stopwords",
 import logging
 logger = logging.getLogger(__name__)
 
-import base64
 import collections
 import copy
 import operator
@@ -41,7 +39,6 @@ from transformers import pipeline, AutoModelForSeq2SeqLM, AutoTokenizer
 from sentence_transformers import SentenceTransformer
 
 import spacy
-from spacy.tokens import Doc
 
 import flair
 import dehyphen
@@ -209,88 +206,6 @@ def deserialize_spacy_pipeline(config_str: str, data_bytes: bytes):
     nlp = lang_cls.from_config(config)
     nlp.from_bytes(data_bytes)
     return nlp
-
-def serialize_spacy_docs(docs: Union[Doc, List[Doc]],
-                         *,
-                         with_vectors: bool = False) -> List[dict]:
-    """Serialize one or more spaCy documents to a JSON-friendly list of dicts for network transport.
-
-    Each output item has shape::
-
-        {"lang": "en",
-         "doc": <spacy.tokens.Doc.to_json() output>,
-         "vectors": {"dim": int, "b64": "..."}}  # optional
-
-    where `lang` is the document's language code (from `doc.lang_`), `doc` is the pristine
-    per-spaCy `Doc.to_json()` output, and `vectors` (present only when `with_vectors=True`
-    and the doc actually has a tensor) carries `doc.tensor` as base64-encoded float32
-    with shape `(n_tokens, dim)`.
-
-    `docs`: A single `Doc`, or a list of `Doc` instances (typically output of `spacy_analyze`).
-
-    `with_vectors`: If `True`, include `doc.tensor` per-doc in the output.
-                    `token.vector` on the reconstructed client-side doc then falls through
-                    to `doc.tensor[i]`, giving feature parity with in-process use.
-                    Default `False` to keep the wire small; most consumers don't need vectors.
-
-    Example::
-
-        doc1 = nlp("The quick brown fox.")
-        data1 = serialize_spacy_docs(doc1)  # list with one item
-
-        doc2 = nlp("Second document.")
-        data2 = serialize_spacy_docs([doc1, doc2])
-
-        # ...in another process, later...
-        docs1 = deserialize_spacy_docs(data1)
-        for token in docs1[0]:
-            print(token.text, token.lemma_)
-    """
-    if isinstance(docs, Doc):  # single doc
-        docs = [docs]
-    items = []
-    for doc in docs:
-        item = {"lang": doc.lang_,
-                "doc": doc.to_json()}
-        if with_vectors and doc.tensor is not None and doc.tensor.size > 0:
-            tensor = doc.tensor
-            if hasattr(tensor, "get"):  # CuPy-backed (GPU-resident thinc arrays) — copy to host
-                tensor = tensor.get()
-            arr = np.ascontiguousarray(tensor, dtype=np.float32)
-            item["vectors"] = {"dim": int(arr.shape[1]),
-                               "b64": base64.b64encode(arr.tobytes()).decode("ascii")}
-        items.append(item)
-    return items
-
-def deserialize_spacy_docs(doc_items: List[dict]) -> List[Doc]:
-    """Reconstruct spaCy documents from the JSON items produced by `serialize_spacy_docs`.
-
-    Each item is self-describing (carries its own `lang`), so no language parameter is needed;
-    this naturally supports multilingual responses (e.g. mixed English and Finnish in a single
-    batch). Vocabs are cached per unique language seen, so repeated calls with the same
-    language-code pay only one `spacy.blank()` construction.
-
-    `doc_items`: List of items as produced by `serialize_spacy_docs`. Each item is a dict
-                 with keys `{"lang", "doc"}` and optionally `"vectors"`.
-
-    Returns a list of `spacy.tokens.Doc` instances, in the same order as the input items.
-    When an item carries `"vectors"`, the decoded float32 array is assigned to `doc.tensor`
-    on the reconstructed Doc, so `token.vector` works as expected downstream.
-    """
-    vocab_cache = {}
-    docs = []
-    for item in doc_items:
-        lang = item["lang"]
-        if lang not in vocab_cache:
-            vocab_cache[lang] = spacy.blank(lang).vocab
-        vocab = vocab_cache[lang]
-        doc = Doc(vocab).from_json(item["doc"])
-        if (vec := item.get("vectors")) is not None:
-            arr_bytes = base64.b64decode(vec["b64"])
-            arr = np.frombuffer(arr_bytes, dtype=np.float32).reshape(-1, vec["dim"])
-            doc.tensor = arr.copy()  # copy: `frombuffer` returns a read-only view over the decoded bytes
-        docs.append(doc)
-    return docs
 
 # --------------------------------------------------------------------------------
 # NLP backend: sentiment classification
