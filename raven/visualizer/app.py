@@ -1703,8 +1703,9 @@ def mouse_release_callback(sender, app_data):
     drag_was_in_plot = lmb_pressed_inside_plot
     lmb_pressed_inside_plot = False  # finalize the drag
 
-    # A click on the colour bar selects the cluster or the year under it, unless it ends a drag begun in the plot.
-    maybe_hovered = colorscale.hovered()
+    # A click on the colour bar, or on a bar of the histogram, selects the cluster or the year under it, unless it ends
+    # a drag begun in the plot.
+    maybe_hovered = colorscale.hovered() or histogram.bar_at_mouse()
     if app_data == dpg.mvMouseButton_Left and maybe_hovered is not None and not drag_was_in_plot:
         select_group(*maybe_hovered)
         return

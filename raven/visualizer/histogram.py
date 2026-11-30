@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "texture_size", "toggle_window",
+           "update", "bar_at", "bar_at_mouse", "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
            "clear_tasks"]
@@ -38,6 +38,7 @@ from unpythonic.env import env as envcls
 from ..common import bgtask
 from ..common import numutils
 from ..common.gui import animation as gui_animation
+from ..common.gui import utils as guiutils
 
 from . import colorscale
 from . import config as visualizer_config
@@ -312,6 +313,9 @@ def add_controls() -> None:
 # Rendering
 
 _task_manager = None  # bgtask.TaskManager, created on the first `update` (needs `app_state.bg`)
+# Where the shown figure's bars are, for finding the one under the mouse: `env(grouping, groups, lefts, rights, top,
+# bottom)`, in the image's pixels, each bar widened to the middle of the gap beside it; `None` while no bars are shown.
+_bars = None
 
 
 def _get_task_manager():
@@ -331,7 +335,8 @@ def _cluster_caption(file_content, cluster_id: int) -> str:
 
 
 def _figure_for(ds, *, dpi: float):
-    """The figure for `ds` as the app shows it now, or `None` where there is nothing to draw."""
+    """The figure for `ds` as the app shows it now, as `env(fig, grouping, groups)`, the groups being the bars' cluster
+    numbers or years; or `None` where there is nothing to draw."""
     grouping = app_state.grouping
     maybe_year_range = app_state.chosen_year_range() if grouping == displaystate.YEAR else None
     maybe_values = colorscale.bar_values(ds, grouping, data_idxs=unbox(app_state.selection_data_idxs_box),
@@ -355,11 +360,12 @@ def _figure_for(ds, *, dpi: float):
                    else 0.0
                    for cluster_id, count in zip(maybe_values.groups, maybe_values.counts)]
         scale, quantity, unit, ymax = "linear", "Purity", "%", 100.0
-    return build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
-                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
-                        captions=captions, title=title, background=gui_config.figure_background_color,
-                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
-                        figsize=gui_config.histogram_figure_size, dpi=dpi)
+    fig = build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
+                       tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
+                       captions=captions, title=title, background=gui_config.figure_background_color,
+                       empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
+                       figsize=gui_config.histogram_figure_size, dpi=dpi)
+    return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups))
 
 
 def update(*, only_if_visible: bool = False) -> None:
@@ -383,19 +389,64 @@ def _render_worker(*, task_env) -> None:
     # smaller, leaving a margin, and a dataset with nothing to draw leaves the whole image.
     image = np.empty([h, w, 4], dtype=np.float32)
     image[:, :] = (*matplotlib.colors.to_rgb(gui_config.figure_background_color), 1.0)
-    maybe_fig = _figure_for(ds, dpi=gui_config.histogram_display_dpi) if ds is not None else None
+    maybe_figure = _figure_for(ds, dpi=gui_config.histogram_display_dpi) if ds is not None else None
     if task_env.cancelled:
         return
-    if maybe_fig is not None:
+    bars = None
+    if maybe_figure is not None:
+        fig = maybe_figure.fig
         # A figure grown taller for its captions is drawn smaller, to fit the window's image, whose size is fixed.
-        fig_w, fig_h = maybe_fig.get_size_inches()
-        maybe_fig.set_dpi(min(gui_config.histogram_display_dpi, w / fig_w, h / fig_h))
-        rgba = _render_rgba(maybe_fig)
+        fig_w, fig_h = fig.get_size_inches()
+        fig.set_dpi(min(gui_config.histogram_display_dpi, w / fig_w, h / fig_h))
+        rgba = _render_rgba(fig)
         rh, rw = min(h, rgba.shape[0]), min(w, rgba.shape[1])
         image[:rh, :rw] = rgba[:rh, :rw]
+        bars = _bar_extents(fig, rgba.shape[0], maybe_figure.grouping, maybe_figure.groups)
+    global _bars
+    _bars = bars
     dpg.set_value("histogram_texture", array.array("f", image.ravel()))  # tag
     dpg.show_item("histogram_window")  # tag
     logger.debug(f"_render_worker: {task_env.task_name}: histogram drawn ({_scale}).")
+
+
+def _bar_extents(fig: Figure, image_height: int, grouping: str, groups: list[int]):
+    """Where `fig`'s bars are in its rendered image, for `bar_at`; or `None` if it has no bars. `fig` must have been
+    drawn, at the resolution of the image."""
+    if not fig.axes or not fig.axes[0].patches:
+        return None
+    ax = fig.axes[0]
+    extents = [patch.get_window_extent() for patch in ax.patches]  # in display pixels, from the bottom
+    xs = [(e.x0, e.x1) for e in extents]
+    # A bar's clickable column reaches halfway across the gap to each neighbour, so a thin bar is no harder to hit
+    # than a wide one; the outermost reach as far out as they do in.
+    mids = [(x1 + x0n) / 2 for (_x0, x1), (x0n, _x1n) in zip(xs, xs[1:])]
+    lefts = [xs[0][0] - (mids[0] - xs[0][1] if mids else 0.0), *mids]
+    rights = [*mids, xs[-1][1] + (xs[-1][0] - mids[-1] if mids else 0.0)]
+    axes_box = ax.get_window_extent()
+    return envcls(grouping=grouping, groups=groups, lefts=lefts, rights=rights,
+                  top=image_height - axes_box.y1, bottom=image_height - axes_box.y0)
+
+
+def bar_at(x: float, y: float) -> tuple[str, int] | None:
+    """The bar whose column holds the point `(x, y)` of the histogram's image, in pixels from its top left, as
+    `(grouping, value)`, the value a cluster's number or a year; or `None`."""
+    bars = _bars  # captured once: a redraw replaces it
+    if bars is None or not bars.top <= y <= bars.bottom:
+        return None
+    for group, left, right in zip(bars.groups, bars.lefts, bars.rights):
+        if left <= x < right:
+            return bars.grouping, group
+    return None
+
+
+def bar_at_mouse() -> tuple[str, int] | None:
+    """The bar under the mouse, as `bar_at` gives it, or `None`; also `None` while the window is closed."""
+    if not (dpg.does_item_exist("histogram_image") and dpg.is_item_visible("histogram_image")  # tag
+            and guiutils.is_mouse_on_widget("histogram_image")):  # tag
+        return None
+    mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
+    image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return bar_at(mouse_x - image_x, mouse_y - image_y)
 
 
 def texture_size() -> tuple[int, int]:
@@ -448,11 +499,11 @@ def save_to_file(filename) -> None:
     ds = app_state.dataset
 
     def write_task():
-        maybe_fig = _figure_for(ds, dpi=gui_config.histogram_save_dpi) if ds is not None else None
-        if maybe_fig is None:
+        maybe_figure = _figure_for(ds, dpi=gui_config.histogram_save_dpi) if ds is not None else None
+        if maybe_figure is None:
             logger.warning(f"save_to_file.write_task: nothing to draw, so nothing saved to '{filename}'.")
             return
-        maybe_fig.savefig(filename, dpi=gui_config.histogram_save_dpi)
+        maybe_figure.fig.savefig(filename, dpi=gui_config.histogram_save_dpi)
         logger.info(f"save_to_file.write_task: histogram saved to '{filename}'.")
     app_state.bg.submit(write_task)
 

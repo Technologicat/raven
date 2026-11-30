@@ -177,3 +177,38 @@ def test_no_count_survives_as_a_float():
     labels = labels_of(figure([1.0, 2.5e3, 40.0]))
     assert all("." not in text for text in labels), labels
     assert np.isfinite([float(t) for t in labels]).all()
+
+
+class TestBarAt:
+    def _bars(self, counts, values):
+        fig = figure(counts, values=values, scale="linear")
+        rgba = histogram._render_rgba(fig)
+        return fig, histogram._bar_extents(fig, rgba.shape[0], displaystate.CLUSTER, list(values))
+
+    def test_a_point_on_each_bar_finds_that_bar(self, monkeypatch):
+        values = [3, 0, 7, 1]
+        fig, bars = self._bars([10, 40, 5, 20], values)
+        monkeypatch.setattr(histogram, "_bars", bars)
+        h = histogram._render_rgba(fig).shape[0]
+        for patch, value in zip(fig.axes[0].patches, values):
+            e = patch.get_window_extent()
+            x, y = (e.x0 + e.x1) / 2, h - (e.y0 + e.y1) / 2
+            assert histogram.bar_at(x, y) == (displaystate.CLUSTER, value)
+
+    def test_the_gap_beside_a_short_bar_belongs_to_it(self, monkeypatch):
+        """A thin or short bar is hit anywhere in its column, as high as the axes go."""
+        fig, bars = self._bars([10, 40], [0, 1])
+        monkeypatch.setattr(histogram, "_bars", bars)
+        e = fig.axes[0].patches[0].get_window_extent()
+        assert histogram.bar_at(e.x1 + 1.0, bars.top + 2.0) == (displaystate.CLUSTER, 0)
+
+    def test_outside_the_axes_finds_nothing(self, monkeypatch):
+        fig, bars = self._bars([10, 40], [0, 1])
+        monkeypatch.setattr(histogram, "_bars", bars)
+        e = fig.axes[0].patches[0].get_window_extent()
+        assert histogram.bar_at((e.x0 + e.x1) / 2, bars.top - 5.0) is None  # above the axes, in the title
+        assert histogram.bar_at((e.x0 + e.x1) / 2, bars.bottom + 5.0) is None  # below, among the tick labels
+
+    def test_with_nothing_drawn_nothing_is_found(self, monkeypatch):
+        monkeypatch.setattr(histogram, "_bars", None)
+        assert histogram.bar_at(10.0, 10.0) is None

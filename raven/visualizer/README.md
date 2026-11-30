@@ -622,6 +622,10 @@ histogram window counts the *selected* studies the same way, in the same colours
 open it redraws itself when the selection changes, and when what is shown does: the colouring, the years, the Misc
 cutoff. Colouring by year, its bars span the years the year filter shows. With nothing selected it shows empty axes.
 
+Clicking a bar selects that cluster or year, as clicking the colour bar does: **Shift** adds it to the selection,
+**Ctrl** subtracts it, and **Ctrl+Shift** intersects. A bar is clicked anywhere in its column, so a short bar, or one
+with nothing selected in it, is as easy to hit as a tall one.
+
 Three height scales, chosen by the radio buttons at the bottom of the window, or stepped through with **Shift+F12**:
 
 - **Adaptive** (the default): the small bars get room without the large ones being flattened. A bar's height is where
