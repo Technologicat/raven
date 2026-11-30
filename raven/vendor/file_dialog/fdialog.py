@@ -602,6 +602,10 @@ class FileDialog:
         self.save_mode = save_mode
         self.default_file_extension = default_file_extension
         self.default_path = os.getcwd() if default_path == "cwd" else default_path
+        # The directory this dialog is in. Its own state rather than the process's working directory, so that
+        # browsing does not move the whole app: a relative path read anywhere else would otherwise be looked up
+        # in whatever folder a dialog was last in. Absolute; the `chdir` below moves it to `default_path`.
+        self._cwd = os.getcwd()
         # A caller that named no types gets the one filter that means "no filtering". The old default was a
         # list of some 170 extensions, which reads in the combo as a junk drawer of formats the app has
         # nothing to do with — `.vhd`, `.qcow2`, `.msi` — and is at its most absurd in a folder picker,
@@ -783,7 +787,7 @@ class FileDialog:
 
                             with self._field_scope():
                                 self.path_field = dpg.add_input_text(hint="Path", on_enter=True, callback=self.on_path_enter,
-                                                                     default_value=os.getcwd(), width=-1,
+                                                                     default_value=self._cwd, width=-1,
                                                                      tag=f"ex_path_input_{self.instance_tag}")
                             with dpg.tooltip(self.path_field):
                                 dpg.add_text("Folder to browse — paste or type a path, then Enter [Ctrl+L]")
@@ -1106,7 +1110,7 @@ class FileDialog:
             # the current directory, and creating a folder that does not exist yet is the usual reason to
             # be here. Nothing typed means nothing promised.
             typed = dpg.get_value(f"ex_search_{self.instance_tag}")  # tag
-            return os.path.join(os.getcwd(), typed) if typed else None
+            return os.path.join(self._cwd, typed) if typed else None
         if self.selected_files:
             return self.selected_files[0]
         entry = self._cursor_entry()
@@ -1120,7 +1124,7 @@ class FileDialog:
             choosable = [path for path in self.shown_items if os.path.isdir(path)]
             if len(choosable) == 1:
                 return choosable[0]
-        return os.getcwd()
+        return self._cwd
 
     def _refresh_target_notification(self) -> None:
         """Keep the notification line naming the folder OK would return.
@@ -1182,7 +1186,7 @@ class FileDialog:
         # Enter goes *there*, and it can only promise that about the path that will actually be opened.
         # The field keeps showing what was typed — expanding under the caret would replace a character the
         # user entered with eight of somewhere else, mid-edit.
-        expanded = os.path.expanduser(typed)
+        expanded = os.path.join(self._cwd, os.path.expanduser(typed))  # relative to the dialog's folder, as `chdir` takes it
         if os.path.isdir(expanded):
             # Which also answers the trailing-separator case without a rule of its own: `/some/dir/` names
             # an existing directory, so it is green, and Enter takes it whether or not anything is inside.
@@ -1193,8 +1197,6 @@ class FileDialog:
         # last separator gives the two halves that decide it — `os.path.split` knows the platform's
         # separators, including Windows accepting both.
         parent, fragment = os.path.split(expanded)
-        # A bare name is relative to the working directory, which is what `os.chdir` would do with it.
-        parent = parent or os.curdir
         color = _TEXT_BAD
         if os.path.isdir(parent):
             names = self._subdirectory_names(parent)
@@ -2267,9 +2269,20 @@ class FileDialog:
         self.set_type_filter(dpg.get_value(sender))
 
     def chdir(self, path: str) -> None:
-        """Go to `path` and list it. The one place this dialog navigates; every route ends up here."""
+        """Go to `path` and list it. The one place this dialog navigates; every route ends up here.
+
+        A relative `path` is taken from the folder the dialog is in. The process's working directory is not
+        touched.
+        """
         try:
-            os.chdir(path)
+            target = os.path.abspath(os.path.join(self._cwd, path))
+            # What `os.chdir` would check by itself, raising the same errors, which the handlers below report.
+            if not os.path.isdir(target):
+                if os.path.exists(target):
+                    raise NotADirectoryError(f"Not a directory: '{target}'")
+                raise FileNotFoundError(f"No such directory: '{target}'")
+            os.listdir(target)  # PermissionError where it cannot be read, which is what listing it needs
+            self._cwd = target
             # A query belongs to the directory it was typed in. `reset_dir` lists the new one unfiltered,
             # so a query left in the field would describe nothing on screen — the field claiming to narrow
             # while the listing shows everything. Cleared here rather than at the call sites because there
@@ -2295,21 +2308,27 @@ class FileDialog:
         except NotADirectoryError as e:
             self.message_box("File dialog - not a directory", f"{path} is a file, not a folder.\n\nMore info:\n{e}")
 
-    def reset_dir(self, file_name_filter: str | None = None) -> None:
-        """Rebuild the listing of the working directory, optionally narrowed to `file_name_filter`.
+    def _get_current_directory(self) -> str:
+        """The folder the dialog is in, as an absolute path."""
+        return self._cwd
 
-        This *lists*; it does not navigate. Going somewhere is `chdir`, which moves the process and
+    current_directory = property(fget=_get_current_directory,
+                                 doc="The folder the dialog is in, as an absolute path. Read-only: go elsewhere with `chdir`.")
+
+    def reset_dir(self, file_name_filter: str | None = None) -> None:
+        """Rebuild the listing of the dialog's folder, optionally narrowed to `file_name_filter`.
+
+        This *lists*; it does not navigate. Going somewhere is `chdir`, which records the new folder and
         then calls this.
         """
         # What this is a listing *of*, and the one thing here that is not `self.default_path` — that is the
         # folder the caller wants each opening to start from, which is a different question and one this
         # never asks.
         #
-        # Read from the process rather than accepted as an argument, so the two cannot disagree: `ok`
-        # and the target notification both answer from `os.getcwd()`, and a listing built from
-        # anywhere else would be a dialog that shows you A and hands back B. Already absolute, that being
-        # what `getcwd` returns.
-        listed_dir = os.getcwd()
+        # Read from the dialog's one record of where it is rather than accepted as an argument, so the two
+        # cannot disagree: `ok` and the target notification both answer from `self._cwd`, and a listing built
+        # from anywhere else would be a dialog that shows you A and hands back B. Absolute, as `chdir` keeps it.
+        listed_dir = self._cwd
         logger.debug(f"reset_dir: instance '{self.tag}' ({self.instance_tag}), called with file_name_filter = {file_name_filter}, listing '{listed_dir}'")
         # Phase timings, so a slow open says *which* phase is slow rather than only that it was. Reading
         # the directory, deleting the old rows and creating the new ones have entirely different fixes,
@@ -3083,7 +3102,7 @@ class FileDialog:
         # Written after the caret has been asked to leave, an active `InputText` owning ImGui's edit buffer
         # and reverting a write on the next frame. `_write_field` waits for it.
         self._focus_field()
-        self._write_field(self.path_field, "path field", os.getcwd())
+        self._write_field(self.path_field, "path field", self._cwd)
         # Neutral, not green, for the same reason arriving somewhere is: the three states answer what was
         # asked for, and abandoning a draft asks nothing. `set_value` fires no edit handler, so this is the
         # only thing that would repaint it.
@@ -3320,10 +3339,9 @@ class FileDialog:
         self._stop_grid_ticker()
 
     def refresh(self) -> None:
-        try:
-            cwd = os.getcwd()
-            maybe_lost = None
-        except FileNotFoundError:  # the folder the dialog was in has been deleted underneath it
+        if os.path.isdir(self._cwd):
+            cwd, maybe_lost = self._cwd, None
+        else:  # the folder the dialog was in has been deleted underneath it
             cwd, maybe_lost = self._reenter_lost_folder()
         logger.debug(f"refresh: instance '{self.tag}' ({self.instance_tag}), refreshing at cwd = '{cwd}'")
         self.reset_dir()
@@ -3340,24 +3358,23 @@ class FileDialog:
                                    duration=1.0)
 
     def _reenter_lost_folder(self) -> tuple[str, str | None]:
-        """Leave a working directory that has been deleted, for the folder the user was looking at.
+        """Leave a folder that has been deleted, for the nearest one that still exists.
 
-        That folder is known by its *path* — the path field shows it — even though the directory the process
-        is in is gone. If the path exists again, a folder rebuilt under the same name, go into that one;
-        otherwise into the nearest parent that still exists.
+        If the path exists again, a folder rebuilt under the same name, stay in that one; otherwise go to the
+        nearest parent that still exists.
 
         Returns `(where the dialog now is, maybe_lost)`, `maybe_lost` being the folder that is gone, or `None`
         when the same path could be re-entered.
         """
-        remembered = os.path.normpath(dpg.get_value(self.path_field) or self.default_path)
+        remembered = os.path.normpath(self._cwd)
         path = remembered
         while not os.path.isdir(path):
             parent = os.path.dirname(path)
             if parent == path:  # the root is always there; stop regardless, rather than loop forever
                 break
             path = parent
-        os.chdir(path)
-        logger.info(f"_reenter_lost_folder: instance '{self.tag}' ({self.instance_tag}): working directory was deleted; now in '{path}' (was showing '{remembered}')")
+        self._cwd = path
+        logger.info(f"_reenter_lost_folder: instance '{self.tag}' ({self.instance_tag}): the folder was deleted; now in '{path}' (was showing '{remembered}')")
         return path, (remembered if path != remembered else None)
 
     def back_to_default_path(self) -> None:
@@ -3391,7 +3408,7 @@ class FileDialog:
                                                                          flash_color=_ALARM_RED,
                                                                          text_color=(255, 255, 255)))
                     return
-                full_path = os.path.join(os.getcwd(), save_as_file_name)
+                full_path = os.path.join(self._cwd, save_as_file_name)
                 self.selected_files.append(full_path)
             elif self.returns_dir:
                 # A directory picker always has an answer: the folder being shown, if nothing narrower was
@@ -3482,7 +3499,7 @@ class FileDialog:
             # time it looks. The receiver owns what it is given.
             self.callback(list(self.selected_files))
         dpg.set_value(f"ex_search_{self.instance_tag}", "")  # clear the search when exiting
-        self.last_path = os.getcwd()  # update remembered path when the dialog is closed with OK
+        self.last_path = self._cwd  # update remembered path when the dialog is closed with OK
         self._forget_listing()  # after the callback, which was handed `selected_files`
 
     def cancel(self) -> None:

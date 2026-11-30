@@ -196,7 +196,7 @@ def initialize_filedialogs():  # called at app startup
     global filedialog_open_json
     global filedialog_open_animator_settings
     global filedialog_save_animator_settings
-    cwd = os.getcwd()  # might change during filedialog init
+    cwd = os.getcwd()
     filedialog_open_input_image = FileDialog(title="Open character image",
                                              themes_and_fonts=themes_and_fonts,
                                              tag="open_input_image_dialog",

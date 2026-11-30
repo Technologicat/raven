@@ -234,7 +234,7 @@ def initialize_filedialogs():  # called at app startup
     global filedialog_save_image
     global filedialog_open_json
     global filedialog_save_all_emotions
-    cwd = os.getcwd()  # might change during filedialog init
+    cwd = os.getcwd()
     filedialog_open_image = FileDialog(title="Open character image",
                                        themes_and_fonts=themes_and_fonts,
                                        tag="open_image_dialog",

@@ -2065,8 +2065,8 @@ keyboardmark.install_focus_follower(list(_FILTER_COMBOS), release_to="clear_sear
 # because a file that cannot be opened is reported in a modal dialog, which waits for a frame; before the loop
 # runs, that wait never ends. Frame 10 is the dimmer's, and a frame number holds one callback.
 #
-# The path is resolved now: creating the file dialogs, below, changes the working directory, so a relative path
-# read at frame 11 would be looked up in the wrong place.
+# The path is resolved now, against the directory the app was started in, which is what a relative path on the
+# command line means.
 reset_app_state()  # effectively, open a blank dataset
 if opts.filename:
     _cli_filename = common_utils.absolutize_filename(opts.filename)

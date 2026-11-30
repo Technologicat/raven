@@ -59,8 +59,6 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   (`shortlist_clusters.py CORPUS --previous 2026-11-26b`) for the maintainer to read.
 - **The histogram's next steps**, decided 2026-11-27: count the selected records, as the word cloud does, and in
   year mode follow the year filter along the bottom. Open: what an empty selection shows (`TODO.md`).
-- **`FileDialog` changes the process's working directory** (`TODO_DEFERRED.md`): it bit twice on 2026-11-27, so it
-  wants fixing rather than working around a third time.
 - **Help cards: where a secondary window's keys go**, across the apps. The Visualizer's keyboard page now names only
   the key that opens each window, its other keys on a *Windows* page (2026-11-27). Librarian lists its audio input
   panel's keys (F9, then D, A, Esc, …) on the keyboard page under the opener, its chat graph on a page of its own.

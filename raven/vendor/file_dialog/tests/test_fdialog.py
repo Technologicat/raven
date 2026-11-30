@@ -16,7 +16,6 @@ that the dialog routes the Find field through it.
 import os
 import pathlib
 import shutil
-import sys
 import threading
 from unittest import mock
 
@@ -125,10 +124,9 @@ def _release_animations():
 def dialog(dpg_context, tmp_path, request):
     """A `FileDialog` over a populated temporary directory.
 
-    Two pieces of cleanup that are easy to miss. The tag is per-test because the shared context outlives
-    each dialog, and a duplicate DPG widget ID takes the process down rather than raising. And the dialog
-    `chdir`s the *whole process* on construction and on every navigation, so the original working directory
-    is restored on the way out — otherwise one test relocates the rest of the suite.
+    The tag is per-test because the shared context outlives each dialog, and a duplicate DPG widget ID takes the
+    process down rather than raising. On the way out, the process's working directory is checked to be where it
+    was: a dialog browses in a folder of its own, and moving the process would relocate the rest of the suite.
     """
     for name in DIRECTORY_CONTENTS:
         pathlib.Path(tmp_path, name).touch()
@@ -144,7 +142,7 @@ def dialog(dpg_context, tmp_path, request):
     yield built
     built.destroy()
     _release_animations()
-    os.chdir(old_cwd)
+    assert os.getcwd() == old_cwd, "a file dialog moved the process's working directory"
 
 
 def _dialog_builder(tmp_path, request):
@@ -161,7 +159,7 @@ def _dialog_builder(tmp_path, request):
     for dialog in dialogs:
         dialog.destroy()
     _release_animations()
-    os.chdir(old_cwd)
+    assert os.getcwd() == old_cwd, "a file dialog moved the process's working directory"
 
 
 @pytest.fixture
@@ -210,7 +208,7 @@ def test_a_lone_subfolder_is_not_picked_for_you(make_dialog, tmp_path):
     (tmp_path / "the_only_album").mkdir()
     d = make_dialog(pick="dir")
     d.reset_dir()
-    assert d._effective_target() == os.getcwd()
+    assert d._effective_target() == d.current_directory == str(tmp_path)
 
 
 def test_narrowing_to_one_folder_does_pick_it(make_dialog, tmp_path):
@@ -744,7 +742,7 @@ def test_the_selection_survives_a_find_field_keystroke(dialog):
     """A rebuild per keystroke must not quietly unselect what the user picked a moment ago."""
     dialog.set_type_filter(".*")
     dialog.reset_dir()
-    chosen = os.path.join(os.getcwd(), "photo.png")
+    chosen = os.path.join(dialog.current_directory, "photo.png")
     dialog.selected_files.append(chosen)
 
     dialog.reset_dir(file_name_filter="photo")  # still matches
@@ -760,7 +758,7 @@ def test_a_selection_filtered_out_of_the_listing_is_dropped(dialog):
     """
     dialog.set_type_filter(".*")
     dialog.reset_dir()
-    dialog.selected_files.append(os.path.join(os.getcwd(), "photo.png"))
+    dialog.selected_files.append(os.path.join(dialog.current_directory, "photo.png"))
 
     dialog.reset_dir(file_name_filter="notes")  # no longer matches
 
@@ -1005,7 +1003,7 @@ def test_enter_in_the_path_field_does_not_also_open_what_the_cursor_is_on(dialog
 
     dialog._handle_key(dpg.mvKey_Return)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(str(tmp_path))
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(str(tmp_path))
 
 
 def test_the_arrow_keys_belong_to_the_text_while_the_path_field_has_the_caret(dialog):
@@ -1037,7 +1035,7 @@ def test_escape_abandons_the_draft_and_gives_the_caret_back(dialog, tmp_path):
 
     dialog._handle_key(dpg.mvKey_Escape)
 
-    assert dpg.get_value(dialog.path_field) == os.getcwd()
+    assert dpg.get_value(dialog.path_field) == dialog.current_directory
     assert dialog._caret_home is CaretHome.FIELD
 
 
@@ -1108,7 +1106,7 @@ def test_clicking_the_path_field_means_what_the_key_means(dialog, tmp_path):
     assert dialog._caret_home is CaretHome.PATH
 
     dialog._handle_key(dpg.mvKey_Return)
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(str(tmp_path))
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(str(tmp_path))
 
 
 def test_clicking_the_find_field_means_what_ctrl_f_means(dialog):
@@ -1196,7 +1194,7 @@ def test_arriving_where_you_typed_takes_the_color_with_it(dialog, tmp_path):
 
     dialog.on_path_enter()
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(str(target)), "it went there"
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(str(target)), "it went there"
     assert path_field_color(dialog) == fdialog._TEXT_NEUTRAL
 
 
@@ -1280,7 +1278,7 @@ def test_clicking_a_place_goes_where_it_says(dialog):
         if not os.access(path, os.R_OK | os.X_OK):
             continue
         callback(sender, None, path)
-        assert os.path.realpath(os.getcwd()) == os.path.realpath(path)
+        assert os.path.realpath(dialog.current_directory) == os.path.realpath(path)
         exercised += 1
     assert exercised, "no place was reachable, so nothing was tested"
 
@@ -1356,7 +1354,7 @@ def test_enter_goes_to_the_place_under_the_cursor(dialog):
     ctrl_press(dialog, dpg.mvKey_B)
     target = dialog._places_cursor.current_key
     dialog._handle_key(dpg.mvKey_Return)
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(target)
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(target)
 
 
 def test_enter_in_the_panel_leaves_the_listing_cursor_alone(dialog):
@@ -1378,12 +1376,12 @@ def test_escape_gives_the_caret_back_without_going_anywhere(dialog):
     """And without cancelling the dialog, which is what Escape means from the main thing rather than here."""
     ctrl_press(dialog, dpg.mvKey_B)
     dialog._handle_key(dpg.mvKey_Down)
-    here = os.getcwd()
+    here = dialog.current_directory
     with mock.patch.object(FileDialog, "cancel") as cancel:
         dialog._handle_key(dpg.mvKey_Escape)
     cancel.assert_not_called()
     assert dialog._caret_home is CaretHome.FIELD
-    assert os.getcwd() == here
+    assert dialog.current_directory == here
 
 
 def test_the_cursor_shows_only_while_the_panel_has_the_keys(dialog):
@@ -1514,15 +1512,10 @@ def test_letters_do_nothing_unless_the_panel_has_the_keys(dialog):
     assert dialog._places_cursor.current == before
 
 
-@pytest.mark.skipif(sys.platform == "win32",
-                    reason="Windows will not delete a directory that is a process's working directory, so the case cannot arise there")
 class TestRefreshingAFolderDeletedUnderneath:
-    """The dialog lives in the process's working directory, which a deleted folder leaves pointing at nothing.
-
-    `os.getcwd()` then raises, everywhere the dialog asks it — so before this, F5 and the refresh button did
-    nothing at all, silently, which is exactly when a user reaches for them. Met by rebuilding a folder the
-    dialog was open in: same path, new directory, and the dialog stuck in the old one.
-    """
+    """A folder deleted while the dialog is in it leaves the dialog pointing at nothing, and F5 and the refresh
+    button are what a user reaches for then. Met by rebuilding a folder the dialog was open in: same path, new
+    directory, and the dialog stuck in the old one."""
 
     @staticmethod
     def _enter(dialog, tmp_path):
@@ -1533,29 +1526,28 @@ class TestRefreshingAFolderDeletedUnderneath:
         return folder
 
     @staticmethod
-    def _assert_cwd_is_gone():
-        with pytest.raises(FileNotFoundError):
-            os.getcwd()
+    def _assert_cwd_is_gone(dialog):
+        assert not os.path.isdir(dialog.current_directory)
 
     def test_a_folder_rebuilt_at_the_same_path_is_re_entered(self, dialog, tmp_path):
         folder = self._enter(dialog, tmp_path)
         shutil.rmtree(folder)
         folder.mkdir()
         (folder / "after.txt").touch()
-        self._assert_cwd_is_gone()  # the control: the dialog really is stranded in the deleted one
+        assert "after.txt" not in shown(dialog), "the control: the listing is still the deleted folder's"
 
         dialog.refresh()
-        assert os.getcwd() == str(folder)
+        assert dialog.current_directory == str(folder)
         assert "after.txt" in shown(dialog)
 
     def test_a_folder_that_is_gone_falls_back_to_its_nearest_parent_and_says_so(self, dialog, tmp_path):
         folder = self._enter(dialog, tmp_path)
         shutil.rmtree(folder)
-        self._assert_cwd_is_gone()
+        self._assert_cwd_is_gone(dialog)
 
         dialog.modal = True  # so the message lands on the target line, where a test can read it
         dialog.refresh()
-        assert os.getcwd() == str(tmp_path)
+        assert dialog.current_directory == str(tmp_path)
         assert str(folder) in dpg.get_value(dialog.text_target)
 
 
@@ -1616,7 +1608,7 @@ def test_a_refused_folder_is_named_in_the_report(make_dialog, tmp_path):
     dialog = make_dialog(pick="dir")
     dialog.modal = True
 
-    with mock.patch("os.chdir", side_effect=PermissionError(13, "Permission denied")):
+    with mock.patch("os.listdir", side_effect=PermissionError(13, "Permission denied")):
         dialog.chdir(str(forbidden))
 
     assert str(forbidden) in dpg.get_value(dialog.text_target)
@@ -1684,19 +1676,19 @@ def test_enter_on_a_directory_descends_into_it(make_dialog, tmp_path):
     cursor_onto(dialog, "album")
     dialog._handle_key(dpg.mvKey_Return)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path / "album")
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path / "album")
 
 
 def test_enter_on_the_parent_entry_goes_up(make_dialog, tmp_path):
     (tmp_path / "album").mkdir()
     dialog = make_dialog(pick="file")
     dialog.chdir(str(tmp_path / "album"))
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path / "album"), "precondition: we are inside"
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path / "album"), "precondition: we are inside"
 
     cursor_onto(dialog, "..")
     dialog._handle_key(dpg.mvKey_Return)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path)
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path)
 
 
 def test_enter_on_a_choosable_file_accepts_it(dialog):
@@ -1740,7 +1732,7 @@ def test_ctrl_enter_declines_to_descend(make_dialog, tmp_path):
     with mock.patch.object(dpg, "is_key_down", lambda key: key in (dpg.mvKey_LControl,)):
         dialog._handle_key(dpg.mvKey_Return)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path), "Ctrl+Enter must not descend"
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path), "Ctrl+Enter must not descend"
     assert chosen and os.path.realpath(chosen[0][0]) == os.path.realpath(tmp_path / "album")
 
 
@@ -2100,7 +2092,7 @@ def test_a_modified_up_leaves_the_directory(make_dialog, tmp_path, modifier):
     with held(modifier):
         dialog._handle_key(dpg.mvKey_Up)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path)
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path)
 
 
 def test_an_unmodified_up_still_moves_the_cursor(make_dialog, tmp_path):
@@ -2117,7 +2109,7 @@ def test_an_unmodified_up_still_moves_the_cursor(make_dialog, tmp_path):
     with held():  # nothing held
         dialog._handle_key(dpg.mvKey_Up)
 
-    assert os.path.realpath(os.getcwd()) == os.path.realpath(tmp_path / "album")
+    assert os.path.realpath(dialog.current_directory) == os.path.realpath(tmp_path / "album")
 
 
 # --------------------------------------------------------------------------------
