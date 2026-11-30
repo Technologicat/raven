@@ -22,8 +22,8 @@ thousands of records, where the LLM keyworder's prompt does not.
 - **`shortlist_clusters.py CORPUS ...`**: the clusters of a new import worth a person's reading, picked as decided
   below (*Reviewing the next imports*), each shown as the Visualizer shows it, Themes and Terms, now and in the
   previous import.
-- **`compare_shared_last.py CORPUS:CLUSTER,... ...`**: the Themes line of chosen clusters under three settings of
-  `keyphrases.shared_last` (keep 1 or 2 shared themes in place; a theme shared at 2 or at 4 clusters), as the
+- **`compare_shared_last.py CORPUS:CLUSTER,... ...`**: the Themes line of chosen clusters under four settings of
+  `keyphrases.shared_last` (keep 1 or 2 shared themes in place; a theme shared at 2, at 4, or at 5% of the clusters), as the
   Visualizer shows it. Written 2026-11-30, when the setting was undecided; `out/shared-last-variants.md` holds the
   run on arXiv's and AOKK's known clusters.
 - **`themes_overlap.py BEFORE.pickle AFTER.pickle [CLUSTERS]`**: how much two imports' LLM themes agree, per
