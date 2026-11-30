@@ -389,6 +389,12 @@ once. If a page outgrows one screen, add a page rather than cutting the prose.
   Librarian's chat graph, Raven-cherrypick's compare mode.
 - **The key that *enters* a mode stays on the main page.** Which key reaches a mode is part of the main UI,
   even when a later page explains the mode. Librarian keeps `Alt+G — Chat graph` on its keyboard page.
+- **A secondary window's keys go on a *Windows* page**, under the key that opens it, with a prose section on the
+  window; the keyboard page keeps the opening key alone. A key that changes what a window shows is the window's,
+  wherever it is pressed from (the Visualizer's Shift+F12 steps the histogram's scale from the main window too).
+  The Visualizer's word cloud, histogram and importer, and Librarian's audio input and revisions panels, are the
+  worked examples (decided 2026-11-30). A row both pages show is defined once and used in both, so the two
+  cannot drift.
 - **A second page needs the icon font**, and an app that set its fonts up by hand rather than through
   `guiutils.bootup` has not got one. The page buttons are FontAwesome glyphs, which a text font has no
   codepoints for, so all four come out as replacement boxes — `guiutils.setup_icon_fonts` into whatever

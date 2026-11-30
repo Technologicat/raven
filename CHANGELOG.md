@@ -196,6 +196,7 @@
 
 #### Raven-librarian
 
+- **The help card has a Windows page**: the audio input panel's keys and the revision panel's, each under the key that opens it, with what each panel is for. The revision panel's own keys were on no page before.
 - **The mode toggles are in two rows.**
   - The first is what the AI may draw on; the second, how it answers and what you see and hear of it.
   - The status lights below them take three lines, and indexing has one of its own.

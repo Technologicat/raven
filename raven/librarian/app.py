@@ -2598,6 +2598,32 @@ def update_animations():
 # --------------------------------------------------------------------------------
 # Built-in help window
 
+#: The rows on both the keyboard page and the Windows page: the two secondary windows' openers, and the keys they sit
+#: under. One definition each, because a key described twice on one card must read the same both times.
+_SPEAK_ROW = env(key_indent=0, key="Ctrl+Shift+Enter", action_indent=0, action="Speak to the AI using your mic", notes="")
+_EDIT_ROW = env(key_indent=0, key="Ctrl+E", action_indent=0, action="Edit the marked message", notes="New revision. Esc cancels")
+_AUDIO_INPUT_ROW = env(key_indent=1, key="F9", action_indent=0, action="Set up the microphone", notes="Device, input level and auto-off")
+_REVISIONS_ROW = env(key_indent=1, key="Ctrl+Shift+E", action_indent=1, action="Show its revisions", notes="Can also delete each")
+
+#: The Windows page's table: each secondary window under the key that opens it, with the keys that work while the
+#: keyboard is in it. The openers are indented as on the keyboard page, under the key they belong with there.
+window_hotkey_info = (_SPEAK_ROW,
+                      _AUDIO_INPUT_ROW,
+                      env(key_indent=2, key="D", action_indent=1, action="Choose the microphone", notes="Then Up, Down, Home, End, Esc"),
+                      env(key_indent=2, key="M", action_indent=1, action="Measure the room", notes=""),
+                      env(key_indent=2, key="A", action_indent=1, action="Measure at each recording", notes=""),
+                      env(key_indent=2, key="S", action_indent=1, action="Toggle stop on silence", notes=""),
+                      env(key_indent=2, key="R", action_indent=1, action="Reset to defaults", notes=""),
+                      env(key_indent=2, key="Esc", action_indent=1, action="Close the panel", notes="Twice if mic chooser focused"),
+                      helpcard.hotkey_blank_entry,
+                      _EDIT_ROW,
+                      _REVISIONS_ROW,
+                      env(key_indent=2, key="Up / Down", action_indent=1, action="Move between revisions", notes=""),
+                      env(key_indent=2, key="Home / End", action_indent=1, action="The first / last revision", notes=""),
+                      env(key_indent=2, key="Enter", action_indent=1, action="Show it in the chat", notes="Again to close the list"),
+                      env(key_indent=2, key="Delete", action_indent=1, action="Delete it", notes="Twice to confirm"),
+                      env(key_indent=2, key="Esc", action_indent=1, action="Close the list", notes=""))
+
 hotkey_info = (env(key_indent=0, key="Ctrl+Space", action_indent=0, action="Focus the message composer", notes=""),
                env(key_indent=0, key=_send_key_label(), action_indent=0, action="Send the message to the AI",
                    notes=("Empty message = the AI adds a reply" if librarian_config.llm_allow_empty_send else "")),
@@ -2607,14 +2633,8 @@ hotkey_info = (env(key_indent=0, key="Ctrl+Space", action_indent=0, action="Focu
                # its table once, so anything interpolated into it freezes at startup — and the microphone
                # *can* change later, from the F9 panel. A card confidently naming the wrong device is worse
                # than one naming none, and the panel shows the current one live, a row below.
-               env(key_indent=0, key="Ctrl+Shift+Enter", action_indent=0, action="Speak to the AI using your mic", notes=""),
-               env(key_indent=1, key="F9", action_indent=0, action="Set up the microphone", notes="Device, input level and auto-off"),
-               env(key_indent=2, key="D", action_indent=1, action="Choose the microphone", notes="Then Up, Down, Home, End, Esc"),
-               env(key_indent=2, key="M", action_indent=1, action="Measure the room", notes=""),
-               env(key_indent=2, key="A", action_indent=1, action="Measure at each recording", notes=""),
-               env(key_indent=2, key="S", action_indent=1, action="Toggle stop on silence", notes=""),
-               env(key_indent=2, key="R", action_indent=1, action="Reset to defaults", notes=""),
-               env(key_indent=2, key="Esc", action_indent=1, action="Close the panel", notes="Twice if mic chooser focused"),
+               _SPEAK_ROW,
+               _AUDIO_INPUT_ROW,  # its own keys are on the Windows page
                env(key_indent=0, key="Ctrl+Shift+O", action_indent=0, action="Attach one or more files", notes="Documents; and images on a VLM"),
                helpcard.hotkey_blank_entry,
                env(key_indent=0, key="Ctrl+T", action_indent=0, action="Thinking trace of marked message", notes="For thinking models"),
@@ -2623,10 +2643,10 @@ hotkey_info = (env(key_indent=0, key="Ctrl+Space", action_indent=0, action="Focu
                env(key_indent=1, key="Ctrl+Shift+Right / Ctrl+Shift+Left", action_indent=1, action="Same, but jump 10", notes=""),
                env(key_indent=1, key="Ctrl+End / Ctrl+Home", action_indent=1, action="Same, but to the last / first", notes=""),
                env(key_indent=0, key="Ctrl+Down", action_indent=0, action="Show the chat continuation", notes="If any exists in chat datastore"),
-               env(key_indent=0, key="Ctrl+E", action_indent=0, action="Edit the marked message", notes="New revision. Esc cancels"),
+               _EDIT_ROW,
                env(key_indent=1, key=("Ctrl+Shift+Enter" if librarian_config.send_message_key == "ctrl+enter" else "Shift+Enter"),
                    action_indent=1, action="While editing: save as a branch", notes="Keeps the original"),
-               env(key_indent=1, key="Ctrl+Shift+E", action_indent=1, action="Show its revisions", notes="Can also delete each"),
+               _REVISIONS_ROW,  # its own keys are on the Windows page
                env(key_indent=0, key="Ctrl+B", action_indent=0, action="Branch the chat here", notes="Rolls back. Not while typing"),
                env(key_indent=0, key="Ctrl+Shift+Delete", action_indent=0, action="Delete it and all below it", notes="Twice to confirm. No undo"),
                helpcard.hotkey_blank_entry,
@@ -2635,23 +2655,22 @@ hotkey_info = (env(key_indent=0, key="Ctrl+Space", action_indent=0, action="Focu
                env(key_indent=0, key="Alt+G", action_indent=0, action="Chat graph", notes="Graph or avatar in the side panel"),
                env(key_indent=0, key="Ctrl+Shift+G", action_indent=0, action="Go to the chat graph, and back", notes="Shows it first; again to leave"),
                env(key_indent=0, key="Ctrl+P", action_indent=0, action="Ping the avatar", notes="Wakes it; it takes notice"),
+               # Moving about the window. Tab is also the way into the chat graph, whose own keyboard has a page
+               # of its own; this page carries only the ways into it, Tab and Ctrl+Shift+G.
+               helpcard.hotkey_blank_entry,
+               env(key_indent=0, key="Tab / Shift+Tab", action_indent=0, action="Move the keyboard between panes", notes="Search, chat log, composer, graph"),
+               env(key_indent=0, key="Page Up / Page Down", action_indent=0, action="Scroll the chat a page", notes="Also while typing"),
+               env(key_indent=1, key="Up / Down", action_indent=1, action="Same, but five lines", notes="Not while writing a message"),
+               env(key_indent=0, key="Home / End", action_indent=0, action="Jump to the start / latest message", notes="Not while typing"),
                helpcard.hotkey_new_column,
-               # The graph's own keyboard has a page of its own; this page carries only the ways into it, Tab
-               # below and Ctrl+Shift+G at the foot of the first column.
                # Several rows below pair two keys each, where the second only reverses the first: the page is a
                # screenshot of the whole keyboard, and on a 1080p screen about thirty rows fill a column, which
                # search overran. Pairing cost a row apiece and no information; the alternatives were dropping the
                # blank rows that do the grouping, or splitting the page.
                #
-               # TODO: Both columns are at 31 rows, and the page measures 1056 px against a 1040 px viewport
-               # (2026-11-20): the card is clamped, losing only its bottom padding, and `HelpWindow` logs a
-               # warning the first time it is shown. A row added to either column will cut off a key, so free
-               # one first — a blank grouping row, or another pairing.
-               env(key_indent=0, key="Tab / Shift+Tab", action_indent=0, action="Move the keyboard between panes", notes="Search, chat log, composer, graph"),
-               env(key_indent=0, key="Page Up / Page Down", action_indent=0, action="Scroll the chat a page", notes="Also while typing"),
-               env(key_indent=1, key="Up / Down", action_indent=1, action="Same, but five lines", notes="Not while writing a message"),
-               env(key_indent=0, key="Home / End", action_indent=0, action="Jump to the start / latest message", notes="Not while typing"),
-               helpcard.hotkey_blank_entry,
+               # About thirty rows fill a column on a 1080p screen (the page measured 1056 px for 31 rows against a
+               # 1040 px viewport, 2026-11-20). With the secondary windows' keys on the Windows page, the first
+               # column holds 30 and this one 26; a column past 30 cuts a key off, and `HelpWindow` warns.
                # The Visualizer's words for these keys, where there is room for them; what differs here goes in the
                # notes. There is no prose on search: the field's hint gives the matching rules and each checkbox's
                # tooltip says what it adds, so the one fact left over — that it searches the branch on screen — is
@@ -2724,6 +2743,23 @@ chat_graph_hotkey_info = (env(key_indent=0, key="Ctrl+Shift+G", action_indent=0,
                           # unhandled key falls through to the app — so this is a signpost, not a second binding.
                           env(key_indent=0, key="Ctrl+N", action_indent=0, action="Start a new chat", notes="Takes you to NEW"),
                           )
+def render_windows_help(self: helpcard.HelpWindow,
+                        gui_parent: str | int) -> None:
+    """Render the Windows page's prose into the help card: what each secondary window is for."""
+    c_hig, c_end = self.c_hig, self.c_end
+    self.prose_columns(
+        gui_parent,
+        [helpcard.section(
+            "**Audio input**",
+            "Sets up the microphone you speak to the AI with. While it is open the input is metered, without recording anything, so you can watch the level as somebody speaks and see the room's noise floor.",
+            f"**F9** opens it, or the sliders button beside the microphone. Choose the microphone there; one plugged in while the app runs is offered the next time the panel opens. {c_hig}Measure the room{c_end} (**M**) sets the {c_hig}Silence level{c_end} from the last few seconds of the meter, which shows the level it would set.",
+            f"With {c_hig}Stop when the speaker falls silent{c_end} (**S**) on, a recording ends by itself after a pause; {c_hig}Measure at the start of each recording instead{c_end} (**A**) sets the level afresh every time. The panel is not modal, so the app goes on working while it is open.")],
+        [helpcard.section(
+            "**Revisions**",
+            "Editing a message (**Ctrl+E**) saves a new revision of it rather than overwriting it, so every earlier version is still there.",
+            "**Ctrl+Shift+E**, or clicking a message's **R** number, lists them, the one the chat shows marked. **Enter** or a click shows a revision, and again closes the list; **Delete**, pressed twice, deletes one; **Esc** closes.")])
+
+
 def render_chat_graph_help(self: helpcard.HelpWindow,
                            gui_parent: str | int) -> None:
     """Render the chat graph's explanation, below its hotkey table on the card's chat graph page.
@@ -2805,14 +2841,16 @@ def render_help_extras(self: helpcard.HelpWindow,
             f'The first two need {self.c_hig}**Internet**{self.c_end}, the next three need {self.c_hig}**Docs**{self.c_end}, and the last two are always available, reaching nothing outside this process. Each checkbox governs its own group, so switching one off never takes the other away.',
             'One reply may take several rounds of tool calls, up to a configurable ceiling.',
             'Either switch changes which tools are declared to the AI, and the declarations travel at the top of the conversation - so the reply after you flip one has to re-read the whole chat before it can start. Nothing is lost; on a long chat it is a pause.')])
-# Three pages, split by scope rather than to find room. Page one is the app's keyboard and nothing else,
+# Four pages, split by scope rather than to find room. Page one is the app's keyboard and nothing else,
 # so it is a reference a reader can screenshot and keep open on a second monitor while they learn it —
 # which is what the card's header has been inviting all along, and what prose sharing the page took away.
 # The graph is a keyboard of its own and gets page two, with the prose that explains it directly under its
-# keys. Page three is what the app *does* — read once, where the keyboard pages are kept open — and is
-# called Features rather than anything with "About" in it, which promises a version number and a credits
-# list. If it outgrows one screen, the answer is a fourth page rather than shorter prose: the card has no
-# scrollbar by design, and paging is what was built to replace one.
+# keys. Page three is the secondary windows, audio input and revisions, each with the keys that work inside
+# it; the keyboard page keeps only the key that opens each. Page four is what the app *does* — read once,
+# where the keyboard pages are kept open — and is called Features rather than anything with "About" in it,
+# which promises a version number and a credits list. If a page outgrows one screen, the answer is another
+# page rather than shorter prose: the card has no scrollbar by design, and paging is what was built to
+# replace one.
 help_window = helpcard.HelpWindow(width=gui_config.help_window_w,
                                   height=gui_config.help_window_h,
                                   reference_window=main_window,
@@ -2821,6 +2859,9 @@ help_window = helpcard.HelpWindow(width=gui_config.help_window_w,
                                          helpcard.page("Chat graph",
                                                        hotkey_info=chat_graph_hotkey_info,
                                                        on_render_extras=render_chat_graph_help),
+                                         helpcard.page("Windows",
+                                                       hotkey_info=window_hotkey_info,
+                                                       on_render_extras=render_windows_help),
                                          helpcard.page("Features", on_render_extras=render_help_extras)],
                                   on_show=None,
                                   on_hide=None)
