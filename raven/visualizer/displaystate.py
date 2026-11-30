@@ -29,7 +29,7 @@ No DPG here: `raven.visualizer.plotter.refresh_series` is what puts the groups o
 __all__ = ["SHOWN", "GRAYED", "HIDDEN", "MISC_MODES", "YEAR_MODES",
            "CLUSTER", "YEAR", "SIZE", "PURITY", "GROUPINGS", "groups_are_clusters",
            "init", "relabel_by_purity",
-           "misc_verdict", "year_of", "group_of", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
+           "misc_verdict", "year_of", "group_of", "cluster_sizes", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
            "combine", "apply_filters",
            "points_by_label", "points_with_visibility", "visibility_counts", "summary",
            "interactable", "on_screen"]
@@ -127,6 +127,12 @@ def group_of(entry, grouping: str) -> int:
     raise ValueError(f"group_of: unknown grouping {grouping!r}; known: {GROUPINGS}")
 
 
+def cluster_sizes(entries) -> collections.Counter:
+    """How many records the importer put in each cluster (`cluster_id`), whatever the filters show. Misc is not a
+    cluster, and is not counted."""
+    return collections.Counter(entry.cluster_id for entry in entries if entry.cluster_id >= 0)
+
+
 def rank_clusters(entries, maybe_cluster_purities, grouping: str) -> list[int]:
     """The clusters of `entries` in the order `grouping` shows them, `SIZE` or `PURITY`: the largest or the purest first.
 
@@ -137,7 +143,7 @@ def rank_clusters(entries, maybe_cluster_purities, grouping: str) -> list[int]:
 
     Ties go to the lower cluster number. Misc (-1) is not ranked.
     """
-    sizes = collections.Counter(entry.cluster_id for entry in entries if entry.cluster_id >= 0)
+    sizes = cluster_sizes(entries)
     if grouping == SIZE:
         return sorted(sizes, key=lambda c: (-sizes[c], c))
     if grouping == PURITY:

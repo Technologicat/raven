@@ -26,6 +26,7 @@ import numpy as np
 
 import dearpygui.dearpygui as dpg
 
+import matplotlib.colors
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.scale import FuncScale
@@ -64,10 +65,12 @@ _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
 def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptive",
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
                  title: str = "", background="white", empty_message: str = "Nothing to show",
+                 quantity: str = "Records", unit: str = "", ymax: float | None = None,
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
     """A bar chart of `counts`, one bar per year or cluster in `values`, for display or for saving.
 
-    `counts`: records per bar. Where none is positive, the axes are drawn without bars, with `empty_message` on them.
+    `counts`: each bar's height, records unless `quantity` says otherwise. Where none is positive, the axes are drawn
+        without bars, with `empty_message` on them.
     `colors`: each bar's colour, as matplotlib takes one (RGB in [0, 1], say).
     `values`: the year or the cluster of each bar, in order. Consecutive numbers, as years and clusters by number
         are, make a numeric axis; any other order, a ranking, gets each bar labelled with its value.
@@ -78,8 +81,10 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     `captions`: per bar, a caption to write under it in place of its number, such as a cluster's leading theme.
         The figure grows taller by the longest caption, so that they fit under the axes.
     `title`: written above the axes.
-    `background`: the figure's background, as matplotlib takes a colour. The text, the axes and the ticks are black or
-        white, whichever stands out more against it.
+    `background`: the figure's background, as matplotlib takes a colour. The text, the axes and the ticks take the
+        colour `colorscale.foreground_for` gives for it.
+    `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
+    `ymax`: the top of the vertical axis, such as 100 for a percentage; the tallest bar if not given.
     `figsize`, `dpi`: the figure's size in inches, and its pixels per inch on screen or in a PNG.
 
     Labels that crowd each other move off their ticks, with a leader line back (`numutils.spread_labels`).
@@ -93,6 +98,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     if captions is None and not consecutive:  # a ranking: each bar names its cluster
         captions = [str(value) for value in values]
     vmax = float(counts.max())
+    top = float(ymax) if ymax is not None else vmax
     data_values = sorted({float(v) for v in counts if v > 0})
     tallest_values = data_values[-tallest:] if tallest > 0 else []
 
@@ -133,13 +139,13 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         # The scale's heights are in points, from one point, the shortest bar that still shows, to the axes' height.
         low, high = 1.0, axes_height_pt
         if scale == "linear":
-            forward, inverse = numutils.linear_scale(counts, high=high)
+            forward, inverse = numutils.linear_scale([*counts, top], high=high)
         elif scale == "log":
             forward, inverse = numutils.log_scale(counts, low=low, high=high)
         else:
             forward, inverse = numutils.histogram_adjustment(counts, low=low, high=high)
         ax.set_yscale(FuncScale(ax, (forward, inverse)))
-        ax.set_ylim(0, vmax)
+        ax.set_ylim(0, top)
 
         # The ticks: round numbers on a scale of its own, decades and their fractions on the others.
         spacing = _LINE * _TICK_FONT_SIZE / axes_height_pt
@@ -147,7 +153,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         def position(value):
             return float(forward(value)) / high
         if scale == "linear":
-            ticks = [float(t) for t in MaxNLocator(nbins=6, integer=True).tick_values(0, vmax) if 0 <= t <= vmax]
+            ticks = [float(t) for t in MaxNLocator(nbins=6, integer=True).tick_values(0, top) if 0 <= t <= top]
             ticks = sorted(set(ticks) | {vmax} | set(tallest_values))
         else:
             ticks = numutils.decade_ticks(position, data_values[0], vmax, spacing=spacing,
@@ -155,18 +161,18 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         unreadable_values = (numutils.data_labels(position, data_values, ticks, spacing=spacing,
                                                   low=-spacing / 2, high=1 + spacing / 2) if unreadable else [])
         ticks = sorted(set(ticks) | set(unreadable_values))
-        any_moved = _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt,
+        any_moved = _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, unit=unit,
                                       marked={vmax, *tallest_values, *unreadable_values})
         for text in ax.texts:
             text.set_color(foreground)
-        widest = max(len(f"{t:.0f}") for t in ticks)
-        ax.set_ylabel("Records", color=foreground, fontsize=_TICK_FONT_SIZE + 1,
+        widest = max(len(f"{t:.0f}{unit}") for t in ticks)
+        ax.set_ylabel(quantity, color=foreground, fontsize=_TICK_FONT_SIZE + 1,
                       labelpad=(_LEADER_GAP if any_moved else _LABEL_GAP) + 0.6 * _TICK_FONT_SIZE * widest)
 
     if not data_values:  # no scale to build: empty axes, saying why
         ax.set_ylim(0, 1)
         ax.set_yticks([])
-        ax.set_ylabel("Records", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+        ax.set_ylabel(quantity, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
         ax.text(0.5, 0.5, empty_message, transform=ax.transAxes, ha="center", va="center", color=foreground,
                 fontsize=_TICK_FONT_SIZE + 2)
         fig.tight_layout()
@@ -181,10 +187,11 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     return fig
 
 
-def _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, *, marked) -> bool:
+def _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, *, marked, unit: str = "") -> bool:
     """Tick marks at `ticks`, and their labels spread so that none crowds another, with a leader to a moved one.
 
-    `marked`: tick values that are bars' counts rather than round numbers, written in bold.
+    `marked`: tick values that are bars' heights rather than round numbers, written in bold.
+    `unit`: a suffix for each label, such as "%".
 
     Returns whether any label was moved onto a leader.
     """
@@ -199,7 +206,7 @@ def _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, *, marked) -
         moved = abs(label_y - y) > 0.3 * spacing  # a nudge of a few points reads as the tick's own label
         any_moved = any_moved or moved
         gap = _LEADER_GAP if moved else _LABEL_GAP
-        ax.annotate(f"{value:.0f}", xy=(0, y), xycoords="axes fraction",
+        ax.annotate(f"{value:.0f}{unit}", xy=(0, y), xycoords="axes fraction",
                     xytext=(-gap, (label_y - y) * axes_height_pt), textcoords="offset points",
                     ha="right", va="center", fontsize=_TICK_FONT_SIZE, annotation_clip=False,
                     fontweight="bold" if value in marked else "normal",
@@ -331,10 +338,20 @@ def _figure_for(ds, *, dpi: float):
     if _themes and displaystate.groups_are_clusters(grouping):
         captions = [f"{value} {_cluster_caption(ds.file_content, value)}".strip() for value in maybe_values.groups]
     title = pathlib.Path(ds.filename).stem if getattr(ds, "filename", None) else ""
-    return build_figure(maybe_values.counts, colors, values=maybe_values.groups, grouping=grouping, scale=_scale,
+    heights, scale, quantity, unit, ymax = maybe_values.counts, _scale, "Records", "", None
+    if grouping == displaystate.PURITY:
+        # Each cluster the selection reaches, at its purity, in percent, on a linear axis: the other scales compress a
+        # wide range of counts, which a percentage does not have.
+        purities = ds.file_content.cluster_purities
+        heights = [100 * purities[cluster_id] if count and cluster_id < len(purities) and purities[cluster_id] is not None
+                   else 0.0
+                   for cluster_id, count in zip(maybe_values.groups, maybe_values.counts)]
+        scale, quantity, unit, ymax = "linear", "Purity", "%", 100.0
+    return build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
                         tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                         captions=captions, title=title, background=gui_config.figure_background_color,
-                        empty_message="Nothing selected", figsize=gui_config.histogram_figure_size, dpi=dpi)
+                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
+                        figsize=gui_config.histogram_figure_size, dpi=dpi)
 
 
 def update(*, only_if_visible: bool = False) -> None:
@@ -354,7 +371,10 @@ def _render_worker(*, task_env) -> None:
         return
     ds = app_state.dataset  # captured once: a dataset opened meanwhile swaps it
     w, h = texture_size()
-    image = np.ones([h, w, 4], dtype=np.float32)  # a blank page where there is nothing to draw
+    # The figure's own background where the figure does not reach: a figure grown taller for its captions is drawn
+    # smaller, leaving a margin, and a dataset with nothing to draw leaves the whole image.
+    image = np.empty([h, w, 4], dtype=np.float32)
+    image[:, :] = (*matplotlib.colors.to_rgb(gui_config.figure_background_color), 1.0)
     maybe_fig = _figure_for(ds, dpi=gui_config.histogram_display_dpi) if ds is not None else None
     if task_env.cancelled:
         return

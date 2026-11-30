@@ -339,9 +339,11 @@ gui_config = env(  # ----------------------------------------
                  # ----------------------------------------
                  # Figures: the word cloud and the histogram
                  #
-                 # Their background, on screen and as saved: a Matplotlib colour, such as a name ("black", "white")
-                 # or a hex string. The histogram's text and axes take black or white, whichever stands out more.
-                 figure_background_color="black",
+                 # Their background, on screen and as saved: a Matplotlib colour, such as a name ("white") or a hex
+                 # string. The default is the app's own background, (37, 37, 38); for a figure to print, "white".
+                 figure_background_color="#252526",
+                 # The histogram's text and axes on a dark background, the app's own text gray; on a light one, black.
+                 figure_text_color_on_dark="#b4b4b4",
                  # ----------------------------------------
                  # Word cloud
                  #

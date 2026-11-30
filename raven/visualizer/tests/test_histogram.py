@@ -73,6 +73,15 @@ class TestTheFigure:
         fig = figure([3] * 20, values=range(20))
         assert len(fig.axes[0].get_xticklabels()) < 20
 
+    def test_a_percentage_is_labelled_as_one_on_an_axis_to_100(self):
+        fig = figure([92.0, 50.0, 31.0], values=[2, 7, 1], grouping=displaystate.PURITY, scale="linear",
+                     quantity="Purity", unit="%", ymax=100.0, tallest=1)
+        ax = fig.axes[0]
+        labels = labels_of(fig)
+        assert "100%" in labels and labels.get("92%") is True, labels
+        assert ax.get_ylim()[1] == pytest.approx(100.0)
+        assert ax.get_ylabel() == "Purity"
+
     def test_an_unknown_scale_is_an_error(self):
         with pytest.raises(ValueError):
             figure([1, 2], scale="cubic")
@@ -105,7 +114,7 @@ class TestTheFigure:
             assert box.x0 >= -1 and box.y0 >= -1 and box.x1 <= width + 1 and box.y1 <= height + 1, \
                 f"{text.get_text()!r} sticks out of the figure: {box}"
 
-    @pytest.mark.parametrize("background, foreground", [("black", "white"), ("#1e1e1e", "white"),
+    @pytest.mark.parametrize("background, foreground", [("black", "#b4b4b4"), ("#1e1e1e", "#b4b4b4"),
                                                          ("white", "black"), ("#f0e8d8", "black")])
     def test_the_text_stands_out_against_the_background(self, background, foreground):
         import matplotlib.colors

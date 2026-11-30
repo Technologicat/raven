@@ -567,7 +567,10 @@ with its first and last year, or its first and last cluster when colouring by cl
 first and brightest. A cluster's size is how many records the import put in it, so the order holds still while
 the filters change; purity is the share of each record's closest neighbours in its own cluster (see the Misc cutoff
 above). The colour bar, the info panel, the tooltip and the histogram then go in that order: the histogram becomes
-a ranked bar chart, each bar labelled with its cluster's number. A dataset without purities does not offer purity.
+a ranked bar chart, each bar labelled with its cluster's number, and in purity mode its bars are the clusters' purity,
+in percent, for each cluster the selection reaches. The colour bar's ends then say what the ranking measures, the
+largest and the smallest cluster's size, or the highest and the lowest purity. A dataset without purities does not
+offer purity.
 
 **The tooltip and the info panel group the same way**: by year, each year is a heading, earliest first, with
 *No year* last. **Ctrl+U**, **Ctrl+N**, **Ctrl+P** and **F7** then go by year, as they go by cluster otherwise.

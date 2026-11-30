@@ -25,10 +25,15 @@ class TestTheYearColourPosition:
 
 
 class TestFigureColours:
-    @pytest.mark.parametrize("background, foreground", [("black", "white"), ("#202020", "white"),
-                                                         ("white", "black"), ("#e8e0d0", "black")])
-    def test_the_foreground_is_whichever_of_black_and_white_stands_out(self, background, foreground):
-        assert colorscale.foreground_for(background) == foreground
+    @pytest.mark.parametrize("background, dark", [("black", True), ("#252526", True), ((37, 37, 38), True),
+                                                   ("white", False), ("#e8e0d0", False)])
+    def test_a_background_is_dark_where_white_stands_out_more_than_black(self, background, dark):
+        assert colorscale.background_is_dark(background) is dark
+
+    def test_the_foreground_is_black_on_light_and_the_app_s_gray_on_dark(self, monkeypatch):
+        monkeypatch.setattr(colorscale.gui_config, "figure_text_color_on_dark", "#b4b4b4")
+        assert colorscale.foreground_for("white") == "black"
+        assert colorscale.foreground_for("#252526") == "#b4b4b4"
 
     def test_colours_take_the_range_for_their_background(self, monkeypatch):
         monkeypatch.setattr(colorscale.gui_config, "colormap_ranges", {"dark": (0.2, 1.0), "light": (0.0, 0.85)})

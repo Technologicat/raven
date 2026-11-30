@@ -5,7 +5,7 @@ The bar names the value under the mouse in a tooltip and outlines its column (`u
 is the app's (`hovered`).
 """
 
-__all__ = ["series_color", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
+__all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
            "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip_window", "bar_values", "draw",
            "hovered", "update_hover"]
@@ -23,6 +23,7 @@ from ..common.gui import utils as guiutils
 
 from . import config as visualizer_config
 from . import displaystate
+from . import entry_renderer
 from .app_state import app_state
 
 gui_config = visualizer_config.gui_config
@@ -41,8 +42,8 @@ def series_color(position: float, *, colormap_range: tuple[float, float] | None 
     return color
 
 
-def foreground_for(background) -> str:
-    """Black or white, whichever has the higher contrast against `background`.
+def background_is_dark(background) -> bool:
+    """Whether white stands out more against `background` than black does.
 
     `background`: a colour as Matplotlib takes one, a name or a hex string, or a sequence of 0–255 integers as the GUI
     config writes them.
@@ -50,13 +51,19 @@ def foreground_for(background) -> str:
     if not isinstance(background, str) and max(background[:3]) > 1:  # 0–255, where Matplotlib wants 0–1
         background = [component / 255 for component in background[:3]]
     rgb = matplotlib.colors.to_rgb(background)
-    return "black" if color.contrast_ratio(rgb, (0, 0, 0)) >= color.contrast_ratio(rgb, (1, 1, 1)) else "white"
+    return color.contrast_ratio(rgb, (1, 1, 1)) > color.contrast_ratio(rgb, (0, 0, 0))
+
+
+def foreground_for(background) -> str:
+    """The colour for text and axes on `background`, as `background_is_dark` judges it: black on a light one, and
+    `gui_config.figure_text_color_on_dark` on a dark one, the app's own text gray."""
+    return gui_config.figure_text_color_on_dark if background_is_dark(background) else "black"
 
 
 def colormap_range_for(background) -> tuple[float, float]:
     """The part of the colormap colours drawn on `background` are taken from, from `gui_config.colormap_ranges`: its
-    range for a dark background or for a light one. `background` as `foreground_for` takes it."""
-    return tuple(gui_config.colormap_ranges["dark" if foreground_for(background) == "white" else "light"])
+    range for a dark background or for a light one. `background` as `background_is_dark` takes it."""
+    return tuple(gui_config.colormap_ranges["dark" if background_is_dark(background) else "light"])
 
 
 def year_color_position(year: int, bounds: tuple[int, int]) -> float:
@@ -131,7 +138,28 @@ def build_tooltip_window() -> None:
                     min_size=[1, 1]):  # without it the window is at least 100x100, whatever it holds
         dpg.add_text("", tag="color_bar_tooltip_value_text")
         dpg.add_text("", color=(140, 140, 140), tag="color_bar_tooltip_help_text")
-_DIGIT_WIDTH_EM = 1171 / 2048  # the advance of every digit in OpenSans Regular
+# The advance of each character an end label can hold, in OpenSans Regular, the UI font: every digit, and the percent
+# sign of a purity. Read from the font's `hmtx` table.
+_ADVANCE_EM = {**{digit: 1171 / 2048 for digit in "0123456789"}, "%": 1693 / 2048}
+
+
+def _end_label(ds, grouping: str, value: int) -> str:
+    """What the bar's end says for `value`: the year or the cluster's number, or what the ranking measures, the
+    cluster's size or its purity. Empty for a cluster with no purity, rather than a placeholder."""
+    if grouping == displaystate.SIZE:
+        return str(_cluster_sizes(ds)[value])
+    if grouping == displaystate.PURITY:
+        purities = getattr(ds.file_content, "cluster_purities", None)
+        purity = purities[value] if purities is not None and value < len(purities) else None
+        return f"{round(100 * purity)}%" if purity is not None else ""
+    return str(value)
+
+
+def _cluster_sizes(ds) -> dict[int, int]:
+    """How many records the import put in each cluster of `ds`, the size `displaystate.rank_clusters` ranks by."""
+    if getattr(ds, "cluster_sizes", None) is None:
+        ds.cluster_sizes = displaystate.cluster_sizes(ds.sorted_entries)
+    return ds.cluster_sizes
 
 
 def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int] | None = None) -> env | None:
@@ -206,11 +234,12 @@ def draw(ds) -> None:
     # Not by `dpg.get_text_size`: this also runs at startup, before the first frame, and there the call hung the app.
     # The labels are digits, all 1171/2048 em wide in OpenSans, the UI font, an advance that includes some blank
     # space after the glyph, which is why the gap to the bar is smaller than the last label's.
-    # The ends are the first and the last value in the bar's order: the largest and the smallest cluster, ranked.
-    first, last = values[0], values[-1]
-    first_w = len(str(first)) * _DIGIT_WIDTH_EM * text_size
-    dpg.draw_text((label_w - 1 - first_w, text_y), str(first), size=text_size, color=text_color, parent=COLOR_BAR)
-    dpg.draw_text((w - label_w + 4, text_y), str(last), size=text_size, color=text_color, parent=COLOR_BAR)
+    # The ends are the first and the last value in the bar's order, labelled with what the ranking measures, if any:
+    # the largest and the smallest cluster's sizes, or the purest and the least pure cluster's purity.
+    first, last = _end_label(ds, grouping, values[0]), _end_label(ds, grouping, values[-1])
+    first_w = sum(_ADVANCE_EM.get(ch, _ADVANCE_EM["0"]) for ch in first) * text_size
+    dpg.draw_text((label_w - 1 - first_w, text_y), first, size=text_size, color=text_color, parent=COLOR_BAR)
+    dpg.draw_text((w - label_w + 4, text_y), last, size=text_size, color=text_color, parent=COLOR_BAR)
     x0, x1 = label_w, w - label_w
     bottom, top = h - 2, 2  # the columns' baseline, and how high the tallest reaches
     # A 1 px strip at the base for every value, so the scale reads where nothing is shown, and the column on it, at
@@ -222,7 +251,7 @@ def draw(ds) -> None:
         left, right = x0 + (x1 - x0) * k / len(positions), x0 + (x1 - x0) * (k + 1) / len(positions)
         column_top = bottom - 1 - height
         dpg.draw_rectangle((left, column_top), (right, bottom), color=color, fill=color, parent=COLOR_BAR)
-    _layout = env(grouping=grouping, groups=values, counts=counts, heights=heights, x0=x0, x1=x1, top=top,
+    _layout = env(grouping=grouping, groups=values, counts=counts, file_content=ds.file_content, heights=heights, x0=x0, x1=x1, top=top,
                   bottom=bottom, compressed=compressed)
 
 
@@ -273,8 +302,11 @@ def update_hover() -> bool:
     value = _layout.groups[column]
     name = f"#{value}" if displaystate.groups_are_clusters(_layout.grouping) else str(value)
     count = _layout.counts[column]
+    maybe_purity = (entry_renderer.format_cluster_purity(_layout.file_content, value)
+                    if displaystate.groups_are_clusters(_layout.grouping) else None)
     dpg.set_value("color_bar_tooltip_value_text",  # tag
-                  f"{name}: {count} record{'s' if count != 1 else ''} shown in colour")
+                  f"{name}: {count} record{'s' if count != 1 else ''} shown in colour"
+                  + (f", {maybe_purity}" if maybe_purity is not None else ""))
     help_lines = ["Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects."]
     if _layout.compressed:
         help_lines.append("Heights are compressed, so that the small ones show.")
