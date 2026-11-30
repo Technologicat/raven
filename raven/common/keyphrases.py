@@ -31,7 +31,7 @@ __all__ = ["EXTRACTION_VERSION",
            "rank_terms", "umbrella_terms", "fuse",
            "label_groups",
            "top_terms",
-           "without_umbrella_terms", "shared_last", "lead_with"]
+           "display_forms", "without_umbrella_terms", "shared_last", "lead_with"]
 
 import collections
 import math
@@ -474,9 +474,21 @@ def normalize(extracted: Sequence[dict], *, short_form_share: float = 0.5) -> tu
     for c, forms in surface.items():
         defining, undefined = short_use.get(c, (0, 0))
         if defining and undefined < short_form_share * (defining + undefined):
-            long_forms = [(n, f) for f, n in forms.items() if " " in f or "-" in f]
-            long_form = recase(max(long_forms)[1] if long_forms else c, casing)
-            display[c] = f"{long_form} ({short_written[c].most_common(1)[0][0]})"
+            # The long form is a spelling that does not itself use the abbreviation: "CoT reasoning" has a space in
+            # it, and is still the short form of "chain-of-thought reasoning". Without such a spelling, the term
+            # itself, the abbreviation's expansion; and if that uses the abbreviation too ("cot"), the term shows as
+            # most records write it, with nothing appended, as appending the abbreviation would repeat it.
+            short = short_written[c].most_common(1)[0][0]
+            short_words = {short.lower(), short.lower().rstrip("s")}
+
+            def uses_short(form: str) -> bool:
+                return bool(short_words & set(form.lower().replace("-", " ").split()))
+            long_forms = [(n, f) for f, n in forms.items() if (" " in f or "-" in f) and not uses_short(f)]
+            long_form = max(long_forms)[1] if long_forms else c
+            if uses_short(long_form):
+                display[c] = recase(forms.most_common(1)[0][0], casing)
+            else:
+                display[c] = f"{recase(long_form, casing)} ({short})"
         else:
             display[c] = recase(forms.most_common(1)[0][0], casing)
     return terms_out, display
@@ -703,6 +715,32 @@ def _comparable(term: str) -> str:
     if words and words[-1].endswith("s") and not words[-1].endswith(("ss", "ics")):
         words[-1] = words[-1][:-1]
     return " ".join(words)
+
+
+def display_forms(terms: Sequence[str], display: dict[str, str]) -> list[str]:
+    """`terms` as the corpus writes them, such as an LLM's keywords: each replaced by the display form of the phrase it
+    names (`normalize`'s `display`), where there is one, and kept as given where there is none.
+
+    A term is matched as `lead_with` compares terms, so "Reward models" finds the phrase "reward model". That gives a
+    term the corpus's casing, and its abbreviation where the corpus spells one out: "reinforcement learning from human
+    feedback" becomes "reinforcement learning from human feedback (RLHF)". A term that carries a parenthesis is kept
+    as given, already naming its abbreviation or its gloss.
+    """
+    index: dict[str, str] = {}
+    for canonical, shown in display.items():
+        index.setdefault(_comparable(canonical), shown)
+    # For a term that names no phrase, the corpus's casing word by word: each word as the display forms most often
+    # write it, where they write it at all. An LLM's "chain of Thought prompting" then reads "chain of thought
+    # prompting", while "Constitutional AI" keeps its capitals if the corpus writes them so.
+    word_forms: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    for shown in display.values():
+        for word in shown.split():
+            word_forms[word.lower()][word] += 1
+
+    def recased(term: str) -> str:
+        return " ".join(word_forms[w.lower()].most_common(1)[0][0] if w.lower() in word_forms else w
+                        for w in term.split())
+    return [term if "(" in term else index.get(_comparable(term)) or recased(term) for term in terms]
 
 
 def without_umbrella_terms(lists: Sequence[Sequence[str]], *, threshold_fraction: float = 0.1) -> list[list[str]]:

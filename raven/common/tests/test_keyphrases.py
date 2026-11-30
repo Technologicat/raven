@@ -194,6 +194,17 @@ class TestNormalize:
         terms, display = keyphrases.normalize(records)
         assert display[next(iter(terms[0]))] == "chatgpt"
 
+    def test_a_long_form_is_never_a_spelling_that_uses_the_abbreviation(self):
+        # One record defines CoT as chain-of-thought reasoning, so its bare "CoT" is that; two define it as
+        # chain-of-thought, the meaning corpus-wide, and write "CoT reasoning", which expands to the same term. The term
+        # then has two spellings, and the one with a space in it is still the short form.
+        records = [{"phrases": ["cot"], "cased": {"cot": "CoT"}, "nouns": [], "casing": {},
+                    "definitions": [("cot", "chain-of-thought reasoning", "CoT")]}]
+        records += [{"phrases": ["cot reasoning"], "cased": {"cot reasoning": "CoT reasoning"}, "nouns": [], "casing": {},
+                     "definitions": [("cot", "chain-of-thought", "CoT")]}] * 2
+        _terms, display = keyphrases.normalize(records)
+        assert display["chain-of-thought reasoning"] == "chain-of-thought reasoning (CoT)"
+
     def test_an_unfamiliar_abbreviation_displays_spelled_out(self):
         """Defined wherever it is used: the reader would not know it."""
         definition = ("fwp", "fast weight programmer")
@@ -581,3 +592,25 @@ class TestExtract:
     def test_a_lowercase_word_in_parentheses_is_not_an_abbreviation(self, nlp, stopwords):
         doc = nlp("The gas evolved at the anode (oxygen) was measured.")
         assert keyphrases.extract(doc, stopwords=stopwords)["definitions"] == []
+
+
+class TestDisplayForms:
+    display = {"reinforcement learning from human feedback": "reinforcement learning from human feedback (RLHF)",
+               "chain-of-thought prompting": "chain-of-thought prompting", "reward model": "reward model"}
+
+    def test_a_term_takes_the_corpus_form_with_its_abbreviation(self):
+        assert keyphrases.display_forms(["reinforcement learning from human feedback"], self.display) == \
+            ["reinforcement learning from human feedback (RLHF)"]
+
+    def test_the_corpus_casing_and_hyphens_win(self):
+        assert keyphrases.display_forms(["chain of Thought prompting", "Reward models"], self.display) == \
+            ["chain-of-thought prompting", "reward model"]
+
+    def test_a_term_naming_no_phrase_takes_the_corpus_casing_word_by_word(self):
+        display = {"chain of thought": "chain of thought (CoT)", "constitutional ai": "Constitutional AI"}
+        assert keyphrases.display_forms(["chain of Thought prompting", "Constitutional AI method"], display) == \
+            ["chain of thought prompting", "Constitutional AI method"]
+
+    def test_a_term_naming_its_own_abbreviation_or_with_no_phrase_stays(self):
+        terms = ["reinforcement learning from human feedback (RLHF)", "AI alignment"]
+        assert keyphrases.display_forms(terms, self.display) == terms
