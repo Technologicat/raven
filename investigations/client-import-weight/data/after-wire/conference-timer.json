@@ -1,0 +1,9 @@
+{
+  "run": "raven.conference_timer.app",
+  "args": [],
+  "how": "exit",
+  "maxrss_mib": 49,
+  "loaded": [],
+  "first_import": {},
+  "direct_importers": {}
+}

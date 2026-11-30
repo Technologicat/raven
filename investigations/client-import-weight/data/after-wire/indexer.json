@@ -1,0 +1,21 @@
+{
+  "run": "raven.librarian.indexer",
+  "args": [
+    "-d",
+    "/tmp/tmp.iNKAqmq7cl/index",
+    "/tmp/tmp.iNKAqmq7cl/docs"
+  ],
+  "how": "exit",
+  "maxrss_mib": 181,
+  "loaded": [],
+  "first_import": {},
+  "direct_importers": {
+    "torch": [
+      "raven.client.mayberemote"
+    ],
+    "spacy": [
+      "raven.client.api",
+      "raven.common.spacydocs"
+    ]
+  }
+}

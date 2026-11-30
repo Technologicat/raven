@@ -1,0 +1,9 @@
+{
+  "run": "raven.xdot_viewer.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 83,
+  "loaded": [],
+  "first_import": {},
+  "direct_importers": {}
+}

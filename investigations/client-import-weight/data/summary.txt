@@ -1,14 +1,14 @@
-entry point          before    after   heavy packages after
-cherrypick         1151 MiB 1151 MiB   torch
-conference-timer     50 MiB   50 MiB   -
-dehyphenate         926 MiB   82 MiB   -
-importer            951 MiB  901 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
-indexer             986 MiB  937 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
-librarian          2355 MiB 2318 MiB   torch,spacy,transformers,sentence_transformers,flair,pygame,av,cupy
-minichat           2338 MiB 2289 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
-pdf2bib             952 MiB  114 MiB   -
-pose-editor        1188 MiB 1091 MiB   torch
-scopebib-server     923 MiB   84 MiB   -
-settings-editor     945 MiB  683 MiB   torch,pygame
-visualizer         1001 MiB  960 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
-xdot-viewer          83 MiB   84 MiB   -
+entry point               before  after-client    after-wire   heavy packages, after-wire
+cherrypick              1151 MiB      1151 MiB      1150 MiB   torch
+conference-timer          50 MiB        50 MiB        49 MiB   -
+dehyphenate              926 MiB        82 MiB        85 MiB   -
+importer                 951 MiB       901 MiB       899 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+indexer                  986 MiB       937 MiB       181 MiB   -
+librarian               2355 MiB      2318 MiB      1569 MiB   pygame
+minichat                2338 MiB      2289 MiB      1539 MiB   -
+pdf2bib                  952 MiB       114 MiB       115 MiB   -
+pose-editor             1188 MiB      1091 MiB       613 MiB   torch
+scopebib-server          923 MiB        84 MiB        84 MiB   -
+settings-editor          945 MiB       683 MiB       683 MiB   torch,pygame
+visualizer              1001 MiB       960 MiB       954 MiB   torch,spacy,transformers,sentence_transformers,flair,av,cupy
+xdot-viewer               83 MiB        84 MiB        83 MiB   -

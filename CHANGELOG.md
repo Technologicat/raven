@@ -280,9 +280,10 @@
 
 #### Constellation-wide
 
-- **The command-line tools that talk to Raven-server take a fraction of the memory**, while the server is up, such as `raven-dehyphenate` and `raven-pdf2bib`.
-  - They no longer load the AI libraries for a local fallback they are not using. A tool that does fall back, the server being unreachable, loads them as before.
-  - Not yet `raven-indexer`, `raven-minichat` or Raven-librarian, which still load them for the document index.
+- **The apps and tools that talk to Raven-server take much less memory while the server is up.** `raven-dehyphenate`, `raven-pdf2bib` and `raven-indexer` take a fraction of what they did; `raven-minichat` and Raven-librarian most of a gigabyte less.
+  - They no longer load the AI libraries for a local fallback they are not using. One that does fall back, the server being unreachable, loads them as before.
+  - After an upgrade, restart Raven-server too: the document search in `raven-indexer`, `raven-minichat` and Raven-librarian needs a server of the same version, and says so if it is older.
+  - Not yet Raven-visualizer and `raven-importer`, whose importer uses those libraries itself.
 - **A Reddit address is fetched as given**, no longer redirected to `old.reddit.com`, which now sends a visitor who is not logged in to a login page. Reddit cannot currently be read without logging in, by either route, so a fetch of it fails as before, now naming the address that was asked for.
 - **A fetched web page keeps its links**, with their targets, in Raven-librarian's `webfetch` and in `raven-web fetch`. A page whose content is mostly where it links to, a list of sources or a disambiguation page, was useless without them. A page comes out somewhat longer for it.
 - **The PyTorch package source in `pyproject.toml` is named `pytorch-gpu`**, where it was `pytorch-cu128`, as it now serves AMD GPUs too. It is the same entry; instructions that name it, such as removing it on a Mac, mean this one.

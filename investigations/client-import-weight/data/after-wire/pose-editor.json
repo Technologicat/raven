@@ -1,0 +1,24 @@
+{
+  "run": "raven.avatar.pose_editor.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 613,
+  "loaded": [
+    "torch"
+  ],
+  "first_import": {
+    "torch": [
+      "raven/avatar/pose_editor/app.py:95 <module>"
+    ]
+  },
+  "direct_importers": {
+    "torch": [
+      "raven.avatar.pose_editor.render",
+      "raven.common.image.colorspace",
+      "raven.common.image.lanczos",
+      "raven.common.image.utils",
+      "raven.common.video.compositor",
+      "raven.server.modules.avatarutil"
+    ]
+  }
+}

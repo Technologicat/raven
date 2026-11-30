@@ -1,0 +1,27 @@
+{
+  "run": "raven.librarian.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 1569,
+  "loaded": [
+    "pygame"
+  ],
+  "first_import": {
+    "pygame": [
+      "raven/librarian/app.py:75 <module>",
+      "raven/client/avatar_controller.py:52 <module>",
+      "raven/common/audio/player.py:38 <module>"
+    ]
+  },
+  "direct_importers": {
+    "torch": [
+      "raven.client.mayberemote"
+    ],
+    "spacy": [
+      "raven.client.api"
+    ],
+    "pygame": [
+      "raven.common.audio.player"
+    ]
+  }
+}
