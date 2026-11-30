@@ -1,0 +1,13 @@
+cherrypick         1150 MiB  stopped before show_viewport       torch
+conference-timer     50 MiB  exit                               -
+dehyphenate         922 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+importer            951 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+indexer             985 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+librarian          2355 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+minichat           2337 MiB  stopped before input               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+pdf2bib             944 MiB  stopped after _initialize_client_api torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+pose-editor         613 MiB  stopped before show_viewport       torch
+scopebib-server     923 MiB  exit                               torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+settings-editor     944 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+visualizer          999 MiB  stopped before show_viewport       torch,spacy,transformers,sentence_transformers,flair,kokoro,pygame,av,cupy
+xdot-viewer          84 MiB  stopped before show_viewport       -

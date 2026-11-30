@@ -1,0 +1,115 @@
+{
+  "run": "raven.avatar.settings_editor.app",
+  "args": [],
+  "how": "stopped before show_viewport",
+  "maxrss_mib": 944,
+  "loaded": [
+    "torch",
+    "spacy",
+    "transformers",
+    "sentence_transformers",
+    "flair",
+    "kokoro",
+    "pygame",
+    "av",
+    "cupy"
+  ],
+  "first_import": {
+    "torch": [
+      "raven/avatar/settings_editor/app.py:85 <module>",
+      "raven/common/video/upscaler.py:11 <module>"
+    ],
+    "spacy": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:100 <module>"
+    ],
+    "transformers": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:104 <module>",
+      "raven/common/nlptools.py:40 <module>"
+    ],
+    "sentence_transformers": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:104 <module>",
+      "raven/common/nlptools.py:41 <module>"
+    ],
+    "flair": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:104 <module>",
+      "raven/common/nlptools.py:46 <module>"
+    ],
+    "kokoro": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:107 <module>",
+      "raven/client/tts.py:36 <module>",
+      "raven/common/audio/speech/tts.py:50 <module>"
+    ],
+    "pygame": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:107 <module>",
+      "raven/client/tts.py:32 <module>",
+      "raven/common/audio/player.py:38 <module>"
+    ],
+    "av": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:104 <module>",
+      "raven/common/nlptools.py:40 <module>",
+      "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:2613 __getattr__",
+      "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:2842 _get_module",
+      "raven/.venv/lib/python3.12/site-packages/transformers/pipelines/__init__.py:85 <module>",
+      "raven/.venv/lib/python3.12/site-packages/transformers/pipelines/video_classification.py:29 <module>",
+      "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:1179 is_av_available",
+      "raven/.venv/lib/python3.12/site-packages/transformers/utils/import_utils.py:76 _is_package_available"
+    ],
+    "cupy": [
+      "raven/avatar/settings_editor/app.py:93 <module>",
+      "raven/client/api.py:100 <module>",
+      "raven/.venv/lib/python3.12/site-packages/spacy/__init__.py:6 <module>",
+      "raven/.venv/lib/python3.12/site-packages/spacy/errors.py:3 <module>",
+      "raven/.venv/lib/python3.12/site-packages/spacy/compat.py:5 <module>",
+      "raven/.venv/lib/python3.12/site-packages/thinc/__init__.py:5 <module>",
+      "raven/.venv/lib/python3.12/site-packages/thinc/config.py:5 <module>",
+      "raven/.venv/lib/python3.12/site-packages/thinc/types.py:25 <module>",
+      "raven/.venv/lib/python3.12/site-packages/thinc/compat.py:6 <module>"
+    ]
+  },
+  "direct_importers": {
+    "torch": [
+      "raven.client.api",
+      "raven.client.mayberemote",
+      "raven.common.audio.resample",
+      "raven.common.audio.speech.stt",
+      "raven.common.audio.speech.tts",
+      "raven.common.deviceinfo",
+      "raven.common.image.colorspace",
+      "raven.common.image.lanczos",
+      "raven.common.nlptools",
+      "raven.common.video.postprocessor",
+      "raven.common.video.upscaler",
+      "raven.server.modules.avatarutil"
+    ],
+    "spacy": [
+      "raven.client.api",
+      "raven.common.nlptools"
+    ],
+    "transformers": [
+      "raven.common.audio.speech.stt",
+      "raven.common.nlptools"
+    ],
+    "sentence_transformers": [
+      "raven.common.nlptools"
+    ],
+    "flair": [
+      "raven.common.nlptools"
+    ],
+    "kokoro": [
+      "raven.common.audio.speech.tts"
+    ],
+    "pygame": [
+      "raven.common.audio.player"
+    ],
+    "av": [
+      "raven.common.audio.codec"
+    ]
+  }
+}
