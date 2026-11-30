@@ -608,9 +608,10 @@ The file extension (`.png`) is added automatically to the filename you specify.
 ## Draw a histogram for print
 
 The colour bar beside the colour selector is a sparkline of how many studies each cluster, or each year, holds. The
-histogram window draws the same counts, in the same colours, as a figure large enough to print: **F12** opens and
-closes it. Like the word cloud window it is **not** modal and Esc does not close it, and while it is open it redraws
-itself whenever what is shown changes, such as the colouring, the years shown, or the Misc cutoff.
+histogram window counts the *selected* studies the same way, in the same colours, as a figure large enough to print:
+**F12** opens and closes it. Like the word cloud window it is **not** modal and Esc does not close it, and while it is
+open it redraws itself when the selection changes, and when what is shown does: the colouring, the years, the Misc
+cutoff. Colouring by year, its bars span the years the year filter shows. With nothing selected it shows empty axes.
 
 Three height scales, chosen by the radio buttons at the bottom of the window, or stepped through with **Shift+F12**:
 

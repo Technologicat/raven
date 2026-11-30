@@ -99,9 +99,11 @@ def gui(monkeypatch):
     info_panel = Recorder()
     mouse_hover = Recorder()
     word_cloud = Recorder()
+    histogram = Recorder()
     monkeypatch.setattr(app_state, "update_info_panel", info_panel, raising=False)
     monkeypatch.setattr(app_state, "update_mouse_hover", mouse_hover, raising=False)
     monkeypatch.setattr(selection.word_cloud, "update", word_cloud)
+    monkeypatch.setattr(selection.histogram, "update", histogram)
 
     # The undo stack is module-local and outlives a test, so every test starts from a blank history.
     selection.reset_undo_history()
@@ -110,7 +112,8 @@ def gui(monkeypatch):
                dataset=dataset,
                info_panel=info_panel,
                mouse_hover=mouse_hover,
-               word_cloud=word_cloud)
+               word_cloud=word_cloud,
+               histogram=histogram)
 
 
 def current_selection():
@@ -357,6 +360,8 @@ class TestWhoGetsToldAndWhetherTheyAreAskedToWait:
         assert gui.word_cloud.called
         # The word cloud is expensive and usually not on screen, so it is told to skip the work when hidden.
         assert gui.word_cloud.last_kwargs["only_if_visible"] is True
+        # So is the histogram, which counts the selection too.
+        assert gui.histogram.called and gui.histogram.last_kwargs["only_if_visible"] is True
 
     def test_wait_is_passed_on_to_everything_the_selection_refreshes(self, gui):
         # Mouse-draw select asks for `wait=True` so that a drag does not start a panel rebuild per frame.

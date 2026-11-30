@@ -31,6 +31,7 @@ from matplotlib.figure import Figure
 from matplotlib.scale import FuncScale
 from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter
 
+from unpythonic import unbox
 from unpythonic.env import env as envcls
 
 from ..common import bgtask
@@ -60,11 +61,11 @@ _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
 
 def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "adaptive",
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
-                 title: str = "", background="white",
+                 title: str = "", background="white", empty_message: str = "Nothing to show",
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
     """A bar chart of `counts`, one bar per year or cluster from `first` on, for display or for saving.
 
-    `counts`: records per bar. At least one must be positive.
+    `counts`: records per bar. Where none is positive, the axes are drawn without bars, with `empty_message` on them.
     `colors`: each bar's colour, as matplotlib takes one (RGB in [0, 1], say).
     `grouping`: `displaystate.YEAR` or `displaystate.CLUSTER`, which names the horizontal axis.
     `scale`: one of `SCALES`.
@@ -82,8 +83,6 @@ def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "ada
     if scale not in SCALES:
         raise ValueError(f"build_figure: `scale` must be one of {SCALES}, got {scale!r}.")
     counts = np.asarray(counts, dtype=float)
-    if not (counts > 0).any():
-        raise ValueError("build_figure: no bar has a positive count, so there is nothing to scale.")
     xs = np.arange(first, first + len(counts))
     vmax = float(counts.max())
     data_values = sorted({float(v) for v in counts if v > 0})
@@ -155,6 +154,15 @@ def build_figure(counts, colors, *, first: int, grouping: str, scale: str = "ada
         widest = max(len(f"{t:.0f}") for t in ticks)
         ax.set_ylabel("Records", color=foreground, fontsize=_TICK_FONT_SIZE + 1,
                       labelpad=(_LEADER_GAP if any_moved else _LABEL_GAP) + 0.6 * _TICK_FONT_SIZE * widest)
+
+    if not data_values:  # no scale to build: empty axes, saying why
+        ax.set_ylim(0, 1)
+        ax.set_yticks([])
+        ax.set_ylabel("Records", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+        ax.text(0.5, 0.5, empty_message, transform=ax.transAxes, ha="center", va="center", color=foreground,
+                fontsize=_TICK_FONT_SIZE + 2)
+        fig.tight_layout()
+        return fig
 
     # The labels' spacing, as a fraction of the axis, depends on the axes' height, which `tight_layout` sets only once
     # it has seen the labels. So: label at the height the figure starts with, lay out, and label again at the height
@@ -302,8 +310,10 @@ def _cluster_caption(file_content, cluster_id: int) -> str:
 def _figure_for(ds, *, dpi: float):
     """The figure for `ds` as the app shows it now, or `None` where there is nothing to draw."""
     grouping = app_state.grouping
-    maybe_values = colorscale.bar_values(ds, grouping)
-    if maybe_values is None or not any(maybe_values.counts):
+    maybe_year_range = app_state.chosen_year_range() if grouping == displaystate.YEAR else None
+    maybe_values = colorscale.bar_values(ds, grouping, data_idxs=unbox(app_state.selection_data_idxs_box),
+                                         year_range=maybe_year_range)
+    if maybe_values is None:
         return None
     # The figure's own part of the colormap, for its background, which for a figure to print is likely light.
     colormap_range = colorscale.colormap_range_for(gui_config.figure_background_color)
@@ -317,7 +327,7 @@ def _figure_for(ds, *, dpi: float):
     return build_figure(maybe_values.counts, colors, first=maybe_values.first, grouping=grouping, scale=_scale,
                         tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                         captions=captions, title=title, background=gui_config.figure_background_color,
-                        figsize=gui_config.histogram_figure_size, dpi=dpi)
+                        empty_message="Nothing selected", figsize=gui_config.histogram_figure_size, dpi=dpi)
 
 
 def update(*, only_if_visible: bool = False) -> None:

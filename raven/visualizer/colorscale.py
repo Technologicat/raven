@@ -109,13 +109,16 @@ def build_tooltip_window() -> None:
 _DIGIT_WIDTH_EM = 1171 / 2048  # the advance of every digit in OpenSans Regular
 
 
-def bar_values(ds, grouping: str) -> env | None:
+def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int] | None = None) -> env | None:
     """What the colour bar of `ds` shows for `grouping`: the records shown in full colour per year, or per cluster,
     from the first to the last. Misc is not among them: in neither grouping does it sit on the scale.
 
+    `data_idxs`: count these records instead, such as the selection, whatever they are shown as.
+    `year_range`: grouping by year, the years to give values for, within the dataset's; all of them if not given.
+
     Returns `env(first, positions, counts)`: the first year or cluster, and per value from it on, its place on the
-    colormap (`year_color_position`, `colormap_position`) and its count. `None` where there is nothing to show: no
-    dataset, no years in a dataset grouped by year, or Misc alone.
+    colormap (`year_color_position`, `colormap_position`) and its count. A year keeps its colour when a range leaves
+    out others. `None` where there is nothing to show: no dataset, no years in a dataset grouped by year, or Misc alone.
     """
     if ds is None:
         return None
@@ -123,14 +126,25 @@ def bar_values(ds, grouping: str) -> env | None:
         if ds.year_bounds is None:
             return None
         first, last = ds.year_bounds
+        if year_range is not None:
+            first, last = max(first, year_range[0]), min(last, year_range[1])
+            if last < first:
+                return None
         positions = [year_color_position(year, ds.year_bounds) for year in range(first, last + 1)]
     else:
         first, last = 0, int(ds.sorted_labels[-1])
         if last < first:  # Misc alone
             return None
         positions = [colormap_position(label, last) for label in range(first, last + 1)]
-    groups = displaystate.points_by_label(ds.sorted_entries, grouping=grouping)
-    counts = [len(groups.get(first + k, ())) for k in range(len(positions))]
+    if data_idxs is None:
+        groups = displaystate.points_by_label(ds.sorted_entries, grouping=grouping)
+        counts = [len(groups.get(first + k, ())) for k in range(len(positions))]
+    else:
+        counts = [0] * len(positions)
+        for data_idx in data_idxs:
+            k = displaystate.group_of(ds.sorted_entries[data_idx], grouping) - first
+            if 0 <= k < len(counts):  # Misc, or a year outside the range, has no value to count toward
+                counts[k] += 1
     return env(first=first, positions=positions, counts=counts)
 
 

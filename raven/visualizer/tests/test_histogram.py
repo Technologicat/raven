@@ -55,9 +55,13 @@ class TestTheFigure:
         assert figure([3, 5], grouping=displaystate.YEAR).axes[0].get_xlabel() == "Year"
         assert figure([3, 5]).axes[0].get_xlabel() == "Cluster"
 
-    def test_nothing_to_draw_or_an_unknown_scale_is_an_error(self):
-        with pytest.raises(ValueError):
-            figure([0, 0])
+    def test_nothing_to_count_gives_empty_axes_saying_so(self):
+        fig = figure([0, 0, 0], empty_message="Nothing selected")
+        ax = fig.axes[0]
+        assert [t.get_text() for t in ax.texts] == ["Nothing selected"]
+        assert all(bar.get_height() == 0 for bar in ax.patches), "no bar has a height"
+
+    def test_an_unknown_scale_is_an_error(self):
         with pytest.raises(ValueError):
             figure([1, 2], scale="cubic")
 

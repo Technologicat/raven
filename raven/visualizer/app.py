@@ -422,6 +422,8 @@ def _chosen_year_range() -> tuple[int, int] | None:
         return None
     return first, last
 
+app_state.chosen_year_range = _chosen_year_range  # for the histogram, which follows the year filter
+
 
 def set_year_range(*, moved_first: bool) -> None:
     """Callback of the two year fields, `moved_first` saying whether it was the first that changed. Keeps the range
@@ -1472,7 +1474,7 @@ def render_windows_help(self: helpcard.HelpWindow,
             "The window shows a progress bar and the stage it has reached. The terminal you started Raven-visualizer from gets the detail — every step, with its timings and counts — which is the place to look when an import of a large database is taking its time.")],
         [helpcard.section(
             "**The histogram**",
-            "Records per cluster or per year, as the colour bar beside the colour selector shows them, drawn large enough to print: the same counts and the same colours. It redraws itself when what is shown changes.",
+            "The selected records per cluster or per year, in the colour bar's colours, drawn large enough to print. It redraws itself when the selection changes, and when what is shown does; colouring by year, it spans the years the year filter shows.",
             "**F12** opens and closes it, **Shift+F12** steps through its height scales, and **Ctrl+S** saves it as a PNG, a PDF or an SVG. Not modal, and not closed by Esc.",
             textwrap.dedent(f"""
                 - {c_hig}Adaptive{c_end} gives the small bars room without flattening the large ones: a bar's height is where its count falls among the others, after the histogram adjustment of Ward Larson, Rushmeier and Piatko (1997).

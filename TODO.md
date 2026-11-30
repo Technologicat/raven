@@ -208,26 +208,11 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 
 - **[Medium]** BibTeX entry type support: show type per entry (article, inproceedings, book, patent, ...); show count by type in current selection; allow filtering by type.
 
-- **[High, for 0.2.11]** A large, printable version of the colour bar's histogram, records per cluster or per year, with the
-  word cloud's UX: a non-modal window opened and closed by one hotkey, and Ctrl+S to save a PNG (the maintainer,
-  2026-11-27). Same counts as the bar (what is shown in colour) and the same colours. For the health-education and
-  AOKK studies and their follow-ups, so before 0.2.11 is released. Cost M.
-  - **Drawn with matplotlib** (decided 2026-11-27), a new dependency: publication-ready axes and ticks, and saving
-    to PDF or SVG besides PNG, which suit a printed paper. The window and its save UX are the word cloud's.
-  - **The height scale, decided 2026-11-27**: a toggle between linear, log and adaptive (Ward Larson, Rushmeier and
-    Piatko 1997, linear in the CDF as in SAVU's `hdrplot.m`), in matplotlib's `FuncScale` on the `(forward,
-    inverse)` pairs in `raven.common.numutils`. Labels from `decade_ticks` on log and adaptive, matplotlib's own on
-    linear; labels may leave their ticks with a leader line (`spread_labels`).
-    - **Bar values labelled two ways, both offered**: the N tallest (default 2), for a few high bars over noise;
-      and those that cannot be read off the axis (`data_labels`), as many as fit least readable first, or above a
-      threshold set by hand for a printed figure.
-    - The finer tick fill everywhere (ticks such as 14 and 35) is an option, `decade_ticks(subdivide="all")`.
-  - **Labels along the bottom**: years, or cluster numbers, with an option for each cluster's leading theme, or its
-    leading quoted phrase where it has no theme.
-  - **Next, decided 2026-11-27** (maintainer):
-    - **Count the selected records**, as the word cloud does, and redraw when the selection changes. Open: what an
-      empty selection shows; all the records shown is the obvious answer, and the word cloud shows nothing.
-    - **In year mode, the horizontal axis follows the year filter**, rather than spanning every year in the dataset.
+- **[Low]** The histogram's two remaining options, which `raven.common.numutils` supports and the window does not
+  offer yet (decided 2026-11-27):
+  - **The finer tick fill everywhere** (ticks such as 14 and 35), `decade_ticks(subdivide="all")`.
+  - **A threshold set by hand for the unreadable-count labels**, for a printed figure tuned by eye:
+    `data_labels(threshold=...)`. The window uses the automatic criterion, as many as fit, least readable first.
 - **[Medium]** Export a dataset as a self-contained interactive HTML page, for supplemental material to a
   bibliometric analysis made with the Visualizer (the maintainer, 2026-11-27). A reference list of 2000 records is
   read by nobody and admitted by no journal, so an interactive map of the corpus is the honest way to report it.

@@ -61,7 +61,8 @@
 
 #### Raven-visualizer
 
-- **A histogram for print**: records per cluster or per year, with the colour bar's counts and colours, in a window of its own, saved as a PNG, a PDF or an SVG.
+- **A histogram for print**: the selected records per cluster or per year, in the colour bar's colours, in a window of its own, saved as a PNG, a PDF or an SVG.
+  - Colouring by year, it spans the years the year filter shows.
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.
   - Its background is the word cloud's, `figure_background_color` in `raven.visualizer.config`, with its text and axes in black or white, whichever stands out more.

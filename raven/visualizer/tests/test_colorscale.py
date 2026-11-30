@@ -41,3 +41,28 @@ class TestFigureColours:
         # With the shipped config: the plot is dark, so its colours come from the dark range.
         assert colorscale.colormap_range_for(colorscale.gui_config.plotter_background_color) == \
             tuple(colorscale.gui_config.colormap_ranges["dark"])
+
+
+class TestBarValues:
+    @staticmethod
+    def dataset():
+        from unpythonic.env import env
+        years = [2020, 2021, 2021, 2022, 2023, 2023, 2023]
+        labels = [0, 0, 1, 1, 2, 2, -1]
+        entries = [env(year=str(y), current_label_id=c, visibility="shown") for y, c in zip(years, labels)]
+        return env(sorted_entries=entries, sorted_labels=sorted(labels), year_bounds=(2020, 2023))
+
+    def test_by_default_every_record_shown_counts(self):
+        values = colorscale.bar_values(self.dataset(), "cluster")
+        assert (values.first, values.counts) == (0, [2, 2, 2]), "Misc is not on the scale"
+
+    def test_given_records_count_instead(self):
+        values = colorscale.bar_values(self.dataset(), "cluster", data_idxs=[0, 4, 5, 6])
+        assert values.counts == [1, 0, 2]
+
+    def test_a_year_range_narrows_the_years_and_keeps_their_colours(self):
+        ds = self.dataset()
+        whole = colorscale.bar_values(ds, "year")
+        narrowed = colorscale.bar_values(ds, "year", data_idxs=range(7), year_range=(2021, 2022))
+        assert (narrowed.first, narrowed.counts) == (2021, [2, 1])
+        assert narrowed.positions == whole.positions[1:3], "a year's colour does not depend on the range"
