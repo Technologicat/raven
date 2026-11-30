@@ -46,5 +46,9 @@ both arxiv     00_stuff/datasets/ai_papers/ai_papers_202611.bib
 both biology   $R/biology_geography_health_education/202508/biology.bib
 both geography $R/biology_geography_health_education/202512/geography.bib
 both aokk      $R/AOKK/scopebib-2026-11-full/run-without-retracted/kept-and-held.bib
+# The 2026-11-25 run (rules v3), for the team's meeting of 2026-12-02: as it stands if every held record is kept, and
+# if none is. `investigations/aokk-corpus-scope/make_kept_and_held.py` writes the first.
+both aokk-v3-kept-and-held $R/AOKK/scopebib-2026-11-25-rules-v3/kept-and-held.bib
+both aokk-v3-kept          $R/AOKK/scopebib-2026-11-25-rules-v3/03c-kept.bib
 both eccomas   00_stuff/datasets/ECCOMAS2024/success_final_manually_fixed_and_added_missing_abstracts.bib
 both hydrogen  $H/savedrecs.bib $H/savedrecs-2.bib $H/savedrecs-3.bib
