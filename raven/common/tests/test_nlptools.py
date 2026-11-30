@@ -80,6 +80,45 @@ def test_load_spacy_pipeline_caches(spacy_pipe):
     again = nlptools.load_spacy_pipeline(SPACY_MODEL, DEVICE)
     assert again is spacy_pipe  # identity, not just equality
 
+@pytest.fixture
+def stub_spacy(monkeypatch):
+    """`spacy.load` returning a stand-in, a cache of its own, and `spacy.require_cpu` recorded; `prefer` in the
+    returned dict is what `spacy.prefer_gpu` does. No model is loaded, and the session's pipeline is untouched."""
+    box = {"prefer": lambda gpu_id: False, "require_cpu": 0}
+    monkeypatch.setattr(nlptools, "_spacy_pipelines", {})
+    monkeypatch.setattr(nlptools.spacy, "load", lambda name: f"pipeline {name}")
+    monkeypatch.setattr(nlptools.spacy, "prefer_gpu", lambda gpu_id=0: box["prefer"](gpu_id))
+    monkeypatch.setattr(nlptools.spacy, "require_cpu", lambda: box.__setitem__("require_cpu", box["require_cpu"] + 1))
+    return box
+
+def _warnings(caplog):
+    return [r for r in caplog.records if r.levelname == "WARNING" and r.name == nlptools.logger.name]
+
+def test_spacy_without_a_gpu_backend_says_so_in_one_line(stub_spacy, caplog):
+    # As on an AMD GPU, where thinc has neither CuPy nor MPS: expected, so a line rather than a traceback.
+    caplog.set_level("INFO")
+    nlptools.load_spacy_pipeline("stub_model", "cuda:0")
+    warnings = _warnings(caplog)
+    assert len(warnings) == 1 and "found no GPU backend" in warnings[0].getMessage()
+    assert warnings[0].exc_info is None, "an expected fallback carries no traceback"
+    assert stub_spacy["require_cpu"] == 1
+    assert ("stub_model", "cpu") in nlptools._spacy_pipelines, "cached under the device it actually runs on"
+
+def test_spacy_gpu_backend_that_fails_keeps_its_traceback(stub_spacy, caplog):
+    def broken(gpu_id):
+        raise RuntimeError("the backend is there and broken")
+    stub_spacy["prefer"] = broken
+    nlptools.load_spacy_pipeline("stub_model", "cuda:1")
+    warnings = _warnings(caplog)
+    assert len(warnings) == 1 and warnings[0].exc_info is not None, "an unexpected failure keeps its traceback"
+    assert ("stub_model", "cpu") in nlptools._spacy_pipelines
+
+def test_spacy_on_a_gpu_warns_nothing(stub_spacy, caplog):
+    stub_spacy["prefer"] = lambda gpu_id: True
+    nlptools.load_spacy_pipeline("stub_model", "cuda:0")
+    assert _warnings(caplog) == [] and stub_spacy["require_cpu"] == 0
+    assert ("stub_model", "cuda:0") in nlptools._spacy_pipelines
+
 def test_pipeline_info_names_the_pipeline_it_was_loaded_as(spacy_pipe):
     info = nlptools.pipeline_info(spacy_pipe)
     assert info["model"] == "en_core_web_sm"

@@ -86,11 +86,20 @@ def load_spacy_pipeline(model_name: str, device_string: str) -> spacy.Language:
         else:
             gpu_id = 0
 
+        # spaCy runs on a GPU only through CuPy, or through Torch on Apple's MPS. With neither, as on an AMD GPU,
+        # `prefer_gpu` returns False; an exception means a backend was there and failed to start.
+        failed = False
         try:
-            spacy.require_gpu(gpu_id=gpu_id)
-            logger.info("load_spacy_pipeline: spaCy will run on GPU (if possible).")
+            on_gpu = spacy.prefer_gpu(gpu_id=gpu_id)
         except Exception:
             logger.warning("load_spacy_pipeline: exception while enabling GPU for spaCy", exc_info=True)
+            on_gpu, failed = False, True
+        if on_gpu:
+            logger.info("load_spacy_pipeline: spaCy will run on GPU (if possible).")
+        else:
+            if not failed:
+                logger.warning("load_spacy_pipeline: spaCy found no GPU backend (CuPy, or Torch with MPS), "
+                               "so it cannot use the GPU.")
             spacy.require_cpu()
             logger.info("load_spacy_pipeline: spaCy will run on CPU.")
             device_string = "cpu"
