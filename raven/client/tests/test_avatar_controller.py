@@ -21,6 +21,8 @@ import time
 import pytest
 
 dpg = pytest.importorskip("dearpygui.dearpygui", reason="dearpygui not installed")
+# ...and the module itself, which also needs the audio player (pygame) and `emoji`, neither in CI's list.
+pytest.importorskip("raven.client.avatar_controller")
 
 from unpythonic.env import env  # noqa: E402 -- after importorskip by design
 

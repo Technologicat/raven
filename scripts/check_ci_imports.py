@@ -18,7 +18,7 @@ import sys
 
 # Distribution name on PyPI -> the name you `import`. Only the ones that differ.
 DIST_TO_IMPORT = {"pillow": "PIL", "pyyaml": "yaml", "python_docx": "docx", "python_pptx": "pptx",
-                  "odfpy": "odf", "sseclient_py": "sseclient", "pytest_cov": "pytest_cov"}
+                  "odfpy": "odf", "sseclient_py": "sseclient", "pytest_cov": "pytest_cov", "beautifulsoup4": "bs4"}
 
 # Installed transitively by something on the list, so present in CI without being named there.
 TRANSITIVE = {"mcpyrate", "sympy"}  # both via unpythonic
