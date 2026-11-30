@@ -231,7 +231,8 @@ def _keyword_source(file_content, grouping: str):
                    llm_lists=getattr(file_content, "cluster_llm_keywords", None),
                    phrase_lists=getattr(file_content, "cluster_keyword_lists", None),
                    umbrella=visualizer_config.clusters_keyword_umbrella_fraction,
-                   shared=visualizer_config.clusters_keyword_shared_fraction)
+                   shared=visualizer_config.clusters_keyword_shared_fraction,
+                   shown=visualizer_config.clusters_keyword_shown)
     maybe_years = getattr(file_content, "year_keywords", None)
     if grouping == displaystate.YEAR and maybe_years is not None:
         positions = {year: k for k, year in enumerate(maybe_years["years"])}
@@ -240,24 +241,26 @@ def _keyword_source(file_content, grouping: str):
                    llm_lists=maybe_years["llm_keywords"],
                    phrase_lists=maybe_years["keyword_lists"],
                    umbrella=visualizer_config.years_keyword_umbrella_fraction,
-                   shared=visualizer_config.years_keyword_shared_fraction)
+                   shared=visualizer_config.years_keyword_shared_fraction,
+                   shown=visualizer_config.years_keyword_shown)
     return None
 
 
-def format_cluster_keywords(file_content, cluster_id: int, *, n: int = 6,
+def format_cluster_keywords(file_content, cluster_id: int, *, n: int | None = None,
                             themes_only: bool = False) -> list[tuple[str | None, str]]:
     """Cluster `cluster_id`'s keywords as the panel and the tooltip show them, as lines of `(caption, text)`;
     `format_group_keywords` for a cluster, which see."""
     return format_group_keywords(file_content, displaystate.CLUSTER, cluster_id, n=n, themes_only=themes_only)
 
 
-def format_group_keywords(file_content, grouping: str, group: int, *, n: int = 6,
+def format_group_keywords(file_content, grouping: str, group: int, *, n: int | None = None,
                           themes_only: bool = False) -> list[tuple[str | None, str]]:
     """The keywords of cluster or year `group`, under `grouping`, as the panel and the tooltip show them, as lines of
     `(caption, text)`; `[]` where the dataset has none for it, as for a year in a dataset imported without them.
 
     `file_content`: a loaded dataset file (`dataset.file_content`).
-    `n`: how many keywords a line shows.
+    `n`: how many keywords a line shows; `clusters_keyword_shown` or `years_keyword_shown` in
+         `raven.visualizer.config` if not given.
     `themes_only`: show the Themes line alone where the cluster has one, and its Quoted line where it has not; for a
                    tooltip crowded with clusters.
 
@@ -271,6 +274,8 @@ def format_group_keywords(file_content, grouping: str, group: int, *, n: int = 6
     if maybe_source is None:
         return []
     position = maybe_source.index(group)
+    if n is None:
+        n = maybe_source.shown
 
     def at(maybe_lists):
         return list(maybe_lists[position]) if maybe_lists is not None and 0 <= position < len(maybe_lists) else []

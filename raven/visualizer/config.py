@@ -137,6 +137,9 @@ clusters_keyword_umbrella_fraction = 0.1
 # a cluster's first two shared themes keep their place; the rest go after the cluster's own, past the cut on screen.
 clusters_keyword_shared_fraction = 0.05
 
+# How many keywords a cluster's Themes line and Quoted line each show, in the info panel and the tooltip.
+clusters_keyword_shown = 6
+
 # Keywords for each year as well as for each cluster, with the same method, for colouring the map by year.
 year_keywords = True
 
@@ -146,6 +149,9 @@ year_keywords = True
 # Chosen from three settings read on arXiv's years (`investigations/cluster-keywords/compare_year_thresholds.py`).
 years_keyword_umbrella_fraction = 0.3
 years_keyword_shared_fraction = 0.15
+
+# As `clusters_keyword_shown`, for a year: twice as many.
+years_keyword_shown = 12
 
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the

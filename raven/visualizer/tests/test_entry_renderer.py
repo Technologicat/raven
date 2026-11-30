@@ -312,6 +312,14 @@ class TestYearKeywords:
         older = env(vis_keywords_by_cluster=[["cluster term"]])
         assert entry_renderer.format_group_keywords(older, displaystate.YEAR, 2023) == []
 
+    def test_a_year_shows_twice_the_themes_a_cluster_does(self):
+        themes = [[f"theme {i} of year {y}" for i in range(15)] for y in (2021, 2023)]
+        fc = self.content(keywords=[["k"], ["k"]], llm_keywords=themes, keyword_lists=[[], []])
+        fc.cluster_llm_keywords = [[f"cluster theme {i}" for i in range(15)]]
+        year_line = dict(entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023))["Themes"]
+        cluster_line = dict(entry_renderer.format_group_keywords(fc, displaystate.CLUSTER, 0))["Themes"]
+        assert len(year_line.split(", ")) == 12 and len(cluster_line.split(", ")) == 6
+
     def test_a_phrases_only_dataset_shows_the_year_s_label(self):
         fc = self.content(keywords=[["survey"], ["chatbot", "student"]], llm_keywords=None, keyword_lists=None)
         assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023) == [(None, "[chatbot, student]")]

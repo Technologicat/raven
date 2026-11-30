@@ -98,6 +98,8 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
       the table over two pages, if a logical split can be found.
     - **To decide when building it**: the format (CSV for a spreadsheet, perhaps Markdown by extension), whether
       the 30 stored phrases go in beside the label, and the hotkey.
+  - **The years too** (maintainer, 2026-11-30): the same table for the years, their themes and their salient terms,
+    from the same export.
   - **Two views**: show the purest clusters, and show the largest ones.
 
 - **[High]** Author search: show full author list, in the info panel too, where it is already loaded but not displayed. GUI must be search-aware — when search is active, highlight where the match appears in a long author list (e.g. a 200-name list starting with "Aaltonen" and ending with "Virtanen"; user searching for "Smith" needs to see where it is, not just that it matched).
@@ -199,6 +201,12 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 
 
 ### Visualization and display
+
+- **[Low]** A trends window: the terms most characteristic of each year, as a heatmap over the years, each cell the
+  share of that year's records using the term (maintainer, 2026-11-30). Medium to large: a window of its own,
+  rendered with matplotlib as the histogram is, with a click on a term selecting its records and a hover giving the
+  share and the count. **After** the per-year salient terms (the log-odds scorer, as the years' Quoted line) and the
+  year table in the export have shown the scorer picks the right terms; the window is that table, made explorable.
 
 - **[Medium]** Configurable coloring modes: by cluster (current default), by year (newer = brighter), by input BibTeX filename (to see new data at a glance). Store import-source metadata in the dataset. Handle Misc/outlier items for year-coloring (toggle show/hide?).
 
