@@ -70,12 +70,15 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 
 ## Next: Wednesday 2026-12-02, the AOKK meeting
 
-- **Critical: the tables from the two AOKK variants**, the datasets the meeting looks at. The re-imports with year
-  keywords and embeddings were running at the end of 2026-11-30, from the worktree `.claude/worktrees/reimport-years`,
-  to `investigations/cluster-keywords/data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`. When both exist:
-  export each variant's clusters (by number, and ranked by size and by purity) and years, as `.docx` and `.xlsx`,
-  then remove the worktree (`git worktree remove .claude/worktrees/reimport-years`). If a run did not finish, run
-  `investigations/cluster-keywords/run_aokk_years.sh` again; the cluster answers are cached.
+- **Done 2026-11-30 evening: the tables from the two AOKK variants**, in
+  `investigations/cluster-keywords/out/aokk-tables-2026-11-30/` (gitignored, so on the maintainer's machine only):
+  for each of kept-and-held (61 clusters, 1,177 records) and kept (39, 682), the clusters by number, by size and by
+  purity, and the years, as `.xlsx` and `.docx`. From `data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`,
+  which have the year keywords and the embeddings; the worktree is removed.
+  - **Seen while checking them, for a look**: the self-regulated learning cluster (kept-and-held #30, the purest)
+    has *self-regulated learning (SRL)* under More themes, not Themes: the LLM names it for so many clusters that the
+    umbrella filter keeps it off every Themes line, the one it is about included. And its Quoted line lists both
+    *self-regulated learning (SRL)* and *self-regulation (SRL)*, two phrases sharing the abbreviation.
 - **After the meeting, on the team's side**: the hand check of `03a-CHECK-BY-HAND.xlsx`, which fixes the final keeps.
 - **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started. Tuesday's task, or after
   the meeting (the maintainer, 2026-11-30).
