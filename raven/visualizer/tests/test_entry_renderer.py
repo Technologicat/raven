@@ -301,8 +301,8 @@ class TestYearKeywords:
     def test_a_year_shows_its_themes_and_quoted_phrases(self):
         fc = self.content(keywords=[["k"], ["k"]], llm_keywords=[["early theme"], ["chatbots", "ChatGPT"]],
                           keyword_lists=[[("survey", 0.4)], [("student", 0.5)]])
-        assert entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023) == [("Themes", "chatbots, ChatGPT"),
-                                                                                    ("Quoted", "student")]
+        lines = entry_renderer.format_group_keywords(fc, displaystate.YEAR, 2023)
+        assert lines == [("Themes", "chatbots, ChatGPT"), ("Quoted", "student")]
         # control: the same dataset's cluster still reads the cluster fields
         assert entry_renderer.format_group_keywords(fc, displaystate.CLUSTER, 0)[0] == ("Themes", "a cluster theme")
 
