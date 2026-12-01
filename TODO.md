@@ -320,7 +320,9 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 
 - **[Low]** Word cloud window shown under toolbutton highlight and info panel dimmer (DPG drawing order issue). Not clear if fixable — brainstorm with CC.
 
-- **[Medium]** Performance: info panel is O(n²) due to the pure-Python Markdown renderer (no better options available), which starts hurting at ~400 items. Consider limiting data shown; also investigate the vendored DPG Markdown library with CC for optimization opportunities.
+- **[Medium]** Performance: profile the vendored Markdown renderer (`raven/vendor/DearPyGui_Markdown/`) and optimize what the profile shows. Whether it is slow because it does a lot, or because it was not built with performance in mind, is the open question.
+  - The Visualizer's info panel no longer renders titles or abstracts through it: they go through the plain-text highlighter, `raven.common.gui.highlighttext`, which laid out a search-highlighted abstract several times faster (2026-12-01). Its main consumer is now Librarian's chat log.
+  - Abstracts may want optional Markdown support later, which a faster renderer would make affordable.
 
 - **[Low]** Test again in DPG 2.0.0: `fdialog` Ctrl+F hotkey to focus file name field not always working. Test before attempting fix.
 
