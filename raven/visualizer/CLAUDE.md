@@ -32,7 +32,7 @@ tables.py         (~160)  — the table of the clusters or the years, with each 
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~340)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
-search.py         (~430)  — the search: titles, abstracts and authors, or one field by prefix; the
+search.py         (~530)  — the search: titles, abstracts and authors, or one field by prefix; the
                             cluster and year searches; which items mention a keyword; and the three GUI elements
                             reporting the result
 importer_cli.py   (~140)  — `raven-importer` entry point

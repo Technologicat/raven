@@ -64,7 +64,7 @@
 - **Info panel**. Read the abstracts (if available) of the studies you discover, right there in the GUI.
 - **Open source**. 2-clause BSD license.
 
-*Fragment search* means that e.g. *"cat photo"* matches *"photocatalytic"*. This is the same kind of search provided by the Firefox address bar, or by the `helm-swoop` function in Emacs. The search looks in the titles, the abstracts and the authors, and the matches are highlighted in each.
+*Fragment search* means that e.g. *"cat photo"* matches *"photocatalytic"*. This is the same kind of search provided by the Firefox address bar, or by the `helm-swoop` function in Emacs. The search looks in the titles, the abstracts and the authors, and the matches are highlighted in each; it also finds papers by year and by cluster, as below.
 
 - **Every author is searched, not only the first**, by any part of their name. The info panel shows the matched
   authors in each byline, as *Aaltonen, …, **Smith**, … (2021)*, and hovering a byline that shortens three or more
@@ -74,6 +74,11 @@
 - **To keep a term to one field**, start it with `@` or `author:`, `^` or `title:`, or `abstract:`: *@smith*,
   *^hydrogen*, and *^"steam reforming"* for a phrase in the titles. Parentheses give a prefix several terms, in any
   order: *^(Fe Mo Cu)*.
+- **An author group matches one person**: *@(john smith)* finds a John Smith, where *@john @smith* also finds a John
+  beside a Smith. Initials match given names, so *@(X.-M. Li)* finds Xiao-Ming Li and X.-M. Li alike.
+- **Initials match from the first**, as a citation may drop the later ones: *@(Y. Wang)* finds Y.-T. Wang too. In
+  quotes they must be all of them, which is the way to find one person's papers: *@"Y. Wang"* leaves Y.-T. Wang
+  out. A matched author shows in the byline with their given names, in full where the search matched in them.
 - **Terms of every kind combine**, the cluster and year terms below included: *#1 ~2023 @smith hydrogen* finds the
   papers of cluster 1 from 2023 with a Smith among their authors and "hydrogen" in them.
 - **The plot's tooltip shows each item's authors under its title**, the matched ones among them, and where the

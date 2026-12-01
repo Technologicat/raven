@@ -318,7 +318,6 @@ def _render_worker(*, task_env, env=None):
             # What the search highlights in each field: its terms with no prefix, and those with that field's.
             title_regexes = search.highlight_regexes(search_string, "title")
             abstract_regexes = search.highlight_regexes(search_string, "abstract")
-            author_regexes = search.highlight_regexes(search_string, "author")
 
             # Actual content
             grouping = app_state.grouping
@@ -405,11 +404,11 @@ def _render_worker(*, task_env, env=None):
                                                            tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
                         # Under the title, the byline, its matched authors highlighted; then, where the abstract
                         # matched, the stretch around the match.
-                        byline_text, matched_surnames = search.format_byline(entry, author_regexes, year=False)
+                        byline_text, matched_names = search.format_byline(entry, search.matched_authors(entry, search_string), year=False)
                         if byline_text.strip():
                             # Plain, not bold, as in the info panel's byline; with no author matched, nothing.
                             highlighttext.add_highlighted_text(byline_text,
-                                                               regexes=(search.byline_highlight_regex(matched_surnames),),
+                                                               regexes=(search.byline_highlight_regex(matched_names),),
                                                                width=column_w, color=guiutils.DIM_TEXT_COLOR,
                                                                highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
                                                                parent=text_column,

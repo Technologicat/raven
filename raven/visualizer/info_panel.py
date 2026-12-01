@@ -1259,7 +1259,6 @@ def _update_info_panel(*, task_env=None, env=None):
     # What the search highlights in each field: its terms with no prefix, and those with that field's.
     title_regexes = search.highlight_regexes(search_string, "title")
     abstract_regexes = search.highlight_regexes(search_string, "abstract")
-    author_regexes = search.highlight_regexes(search_string, "author")
 
     # --------------------------------------------------------------------------------
     # Preserve scroll position across the update when possible.
@@ -1659,9 +1658,9 @@ def _update_info_panel(*, task_env=None, env=None):
                 # a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
-                byline_text, matched_surnames = search.format_byline(entry, author_regexes)
-                if matched_surnames:  # an author matched: the matched authors, in context
-                    byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_surnames),),
+                byline_text, matched_names = search.format_byline(entry, search.matched_authors(entry, search_string))
+                if matched_names:  # an author matched: the matched authors, in context
+                    byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_names),),
                                                                 width=gui_config.title_wrap_w,
                                                                 color=title_color, highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
                                                                 parent=entry_heading_column_group, tag=byline_tag)

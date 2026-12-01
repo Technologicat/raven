@@ -1504,26 +1504,30 @@ def render_help_extras(self: helpcard.HelpWindow,
             # an exhibit is not choosing between algorithms, and this text then survives the engine
             # underneath it changing.
             "Each study's title and abstract is turned into a high-dimensional vector by an embedding model, so that texts about the same thing point in similar directions. Clusters are found among those vectors, and the whole set is flattened to the two dimensions you see — and that picture is the map.",
-            f"So **the axes mean nothing on their own**, and neither does a long distance across the map. What the picture does say is what lies {self.c_hig}**near**{self.c_end} what: a point's neighbours are the studies most like it.")],
-        [helpcard.section(
-            "**How search works**",
-            f"A search looks in the papers' **titles, abstracts and authors**. Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. A term in **double quotes** is a phrase, matched as written. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
-            textwrap.dedent(f"""
-                - A **lowercase** fragment matches **{self.c_hig}case-insensitively{self.c_end}**. E.g. *"hydrogen"* matches also *"Hydrogen"*.
-                - A fragment with **at least one uppercase** letter matches **{self.c_hig}case-sensitively{self.c_end}**. E.g. *"TiO"* matches only titanium oxide, not *"bastion"*.
-                - You can use regular numbers in place of subscript/superscript ones. E.g. *"h2so4"* matches also *"H₂SO₄"*, and *"x2"* matches also *"x²"*.
-                - **@** or **author:**, **^** or **title:**, **abstract:** keeps a term to that field, and parentheses give it several terms in any order. E.g. *"@smith"*, *"^hydrogen"*, *'^"steam reforming"'*, *"^(Fe Mo Cu)"*.
-                - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#7-"* (7 and up), *"#-7"* (up to 7), *"#misc"*.
-                - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"* (2019 on), *"~-2015"* (up to 2015), *"~none"*.
-                - Terms of every kind combine. E.g. *"#1 ~2023 @smith hydrogen"*.
-            """).strip()),
+            f"So **the axes mean nothing on their own**, and neither does a long distance across the map. What the picture does say is what lies {self.c_hig}**near**{self.c_end} what: a point's neighbours are the studies most like it."),
          helpcard.section(
             "**Editing the search term**",
             "While the search field has the caret, the usual text editing keys are available.",
             # Bold and in the text colour, as a key named in prose is everywhere. The bold alone is what
             # makes the column scan as a list of keys rather than one long string; the highlight was doing
             # that job in a colour that means something else.
-            "\n".join(f"- **{key}**: {what}" for key, what in _SEARCH_FIELD_EDIT_KEYS))])
+            "\n".join(f"- **{key}**: {what}" for key, what in _SEARCH_FIELD_EDIT_KEYS))],
+        [helpcard.section(
+            "**How search works**",
+            f"A search looks in the papers' **titles, abstracts and authors**, and by **year** and **cluster**. Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. A term in **double quotes** is a phrase, matched as written. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
+            textwrap.dedent(f"""
+                - A **lowercase** fragment matches **{self.c_hig}case-insensitively{self.c_end}**. E.g. *"hydrogen"* matches also *"Hydrogen"*.
+                - A fragment with **at least one uppercase** letter matches **{self.c_hig}case-sensitively{self.c_end}**. E.g. *"TiO"* matches only titanium oxide, not *"bastion"*.
+                - You can use regular numbers in place of subscript/superscript ones. E.g. *"h2so4"* matches also *"H₂SO₄"*, and *"x2"* matches also *"x²"*.
+                - **@** or **author:**, **^** or **title:**, **abstract:** keeps a term to that field, and parentheses give it several terms in any order. E.g. *"@smith"*, *"^hydrogen"*, *'^"steam reforming"'*, *"^(Fe Mo Cu)"*.
+                - An author group is one person, and initials match given names: *"@(X.-M. Li)"* finds Xiao-Ming Li, not a Li beside a Ma.
+                - Initials match from the first: *"@(Y. Wang)"* finds also Y.-T. Wang. In quotes they must be all of them: *'@"Y. Wang"'* leaves Y.-T. Wang out.
+                - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#7-"* (7 and up), *"#-7"* (up to 7), *"#misc"*.
+                - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"* (2019 on), *"~-2015"* (up to 2015), *"~none"*.
+                - Terms of every kind combine. E.g. *"#1 ~2023 @smith hydrogen"*.
+            """).strip())])
+
+
 def render_windows_help(self: helpcard.HelpWindow,
                         gui_parent: Union[str, int]) -> None:
     """Render the Windows page's prose into the help card: what each auxiliary window is for."""

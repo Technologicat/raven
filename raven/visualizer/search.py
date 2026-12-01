@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "byline_highlight_regex", "abstract_snippet",
+           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "matched_authors", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "records_mentioning",
            "update",
@@ -79,7 +79,9 @@ _PREFIXES = (("author:", "author"), ("@", "author"), ("title:", "title"), ("^", 
 # hold spaces. An unclosed quote or parenthesis, as while typing, runs to the end.
 _TERM = re.compile(r'[^\s"(]*"[^"]*"?|[^\s"(]*\([^)]*\)?|\S+')
 
-Term = collections.namedtuple("Term", ["field", "value", "phrase"], defaults=(False,))
+# `group`: which parenthesized group the term came from, numbered from 0, or `None`. An author group must match within
+# one author's name, where separate author terms may each match a different author.
+Term = collections.namedtuple("Term", ["field", "value", "phrase", "group"], defaults=(False, None))
 
 
 def parse_terms(search_string: str) -> list[Term]:
@@ -88,10 +90,11 @@ def parse_terms(search_string: str) -> list[Term]:
     Terms are separated by spaces, and every term must match. A prefix applies to its own term. Quotes make a phrase,
     `phrase=True`, which must appear as written where a bare word may appear anywhere: `cat photo` finds
     "photocatalytic", `"cat photo"` only "cat photo". Parentheses give a prefix several terms in any order:
-    `^(Fe Mo Cu)` is `^Fe ^Mo ^Cu`. So `#1 ~2023 @smith ^"hydrogen fermentation"`. A space after a prefix is allowed,
+    `^(Fe Mo Cu)` is `^Fe ^Mo ^Cu`, except that an author group must match within one author's name. So `#1 ~2023 @smith ^"hydrogen fermentation"`. A space after a prefix is allowed,
     "title: hydrogen"; a prefix with nothing after it, as while typing, is left out.
     """
     terms = []
+    n_groups = 0
     tokens = _TERM.findall(search_string)
     while tokens:
         token = tokens.pop(0)
@@ -103,7 +106,8 @@ def parse_terms(search_string: str) -> list[Term]:
                     value = tokens.pop(0)
                 break
         if value.startswith("("):  # a group: each word a term of this field, in any order
-            terms.extend(Term(field, word) for word in value.strip("()").replace('"', "").split())
+            terms.extend(Term(field, word, group=n_groups) for word in value.strip("()").replace('"', "").split())
+            n_groups += 1
             continue
         phrase = '"' in value
         value = " ".join(value.replace('"', "").split())
@@ -112,21 +116,44 @@ def parse_terms(search_string: str) -> list[Term]:
     return terms
 
 
+# A generational suffix, as a word of a name: "Jr.", "Sr", "II", "III", "IV".
+_SUFFIX = re.compile(r"(?:Jr|Sr)\.?,?|I{2,3},?|IV,?", flags=re.IGNORECASE)
+
+
 def prepare_authors(entry) -> None:
     """Give `entry` its authors in the forms the search and the bylines use, from its `bibtex_author`.
 
-    `entry.author_full_names`: each author's whole name, "Donald E. Knuth"; `entry.author_surnames`: each surname,
-    "Knuth", in the same order; `entry.normalized_authors`: the full names, normalized for searching. Empty where the
-    record has no authors, or where they cannot be read.
+    `entry.author_full_names`: each author's whole name, "Joan Q. Bloggs"; `entry.author_surnames`: each surname,
+    "Bloggs"; `entry.author_initials`: the initials of each author's given names, lowercase, "jq", where "Xiao-Ming"
+    gives "xm", for matching; `entry.author_display_initials`: the same as a byline writes them, "J. Q.", "X.-M.";
+    `entry.author_given_names`: the given names as the record writes them, "Joan Q."; all in the same order.
+    `entry.normalized_authors`: the full names, normalized for searching. Empty where the record has no authors, or
+    where they cannot be read.
+
+    A generational suffix the record writes among the given names, as in "Bloggs, A. B. Jr.", is moved after the
+    surname, where "Bloggs, Jr., A. B." puts it: "A. B. Bloggs Jr.".
     """
-    full, surnames = [], []
+    full, surnames, initials, display_initials, given_names = [], [], [], [], []
     for author in getattr(entry, "bibtex_author", None) or []:
         try:
-            full.append(common_utils.format_bibtex_author_full(author))
-            surnames.append(common_utils.unicodize_basic_markup(common_utils.format_bibtex_author(author)))
-        except (ValueError, AttributeError):  # a name with no surname, or a field that is not a parsed list
+            suffixes = [word for word in author.first if _SUFFIX.fullmatch(word)]
+            if suffixes:
+                author = type(author)(first=[word for word in author.first if not _SUFFIX.fullmatch(word)],
+                                      von=author.von, last=author.last, jr=[*author.jr, *suffixes])
+            full_name = common_utils.format_bibtex_author_full(author)
+            surname = common_utils.unicodize_basic_markup(common_utils.format_bibtex_author(author))
+        except (ValueError, AttributeError, TypeError):  # a name with no surname, or a field that is not a parsed list
             continue
-    entry.author_full_names, entry.author_surnames = full, surnames
+        given_names.append(common_utils.unicodize_basic_markup(" ".join(author.first)))
+        given = common_utils.strip_diacritics(given_names[-1])
+        full.append(full_name)
+        surnames.append(surname)
+        initials.append("".join(part[0] for part in re.split(r"[\s\-.]+", given) if part).lower())
+        # A word per name, its hyphenated parts kept together: "John Ronald" -> "J. R.", "Xiao-Ming" -> "X.-M.".
+        display_initials.append(" ".join("-".join(f"{part[0].upper()}." for part in word.split("-") if part)
+                                         for word in re.split(r"[\s.]+", given) if word.strip("-")))
+    entry.author_full_names, entry.author_surnames, entry.author_initials = full, surnames, initials
+    entry.author_display_initials, entry.author_given_names = display_initials, given_names
     entry.normalized_authors = common_utils.normalize_search_string("; ".join(full))
 
 
@@ -156,39 +183,129 @@ def highlight_regexes(search_string: str, field: str):
             re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
 
-def format_byline(entry, regexes, *, year: bool = True) -> tuple[str, list[str]]:
-    """`entry`'s byline as the panel shows it during an author search, and the surnames in it to highlight.
+def format_byline(entry, matched: dict[int, bool], *, year: bool = True) -> tuple[str, list[str]]:
+    """`entry`'s byline as the panel shows it during an author search, and the names in it to highlight.
 
-    `regexes`: the query's highlight patterns, from `highlight_regexes`; `(None, None)` for the plain byline.
+    `matched`: which of `entry`'s authors the search matched, and whether in their given names, from
+               `matched_authors`; `{}` for the plain byline.
     `year`: whether to end with the year, "(2021)". A view showing the year elsewhere leaves it out.
 
-    The first author, then each author whose full name the patterns match, by surname, with "…" for the authors left
-    out between them and after the last: "Aaltonen, …, Smith, … (2021)". Where no author matches, or the record has
-    no authors to read, the usual short byline, "Aaltonen et al. (2021)", and nothing to highlight.
+    The first author by surname, then each matched author with their given names, in full where the search matched in
+    them and as initials otherwise, so the byline shows what matched; with "…" for the authors left out between them
+    and after the last: "Aaltonen, …, J. R. Smith, … (2021)", or "Aaltonen, …, John Smith, … (2021)" for `@john`. Returns the byline and the matched authors' names as it shows them. Where no
+    author matched, or the record has no authors to read, the usual short byline, "Aaltonen et al. (2021)", and
+    nothing to highlight.
     """
-    full_names, surnames = getattr(entry, "author_full_names", []), getattr(entry, "author_surnames", [])
-    matched = [k for k, name in enumerate(full_names) if common_utils.has_search_highlight(name, *regexes)]
+    surnames = getattr(entry, "author_surnames", [])
+    display_initials = getattr(entry, "author_display_initials", [""] * len(surnames))
+    given_names = getattr(entry, "author_given_names", [""] * len(surnames))
     year_suffix = f" ({entry.year})" if year else ""
     if not matched:
         return f"{entry.author}{year_suffix}", []
+
+    def name_of(k: int) -> str:
+        if k not in matched:
+            return surnames[k]
+        given = given_names[k] if matched[k] else display_initials[k]
+        return f"{given} {surnames[k]}" if given else surnames[k]
     shown, previous = [], None
     for k in sorted({0, *matched}):
         if previous is not None and k > previous + 1:
             shown.append("…")
-        shown.append(surnames[k])
+        shown.append(name_of(k))
         previous = k
     if previous < len(surnames) - 1:
         shown.append("…")
-    return f"{', '.join(shown)}{year_suffix}", [surnames[k] for k in matched]
+    return f"{', '.join(shown)}{year_suffix}", [name_of(k) for k in matched]
 
 
-def byline_highlight_regex(matched_surnames: list[str]):
-    """The pattern to highlight in a byline from `format_byline`: each matched author's whole surname, which says that
-    author matched, wherever in the full name the match was (the byline does not show first names). `None` where no
-    author matched."""
-    if not matched_surnames:
+# A fragment made of initials alone: "Y.", "X.-M.", "J.R.", "J. Q."
+_INITIALS = re.compile(r"(?:[^\W\d_]\.[\s\-]*)+")
+
+
+def _initials_letters(text: str) -> str:
+    """The letters of initials as written, lowercase, in order: "Y.-T." -> "yt", "J. R." -> "jr"."""
+    return "".join(re.findall(r"[^\W\d_](?=\.)", common_utils.strip_diacritics(text))).lower()
+
+
+def _author_term_matches(term: Term, entry, k: int) -> bool:
+    """Whether `term` matches `entry`'s author number `k`: a fragment or a phrase somewhere in their full name,
+    case-sensitively where it carries an uppercase letter.
+
+    An author term written as initials alone matches the initials of the given names from the first on, so "Y." finds
+    "Yu-Ting" and "Y.-T." alike, and "T." finds neither. In quotes, initials must be all of them: `@"Y. Wang"` is an
+    author whose initials are exactly "Y." and whose name holds "Wang", which leaves "Y.-T. Wang" out.
+    """
+    if term.field == "author":
+        if not term.phrase and _INITIALS.fullmatch(term.value):
+            return entry.author_initials[k].startswith(_initials_letters(term.value))
+        words = term.value.split()
+        initials_words = [word for word in words if _INITIALS.fullmatch(word)]
+        if term.phrase and initials_words:
+            if entry.author_initials[k] != _initials_letters(" ".join(initials_words)):
+                return False
+            rest = [word for word in words if word not in initials_words]
+            return all(_name_holds(word, entry.author_full_names[k]) for word in rest)
+    return _name_holds(term.value, entry.author_full_names[k])
+
+
+def _name_holds(value: str, name: str) -> bool:
+    """Whether `name` holds `value`, normalized for searching, case-sensitively where `value` carries an uppercase
+    letter."""
+    value, name = common_utils.normalize_search_string(value), common_utils.normalize_search_string(name)
+    return value in name if value.lower() != value else value in name.lower()
+
+
+def _author_groups(terms: list[Term], fields: tuple) -> list[list[Term]]:
+    """`terms` in `fields` gathered into the sets that must each match within one author: a parenthesized group
+    together, every other term on its own."""
+    groups = collections.defaultdict(list)
+    singles = []
+    for term in terms:
+        if term.field not in fields:
+            continue
+        if term.group is not None:
+            groups[term.group].append(term)
+        else:
+            singles.append([term])
+    return list(groups.values()) + singles
+
+
+def _authors_match(entry, author_groups: list[list[Term]]) -> bool:
+    """Whether every one of `author_groups` matches within some single author of `entry`."""
+    n = len(getattr(entry, "author_full_names", []))
+    return all(any(all(_author_term_matches(term, entry, k) for term in group) for k in range(n))
+               for group in author_groups)
+
+
+def matched_authors(entry, search_string: str) -> dict[int, bool]:
+    """Which of `entry`'s authors `search_string` matches: those within whose name an author term, an author group, or
+    a term with no prefix matches. A dict from an index into `entry.author_full_names` to whether a fragment or a
+    phrase of the search matched in that author's given names, in which case a byline shows them in full; in order.
+    """
+    groups = _author_groups(parse_terms(search_string), ("author", "text"))
+    n = len(getattr(entry, "author_full_names", []))
+    matched = {}
+    for k in range(n):
+        matching = [group for group in groups if all(_author_term_matches(term, entry, k) for term in group)]
+        if matching:
+            matched[k] = any(_matches_given_names(term, entry, k) for group in matching for term in group)
+    return matched
+
+
+def _matches_given_names(term: Term, entry, k: int) -> bool:
+    """Whether `term`, a fragment or a phrase but not initials, matches in `entry`'s author number `k`'s given names."""
+    if not term.phrase and _INITIALS.fullmatch(term.value):
+        return False
+    return _name_holds(term.value, entry.author_given_names[k])
+
+
+def byline_highlight_regex(matched_names: list[str]):
+    """The pattern to highlight in a byline from `format_byline`: each matched author's name as it shows it, whole,
+    which says that author matched, wherever in the full name the match was. `None` where no author matched."""
+    if not matched_names:
         return None
-    return re.compile(f"({'|'.join(re.escape(name) for name in matched_surnames)})")
+    return re.compile(f"({'|'.join(re.escape(name) for name in matched_names)})")
 
 
 def abstract_snippet(entry, regexes, *, context: int = 40) -> str | None:
@@ -263,6 +380,9 @@ def find_matches(dataset, search_string):
             mask &= _range_mask(entries, term)
         else:
             terms_by_field[term.field].append(term)
+    if "author" in terms_by_field:  # matched author by author, so that a group can ask for one author
+        author_groups = _author_groups(terms_by_field.pop("author"), ("author",))
+        mask &= np.fromiter((_authors_match(entry, author_groups) for entry in entries), dtype=bool, count=len(entries))
     for field, field_terms in terms_by_field.items():
         matches_search = _make_matcher(field_terms)
         mask &= np.fromiter((matches_search(_text_of(entry, field)) for entry in entries), dtype=bool, count=len(entries))

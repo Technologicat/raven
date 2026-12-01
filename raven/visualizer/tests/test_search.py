@@ -424,9 +424,11 @@ class TestTerms:
         assert search.parse_terms("abc title:") == [search.Term("text", "abc")]
 
     def test_parentheses_give_a_prefix_several_terms_and_a_caret_is_title(self):
-        assert search.parse_terms("^(Fe Mo Cu)") == [search.Term("title", "Fe"), search.Term("title", "Mo"),
-                                                     search.Term("title", "Cu")]
-        assert search.parse_terms("@(john smith)") == [search.Term("author", "john"), search.Term("author", "smith")]
+        assert search.parse_terms("^(Fe Mo Cu)") == [search.Term("title", "Fe", group=0), search.Term("title", "Mo", group=0),
+                                                     search.Term("title", "Cu", group=0)]
+        assert search.parse_terms("@(john smith) @(eve)") == [search.Term("author", "john", group=0),
+                                                              search.Term("author", "smith", group=0),
+                                                              search.Term("author", "eve", group=1)]
 
     def test_a_parenthesis_inside_a_word_is_text(self):
         """Users search for formulas such as f(x); only a parenthesis opening a term makes a group."""
@@ -478,46 +480,112 @@ class TestCombiningTerms:
         assert case_insensitive.findall("a cat photo, a photocatalyst") == ["cat photo"]
 
 
+def authored(names, title="A study"):
+    """An entry with `names` as its authors, `(given, surname)` pairs, read as the importer reads them."""
+    from bibtexparser.middlewares.names import NameParts
+    entry = env(title=title, author=f"{names[0][1]} et al.", year="2021",
+                bibtex_author=[NameParts(first=given.split(), von=[], last=[surname], jr=[]) for given, surname in names])
+    search.prepare_authors(entry)
+    return entry
+
+
+class TestAuthorTerms:
+    def test_an_author_group_must_match_within_one_author(self):
+        one = authored([("John", "Smith")])
+        two = authored([("John", "Tinker"), ("Mary", "Smith")])
+        dataset = env(sorted_entries=[one, two])
+        for e in dataset.sorted_entries:
+            e.normalized_title = e.title
+        assert list(search.find_matches(dataset, "@(john smith)")) == [0]
+        assert list(search.find_matches(dataset, "@john @smith")) == [0, 1], \
+            "control: separate terms may match different authors"
+
+    def test_initials_match_the_given_names_initials(self):
+        one = authored([("Xiao-Ming", "Li")])
+        two = authored([("Xin", "Li")])
+        three = authored([("X.-M.", "Li")])
+        dataset = env(sorted_entries=[one, two, three])
+        for e in dataset.sorted_entries:
+            e.normalized_title = e.title
+        assert list(search.find_matches(dataset, "@(X.-M. Li)")) == [0, 2]
+        assert list(search.find_matches(dataset, "@(X. Li)")) == [0, 1, 2], "control: one initial fits all three"
+
+    def test_initials_match_from_the_first_and_in_quotes_exactly(self):
+        dataset = env(sorted_entries=[authored([("Yu-Ting", "Wang")]), authored([("Yi", "Wang")]),
+                                      authored([("Y.", "Wang")]), authored([("Tian", "Wang")])])
+        for e in dataset.sorted_entries:
+            e.normalized_title = e.title
+        assert list(search.find_matches(dataset, "@(Y. Wang)")) == [0, 1, 2], "Y. finds Y.-T. too, as citations drop one"
+        assert list(search.find_matches(dataset, '@"Y. Wang"')) == [1, 2], "quoted, the initials are all of them"
+        assert list(search.find_matches(dataset, "@(T. Wang)")) == [3], "a later initial alone does not match"
+
+    def test_only_the_authors_a_group_matched_are_highlighted(self):
+        entry = authored([("John", "Tinker"), ("John", "Smith"), ("Mary", "Smithson")])
+        assert list(search.matched_authors(entry, "@(john smith)")) == [1]
+        assert list(search.matched_authors(entry, "@john @smith")) == [0, 1, 2], "control: separately, each term marks its own"
+
+
 class TestByline:
     @staticmethod
     def entry(names):
-        return env(author=f"{names[0][1]} et al.", year="2021",
-                   author_full_names=[f"{first} {last}" for first, last in names],
-                   author_surnames=[last for _, last in names])
+        return authored(names)
+
+    def byline(self, entry, query, **kwargs):
+        return search.format_byline(entry, search.matched_authors(entry, query), **kwargs)
 
     NAMES = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
 
     def test_the_matched_author_shows_in_context(self):
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith", "author"))
-        assert text == "Aaltonen, …, Smith, … (2021)" and highlighted == ["Smith"]
+        text, highlighted = self.byline(self.entry(self.NAMES), "@smith")
+        assert text == "Aaltonen, …, J. Smith, … (2021)" and highlighted == ["J. Smith"]
 
     def test_a_first_name_match_highlights_the_surname(self):
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@john", "author"))
-        assert highlighted == ["Smith"] and "Smith" in text
+        text, highlighted = self.byline(self.entry(self.NAMES), "@john")
+        assert highlighted == ["John Smith"] and "John Smith" in text
 
     def test_the_last_author_needs_no_trailing_ellipsis(self):
-        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@virtanen", "author"))
-        assert text == "Aaltonen, …, Virtanen (2021)"
+        text, _ = self.byline(self.entry(self.NAMES), "@virtanen")
+        assert text == "Aaltonen, …, E. Virtanen (2021)"
 
     def test_neighbours_are_not_separated_by_an_ellipsis(self):
-        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@berg", "author"))
-        assert text == "Aaltonen, Berg, … (2021)"
+        text, _ = self.byline(self.entry(self.NAMES), "@berg")
+        assert text == "Aaltonen, B. Berg, … (2021)"
 
     def test_the_highlight_marks_each_matched_author_s_whole_surname(self):
         """`@smith` on "Goldsmith" marks all of it, as a first-name match must: the byline shows no first names."""
         names = [("Ada", "Aaltonen"), ("Bo", "Goldsmith")]
-        text, matched = search.format_byline(self.entry(names), search.highlight_regexes("@smith", "author"))
-        assert search.byline_highlight_regex(matched).findall(text) == ["Goldsmith"]
+        text, matched = self.byline(self.entry(names), "@smith")
+        assert search.byline_highlight_regex(matched).findall(text) == ["B. Goldsmith"]
         assert search.byline_highlight_regex([]) is None, "control: no author matched, nothing to highlight"
 
     def test_the_year_can_be_left_out(self):
-        assert search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith", "author"),
-                                    year=False)[0] == "Aaltonen, …, Smith, …"
-        assert search.format_byline(self.entry(self.NAMES), (None, None), year=False) == ("Aaltonen et al.", [])
+        assert self.byline(self.entry(self.NAMES), "@smith",
+                                    year=False)[0] == "Aaltonen, …, J. Smith, …"
+        assert search.format_byline(self.entry(self.NAMES), [], year=False) == ("Aaltonen et al.", [])
+
+    def test_a_matched_author_shows_their_initials_hyphens_kept(self):
+        """So an initials search shows what it matched: "J. R." in "J. R. Roe"."""
+        entry = self.entry([("Ada", "Aaltonen"), ("John Ronald", "Roe"), ("Xiao-Ming", "Li")])
+        assert self.byline(entry, "@J.R.")[0] == "Aaltonen, J. R. Roe, … (2021)"
+        assert self.byline(entry, "@(X.-M. Li)")[0] == "Aaltonen, …, X.-M. Li (2021)"
+
+    def test_a_match_in_the_given_names_shows_them_in_full(self):
+        entry = self.entry([("Ada", "Aaltonen"), ("John", "Smith")])
+        assert self.byline(entry, "@john")[0] == "Aaltonen, John Smith (2021)"
+        assert self.byline(entry, "@smith")[0] == "Aaltonen, J. Smith (2021)", "control: a surname match shows initials"
+
+    def test_a_suffix_among_the_given_names_goes_after_the_surname(self):
+        """As a record may write it, "Bloggs, A. B. Jr."; the standard form is "Bloggs, Jr., A. B."."""
+        from bibtexparser.middlewares.names import NameParts
+        entry = env(title="t", author="Bloggs", year="2021",
+                    bibtex_author=[NameParts(first=["A.", "B.", "Jr."], von=[], last=["Bloggs"], jr=[])])
+        search.prepare_authors(entry)
+        assert entry.author_full_names == ["A. B. Bloggs Jr."] and entry.author_initials == ["ab"]
+        assert self.byline(entry, "@(A.B. bloggs)")[0] == "A. B. Bloggs Jr. (2021)"
 
     def test_no_match_keeps_the_short_byline(self):
         """Control for the tests above."""
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@nobody", "author"))
+        text, highlighted = self.byline(self.entry(self.NAMES), "@nobody")
         assert text == "Aaltonen et al. (2021)" and highlighted == []
 
 
