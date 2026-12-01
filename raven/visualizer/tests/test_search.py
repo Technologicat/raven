@@ -350,3 +350,51 @@ class TestRecordsMentioning:
 
     def test_a_term_nothing_mentions_finds_nothing(self):
         assert len(search.records_mentioning(self.dataset(), "goal misgeneralization")) == 0
+
+
+class TestSearchingByField:
+    """A plain query looks in the title and the abstract; a prefix narrows it to one field."""
+
+    @staticmethod
+    def dataset():
+        from bibtexparser.middlewares.names import NameParts
+
+        def entry(title, abstract, authors):
+            e = env(title=title, abstract=abstract,
+                    bibtex_author=[NameParts(first=first.split(), von=[], last=[last], jr=[]) for first, last in authors],
+                    normalized_title=common_utils.normalize_search_string(title),
+                    normalized_abstract=common_utils.normalize_search_string(abstract), visibility=displaystate.SHOWN)
+            search.prepare_authors(e)
+            return e
+        return env(sorted_entries=[entry("Laser ablation", "We study plasma plumes.", [("Ada", "Aaltonen")]),
+                                   entry("Plasma physics", "On ablation thresholds.",
+                                         [("Ada", "Aaltonen"), ("John", "Smith"), ("Eve", "Virtanen")])])
+
+    def test_a_plain_query_finds_the_abstract_as_well_as_the_title(self):
+        assert list(search.find_matches(self.dataset(), "plasma")) == [0, 1]
+        assert list(search.find_matches(self.dataset(), "title:plasma")) == [1], "control: the title alone"
+        assert list(search.find_matches(self.dataset(), "abstract:plasma")) == [0]
+
+    def test_an_author_query_finds_any_author_by_any_name(self):
+        assert list(search.find_matches(self.dataset(), "@smith")) == [1]
+        assert list(search.find_matches(self.dataset(), "author:john smith")) == [1]
+        assert list(search.find_matches(self.dataset(), "smith")) == [], "control: a plain query does not search authors"
+
+    def test_a_prefix_alone_finds_nothing_yet(self):
+        assert len(search.find_matches(self.dataset(), "@")) == 0
+        assert len(search.find_matches(self.dataset(), "title: ")) == 0
+
+    def test_the_names_are_prepared_in_both_forms(self):
+        entry = self.dataset().sorted_entries[1]
+        assert entry.author_full_names == ["Ada Aaltonen", "John Smith", "Eve Virtanen"]
+        assert entry.author_surnames == ["Aaltonen", "Smith", "Virtanen"]
+
+    def test_the_highlight_leaves_the_prefix_out(self):
+        _, maybe_insensitive = search.highlight_regexes("@smith")
+        assert maybe_insensitive.search("Smith") and not maybe_insensitive.search("@")
+        assert search.highlight_regexes("#7") == (None, None), "a cluster query highlights nothing"
+
+    def test_where_a_match_is_highlighted(self):
+        assert search.highlights_in("plasma", "abstract") and search.highlights_in("plasma", "title")
+        assert not search.highlights_in("plasma", "author"), "control"
+        assert search.highlights_in("@smith", "author") and not search.highlights_in("@smith", "title")

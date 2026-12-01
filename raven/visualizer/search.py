@@ -23,6 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
+           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in",
            "find_matches",
            "records_mentioning",
            "update",
@@ -66,6 +67,59 @@ _COLOR_NOT_FOUND = (255, 128, 128)
 # --------------------------------------------------------------------------------
 # The scan
 
+# What a plain query searches, and what each prefix narrows it to. A field takes a sigil to type and a prefix to
+# read, both meaning one thing, as `#7` and `cluster:7` do.
+FIELDS = ("text", "title", "abstract", "author")  # "text" is the title and the abstract together
+_FIELD_PREFIXES = ((r"@|author:", "author"), (r"title:", "title"), (r"abstract:", "abstract"))
+
+
+def parse_query(search_string: str) -> tuple[str, str]:
+    """Split a query into the field it searches (one of `FIELDS`) and what it looks for there.
+
+    `"@smith"` and `"author:smith"` search the authors; `"title:..."` the title alone; `"abstract:..."` the abstract
+    alone; anything else, the title and the abstract together (`"text"`).
+    """
+    for lead, field in _FIELD_PREFIXES:
+        maybe_match = re.fullmatch(rf"\s*(?:{lead})\s*(.*)", search_string, flags=re.IGNORECASE | re.DOTALL)
+        if maybe_match is not None:
+            return field, maybe_match.group(1).strip()
+    return "text", search_string
+
+
+def prepare_authors(entry) -> None:
+    """Give `entry` its authors in the forms the search and the bylines use, from its `bibtex_author`.
+
+    `entry.author_full_names`: each author's whole name, "Donald E. Knuth"; `entry.author_surnames`: each surname,
+    "Knuth", in the same order; `entry.normalized_authors`: the full names, normalized for searching. Empty where the
+    record has no authors, or where they cannot be read.
+    """
+    full, surnames = [], []
+    for author in getattr(entry, "bibtex_author", None) or []:
+        try:
+            full.append(common_utils.format_bibtex_author_full(author))
+            surnames.append(common_utils.unicodize_basic_markup(common_utils.format_bibtex_author(author)))
+        except (ValueError, AttributeError):  # a name with no surname, or a field that is not a parsed list
+            continue
+    entry.author_full_names, entry.author_surnames = full, surnames
+    entry.normalized_authors = common_utils.normalize_search_string("; ".join(full))
+
+
+def highlight_regexes(search_string: str):
+    """The highlight patterns for `search_string`'s fragments, its field prefix left out, as
+    `common_utils.compile_search_highlight_regexes` gives them; `(None, None)` for a cluster or a year query, which
+    finds nothing to highlight in text."""
+    field, query = parse_query(search_string)
+    if re.match(r"\s*(?:#|~|cluster:|year:)", query, flags=re.IGNORECASE):
+        return None, None
+    return common_utils.compile_search_highlight_regexes(query)
+
+
+def highlights_in(search_string: str, field: str) -> bool:
+    """Whether a match for `search_string` is to be highlighted in `field` ("title", "abstract" or "author")."""
+    searched, _query = parse_query(search_string)
+    return searched == field or (searched == "text" and field in ("title", "abstract"))
+
+
 def find_matches(dataset, search_string):
     """Return the indices (into `sorted_xxx`) of the entries matching `search_string`.
 
@@ -80,12 +134,14 @@ def find_matches(dataset, search_string):
     `"#misc"` and `"cluster:misc"` match Misc, which has no number, and `"~none"` and `"year:none"` the entries with
     no year.
 
-    Otherwise, incremental fragment search over item titles: every whitespace-separated fragment must appear
-    somewhere in the title, in any order, and a fragment carrying an uppercase letter matches
+    Otherwise, incremental fragment search over the items' titles and abstracts, or the one field a prefix names
+    (`parse_query`: `@smith` or `author:smith` for the authors, `title:`, `abstract:`): every whitespace-separated
+    fragment must appear somewhere in it, in any order, and a fragment carrying an uppercase letter matches
     case-sensitively. So "cat photo" finds "photocatalytic". See `common_utils.make_search_matcher`.
 
-    The titles are matched in their normalized form (`entry.normalized_title`), which is what the query
-    is normalized to as well — otherwise a search for "O2" would fail on a title spelling it "O₂".
+    The text is matched in its normalized form (`entry.normalized_title`, `normalized_abstract`,
+    `normalized_authors`), which is what the query is normalized to as well — otherwise a search for "O2" would
+    fail on a title spelling it "O₂".
     """
     # These rules are also stated to users, in prose, by the help card's "How search works" section
     # (`app.render_help_extras`) — including two worked examples, that "hydrogen" matches "Hydrogen" and
@@ -126,12 +182,24 @@ def find_matches(dataset, search_string):
         if maybe_matches is not None:
             return maybe_matches
 
+    field, query = parse_query(search_string)
+    if not query.strip():  # a prefix alone, while typing, is nothing to look for yet
+        return common_utils.make_blank_index_array()
+
     # A plain O(n) scan. No stopwording, lemmatization or anything fancy.
     # TODO: Search also in document authors (full author list). For this, need to update the GUI wherever we show author names - e.g. searching for "Virtanen" in a paper "Aaltonen et al." that has 200 authors.
     # TODO: With `raven.librarian.hybridir.HybridIR`, we could integrate also a semi-intelligent (keyword + semantic) fulltext search here. Think about the GUI, as the classic mode is useful too.
-    matches_search = common_utils.make_search_matcher(search_string)
+    def text_of(entry) -> str:
+        if field == "author":
+            return getattr(entry, "normalized_authors", "")
+        if field == "title":
+            return entry.normalized_title
+        if field == "abstract":
+            return getattr(entry, "normalized_abstract", "")
+        return f"{entry.normalized_title}\n{getattr(entry, 'normalized_abstract', '')}"
+    matches_search = common_utils.make_search_matcher(query)
     data_idxs = [data_idx for data_idx, entry in enumerate(dataset.sorted_entries)  # `data_idx`: index to `sorted_xxx`
-                 if matches_search(entry.normalized_title)]
+                 if matches_search(text_of(entry))]
     # The dtype is explicit because these are used to slice with, and NumPy types an empty list as
     # float64 — which a search that matched nothing produces, and which raises when indexed with.
     return np.array(data_idxs, dtype=np.int64)

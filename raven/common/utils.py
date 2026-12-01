@@ -6,7 +6,7 @@ __all__ = ["absolutize_filename", "canonical_path",
            "open_file", "open_in_file_manager",
            "make_blank_index_array", "bail", "gc_suspended",
            "notify",
-           "format_bibtex_author", "format_bibtex_authors",
+           "format_bibtex_author", "format_bibtex_author_full", "format_bibtex_authors",
            "normalize_whitespace", "normalize_unicode", "strip_diacritics",
            "unicodize_basic_markup",
            "normalize_search_string", "search_string_to_fragments", "make_search_matcher",
@@ -464,6 +464,17 @@ def format_bibtex_author(author):
     last_part = f"{' '.join(author.last)}"
     jr_part = f" {' '.join(author.jr)}" if author.jr else ""
     return f"{von_part}{last_part}{jr_part}"
+
+
+def format_bibtex_author_full(author) -> str:
+    """Format an author's whole name, as written in running text: "Donald E. Knuth", "Ludwig van Beethoven".
+
+    `author`: output of `bibtexparser.middlewares.SplitNameParts`, as for `format_bibtex_author`, which gives the
+              surname alone. LaTeX markup is converted to Unicode, as `format_bibtex_authors` does.
+    """
+    if not author.last:
+        raise ValueError(f"missing last name in author {author}")
+    return unicodize_basic_markup(" ".join([*author.first, *author.von, *author.last, *author.jr]))
 
 def format_bibtex_authors(authors, *, conjunction: str = "and") -> str:
     """Format an author list for use in a citation.

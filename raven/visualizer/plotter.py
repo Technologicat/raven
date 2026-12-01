@@ -54,6 +54,7 @@ from . import config as visualizer_config
 from . import displaystate
 from . import entry_renderer
 from . import histogram
+from . import search
 from .app_state import app_state
 
 gui_config = visualizer_config.gui_config
@@ -338,6 +339,8 @@ def parse_dataset_file(filename):
             for data_idx, entry in enumerate(ds.sorted_entries):
                 entry.data_idx = data_idx  # index to `sorted_xxx`
                 entry.normalized_title = common_utils.normalize_search_string(entry.title.strip())  # for searching
+                entry.normalized_abstract = common_utils.normalize_search_string((getattr(entry, "abstract", "") or "").strip())
+                search.prepare_authors(entry)
 
         # Find contiguous blocks with the same label (cluster ID).
         ds.cluster_id_jump_data_idxs = np.where(np.diff(ds.sorted_labels, prepend=np.nan))[0]  # https://stackoverflow.com/a/65657397
