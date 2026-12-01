@@ -121,6 +121,13 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   import too, not only at load. The cost to plan for (the maintainer): a hundred or so prolific authors means
   possibly hours of GPU time for the LLM's themes. Open: whether that part is opt-in, with phrase keywords, which
   are cheap, as the default.
+- **An `author (focus)` mode, for 0.2.11 at an appropriate point** (decided 2026-12-01): the authors' counterpart
+  of purity, filling the cell the groupings' grid leaves empty (identity / count / quality: cluster, size, purity;
+  author (A–Z), author (papers), —). Focus is how concentrated an author's papers are on the map: a specialist in
+  one or two clusters is focused, a generalist across the map is not; for instance the share of their papers in
+  their commonest cluster, or the papers' spread in the embedding space, to choose between on the data.
+  - **Also useful, and a different property** (the maintainer agreed): how independent an author's work is, such
+    as the share of their papers as sole or first author. A number of its own, not purity's counterpart.
 - **The author preparation costs 3.7 s at load on the ~12k-record corpus** (`search.prepare_authors`, since
   2026-12-01): profile it; caching repeated names is the obvious first try.
 - **A byline's first author has no initials** (the maintainer, 2026-12-01): "Abuadala et al." leaves no way to
