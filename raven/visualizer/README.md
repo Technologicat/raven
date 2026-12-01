@@ -594,7 +594,8 @@ with its first and last year, or its first and last cluster when colouring by cl
 
 **By author**, the most prolific authors get a colour each, counting every author of a paper: at most 100 of them,
 and none with fewer than two papers (`prolific_authors_max` and `prolific_authors_min_papers` in
-`raven.visualizer.config`). A paper by two of them goes to the more prolific, and every other paper is in *Others*.
+`raven.visualizer.config`). The two author modes colour the same authors; *author (A–Z)* orders them by name where
+*author (papers)* orders them by paper count. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
 An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
 of the papers shown are theirs, and each byline marks the author whose group the paper is in.
 

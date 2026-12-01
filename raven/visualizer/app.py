@@ -1431,7 +1431,7 @@ hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a d
                # The plotter itself: what it shows, and stepping back through what was selected in it.
                helpcard.hotkey_blank_entry,
                env(key_indent=0, key="Ctrl+Home", action_indent=0, action="Reset the plotter's zoom", notes=""),
-               env(key_indent=0, key="F2 / Shift+F2", action_indent=0, action="Colour by cluster, year, size, purity", notes="The info panel groups the same way"),
+               env(key_indent=0, key="F2 / Shift+F2", action_indent=0, action="Colour the map the next way", notes="The info panel groups the same way"),
                env(key_indent=1, key="Ctrl+B", action_indent=0, action="Focus the colour selector", notes='"by"; then Up, Down, Home, End'),
                env(key_indent=0, key="F4 / Shift+F4", action_indent=0, action="Show Misc the next or previous way", notes="Shown, grayed, hidden"),
                env(key_indent=1, key="Ctrl+M", action_indent=0, action="Focus the Misc selector", notes="Then Up, Down, Home, End"),
@@ -1526,7 +1526,17 @@ def render_help_extras(self: helpcard.HelpWindow,
                 - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#7-"* (7 and up), *"#-7"* (up to and including 7), *"#misc"*.
                 - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"* (2019 on), *"~-2015"* (up to and including 2015), *"~none"*.
                 - Terms of every kind combine. E.g. *"#1 ~2023 @smith hydrogen"*.
-            """).strip())])
+            """).strip()),
+         helpcard.section(
+            "**Colouring the map**",
+            "The **Colour by** selector colours the map, and groups the info panel and the tooltip the same way, by:",
+            textwrap.dedent(f"""
+                - **cluster**: the clusters found in the data; Misc is the darkest colour.
+                - **year**: earliest to latest.
+                - **size**, **purity**: the clusters ranked, the largest or the purest first and brightest.
+                - **author (papers)**, **author (A–Z)**: the {self.c_hig}same{self.c_end} prolific authors either way, up to 100 with two or more papers each, ordered by paper count or by name. A paper goes to its most prolific author; the rest are in Others.
+            """).strip(),
+            "The bar beside the selector is the scale, each column as tall as its records shown. Hovering a column names it, and clicking selects it.")])
 
 
 def render_windows_help(self: helpcard.HelpWindow,
