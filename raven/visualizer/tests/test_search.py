@@ -403,8 +403,9 @@ class TestSearchingByField:
 class TestByline:
     @staticmethod
     def entry(names):
-        return env(author=f"{names[0][1]} et al.", year="2021", author_full_names=[f"{f} {l}" for f, l in names],
-                   author_surnames=[l for _, l in names])
+        return env(author=f"{names[0][1]} et al.", year="2021",
+                   author_full_names=[f"{first} {last}" for first, last in names],
+                   author_surnames=[last for _, last in names])
 
     NAMES = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
 
