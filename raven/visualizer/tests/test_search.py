@@ -378,7 +378,14 @@ class TestSearchingByField:
     def test_an_author_query_finds_any_author_by_any_name(self):
         assert list(search.find_matches(self.dataset(), "@smith")) == [1]
         assert list(search.find_matches(self.dataset(), "author:john smith")) == [1]
-        assert list(search.find_matches(self.dataset(), "smith")) == [], "control: a plain query does not search authors"
+
+    def test_a_plain_query_finds_authors_too_and_a_field_narrows_it(self):
+        assert list(search.find_matches(self.dataset(), "smith")) == [1]
+        assert list(search.find_matches(self.dataset(), "title:smith")) == [], "control: narrowed to the titles"
+
+    def test_fragments_may_match_in_different_fields(self):
+        # "smith" is an author of the second record, "thresholds" is in its abstract.
+        assert list(search.find_matches(self.dataset(), "smith thresholds")) == [1]
 
     def test_a_prefix_alone_finds_nothing_yet(self):
         assert len(search.find_matches(self.dataset(), "@")) == 0
@@ -395,8 +402,8 @@ class TestSearchingByField:
         assert search.highlight_regexes("#7") == (None, None), "a cluster query highlights nothing"
 
     def test_where_a_match_is_highlighted(self):
-        assert search.highlights_in("plasma", "abstract") and search.highlights_in("plasma", "title")
-        assert not search.highlights_in("plasma", "author"), "control"
+        assert all(search.highlights_in("plasma", field) for field in ("title", "abstract", "author"))
+        assert not search.highlights_in("title:plasma", "abstract"), "control: a field narrows the highlight too"
         assert search.highlights_in("@smith", "author") and not search.highlights_in("@smith", "title")
 
 
@@ -425,7 +432,45 @@ class TestByline:
         text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@berg"))
         assert text == "Aaltonen, Berg, … (2021)"
 
+    def test_the_highlight_marks_each_matched_author_s_whole_surname(self):
+        """`@smith` on "Goldsmith" marks all of it, as a first-name match must: the byline shows no first names."""
+        names = [("Ada", "Aaltonen"), ("Bo", "Goldsmith")]
+        text, matched = search.format_byline(self.entry(names), search.highlight_regexes("@smith"))
+        assert search.byline_highlight_regex(matched).findall(text) == ["Goldsmith"]
+        assert search.byline_highlight_regex([]) is None, "control: no author matched, nothing to highlight"
+
+    def test_the_year_can_be_left_out(self):
+        assert search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith"),
+                                    year=False)[0] == "Aaltonen, …, Smith, …"
+        assert search.format_byline(self.entry(self.NAMES), (None, None), year=False) == ("Aaltonen et al.", [])
+
     def test_no_match_keeps_the_short_byline(self):
         """Control for the tests above."""
         text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@nobody"))
         assert text == "Aaltonen et al. (2021)" and highlighted == []
+
+
+class TestAbstractSnippet:
+    ABSTRACT = ("Large language models are trained on text. We show that chain-of-thought prompting improves their "
+                "accuracy on arithmetic, and that it fails on puzzles that need search.")
+
+    def snippet(self, query, title="A study of models", context=40):
+        entry = env(title=title, abstract=self.ABSTRACT)
+        return search.abstract_snippet(entry, query, search.highlight_regexes(query), context=context)
+
+    def test_shows_the_match_s_surroundings_cut_at_words(self):
+        text = self.snippet("prompting", context=20)
+        assert "chain-of-thought prompting improves" in text
+        assert text.startswith("…") and text.endswith("…")
+        assert not text[1].isspace() and " " in text[1:12], "cut at a word, not inside one"
+
+    def test_shows_even_where_the_title_matches_too(self):
+        assert self.snippet("prompting", title="Prompting in practice") is not None
+
+    def test_none_where_the_abstract_has_no_match(self):
+        assert self.snippet("practice", title="Prompting in practice") is None
+
+    def test_a_search_not_looking_in_the_abstracts_has_none(self):
+        assert self.snippet("abstract:prompting") is not None  # control: the same word, in the abstract's field
+        assert self.snippet("title:prompting") is None
+        assert self.snippet("@prompting") is None

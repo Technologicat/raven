@@ -49,11 +49,10 @@ from unpythonic import dlet, sym, unbox
 from unpythonic.env import env as envcls
 
 from ..common import bgtask
-from ..common import utils as common_utils
+from ..common.gui import highlighttext
 from ..common.gui import utils as guiutils
 
 from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
-from ..vendor import DearPyGui_Markdown as dpg_markdown
 
 from . import colorscale
 from . import config as visualizer_config
@@ -250,6 +249,21 @@ def update(*, force=False, wait=True, wait_duration=0.05, env=None):
 # --------------------------------------------------------------------------------
 # Worker.
 
+def _max_titles(dataset, data_idxs, grouping: str, search_string: str) -> int:
+    """How many items the tooltip can list and still fit in the window: an estimate, counted in lines of text,
+    since the tooltip's height is known only once it has been laid out. At most `max_titles_in_tooltip`."""
+    line_h = 1.3 * gui_config.font_size  # a line of wrapped text, measured on screen at the default font
+    n_groups = len({displaystate.group_of(dataset.sorted_entries[data_idx], grouping) for data_idx in data_idxs})
+    lines = dpg.get_viewport_client_height() / line_h
+    lines -= 5  # the help footer and its separator, and a margin
+    lines -= 5 * n_groups  # each group's header (themes and quoted phrases), and its "N more" line
+    # An item: its title, wrapping now and then, and the byline; and a line from the abstract, where the search can
+    # show one.
+    field, _query = search.parse_query(search_string) if search_string else (None, None)
+    per_item = 2.5 + (1.0 if field in ("text", "abstract") else 0.0)
+    return max(1, min(gui_config.max_titles_in_tooltip, int(lines / per_item)))
+
+
 @dlet(internal_build_number=0)  # For making unique DPG tags. Incremented each time, regardless of whether completed or cancelled.
 def _render_worker(*, task_env, env=None):
     """Update the plotter annotation tooltip for the items under the mouse cursor.
@@ -303,10 +317,21 @@ def _render_worker(*, task_env, env=None):
             selection_data_idxs = unbox(app_state.selection_data_idxs_box)
             maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
             highlight_title = search.highlights_in(search_string, "title")
+            highlight_authors = search.highlights_in(search_string, "author")
 
             # Actual content
             grouping = app_state.grouping
-            entries_by_cluster, formatter = entry_renderer.get_entries_for_selection(at_mouse, max_n=gui_config.max_titles_in_tooltip, dataset=ds, grouping=grouping)
+            # When there are more items under the mouse than the tooltip lists, the ones listed are the search
+            # matches first, then the selected items, then the rest; each in reference-list order.
+            search_result_set = set(search_result_data_idxs.tolist())
+            selection_set = set(selection_data_idxs.tolist())
+
+            def tooltip_order(entry):
+                return (entry.data_idx not in search_result_set, entry.data_idx not in selection_set,
+                        entry_renderer.reference_order(entry))
+            entries_by_cluster, formatter = entry_renderer.get_entries_for_selection(at_mouse, sort_key=tooltip_order,
+                                                                                     max_n=_max_titles(ds, at_mouse, grouping, search_string),
+                                                                                     dataset=ds, grouping=grouping)
             clusters_at_mouse = entry_renderer.order_cluster_ids(entries_by_cluster.keys(),
                                                                   maybe_ranking=colorscale.maybe_cluster_ranking(ds, grouping))
             # Two keyword lines per cluster push the titles off a tooltip holding many clusters, so past a couple
@@ -359,13 +384,46 @@ def _render_worker(*, task_env, env=None):
                         if maybe_year_text is not None:
                             dpg.add_text(maybe_year_text, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_year_build{env.internal_build_number}", parent=item_group)  # "(2022)"
 
-                        # Per-fragment search highlighting in the title (when matched), the same as in the info panel.
-                        if highlight_title and common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
-                            dpg_markdown.add_text(entry.title, wrap=gui_config.annotation_tooltip_w, parent=item_group, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}", color=title_color,  # MD renderer renders into its own group
-                                                  highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
-                                                  highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
-                        else:  # plain text (much faster) when no highlighting needed
-                            dpg.add_text(entry.title, color=title_color, wrap=0, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}", parent=item_group)  # "A study of stuff..."
+                        # The title, and under it the line saying why the item matched, together in a column after
+                        # the marks and the year, so the line starts where the title does. Its width is what the
+                        # tooltip leaves after them.
+                        # Nothing here has been laid out yet, so it is measured: an icon mark about a font size wide,
+                        # the year by its text, and the spacing after each.
+                        n_marks = len(dpg.get_item_children(item_group, slot=1)) - (maybe_year_text is not None)
+                        prefix_w = n_marks * (gui_config.font_size + guiutils.DPG_ITEM_SPACING_X)
+                        if maybe_year_text is not None:
+                            prefix_w += dpg.get_text_size(maybe_year_text)[0] + guiutils.DPG_ITEM_SPACING_X
+                        column_w = max(gui_config.annotation_tooltip_w - prefix_w, 200)
+                        text_column = dpg.add_group(parent=item_group)
+                        title_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_title
+                                         else (None, None))
+                        highlighttext.add_highlighted_text(entry.title, regexes=title_regexes, width=column_w,
+                                                           color=title_color,
+                                                           highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
+                                                           highlight_font=bold_font, parent=text_column,
+                                                           tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
+                        # Under the title, the byline, its matched authors highlighted during an author search;
+                        # then, where the abstract matched, the stretch around the match.
+                        byline_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_authors
+                                          else (None, None))
+                        byline_text, matched_surnames = search.format_byline(entry, byline_regexes, year=False)
+                        if byline_text.strip():
+                            # Plain, not bold, as in the info panel's byline; with no author matched, nothing.
+                            highlighttext.add_highlighted_text(byline_text,
+                                                               regexes=(search.byline_highlight_regex(matched_surnames),),
+                                                               width=column_w, color=guiutils.DIM_TEXT_COLOR,
+                                                               highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
+                                                               parent=text_column,
+                                                               tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_byline_build{env.internal_build_number}")
+                        maybe_snippet = (search.abstract_snippet(entry, search_string, (maybe_regex_case_sensitive, maybe_regex_case_insensitive))
+                                         if search_string else None)
+                        if maybe_snippet is not None:
+                            highlighttext.add_highlighted_text(maybe_snippet,
+                                                               regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                                                               width=column_w, color=guiutils.DIM_TEXT_COLOR,
+                                                               highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
+                                                               parent=text_column,
+                                                               tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_snippet_build{env.internal_build_number}")
 
                         if is_jumpable(marks):
                             have_jumpable_item = True

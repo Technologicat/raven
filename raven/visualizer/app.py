@@ -1080,7 +1080,7 @@ with timer() as tim:
 
                     dpg.add_input_text(tag="search_field",
                                        default_value="",
-                                       hint="[Ctrl+F] [incremental fragment search in document titles; 'cat photo' matches 'photocatalytic'; lowercase = case-insensitive; '#7' = cluster 7; '~2022' = year 2022]",
+                                       hint="[Ctrl+F] [incremental fragment search in titles, abstracts and authors; 'cat photo' matches 'photocatalytic'; lowercase = case-insensitive; '@smith' = author; '#7' = cluster 7; '~2022' = year 2022]",
                                        width=-1,
                                        callback=search.search_field_callback)
 
@@ -1506,11 +1506,12 @@ def render_help_extras(self: helpcard.HelpWindow,
             f"So **the axes mean nothing on their own**, and neither does a long distance across the map. What the picture does say is what lies {self.c_hig}**near**{self.c_end} what: a point's neighbours are the studies most like it.")],
         [helpcard.section(
             "**How search works**",
-            f"Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
+            f"A search looks in the papers' **titles, abstracts and authors**. Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
             textwrap.dedent(f"""
                 - A **lowercase** fragment matches **{self.c_hig}case-insensitively{self.c_end}**. E.g. *"hydrogen"* matches also *"Hydrogen"*.
                 - A fragment with **at least one uppercase** letter matches **{self.c_hig}case-sensitively{self.c_end}**. E.g. *"TiO"* matches only titanium oxide, not *"bastion"*.
                 - You can use regular numbers in place of subscript/superscript ones. E.g. *"h2so4"* matches also *"H₂SO₄"*, and *"x2"* matches also *"x²"*.
+                - **@** or **author:**, **title:**, **abstract:** looks in that one alone. E.g. *"@smith"*, *"@john smith"*, *"title:hydrogen"*.
                 - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#misc"*.
                 - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"*, *"~none"*.
             """).strip()),

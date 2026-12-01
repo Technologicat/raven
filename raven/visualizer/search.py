@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in", "format_byline",
+           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in", "format_byline", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "records_mentioning",
            "update",
@@ -69,7 +69,7 @@ _COLOR_NOT_FOUND = (255, 128, 128)
 
 # What a plain query searches, and what each prefix narrows it to. A field takes a sigil to type and a prefix to
 # read, both meaning one thing, as `#7` and `cluster:7` do.
-FIELDS = ("text", "title", "abstract", "author")  # "text" is the title and the abstract together
+FIELDS = ("text", "title", "abstract", "author")  # "text" is the title, the abstract and the authors together
 _FIELD_PREFIXES = ((r"@|author:", "author"), (r"title:", "title"), (r"abstract:", "abstract"))
 
 
@@ -77,7 +77,7 @@ def parse_query(search_string: str) -> tuple[str, str]:
     """Split a query into the field it searches (one of `FIELDS`) and what it looks for there.
 
     `"@smith"` and `"author:smith"` search the authors; `"title:..."` the title alone; `"abstract:..."` the abstract
-    alone; anything else, the title and the abstract together (`"text"`).
+    alone; anything else, the title, the abstract and the authors together (`"text"`).
     """
     for lead, field in _FIELD_PREFIXES:
         maybe_match = re.fullmatch(rf"\s*(?:{lead})\s*(.*)", search_string, flags=re.IGNORECASE | re.DOTALL)
@@ -117,13 +117,14 @@ def highlight_regexes(search_string: str):
 def highlights_in(search_string: str, field: str) -> bool:
     """Whether a match for `search_string` is to be highlighted in `field` ("title", "abstract" or "author")."""
     searched, _query = parse_query(search_string)
-    return searched == field or (searched == "text" and field in ("title", "abstract"))
+    return searched == field or searched == "text"
 
 
-def format_byline(entry, regexes) -> tuple[str, list[str]]:
+def format_byline(entry, regexes, *, year: bool = True) -> tuple[str, list[str]]:
     """`entry`'s byline as the panel shows it during an author search, and the surnames in it to highlight.
 
-    `regexes`: the query's highlight patterns, from `highlight_regexes`.
+    `regexes`: the query's highlight patterns, from `highlight_regexes`; `(None, None)` for the plain byline.
+    `year`: whether to end with the year, "(2021)". A view showing the year elsewhere leaves it out.
 
     The first author, then each author whose full name the patterns match, by surname, with "…" for the authors left
     out between them and after the last: "Aaltonen, …, Smith, … (2021)". Where no author matches, or the record has
@@ -131,8 +132,9 @@ def format_byline(entry, regexes) -> tuple[str, list[str]]:
     """
     full_names, surnames = getattr(entry, "author_full_names", []), getattr(entry, "author_surnames", [])
     matched = [k for k, name in enumerate(full_names) if common_utils.has_search_highlight(name, *regexes)]
+    year_suffix = f" ({entry.year})" if year else ""
     if not matched:
-        return f"{entry.author} ({entry.year})", []
+        return f"{entry.author}{year_suffix}", []
     shown, previous = [], None
     for k in sorted({0, *matched}):
         if previous is not None and k > previous + 1:
@@ -141,7 +143,42 @@ def format_byline(entry, regexes) -> tuple[str, list[str]]:
         previous = k
     if previous < len(surnames) - 1:
         shown.append("…")
-    return f"{', '.join(shown)} ({entry.year})", [surnames[k] for k in matched]
+    return f"{', '.join(shown)}{year_suffix}", [surnames[k] for k in matched]
+
+
+def byline_highlight_regex(matched_surnames: list[str]):
+    """The pattern to highlight in a byline from `format_byline`: each matched author's whole surname, which says that
+    author matched, wherever in the full name the match was (the byline does not show first names). `None` where no
+    author matched."""
+    if not matched_surnames:
+        return None
+    return re.compile(f"({'|'.join(re.escape(name) for name in matched_surnames)})")
+
+
+def abstract_snippet(entry, search_string: str, regexes, *, context: int = 40) -> str | None:
+    """The stretch of `entry`'s abstract around its first match of `search_string`, for a view that shows no abstract:
+    cut at spaces, with "…" where it was cut, as "…uses chain-of-thought prompting to…". `None` for a search that does
+    not look in the abstracts, and where the abstract has no match.
+
+    `regexes`: the query's highlight patterns, from `highlight_regexes`.
+    `context`: about how many characters to keep on each side of the match.
+    """
+    field, _query = parse_query(search_string)
+    if field not in ("text", "abstract"):
+        return None
+    abstract = getattr(entry, "abstract", "") or ""
+    starts = [m for regex in regexes if regex for m in [regex.search(abstract)] if m is not None]
+    if not starts:
+        return None
+    first = min(starts, key=lambda m: m.start())
+    start, end = max(0, first.start() - context), min(len(abstract), first.end() + context)
+    if start > 0:  # to the start of a word
+        start = abstract.rfind(" ", 0, start) + 1
+    if end < len(abstract):  # to the end of a word
+        maybe_space = abstract.find(" ", end)
+        end = maybe_space if maybe_space != -1 else len(abstract)
+    text = " ".join(abstract[start:end].split())
+    return f"{'…' if start > 0 else ''}{text}{'…' if end < len(abstract) else ''}"
 
 
 def find_matches(dataset, search_string):
@@ -158,7 +195,7 @@ def find_matches(dataset, search_string):
     `"#misc"` and `"cluster:misc"` match Misc, which has no number, and `"~none"` and `"year:none"` the entries with
     no year.
 
-    Otherwise, incremental fragment search over the items' titles and abstracts, or the one field a prefix names
+    Otherwise, incremental fragment search over the items' titles, abstracts and authors, or the one field a prefix names
     (`parse_query`: `@smith` or `author:smith` for the authors, `title:`, `abstract:`): every whitespace-separated
     fragment must appear somewhere in it, in any order, and a fragment carrying an uppercase letter matches
     case-sensitively. So "cat photo" finds "photocatalytic". See `common_utils.make_search_matcher`.
@@ -220,7 +257,8 @@ def find_matches(dataset, search_string):
             return entry.normalized_title
         if field == "abstract":
             return getattr(entry, "normalized_abstract", "")
-        return f"{entry.normalized_title}\n{getattr(entry, 'normalized_abstract', '')}"
+        return (f"{entry.normalized_title}\n{getattr(entry, 'normalized_abstract', '')}\n"
+                f"{getattr(entry, 'normalized_authors', '')}")
     matches_search = common_utils.make_search_matcher(query)
     data_idxs = [data_idx for data_idx, entry in enumerate(dataset.sorted_entries)  # `data_idx`: index to `sorted_xxx`
                  if matches_search(text_of(entry))]

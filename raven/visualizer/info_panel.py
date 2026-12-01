@@ -97,7 +97,6 @@ __all__ = ["content_lock",
 
 import functools
 import gc
-import re
 import logging
 import threading
 import time
@@ -115,13 +114,13 @@ from ..common import numutils
 from ..common import utils as common_utils
 
 from ..common.gui import animation as gui_animation
+from ..common.gui import highlighttext
 from ..common.gui import keyboardmark
 from ..common.gui import tooltip as gui_tooltip
 from ..common.gui import utils as guiutils
 from ..common.gui import widgetfinder
 
 from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
-from ..vendor import DearPyGui_Markdown as dpg_markdown
 
 from . import colorscale
 from . import config as visualizer_config
@@ -389,73 +388,6 @@ def _get_content_area_size():
     """Return `(width, height)`, the size of the content area, in pixels."""
     update_height()  # HACK: at app startup the main window reports height=100.
     return guiutils.get_widget_size("item_information_panel")  # tag
-
-
-# --------------------------------------------------------------------------------
-# Plain text with its search matches highlighted, cheaper than the Markdown renderer
-
-_word_widths: dict[str, float] = {}  # a word's width in the UI font, measured once and kept across builds
-
-
-def _word_width(word: str) -> float:
-    try:
-        return _word_widths[word]
-    except KeyError:
-        w = _word_widths[word] = _text_width(word)
-        return w
-
-
-def _wrap_lines(text: str, width: float) -> list[str]:
-    """`text` broken into lines no wider than `width` pixels, at its spaces, its own line breaks kept. A word wider
-    than `width` gets a line of its own."""
-    space = _word_width(" ")
-    lines = []
-    for paragraph in text.split("\n"):
-        line, line_w = [], 0.0
-        for word in paragraph.split(" "):
-            w = _word_width(word) if word else 0.0
-            if line and line_w + space + w > width:
-                lines.append(" ".join(line))
-                line, line_w = [], 0.0
-            line_w += (space if line else 0.0) + w
-            line.append(word)
-        lines.append(" ".join(line))
-    return lines
-
-
-def _match_spans(line: str, regexes) -> list[tuple[int, int]]:
-    """The spans of `line` the highlight patterns `regexes` match, merged where they touch or overlap."""
-    spans = sorted(m.span() for regex in regexes if regex for m in regex.finditer(line) if m.end() > m.start())
-    merged = []
-    for start, end in spans:
-        if merged and start <= merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
-        else:
-            merged.append((start, end))
-    return merged
-
-
-def _add_highlighted_text(text: str, *, regexes, width: float, color, highlight_color, parent, tag) -> int | str:
-    """Add `text`, wrapped to `width` pixels, as plain text with what `regexes` match drawn in `highlight_color`.
-
-    A line per row of text segments, with no spacing between rows, so it takes the height a single wrapped text item
-    would. For the abstracts the panel highlights a search match in: the Markdown renderer lays out a long text far
-    more slowly, and an abstract is plain text. (Rendering abstracts as Markdown, should that be wanted, is a choice
-    of renderer to make with that cost in view.)
-    """
-    group = dpg.add_group(tag=tag, parent=parent)
-    for line in _wrap_lines(text, width):
-        row = dpg.add_group(horizontal=True, horizontal_spacing=0, parent=group)
-        position = 0
-        for start, end in _match_spans(line, regexes):
-            if start > position:
-                dpg.add_text(line[position:start], color=color, parent=row)
-            dpg.add_text(line[start:end], color=highlight_color, parent=row)
-            position = end
-        if position < len(line) or not line:
-            dpg.add_text(line[position:], color=color, parent=row)
-    dpg.bind_item_theme(group, "my_no_spacing_theme")  # tag  # rows abut, as the lines of one text item do
-    return group
 
 
 # --------------------------------------------------------------------------------
@@ -1720,54 +1652,34 @@ def _update_info_panel(*, task_env=None, env=None):
                              parent=b_tooltip)
                 dpg.set_item_callback(b, make_select_cluster(cluster_id))
 
-                # Item authors and year, on a line of their own, highlighted only by an author search: a byline
-                # rendered in the same Markdown as the title would have a title search's fragments highlighted too.
-                # The container is a row (the button columns, then this), so the byline and title share a column.
+                # Item authors and year, on a line of their own, with the matched authors when the search looks in
+                # the authors. The container is a row (the button columns, then this), so the byline and title share
+                # a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
                 byline_text, matched_surnames = (search.format_byline(entry, (maybe_regex_case_sensitive, maybe_regex_case_insensitive))
                                                  if highlight_authors else (None, []))
-                if matched_surnames:  # an author search found this one: the matched authors, in context
-                    surnames_regex = re.compile(f"({'|'.join(re.escape(name) for name in matched_surnames)})")
-                    byline = _add_highlighted_text(byline_text, regexes=(surnames_regex,), width=gui_config.title_wrap_w,
-                                                   color=title_color, highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
-                                                   parent=entry_heading_column_group, tag=byline_tag)
+                if matched_surnames:  # an author matched: the matched authors, in context
+                    byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_surnames),),
+                                                                width=gui_config.title_wrap_w,
+                                                                color=title_color, highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
+                                                                parent=entry_heading_column_group, tag=byline_tag)
                 else:
                     byline = dpg.add_text(f"{entry.author} ({entry.year})", color=title_color, wrap=gui_config.title_wrap_w, tag=byline_tag, parent=entry_heading_column_group)
                 if len(getattr(entry, "author_full_names", [])) >= 3:  # the whole list, where the byline shortens it
                     dpg.add_text(", ".join(entry.author_full_names), wrap=gui_config.main_text_wrap_w,
                                  parent=dpg.add_tooltip(byline))
 
-                # Item title (with search result highlight, if any)
-                if highlight_title and common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
-                    entry_title_group = dpg_markdown.add_text(entry.title, wrap=gui_config.title_wrap_w, parent=entry_heading_column_group, tag=f"cluster_{cluster_id}_entry_{data_idx}_title_build{env.internal_build_number}", color=title_color,  # MD renderer renders into its own group
-                                                              highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
-                                                              highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
-                else:  # search not active, or no match in this title -> render as plain text (much faster)
-                    # Match the MD renderer's line spacing for visual consistency. Before scroll
-                    # anchoring was introduced, line-height differences caused big scroll jumps
-                    # near the end of a large dataset when toggling match/non-match state.
-                    #
-                    # The plain and highlighted titles may still use different line counts (bold
-                    # is slightly wider, italic slightly narrower, changing color is ~1px wider(?)).
-                    # Preserving the original line division would need a slack-aware layout like
-                    # the tooltip's entry count limiter. Instead, we anchor the scroll position on
-                    # a text item whose content doesn't change across the update.
-                    #
-                    # 1) Wrap with the MD renderer (DPG lacks a text-wrap utility). A bit slow —
-                    #    it's a Python-level low-level utility — but meh.
-                    entity = dpg_markdown.text_entities.StrEntity(entry.title)
-                    entity = dpg_markdown.wrap_text_entity(entity, width=gui_config.title_wrap_w)  # -> iterable of lines
-                    # 2) Render line by line, controlling vertical spacing explicitly with a spacer.
-                    entry_title_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_title_build{env.internal_build_number}", parent=entry_heading_column_group)
-                    for lineno, line_content in enumerate(entity):
-                        last_line = (lineno == len(entity) - 1)
-                        dpg.add_text(line_content, color=title_color, parent=entry_title_group)
-                        if not last_line:
-                            # Align with the MD renderer line height. Spacer width doesn't matter.
-                            # TODO: no idea where the two extra pixels of height in the MD renderer come from.
-                            dpg.add_spacer(width=10, height=2, parent=entry_title_group)
-                    dpg.bind_item_theme(entry_title_group, "my_no_spacing_theme")  # tag  # default spacing off, like in the MD renderer
+                # Item title, with a search's matches highlighted in bold, by the plain-text highlighter: the
+                # Markdown renderer is slower, and a title is plain text. One path for a title with a match and one
+                # without, so the two take the same height, which keeps the scroll anchoring steady.
+                title_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_title
+                                 else (None, None))
+                entry_title_group = highlighttext.add_highlighted_text(
+                    entry.title, regexes=title_regexes, width=gui_config.title_wrap_w, color=title_color,
+                    highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, highlight_font=bold_font,
+                    parent=entry_heading_column_group,
+                    tag=f"cluster_{cluster_id}_entry_{data_idx}_title_build{env.internal_build_number}")
 
                 # A search match is one whatever field it matched in, the abstract or the authors as much as the title.
                 if is_search_match:
@@ -1782,10 +1694,10 @@ def _update_info_panel(*, task_env=None, env=None):
 
                 # Item abstract (optional)
                 if entry.abstract and highlight_abstract and common_utils.has_search_highlight(entry.abstract, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
-                    _add_highlighted_text(entry.abstract, regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
-                                          width=gui_config.main_text_wrap_w, color=abstract_color,
-                                          highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, parent=entry_container_group,
-                                          tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}")
+                    highlighttext.add_highlighted_text(entry.abstract, regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                                                       width=gui_config.main_text_wrap_w, color=abstract_color,
+                                                       highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, parent=entry_container_group,
+                                                       tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}")
                 elif entry.abstract:
                     dpg.add_text(entry.abstract, color=abstract_color, wrap=gui_config.main_text_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", parent=entry_container_group)
                 dpg.add_text("", tag=f"cluster_{cluster_id}_entry_{data_idx}_end_blank_text_build{env.internal_build_number}", parent=entry_container_group)

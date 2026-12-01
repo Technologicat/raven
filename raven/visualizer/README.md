@@ -64,7 +64,15 @@
 - **Info panel**. Read the abstracts (if available) of the studies you discover, right there in the GUI.
 - **Open source**. 2-clause BSD license.
 
-*Fragment search* means that e.g. *"cat photo"* matches *"photocatalytic"*. This is the same kind of search provided by the Firefox address bar, or by the `helm-swoop` function in Emacs. Currently the search looks only in the title field of the data; this may change in the future.
+*Fragment search* means that e.g. *"cat photo"* matches *"photocatalytic"*. This is the same kind of search provided by the Firefox address bar, or by the `helm-swoop` function in Emacs. The search looks in the titles, the abstracts and the authors, and the matches are highlighted in each.
+
+- **Every author is searched, not only the first**, by any part of their name. The info panel shows the matched
+  authors in each byline, as *Aaltonen, …, **Smith**, … (2021)*, and hovering a byline that shortens three or more
+  authors shows them all.
+- **To look in one field alone**, start with `@` or `author:`, `title:` or `abstract:`: *@smith*, and *@john smith*
+  for one author by both names.
+- **The plot's tooltip shows each item's authors under its title**, the matched ones among them, and where the
+  abstract matched, the stretch around the match.
 
 To find a cluster by its number, search for `#` and the number, or `cluster:` and the number: *#7* and *cluster:7*
 both find cluster 7's studies. To find the studies of a year, search for `~` and the year, or `year:` and the year:

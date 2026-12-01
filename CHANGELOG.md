@@ -61,6 +61,10 @@
 
 #### Raven-visualizer
 
+- **Search looks in the abstracts and the authors as well as the titles**: a plain query searches each paper's title, abstract and every author, by any part of their name.
+  - `@smith` or `author:smith`, `title:` and `abstract:` narrow a query to one of them.
+  - A match is highlighted in the abstract the info panel shows, and a matched author shows in the byline, as *Aaltonen, …, Smith, … (2021)*; hovering a byline shows the full author list.
+  - The plot's tooltip shows each item's authors under its title, the matched ones among them, and where the abstract matched, the stretch around the match.
 - **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase selects the items mentioning it, in a title or an abstract.
   - Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as everywhere else.
   - A keyword nothing mentions flashes red, and the selection stays as it was.
@@ -235,6 +239,8 @@
 
 #### Raven-visualizer
 
+- **The plot's tooltip lists the search matches first, then the selected items**, when more items are under the mouse than it lists.
+  - How many it lists follows the window's height, at most `max_titles_in_tooltip`, in `raven.visualizer.config`.
 - **The word cloud's background setting is renamed `figure_background_color`**, in `raven.visualizer.config`, as the histogram shares it; it was `word_cloud_background_color`. An override of the old name is reported in the log as naming nothing.
 - **The help card has a Windows page**: the word cloud, the histogram and the importer, each with the keys that work inside it. The keyboard page keeps the keys that open them.
 - **An abbreviation most of the papers define is shown after its long form**, as in *fast weight programmer (FWP)*, where the long form showed alone; the papers may write either. For datasets imported from now on.
