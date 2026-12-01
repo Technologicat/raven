@@ -1496,6 +1496,7 @@ def render_help_extras(self: helpcard.HelpWindow,
                 - **Current cluster**: the cluster the current item belongs to, or its year while the map is coloured by year. Clusters are detected automatically, from the text itself rather than from any label in the data.
                 - **Selection set**: the selected items, {c_selection}**glowing**{self.c_end} in the plotter. As many are loaded into the info panel as reasonably fit.
                 - **Search result set**: the items matching the current search, {c_search}**glowing**{self.c_end} in the plotter.
+                - **Author group**: coloured by author, the papers whose most prolific author someone is. Selecting it (**F7**) leaves out their papers in a more prolific co-author's group; *'@"Y. Wang"'* finds them all.
             """).strip()),
          helpcard.section(
             "**The semantic map**",
