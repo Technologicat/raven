@@ -62,7 +62,9 @@
 #### Raven-visualizer
 
 - **Search looks in the abstracts and the authors as well as the titles**: a plain query searches each paper's title, abstract and every author, by any part of their name.
-  - `@smith` or `author:smith`, `title:` and `abstract:` narrow a query to one of them.
+  - `@smith` or `author:smith`, `^` or `title:`, and `abstract:` keep a term to one field, and terms of every kind combine: `#1 ~2023 @smith ^hydrogen fermentation`.
+  - Parentheses give a prefix several terms, in any order: `^(Fe Mo Cu)`.
+  - A term in double quotes is a phrase, matched as written: `"cat photo"` finds *cat photo* and not *photocatalytic*.
   - A match is highlighted in the abstract the info panel shows, and a matched author shows in the byline, as *Aaltonen, …, Smith, … (2021)*; hovering a byline shows the full author list.
   - The plot's tooltip shows each item's authors under its title, the matched ones among them, and where the abstract matched, the stretch around the match.
 - **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase selects the items mentioning it, in a title or an abstract.

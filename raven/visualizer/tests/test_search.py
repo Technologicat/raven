@@ -397,14 +397,85 @@ class TestSearchingByField:
         assert entry.author_surnames == ["Aaltonen", "Smith", "Virtanen"]
 
     def test_the_highlight_leaves_the_prefix_out(self):
-        _, maybe_insensitive = search.highlight_regexes("@smith")
+        _, maybe_insensitive = search.highlight_regexes("@smith", "author")
         assert maybe_insensitive.search("Smith") and not maybe_insensitive.search("@")
-        assert search.highlight_regexes("#7") == (None, None), "a cluster query highlights nothing"
+        assert search.highlight_regexes("#7", "title") == (None, None), "a cluster term highlights nothing"
 
-    def test_where_a_match_is_highlighted(self):
-        assert all(search.highlights_in("plasma", field) for field in ("title", "abstract", "author"))
-        assert not search.highlights_in("title:plasma", "abstract"), "control: a field narrows the highlight too"
-        assert search.highlights_in("@smith", "author") and not search.highlights_in("@smith", "title")
+    def test_each_field_highlights_the_plain_terms_and_its_own(self):
+        def highlights(query, field, text):
+            return common_utils.has_search_highlight(text, *search.highlight_regexes(query, field))
+        assert all(highlights("plasma", field, "plasma") for field in ("title", "abstract", "author"))
+        assert highlights("title:plasma", "title", "plasma")
+        assert not highlights("title:plasma", "abstract", "plasma"), "control: a prefix keeps its term to its field"
+        assert highlights("laser title:plasma", "abstract", "laser"), "the plain term still highlights everywhere"
+
+
+class TestTerms:
+    def test_a_prefix_applies_to_its_own_term(self):
+        assert search.parse_terms("Mo Fe title:Cu") == [search.Term("text", "Mo"), search.Term("text", "Fe"),
+                                                        search.Term("title", "Cu")]
+
+    def test_quotes_make_a_phrase_and_scope_a_prefix_to_all_of_it(self):
+        assert search.parse_terms('title:"hydrogen fermentation" "cat photo"') == [
+            search.Term("title", "hydrogen fermentation", True), search.Term("text", "cat photo", True)]
+
+    def test_a_space_after_a_prefix_is_allowed_and_a_prefix_alone_is_left_out(self):
+        assert search.parse_terms("title: hydrogen") == [search.Term("title", "hydrogen")]
+        assert search.parse_terms("abc title:") == [search.Term("text", "abc")]
+
+    def test_parentheses_give_a_prefix_several_terms_and_a_caret_is_title(self):
+        assert search.parse_terms("^(Fe Mo Cu)") == [search.Term("title", "Fe"), search.Term("title", "Mo"),
+                                                     search.Term("title", "Cu")]
+        assert search.parse_terms("@(john smith)") == [search.Term("author", "john"), search.Term("author", "smith")]
+
+    def test_a_parenthesis_inside_a_word_is_text(self):
+        """Users search for formulas such as f(x); only a parenthesis opening a term makes a group."""
+        assert search.parse_terms("f(x)") == [search.Term("text", "f(x)")]
+
+    def test_an_unclosed_quote_runs_to_the_end(self):
+        """As while typing."""
+        assert search.parse_terms('"cat pho') == [search.Term("text", "cat pho", True)]
+
+
+class TestCombiningTerms:
+    @staticmethod
+    def dataset():
+        def entry(title, abstract, cluster_id, year, names):
+            e = env(title=title, abstract=abstract, author=f"{names[0][1]} et al.", year=year, cluster_id=cluster_id,
+                    bibtex_author=None, normalized_title=common_utils.normalize_search_string(title),
+                    normalized_abstract=common_utils.normalize_search_string(abstract))
+            e.author_full_names = [f"{first} {last}" for first, last in names]
+            e.author_surnames = [last for _, last in names]
+            e.normalized_authors = common_utils.normalize_search_string("; ".join(e.author_full_names))
+            return e
+        return env(sorted_entries=[
+            entry("Dark fermentation for hydrogen", "We use a cat photo of a reactor.", 1, "2023", [("John", "Smith")]),
+            entry("Dark fermentation for hydrogen", "Photocatalytic water splitting.", 1, "2021", [("John", "Smith")]),
+            entry("Hydrogen fermentation reviewed", "A review.", 2, "2023", [("Ada", "Aaltonen")])])
+
+    def test_cluster_year_author_and_title_terms_narrow_together(self):
+        assert list(search.find_matches(self.dataset(), "#1 ~2023 @smith title:hydrogen fermentation")) == [0]
+        assert list(search.find_matches(self.dataset(), "#1 @smith title:hydrogen fermentation")) == [0, 1], \
+            "control: without the year term, both of Smith's papers"
+
+    def test_a_phrase_must_appear_as_written(self):
+        assert list(search.find_matches(self.dataset(), '"cat photo"')) == [0]
+        assert list(search.find_matches(self.dataset(), "cat photo")) == [0, 1], \
+            "control: as fragments, photocatalytic matches too"
+
+    def test_a_prefixed_phrase_stays_in_its_field(self):
+        assert list(search.find_matches(self.dataset(), 'title:"hydrogen fermentation"')) == [2]
+        assert list(search.find_matches(self.dataset(), "title:hydrogen title:fermentation")) == [0, 1, 2], \
+            "control: as fragments, any order matches"
+
+    def test_a_group_matches_in_any_order(self):
+        assert list(search.find_matches(self.dataset(), "^(fermentation hydrogen)")) == [0, 1, 2]
+        assert list(search.find_matches(self.dataset(), '^"fermentation hydrogen"')) == [], \
+            "control: as a phrase, the order matters"
+
+    def test_a_phrase_is_highlighted_whole(self):
+        _, case_insensitive = search.highlight_regexes('"cat photo"', "abstract")
+        assert case_insensitive.findall("a cat photo, a photocatalyst") == ["cat photo"]
 
 
 class TestByline:
@@ -417,36 +488,36 @@ class TestByline:
     NAMES = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
 
     def test_the_matched_author_shows_in_context(self):
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith"))
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith", "author"))
         assert text == "Aaltonen, …, Smith, … (2021)" and highlighted == ["Smith"]
 
     def test_a_first_name_match_highlights_the_surname(self):
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@john"))
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@john", "author"))
         assert highlighted == ["Smith"] and "Smith" in text
 
     def test_the_last_author_needs_no_trailing_ellipsis(self):
-        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@virtanen"))
+        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@virtanen", "author"))
         assert text == "Aaltonen, …, Virtanen (2021)"
 
     def test_neighbours_are_not_separated_by_an_ellipsis(self):
-        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@berg"))
+        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@berg", "author"))
         assert text == "Aaltonen, Berg, … (2021)"
 
     def test_the_highlight_marks_each_matched_author_s_whole_surname(self):
         """`@smith` on "Goldsmith" marks all of it, as a first-name match must: the byline shows no first names."""
         names = [("Ada", "Aaltonen"), ("Bo", "Goldsmith")]
-        text, matched = search.format_byline(self.entry(names), search.highlight_regexes("@smith"))
+        text, matched = search.format_byline(self.entry(names), search.highlight_regexes("@smith", "author"))
         assert search.byline_highlight_regex(matched).findall(text) == ["Goldsmith"]
         assert search.byline_highlight_regex([]) is None, "control: no author matched, nothing to highlight"
 
     def test_the_year_can_be_left_out(self):
-        assert search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith"),
+        assert search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith", "author"),
                                     year=False)[0] == "Aaltonen, …, Smith, …"
         assert search.format_byline(self.entry(self.NAMES), (None, None), year=False) == ("Aaltonen et al.", [])
 
     def test_no_match_keeps_the_short_byline(self):
         """Control for the tests above."""
-        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@nobody"))
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@nobody", "author"))
         assert text == "Aaltonen et al. (2021)" and highlighted == []
 
 
@@ -456,7 +527,7 @@ class TestAbstractSnippet:
 
     def snippet(self, query, title="A study of models", context=40):
         entry = env(title=title, abstract=self.ABSTRACT)
-        return search.abstract_snippet(entry, query, search.highlight_regexes(query), context=context)
+        return search.abstract_snippet(entry, search.highlight_regexes(query, "abstract"), context=context)
 
     def test_shows_the_match_s_surroundings_cut_at_words(self):
         text = self.snippet("prompting", context=20)

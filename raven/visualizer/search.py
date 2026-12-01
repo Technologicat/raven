@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in", "format_byline", "byline_highlight_regex", "abstract_snippet",
+           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "records_mentioning",
            "update",
@@ -33,6 +33,7 @@ __all__ = ["search_string_box",
            "update_field_color"]
 
 import logging
+import collections
 import math
 logger = logging.getLogger(__name__)
 
@@ -68,23 +69,47 @@ _COLOR_NOT_FOUND = (255, 128, 128)
 # --------------------------------------------------------------------------------
 # The scan
 
-# What a plain query searches, and what each prefix narrows it to. A field takes a sigil to type and a prefix to
-# read, both meaning one thing, as `#7` and `cluster:7` do.
-FIELDS = ("text", "title", "abstract", "author")  # "text" is the title, the abstract and the authors together
-_FIELD_PREFIXES = ((r"@|author:", "author"), (r"title:", "title"), (r"abstract:", "abstract"))
+# What a term searches. A field takes a sigil to type and a prefix to read, both meaning one thing, as `#7` and
+# `cluster:7` do. A term with no prefix searches the title, the abstract and the authors together ("text").
+FIELDS = ("text", "title", "abstract", "author", "cluster", "year")
+_PREFIXES = (("author:", "author"), ("@", "author"), ("title:", "title"), ("^", "title"), ("abstract:", "abstract"),
+             ("cluster:", "cluster"), ("#", "cluster"), ("year:", "year"), ("~", "year"))
+
+# A term: a run of non-space characters, or a prefix and a quoted phrase or a parenthesized group, either of which may
+# hold spaces. An unclosed quote or parenthesis, as while typing, runs to the end.
+_TERM = re.compile(r'[^\s"(]*"[^"]*"?|[^\s"(]*\([^)]*\)?|\S+')
+
+Term = collections.namedtuple("Term", ["field", "value", "phrase"], defaults=(False,))
 
 
-def parse_query(search_string: str) -> tuple[str, str]:
-    """Split a query into the field it searches (one of `FIELDS`) and what it looks for there.
+def parse_terms(search_string: str) -> list[Term]:
+    """Split a query into its terms, each a `Term(field, value, phrase)` with `field` one of `FIELDS`.
 
-    `"@smith"` and `"author:smith"` search the authors; `"title:..."` the title alone; `"abstract:..."` the abstract
-    alone; anything else, the title, the abstract and the authors together (`"text"`).
+    Terms are separated by spaces, and every term must match. A prefix applies to its own term. Quotes make a phrase,
+    `phrase=True`, which must appear as written where a bare word may appear anywhere: `cat photo` finds
+    "photocatalytic", `"cat photo"` only "cat photo". Parentheses give a prefix several terms in any order:
+    `^(Fe Mo Cu)` is `^Fe ^Mo ^Cu`. So `#1 ~2023 @smith ^"hydrogen fermentation"`. A space after a prefix is allowed,
+    "title: hydrogen"; a prefix with nothing after it, as while typing, is left out.
     """
-    for lead, field in _FIELD_PREFIXES:
-        maybe_match = re.fullmatch(rf"\s*(?:{lead})\s*(.*)", search_string, flags=re.IGNORECASE | re.DOTALL)
-        if maybe_match is not None:
-            return field, maybe_match.group(1).strip()
-    return "text", search_string
+    terms = []
+    tokens = _TERM.findall(search_string)
+    while tokens:
+        token = tokens.pop(0)
+        field, value = "text", token
+        for prefix, prefix_field in _PREFIXES:
+            if token[:len(prefix)].lower() == prefix:
+                field, value = prefix_field, token[len(prefix):]
+                if not value and tokens:  # a space after the prefix, as in "title: hydrogen": the next term is its value
+                    value = tokens.pop(0)
+                break
+        if value.startswith("("):  # a group: each word a term of this field, in any order
+            terms.extend(Term(field, word) for word in value.strip("()").replace('"', "").split())
+            continue
+        phrase = '"' in value
+        value = " ".join(value.replace('"', "").split())
+        if value:
+            terms.append(Term(field, value, phrase and field not in ("cluster", "year")))
+    return terms
 
 
 def prepare_authors(entry) -> None:
@@ -105,20 +130,30 @@ def prepare_authors(entry) -> None:
     entry.normalized_authors = common_utils.normalize_search_string("; ".join(full))
 
 
-def highlight_regexes(search_string: str):
-    """The highlight patterns for `search_string`'s fragments, its field prefix left out, as
-    `common_utils.compile_search_highlight_regexes` gives them; `(None, None)` for a cluster or a year query, which
-    finds nothing to highlight in text."""
-    field, query = parse_query(search_string)
-    if re.match(r"\s*(?:#|~|cluster:|year:)", query, flags=re.IGNORECASE):
+def highlight_regexes(search_string: str, field: str):
+    """The highlight patterns for what `search_string` looks for in `field` ("title", "abstract" or "author"): its
+    terms with no prefix, and those prefixed with that field, as `common_utils.compile_search_highlight_regexes` gives
+    them. `(None, None)` where none applies."""
+    pieces = []  # (normalized text, regex) of each fragment and phrase
+    for term in parse_terms(search_string):
+        if term.field not in ("text", field):
+            continue
+        if term.phrase:  # one piece, its words joined by any whitespace, as the text may wrap or space them
+            words = [common_utils.normalize_search_string(word) for word in term.value.split()]
+            pieces.append((" ".join(words),
+                           r"\s+".join(common_utils.search_fragment_to_highlight_regex_fragment(word) for word in words)))
+        else:
+            fragment = common_utils.normalize_search_string(term.value)
+            pieces.append((fragment, common_utils.search_fragment_to_highlight_regex_fragment(fragment)))
+    if not pieces:
         return None, None
-    return common_utils.compile_search_highlight_regexes(query)
-
-
-def highlights_in(search_string: str, field: str) -> bool:
-    """Whether a match for `search_string` is to be highlighted in `field` ("title", "abstract" or "author")."""
-    searched, _query = parse_query(search_string)
-    return searched == field or searched == "text"
+    # Longest first, so that where two share a stretch the alternation takes the whole of the longer, as
+    # `common_utils.compile_search_highlight_regexes` does. A piece carrying an uppercase letter is case-sensitive.
+    pieces.sort(key=lambda piece: -len(piece[0]))
+    case_sensitive = [regex for text, regex in pieces if text.lower() != text]
+    case_insensitive = [regex for text, regex in pieces if text.lower() == text]
+    return (re.compile(f"({'|'.join(case_sensitive)})") if case_sensitive else None,
+            re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
 
 def format_byline(entry, regexes, *, year: bool = True) -> tuple[str, list[str]]:
@@ -156,17 +191,13 @@ def byline_highlight_regex(matched_surnames: list[str]):
     return re.compile(f"({'|'.join(re.escape(name) for name in matched_surnames)})")
 
 
-def abstract_snippet(entry, search_string: str, regexes, *, context: int = 40) -> str | None:
-    """The stretch of `entry`'s abstract around its first match of `search_string`, for a view that shows no abstract:
-    cut at spaces, with "…" where it was cut, as "…uses chain-of-thought prompting to…". `None` for a search that does
-    not look in the abstracts, and where the abstract has no match.
+def abstract_snippet(entry, regexes, *, context: int = 40) -> str | None:
+    """The stretch of `entry`'s abstract around its first match, for a view that shows no abstract: cut at spaces, with
+    "…" where it was cut, as "…uses chain-of-thought prompting to…". `None` where the abstract has no match.
 
-    `regexes`: the query's highlight patterns, from `highlight_regexes`.
+    `regexes`: the patterns for the abstract, from `highlight_regexes(search_string, "abstract")`.
     `context`: about how many characters to keep on each side of the match.
     """
-    field, _query = parse_query(search_string)
-    if field not in ("text", "abstract"):
-        return None
     abstract = emphasis.strip(getattr(entry, "abstract", "") or "")  # as a reader sees it, the excerpt being plain text
     starts = [m for regex in regexes if regex for m in [regex.search(abstract)] if m is not None]
     if not starts:
@@ -190,16 +221,20 @@ def find_matches(dataset, search_string):
                      "no search is running" and "every item matched" look the same in a result set, and
                      the GUI needs to tell them apart to know whether to dim anything.
 
-    A query of `#` and a number, or `cluster:` and one, matches that cluster's entries: `"#7"`, `"cluster:7"`. A query
-    of `~` and a year, or `year:` and one, matches the entries of that year: `"~2022"`, `"year:2022"`. Either takes a
-    range, with a dash, and an open end leaves out its number: `"#7-9"`, `"~2019-2022"`, `"~2019-"`, `"~-2015"`.
-    `"#misc"` and `"cluster:misc"` match Misc, which has no number, and `"~none"` and `"year:none"` the entries with
-    no year.
+    The query is a list of terms (`parse_terms`), and an entry matches when every term does:
 
-    Otherwise, incremental fragment search over the items' titles, abstracts and authors, or the one field a prefix names
-    (`parse_query`: `@smith` or `author:smith` for the authors, `title:`, `abstract:`): every whitespace-separated
-    fragment must appear somewhere in it, in any order, and a fragment carrying an uppercase letter matches
-    case-sensitively. So "cat photo" finds "photocatalytic". See `common_utils.make_search_matcher`.
+      - A term with no prefix is a fragment of the title, the abstract or the authors; `@` or `author:`, `title:` and
+        `abstract:` narrow it to one of them, and `^` is short for `title:`. A fragment must appear somewhere in its field, in any order with the
+        others, and one carrying an uppercase letter matches case-sensitively. So "cat photo" finds
+        "photocatalytic". See `common_utils.make_search_matcher`.
+      - A quoted term is a phrase, which must appear as written: `"cat photo"` finds "cat photo" alone.
+      - Parentheses give a prefix several terms, in any order: `^(Fe Mo Cu)`.
+      - `#` or `cluster:` and a number takes in that cluster's entries, `~` or `year:` and a year that year's. Either
+        takes a range, with a dash, and an open end leaves out its number: `"#7-9"`, `"~2019-2022"`, `"~2019-"`,
+        `"~-2015"`. `"#misc"` matches Misc, which has no number, and `"~none"` the entries with no year.
+
+    So `#1 ~2023 @smith title:"hydrogen fermentation"` finds the entries of cluster 1 from 2023 with a Smith among
+    their authors and both words in their title.
 
     The text is matched in its normalized form (`entry.normalized_title`, `normalized_abstract`,
     `normalized_authors`), which is what the query is normalized to as well — otherwise a search for "O2" would
@@ -213,59 +248,78 @@ def find_matches(dataset, search_string):
     if not search_string:
         return common_utils.make_blank_index_array()
 
-    # A field takes a sigil to type and a prefix to read, both meaning one thing, and a number or a range of them.
-    #
-    # "#7" names cluster 7, as its header does: its papers, by the importer's cluster, so that a cluster the purity
-    # cutoff shows as Misc is still found by its number.
-    def in_range(lead: str, value_of):
-        maybe_match = re.fullmatch(rf"\s*(?:{lead})\s*(\d+)?\s*(-)?\s*(\d+)?\s*", search_string, flags=re.IGNORECASE)
-        if maybe_match is None:
-            return None
-        first, dash, last = maybe_match.groups()
-        if first is None and last is None:  # the lead alone, while typing, is nothing to look for yet
-            return None
-        low = int(first) if first is not None else -math.inf
-        high = int(last) if last is not None else (math.inf if dash else low)
-        return np.array([data_idx for data_idx, entry in enumerate(dataset.sorted_entries)
-                         if (value := value_of(entry)) is not None and low <= value <= high],
-                        dtype=np.int64)
-
-    # Misc (-1) is not one of the clusters' numbers, so no number or range finds it; its name does.
-    if re.fullmatch(r"\s*(?:#|cluster:)\s*misc\s*", search_string, flags=re.IGNORECASE):
-        return np.array([data_idx for data_idx, entry in enumerate(dataset.sorted_entries) if entry.cluster_id == -1],
-                        dtype=np.int64)
-    if re.fullmatch(r"\s*(?:~|year:)\s*none\s*", search_string, flags=re.IGNORECASE):
-        return np.array([data_idx for data_idx, entry in enumerate(dataset.sorted_entries)
-                         if displaystate.year_of(entry) is None],
-                        dtype=np.int64)
-    for lead, value_of in ((r"#|cluster:", lambda entry: entry.cluster_id if entry.cluster_id >= 0 else None),
-                           (r"~|year:", displaystate.year_of)):
-        maybe_matches = in_range(lead, value_of)
-        if maybe_matches is not None:
-            return maybe_matches
-
-    field, query = parse_query(search_string)
-    if not query.strip():  # a prefix alone, while typing, is nothing to look for yet
+    terms = parse_terms(search_string)
+    if not terms:  # a prefix alone, while typing, is nothing to look for yet
         return common_utils.make_blank_index_array()
 
-    # A plain O(n) scan. No stopwording, lemmatization or anything fancy.
-    # TODO: Search also in document authors (full author list). For this, need to update the GUI wherever we show author names - e.g. searching for "Virtanen" in a paper "Aaltonen et al." that has 200 authors.
+    # Every term narrows the result. The fragment and phrase terms are gathered by field, each field one matcher over
+    # them, which is the same AND.
     # TODO: With `raven.librarian.hybridir.HybridIR`, we could integrate also a semi-intelligent (keyword + semantic) fulltext search here. Think about the GUI, as the classic mode is useful too.
-    def text_of(entry) -> str:
-        if field == "author":
-            return getattr(entry, "normalized_authors", "")
-        if field == "title":
-            return entry.normalized_title
-        if field == "abstract":
-            return getattr(entry, "normalized_abstract", "")
-        return (f"{entry.normalized_title}\n{getattr(entry, 'normalized_abstract', '')}\n"
-                f"{getattr(entry, 'normalized_authors', '')}")
-    matches_search = common_utils.make_search_matcher(query)
-    data_idxs = [data_idx for data_idx, entry in enumerate(dataset.sorted_entries)  # `data_idx`: index to `sorted_xxx`
-                 if matches_search(text_of(entry))]
+    entries = dataset.sorted_entries
+    mask = np.ones(len(entries), dtype=bool)
+    terms_by_field = collections.defaultdict(list)
+    for term in terms:
+        if term.field in ("cluster", "year"):
+            mask &= _range_mask(entries, term)
+        else:
+            terms_by_field[term.field].append(term)
+    for field, field_terms in terms_by_field.items():
+        matches_search = _make_matcher(field_terms)
+        mask &= np.fromiter((matches_search(_text_of(entry, field)) for entry in entries), dtype=bool, count=len(entries))
     # The dtype is explicit because these are used to slice with, and NumPy types an empty list as
     # float64 — which a search that matched nothing produces, and which raises when indexed with.
-    return np.array(data_idxs, dtype=np.int64)
+    return np.flatnonzero(mask).astype(np.int64)
+
+
+def _make_matcher(terms: list[Term]):
+    """A predicate `matches(text) -> bool` for fragment and phrase `terms`: every fragment somewhere in `text`, every
+    phrase as written, each case-sensitively where it carries an uppercase letter."""
+    matches_fragments = common_utils.make_search_matcher(" ".join(term.value for term in terms if not term.phrase))
+    phrases = [common_utils.normalize_search_string(term.value) for term in terms if term.phrase]
+    case_sensitive = [phrase for phrase in phrases if phrase.lower() != phrase]
+    case_insensitive = [phrase for phrase in phrases if phrase.lower() == phrase]
+
+    def matches(text: str) -> bool:
+        if not matches_fragments(text) or not all(phrase in text for phrase in case_sensitive):
+            return False
+        text_lowercase = text.lower()
+        return all(phrase in text_lowercase for phrase in case_insensitive)
+    return matches
+
+
+def _text_of(entry, field: str) -> str:
+    """What a fragment term in `field` is matched against: `entry`'s normalized text of that field."""
+    if field == "author":
+        return getattr(entry, "normalized_authors", "")
+    if field == "title":
+        return entry.normalized_title
+    if field == "abstract":
+        return getattr(entry, "normalized_abstract", "")
+    return f"{entry.normalized_title}\n{getattr(entry, 'normalized_abstract', '')}\n{getattr(entry, 'normalized_authors', '')}"
+
+
+def _range_mask(entries, term: Term) -> np.ndarray:
+    """Which of `entries` a cluster or year term takes in: a number, or a range of them with a dash, an open end
+    leaving out its number ("7", "7-9", "2019-", "-2015"); "misc" for Misc, which has no number, and "none" for the
+    entries with no year. A value that is none of these takes in nothing."""
+    value = term.value.lower()
+    if term.field == "cluster":
+        def value_of(entry):  # by the importer's cluster, so a cluster the purity cutoff shows as Misc is found by its number
+            return entry.cluster_id if entry.cluster_id >= 0 else None
+        if value == "misc":
+            return np.fromiter((entry.cluster_id == -1 for entry in entries), dtype=bool, count=len(entries))
+    else:
+        value_of = displaystate.year_of
+        if value == "none":
+            return np.fromiter((displaystate.year_of(entry) is None for entry in entries), dtype=bool, count=len(entries))
+    maybe_match = re.fullmatch(r"(\d+)?(-)?(\d+)?", value)
+    if maybe_match is None or maybe_match.group(1) is None and maybe_match.group(3) is None:
+        return np.zeros(len(entries), dtype=bool)
+    first, dash, last = maybe_match.groups()
+    low = int(first) if first is not None else -math.inf
+    high = int(last) if last is not None else (math.inf if dash else low)
+    return np.fromiter(((v := value_of(entry)) is not None and low <= v <= high for entry in entries),
+                       dtype=bool, count=len(entries))
 
 
 def records_mentioning(dataset, term: str) -> np.ndarray:

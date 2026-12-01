@@ -1256,10 +1256,10 @@ def _update_info_panel(*, task_env=None, env=None):
     selection_data_idxs = unbox(app_state.selection_data_idxs_box)
     search_result_data_idxs = unbox(app_state.search_result_data_idxs_box)
     search_string = unbox(app_state.search_string_box)
-    maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
-    highlight_title = search.highlights_in(search_string, "title")
-    highlight_abstract = search.highlights_in(search_string, "abstract")
-    highlight_authors = search.highlights_in(search_string, "author")
+    # What the search highlights in each field: its terms with no prefix, and those with that field's.
+    title_regexes = search.highlight_regexes(search_string, "title")
+    abstract_regexes = search.highlight_regexes(search_string, "abstract")
+    author_regexes = search.highlight_regexes(search_string, "author")
 
     # --------------------------------------------------------------------------------
     # Preserve scroll position across the update when possible.
@@ -1659,8 +1659,7 @@ def _update_info_panel(*, task_env=None, env=None):
                 # a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
-                byline_text, matched_surnames = (search.format_byline(entry, (maybe_regex_case_sensitive, maybe_regex_case_insensitive))
-                                                 if highlight_authors else (None, []))
+                byline_text, matched_surnames = search.format_byline(entry, author_regexes)
                 if matched_surnames:  # an author matched: the matched authors, in context
                     byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_surnames),),
                                                                 width=gui_config.title_wrap_w,
@@ -1675,8 +1674,6 @@ def _update_info_panel(*, task_env=None, env=None):
                 # Item title, with a search's matches highlighted in bold, by the plain-text highlighter: the
                 # Markdown renderer is slower, and a title is plain text. One path for a title with a match and one
                 # without, so the two take the same height, which keeps the scroll anchoring steady.
-                title_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_title
-                                 else (None, None))
                 entry_title_group = highlighttext.add_highlighted_text(
                     entry.title, regexes=title_regexes, width=gui_config.title_wrap_w, color=title_color,
                     highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, emphasis=True, fonts=text_fonts, highlight_bold=True,
@@ -1696,8 +1693,6 @@ def _update_info_panel(*, task_env=None, env=None):
 
                 # Item abstract (optional): through the highlighter where it has a match or emphasis to draw, as a
                 # plain text item otherwise, which is cheaper.
-                abstract_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_abstract
-                                    else (None, None))
                 if entry.abstract and ("*" in entry.abstract or
                                        common_utils.has_search_highlight(emphasis.strip(entry.abstract), *abstract_regexes)):
                     highlighttext.add_highlighted_text(entry.abstract, regexes=abstract_regexes,

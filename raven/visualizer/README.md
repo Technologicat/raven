@@ -69,8 +69,13 @@
 - **Every author is searched, not only the first**, by any part of their name. The info panel shows the matched
   authors in each byline, as *Aaltonen, …, **Smith**, … (2021)*, and hovering a byline that shortens three or more
   authors shows them all.
-- **To look in one field alone**, start with `@` or `author:`, `title:` or `abstract:`: *@smith*, and *@john smith*
-  for one author by both names.
+- **A term in double quotes is a phrase**, matched as written: *"cat photo"* finds *cat photo* and not
+  *photocatalytic*.
+- **To keep a term to one field**, start it with `@` or `author:`, `^` or `title:`, or `abstract:`: *@smith*,
+  *^hydrogen*, and *^"steam reforming"* for a phrase in the titles. Parentheses give a prefix several terms, in any
+  order: *^(Fe Mo Cu)*.
+- **Terms of every kind combine**, the cluster and year terms below included: *#1 ~2023 @smith hydrogen* finds the
+  papers of cluster 1 from 2023 with a Smith among their authors and "hydrogen" in them.
 - **The plot's tooltip shows each item's authors under its title**, the matched ones among them, and where the
   abstract matched, the stretch around the match.
 

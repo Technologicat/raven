@@ -259,8 +259,8 @@ def _max_titles(dataset, data_idxs, grouping: str, search_string: str) -> int:
     lines -= 5 * n_groups  # each group's header (themes and quoted phrases), and its "N more" line
     # An item: its title, wrapping now and then, and the byline; and a line from the abstract, where the search can
     # show one.
-    field, _query = search.parse_query(search_string) if search_string else (None, None)
-    per_item = 2.5 + (1.0 if field in ("text", "abstract") else 0.0)
+    shows_abstracts = search.highlight_regexes(search_string, "abstract") != (None, None)
+    per_item = 2.5 + (1.0 if shows_abstracts else 0.0)
     return max(1, min(gui_config.max_titles_in_tooltip, int(lines / per_item)))
 
 
@@ -315,9 +315,10 @@ def _render_worker(*, task_env, env=None):
             search_string = unbox(app_state.search_string_box)
             search_result_data_idxs = unbox(app_state.search_result_data_idxs_box)
             selection_data_idxs = unbox(app_state.selection_data_idxs_box)
-            maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
-            highlight_title = search.highlights_in(search_string, "title")
-            highlight_authors = search.highlights_in(search_string, "author")
+            # What the search highlights in each field: its terms with no prefix, and those with that field's.
+            title_regexes = search.highlight_regexes(search_string, "title")
+            abstract_regexes = search.highlight_regexes(search_string, "abstract")
+            author_regexes = search.highlight_regexes(search_string, "author")
 
             # Actual content
             grouping = app_state.grouping
@@ -396,19 +397,15 @@ def _render_worker(*, task_env, env=None):
                             prefix_w += dpg.get_text_size(maybe_year_text)[0] + guiutils.DPG_ITEM_SPACING_X
                         column_w = max(gui_config.annotation_tooltip_w - prefix_w, 200)
                         text_column = dpg.add_group(parent=item_group)
-                        title_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_title
-                                         else (None, None))
                         highlighttext.add_highlighted_text(entry.title, regexes=title_regexes, width=column_w,
                                                            color=title_color,
                                                            highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
                                                            emphasis=True, fonts=text_fonts, highlight_bold=True,
                                                            parent=text_column,
                                                            tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
-                        # Under the title, the byline, its matched authors highlighted during an author search;
-                        # then, where the abstract matched, the stretch around the match.
-                        byline_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_authors
-                                          else (None, None))
-                        byline_text, matched_surnames = search.format_byline(entry, byline_regexes, year=False)
+                        # Under the title, the byline, its matched authors highlighted; then, where the abstract
+                        # matched, the stretch around the match.
+                        byline_text, matched_surnames = search.format_byline(entry, author_regexes, year=False)
                         if byline_text.strip():
                             # Plain, not bold, as in the info panel's byline; with no author matched, nothing.
                             highlighttext.add_highlighted_text(byline_text,
@@ -417,11 +414,9 @@ def _render_worker(*, task_env, env=None):
                                                                highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
                                                                parent=text_column,
                                                                tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_byline_build{env.internal_build_number}")
-                        maybe_snippet = (search.abstract_snippet(entry, search_string, (maybe_regex_case_sensitive, maybe_regex_case_insensitive))
-                                         if search_string else None)
+                        maybe_snippet = search.abstract_snippet(entry, abstract_regexes)
                         if maybe_snippet is not None:
-                            highlighttext.add_highlighted_text(maybe_snippet,
-                                                               regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                            highlighttext.add_highlighted_text(maybe_snippet, regexes=abstract_regexes,
                                                                width=column_w, color=guiutils.DIM_TEXT_COLOR,
                                                                highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
                                                                parent=text_column,
