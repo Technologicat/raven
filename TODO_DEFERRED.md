@@ -27,6 +27,19 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## The xdot viewer's search could highlight the matched text in a label
+
+*Cluster: search highlighting · Cost: M · Gate: none · Filed: 2026-12-01 · See also: `raven.common.utils.search_highlight_spans`*
+
+Today a search colours a matching node or edge as a whole. Librarian's chat graph highlights the matched fragments
+inside a label, but it can because it builds its labels itself; the xdot viewer draws GraphViz's text shapes as given,
+one per label line. So the renderer would split a line into runs at draw time, measuring each run's width in the
+label's font to place the next, and the match colour (and bold face, if it fits) would go on the matched runs. The
+text compaction that shortens labels when zoomed out has to be followed, so a match cut by it is not painted past the
+ellipsis.
+
+Discovered while auditing the codebase for the overlapping-match highlight bug (2026-12-01).
+
 ## Memory-tune the RAG index: a frontend holds about a gigabyte of it
 
 *Cluster: ? · Cost: ? · Gate: none · Filed: 2026-11-30 · See also: `investigations/client-import-weight/`*
