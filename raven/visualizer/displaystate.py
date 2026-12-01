@@ -53,11 +53,11 @@ SIZE = "size"
 PURITY = "purity"
 AUTHORS_BY_PAPERS = "author (papers)"
 AUTHORS_BY_NAME = "author (A–Z)"
-#: What the records can be grouped by, in the order a control cycles through them. Size and purity group by cluster, as
-#: `CLUSTER` does, and differ in the clusters' order and colours: largest or purest first (`rank_clusters`). The two
-#: author groupings group by a record's most prolific author (`raven.visualizer.authors`), most prolific first or by
-#: name.
-GROUPINGS = (CLUSTER, YEAR, SIZE, PURITY, AUTHORS_BY_PAPERS, AUTHORS_BY_NAME)
+#: What the records can be grouped by, in the order a control cycles through them, alike ones together: the three by
+#: cluster, then year, then the two by author. Size and purity group by cluster, as `CLUSTER` does, and differ in the
+#: clusters' order and colours: largest or purest first (`rank_clusters`). The two author groupings group by a record's
+#: most prolific author (`raven.visualizer.authors`), most prolific first or by name.
+GROUPINGS = (CLUSTER, SIZE, PURITY, YEAR, AUTHORS_BY_PAPERS, AUTHORS_BY_NAME)
 
 
 def groups_are_clusters(grouping: str) -> bool:
