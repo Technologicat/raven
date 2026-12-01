@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "matched_authors", "byline_highlight_regex", "abstract_snippet",
+           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "matched_authors", "byline_authors", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "records_mentioning",
            "update",
@@ -291,6 +291,17 @@ def matched_authors(entry, search_string: str) -> dict[int, bool]:
         if matching:
             matched[k] = any(_matches_given_names(term, entry, k) for group in matching for term in group)
     return matched
+
+
+def byline_authors(entry, search_string: str, grouping: str) -> dict[int, bool]:
+    """The authors a byline marks for `entry`, as `format_byline` takes them: those `search_string` matches
+    (`matched_authors`), and while grouping by author (`grouping`), the author whose group `entry` is in, which says
+    why it is under that heading."""
+    matched = matched_authors(entry, search_string)
+    maybe_group_author = getattr(entry, "author_group_index", None)
+    if displaystate.groups_are_authors(grouping) and maybe_group_author is not None:
+        matched.setdefault(maybe_group_author, False)
+    return dict(sorted(matched.items()))
 
 
 def _matches_given_names(term: Term, entry, k: int) -> bool:

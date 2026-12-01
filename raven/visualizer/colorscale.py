@@ -6,7 +6,7 @@ is the app's (`hovered`).
 """
 
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
-           "ranked_clusters", "maybe_cluster_ranking", "colormap_position",
+           "ranked_groups", "maybe_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover", "describe_group"]
 
@@ -76,14 +76,20 @@ def year_color_position(year: int, bounds: tuple[int, int]) -> float:
 
 
 def rank_color_position(rank: int, n_ranked: int) -> float:
-    """Where on the colormap the cluster at `rank` takes its colour when colouring by size or purity, in (0, 1], given
-    how many are ranked: the first, the largest or purest, the brightest. Misc keeps 0, below them all."""
+    """Where on the colormap the group at `rank` takes its colour in a ranked grouping (size, purity, the authors), in
+    (0, 1], given how many are ranked: the first, the largest, purest, most prolific or first by name, the brightest.
+    Misc, or Others, keeps 0, below them all."""
     return colormap_position(n_ranked - 1 - rank, n_ranked - 1)
 
 
-def ranked_clusters(ds, grouping: str) -> list[int]:
-    """The clusters of `ds` in the order `grouping` (`displaystate.SIZE` or `PURITY`) ranks them, largest or purest
-    first (`displaystate.rank_clusters`). Worked out once per dataset and kept on it."""
+def ranked_groups(ds, grouping: str) -> list[int]:
+    """The groups of `ds` in the order `grouping` ranks them: the clusters, largest or purest first, for
+    `displaystate.SIZE` or `PURITY` (`displaystate.rank_clusters`); the prolific authors, most prolific first or by
+    name, for `AUTHORS_BY_PAPERS` or `AUTHORS_BY_NAME` (`ds.prolific_authors`). Worked out once per dataset and kept
+    on it."""
+    if displaystate.groups_are_authors(grouping):
+        prolific = ds.prolific_authors
+        return list(range(len(prolific.names))) if grouping == displaystate.AUTHORS_BY_PAPERS else prolific.by_name
     cache = getattr(ds, "cluster_ranks", None)
     if cache is None:
         cache = ds.cluster_ranks = {}
@@ -93,10 +99,21 @@ def ranked_clusters(ds, grouping: str) -> list[int]:
     return cache[grouping]
 
 
-def maybe_cluster_ranking(ds, grouping: str) -> list[int] | None:
-    """The clusters of `ds` in their ranked order when `grouping` ranks them (size, purity), for the info panel and the
-    tooltip to list them in; `None` when it does not, the clusters then going in number order."""
-    return ranked_clusters(ds, grouping) if grouping in (displaystate.SIZE, displaystate.PURITY) else None
+def maybe_ranking(ds, grouping: str, *, shown_counts: dict[int, int] | None = None) -> list[int] | None:
+    """The groups of `ds` in their ranked order when `grouping` ranks them (size, purity, the authors), for the info
+    panel and the tooltip to list them in; `None` when it does not, the groups then going in number order.
+
+    `shown_counts`: how many of the records shown each group has. Given, the authors by paper count go by these, the
+    global count breaking ties, so that the author of most of what is shown comes first; their colours stay global.
+    """
+    ranked = displaystate.groups_are_authors(grouping) or grouping in (displaystate.SIZE, displaystate.PURITY)
+    if not ranked:
+        return None
+    order = ranked_groups(ds, grouping)
+    if grouping == displaystate.AUTHORS_BY_PAPERS and shown_counts is not None:
+        global_rank = {group: rank for rank, group in enumerate(order)}
+        order = sorted(order, key=lambda group: (-shown_counts.get(group, 0), global_rank[group]))
+    return order
 
 
 def colormap_position(label: int, max_label: int) -> float:
@@ -151,7 +168,12 @@ _ADVANCE_EM = {**{digit: 1171 / 2048 for digit in "0123456789"}, "%": 1693 / 204
 
 def _end_label(ds, grouping: str, value: int) -> str:
     """What the bar's end says for `value`: the year or the cluster's number, or what the ranking measures, the
-    cluster's size or its purity. Empty for a cluster with no purity, rather than a placeholder."""
+    cluster's size or its purity, the author's paper count or their surname's initial. Empty for a cluster with no
+    purity, rather than a placeholder."""
+    if grouping == displaystate.AUTHORS_BY_PAPERS:
+        return str(ds.prolific_authors.counts[value])
+    if grouping == displaystate.AUTHORS_BY_NAME:
+        return ds.prolific_authors.surnames[value][:1].upper()
     if grouping == displaystate.SIZE:
         return str(_cluster_sizes(ds)[value])
     if grouping == displaystate.PURITY:
@@ -170,8 +192,8 @@ def _cluster_sizes(ds) -> dict[int, int]:
 
 def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int] | None = None) -> env | None:
     """What the colour bar of `ds` shows for `grouping`: the records shown in full colour per year, from the first to
-    the last; per cluster, by number; or per cluster, largest or purest first (`ranked_clusters`). Misc is not among
-    them: in no grouping does it sit on the scale.
+    the last; per cluster, by number; or per cluster or prolific author, in their ranked order (`ranked_groups`). Misc,
+    or Others, is not among them: in no grouping does it sit on the scale.
 
     `data_idxs`: count these records instead, such as the selection, whatever they are shown as.
     `year_range`: grouping by year, the years to give values for, within the dataset's; all of them if not given.
@@ -200,7 +222,7 @@ def bar_values(ds, grouping: str, *, data_idxs=None, year_range: tuple[int, int]
         values = list(range(0, last + 1))
         positions = [colormap_position(label, last) for label in values]
     else:
-        values = ranked_clusters(ds, grouping)
+        values = ranked_groups(ds, grouping)
         if not values:  # Misc alone
             return None
         positions = [rank_color_position(rank, len(values)) for rank in range(len(values))]
@@ -366,7 +388,7 @@ def update_hover() -> bool:
                                     color=(255, 255, 255), thickness=1, parent=COLOR_BAR)
 
     if _tooltip is not None:
-        _tooltip.text = describe_group(_layout.file_content, _layout.grouping, _layout.groups[column],
+        _tooltip.text = describe_group(_layout.ds, _layout.grouping, _layout.groups[column],
                                        _layout.counts[column], "shown in colour")
     return True
 
@@ -374,9 +396,15 @@ def update_hover() -> bool:
 _CLICK_HELP = "Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects."
 
 
-def describe_group(file_content, grouping: str, group: int, count: int, what: str) -> str:
-    """One line naming cluster or year `group`, under `grouping`, with `count` of its records and what they are (`what`,
-    such as "shown in colour"), and a cluster's purity: "#10: 16 records shown in colour, purity 75%"."""
+def describe_group(ds, grouping: str, group: int, count: int, what: str) -> str:
+    """One line naming cluster, year or author `group` of `ds`, under `grouping`, with `count` of its records and what
+    they are (`what`, such as "shown in colour"), and a cluster's purity or an author's paper count: "#10: 16 records
+    shown in colour, purity 75%", "Joan Q. Bloggs: 12 records shown in colour, of 14 papers"."""
+    if displaystate.groups_are_authors(grouping):
+        prolific = ds.prolific_authors
+        return (f"{prolific.names[group]}: {count} record{'s' if count != 1 else ''} {what}, "
+                f"of {prolific.counts[group]} paper{'s' if prolific.counts[group] != 1 else ''}")
+    file_content = ds.file_content
     name = f"#{group}" if displaystate.groups_are_clusters(grouping) else str(group)
     maybe_purity = (entry_renderer.format_cluster_purity(file_content, group)
                     if displaystate.groups_are_clusters(grouping) else None)

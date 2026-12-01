@@ -1,0 +1,112 @@
+"""Prolific authors: who is who across a dataset's records, and which author's group each record goes in when the map is
+coloured by author.
+
+Author identity is the surname and the full given names. A record that gives only initials, "Bloggs, J. Q.", is that
+author if the dataset knows exactly one full name to fit them, "Joan Quinn Bloggs"; where it knows several, the initials
+stay an author of their own, there being no telling which is meant. Surname and initials alone would merge different
+people wholesale, a common surname with a common initial being many researchers at once
+(`investigations/author-colouring/` has the measurements).
+
+The groups are the most prolific authors, counting every author of a record, at most `max_authors` of them and none with
+fewer than `min_papers` papers; every other record is in Others (-1). A record by two of them goes to the more prolific,
+so that it has one colour.
+"""
+
+__all__ = ["OTHERS", "ProlificAuthors", "find_prolific"]
+
+import collections
+import dataclasses
+import re
+
+from ..common import utils as common_utils
+
+OTHERS = -1
+
+# Names standing for no author, which a database writes where it has none.
+_PLACEHOLDERS = {"unknown", "anonymous", "anon", "n/a", "na"}
+
+
+@dataclasses.dataclass
+class ProlificAuthors:
+    """The prolific authors of a dataset, most prolific first; an author's group number is their index here.
+
+    `names`: each author as a byline writes them, "Joan Q. Bloggs".
+    `counts`: how many of the dataset's records each author is on.
+    `surnames`: each author's surname, normalized: lowercase, without diacritics.
+    `by_name`: the group numbers in alphabetical order, by surname and then given names.
+    """
+    names: list[str]
+    counts: list[int]
+    surnames: list[str]
+    by_name: list[int]
+
+
+def _is_initials(given: str) -> bool:
+    """Whether `given` names are initials alone: "J.", "J. Q.", "X.-M.", "JQ"."""
+    parts = [part for part in re.split(r"[\s.\-]+", given) if part]
+    return bool(parts) and all(len(part) == 1 or (part.isupper() and len(part) <= 3) for part in parts)
+
+
+def _norm(text: str) -> str:
+    return " ".join(common_utils.strip_diacritics(text).casefold().replace(".", " ").split())
+
+
+def _authors(entries) -> list[list[tuple[tuple[str, str], str, str, int]]]:
+    """Each entry's authors as `(key, full name, given names, index)`, the key being the identity `(surname, given
+    names)`, normalized, and the index the author's position in `entry.author_surnames`, as
+    `raven.visualizer.search.prepare_authors` gives them. A placeholder is left out."""
+    full_by_initial = collections.defaultdict(set)  # (surname, first initial) -> the full given names seen with them
+    for entry in entries:
+        for surname, given in zip(getattr(entry, "author_surnames", []), getattr(entry, "author_given_names", [])):
+            if given and not _is_initials(given):
+                full_by_initial[(_norm(surname), _norm(given)[:1])].add(_norm(given))
+    result = []
+    for entry in entries:
+        entry_authors = []
+        for k, (surname, given, full_name) in enumerate(zip(getattr(entry, "author_surnames", []),
+                                                             getattr(entry, "author_given_names", []),
+                                                             getattr(entry, "author_full_names", []))):
+            surname_key, given_key = _norm(surname), _norm(given)
+            if surname_key in _PLACEHOLDERS and not given_key:
+                continue
+            if given and _is_initials(given):
+                candidates = full_by_initial.get((surname_key, given_key[:1]), set())
+                if len(candidates) == 1:
+                    given_key = next(iter(candidates))
+            entry_authors.append(((surname_key, given_key), full_name, given, k))
+        result.append(entry_authors)
+    return result
+
+
+def find_prolific(entries, *, max_authors: int, min_papers: int) -> ProlificAuthors:
+    """Find the prolific authors of `entries` (`dataset.sorted_entries`, their authors prepared by
+    `raven.visualizer.search.prepare_authors`), and set each entry's `author_group`: the group number of its most
+    prolific author among them, or `OTHERS`; and its `author_group_index`: that author's position among its authors,
+    or `None`.
+
+    `max_authors`: at most this many groups, the most prolific.
+    `min_papers`: an author on fewer records than this is not a group, however few authors are.
+    """
+    authors = _authors(entries)
+    counts = collections.Counter(key for entry_authors in authors for key in {key for key, *_ in entry_authors})
+    spellings = collections.defaultdict(collections.Counter)  # key -> (full name, given names) -> how often written so
+    for entry_authors in authors:
+        for key, full_name, given, _k in entry_authors:
+            spellings[key][(full_name, given)] += 1
+
+    def display_name(key) -> str:
+        # The commonest spelling with the given names written out, if any is; else the commonest.
+        ranked = [spelling for spelling, _count in spellings[key].most_common()]
+        written_out = [full_name for full_name, given in ranked if given and not _is_initials(given)]
+        return written_out[0] if written_out else ranked[0][0]
+
+    ranked_keys = sorted((key for key, count in counts.items() if count >= min_papers),
+                         key=lambda key: (-counts[key], key))[:max_authors]
+    group_of = {key: group for group, key in enumerate(ranked_keys)}
+    for entry, entry_authors in zip(entries, authors):
+        in_groups = [(group_of[key], k) for key, _, _, k in entry_authors if key in group_of]
+        entry.author_group, entry.author_group_index = min(in_groups) if in_groups else (OTHERS, None)
+    return ProlificAuthors(names=[display_name(key) for key in ranked_keys],
+                           counts=[counts[key] for key in ranked_keys],
+                           surnames=[key[0] for key in ranked_keys],
+                           by_name=sorted(range(len(ranked_keys)), key=lambda group: ranked_keys[group]))

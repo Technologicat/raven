@@ -333,7 +333,7 @@ def _render_worker(*, task_env, env=None):
                                                                                      max_n=_max_titles(ds, at_mouse, grouping, search_string),
                                                                                      dataset=ds, grouping=grouping)
             clusters_at_mouse = entry_renderer.order_cluster_ids(entries_by_cluster.keys(),
-                                                                  maybe_ranking=colorscale.maybe_cluster_ranking(ds, grouping))
+                                                                  maybe_ranking=colorscale.maybe_ranking(ds, grouping, shown_counts={group: len(group_entries) for group, group_entries in entries_by_cluster.items()}))
             # Two keyword lines per cluster push the titles off a tooltip holding many clusters, so past a couple
             # only the themes are shown; the info panel has the terms.
             keyword_themes_only = len([cluster_id for cluster_id in clusters_at_mouse if cluster_id != -1]) > 2
@@ -404,7 +404,7 @@ def _render_worker(*, task_env, env=None):
                                                            tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
                         # Under the title, the byline, its matched authors highlighted; then, where the abstract
                         # matched, the stretch around the match.
-                        byline_text, matched_names = search.format_byline(entry, search.matched_authors(entry, search_string), year=False)
+                        byline_text, matched_names = search.format_byline(entry, search.byline_authors(entry, search_string, grouping), year=False)
                         if byline_text.strip():
                             # Plain, not bold, as in the info panel's byline; with no author matched, nothing.
                             highlighttext.add_highlighted_text(byline_text,

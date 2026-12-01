@@ -275,7 +275,15 @@ class TestRankingClusters:
 
     def test_the_groupings_a_dataset_supports(self):
         from unpythonic.env import env
-        with_years = [env(cluster_id=0, year="2021")]
-        without = [env(cluster_id=0, year="")]
-        assert displaystate.available_groupings(with_years, [0.5]) == displaystate.GROUPINGS
+        with_everything = [env(cluster_id=0, year="2021", author_group=0)]
+        without = [env(cluster_id=0, year="", author_group=-1)]
+        assert displaystate.available_groupings(with_everything, [0.5]) == displaystate.GROUPINGS
         assert displaystate.available_groupings(without, None) == (displaystate.CLUSTER, displaystate.SIZE)
+
+    def test_the_author_groupings_group_by_the_author_group(self):
+        from unpythonic.env import env
+        entry = env(cluster_id=3, current_label_id=3, year="2021", author_group=7)
+        assert displaystate.group_of(entry, displaystate.AUTHORS_BY_PAPERS) == 7
+        assert displaystate.group_of(entry, displaystate.AUTHORS_BY_NAME) == 7
+        assert displaystate.group_of(env(cluster_id=3, current_label_id=3), displaystate.AUTHORS_BY_NAME) == -1, \
+            "a record no prolific author is on is in Others"

@@ -158,6 +158,12 @@ years_keyword_shown = 12
 # too few records for any phrase to reach it shows none.
 years_salient_z_min = 1.96
 
+# Colouring by author: the most prolific authors, counting every author of a record, get a colour each, at most this
+# many of them, and none on fewer records than the minimum; every other record is in Others. A record by two of them
+# goes to the more prolific. Read when a dataset is opened.
+prolific_authors_max = 100
+prolific_authors_min_papers = 2
+
 # For "phrases" and "hybrid": an abbreviation is shown as written ("ChatGPT") when at least this share of the
 # records using it leave it unexplained, the corpus's readers evidently knowing it; otherwise spelled out, with the
 # abbreviation after it ("FWP" becomes "fast weight programmer (FWP)").

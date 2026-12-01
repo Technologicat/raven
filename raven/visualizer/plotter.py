@@ -50,6 +50,7 @@ from ..common import utils as common_utils
 from ..common.text import emphasis
 from ..common.gui import utils as guiutils
 
+from . import authors
 from . import colorscale
 from . import config as visualizer_config
 from . import displaystate
@@ -342,6 +343,8 @@ def parse_dataset_file(filename):
                 entry.normalized_title = common_utils.normalize_search_string(emphasis.strip(entry.title).strip())  # for searching
                 entry.normalized_abstract = common_utils.normalize_search_string(emphasis.strip(getattr(entry, "abstract", "") or "").strip())
                 search.prepare_authors(entry)
+        ds.prolific_authors = authors.find_prolific(ds.sorted_entries, max_authors=visualizer_config.prolific_authors_max,
+                                                    min_papers=visualizer_config.prolific_authors_min_papers)
 
         # Find contiguous blocks with the same label (cluster ID).
         ds.cluster_id_jump_data_idxs = np.where(np.diff(ds.sorted_labels, prepend=np.nan))[0]  # https://stackoverflow.com/a/65657397
@@ -417,16 +420,17 @@ def load_dataset(ds):
             _add_series(f"my_year_series_{year}", f"my_year_theme_{year}",  # tag
                         colorscale.series_color(colorscale.year_color_position(year, ds.year_bounds)))
 
-        # For colouring by size or purity, a series per cluster for each, coloured by its rank and empty until the
-        # grouping asks for it. The groups are the clusters either way; only the colour differs.
+        # For each ranked grouping, a series per group, coloured by its rank and empty until the grouping asks for it:
+        # per cluster for size and purity, whose groups are the clusters, only the colour differing; per prolific author
+        # for the author groupings, by paper count or by name.
         ds.available_groupings = displaystate.available_groupings(ds.sorted_entries,
                                                                   getattr(ds.file_content, "cluster_purities", None))
-        for grouping in (displaystate.SIZE, displaystate.PURITY):
+        for grouping in _RANKED_GROUPINGS:
             if grouping not in ds.available_groupings:
                 continue
-            ranked = colorscale.ranked_clusters(ds, grouping)
+            ranked = colorscale.ranked_groups(ds, grouping)
             for rank, label in enumerate(ranked):
-                _add_series(f"my_{grouping}_series_{label}", f"my_{grouping}_theme_{label}",  # tag
+                _add_series(_ranked_tag("series", grouping, label), _ranked_tag("theme", grouping, label),
                             colorscale.series_color(colorscale.rank_color_position(rank, len(ranked))))
 
         ds.plot_label = f"Semantic map [{os.path.basename(ds.absolute_filename)}]"
@@ -469,12 +473,24 @@ def load_dataset(ds):
     logger.info(f"    Done in {tim.dt:0.6g}s.")
 
 
+# The groupings that rank their groups, each with a series per group (`_ranked_tag`).
+_RANKED_GROUPINGS = (displaystate.SIZE, displaystate.PURITY, displaystate.AUTHORS_BY_PAPERS, displaystate.AUTHORS_BY_NAME)
+_TAG_SLUGS = {displaystate.AUTHORS_BY_PAPERS: "author_papers", displaystate.AUTHORS_BY_NAME: "author_name"}
+
+
+def _ranked_tag(kind: str, grouping: str, label: int) -> str:
+    """The DPG tag of a ranked grouping's series or theme (`kind`) for group `label`: "my_size_series_7". The author
+    groupings' names hold spaces and an en dash, so they go by a slug."""
+    return f"my_{_TAG_SLUGS.get(grouping, grouping)}_{kind}_{label}"  # tag
+
+
 def refresh_series(ds) -> None:
     """Refill the scatter series of `ds` from each record's `current_label_id` and `visibility` (see
     `raven.visualizer.displaystate`), and put what is not in full colour into the plot's title.
 
     The series are the ones `load_dataset` made: one per label the importer found, plus Misc, one per year, one per
-    cluster for each ranking (size, purity), plus one gray series for the grayed records. Which of them are filled is
+    group for each ranking (per cluster for size and purity, per prolific author for the author
+    groupings), plus one gray series for the grayed records. Which of them are filled is
     decided by `app_state.grouping` (`displaystate.group_of`); Misc serves every grouping. A series whose group no shown record currently has is
     emptied, and hidden records are in none. The records' order, and so every `data_idx`, is untouched.
     """
@@ -491,12 +507,12 @@ def refresh_series(ds) -> None:
     for year in ds.series_years:
         in_use = grouping == displaystate.YEAR
         dpg.set_value(f"my_year_series_{year}", points(groups.get(year, []) if in_use else []))  # tag
-    for ranking in (displaystate.SIZE, displaystate.PURITY):
+    for ranking in _RANKED_GROUPINGS:
         if ranking not in ds.available_groupings:
             continue
-        for label in colorscale.ranked_clusters(ds, ranking):
+        for label in colorscale.ranked_groups(ds, ranking):
             in_use = grouping == ranking
-            dpg.set_value(f"my_{ranking}_series_{label}", points(groups.get(label, []) if in_use else []))  # tag
+            dpg.set_value(_ranked_tag("series", ranking, label), points(groups.get(label, []) if in_use else []))
     dpg.set_value(GRAYED_SERIES, points(displaystate.points_with_visibility(ds.sorted_entries, displaystate.GRAYED)))
     maybe_summary = displaystate.summary(ds.sorted_entries)
     dpg.set_item_label("plot", ds.plot_label + (f" [{maybe_summary}]" if maybe_summary else ""))  # tag

@@ -16,9 +16,9 @@ config.py         (~450)  — Configuration-as-code (import settings, models, GU
                             stopword lists are `raven.common.text.stopwords`.
                             Compute devices live in `raven.client.config.devices` — one map for the
                             constellation, since these stages are `mayberemote` services
-plotter.py        (~520)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
+plotter.py        (~560)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
                             refilling the series when the display state changes
-colorscale.py     (~380)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
+colorscale.py     (~410)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
                             records shown per value, with a tooltip, a click that selects, and a glow over the
                             selection and the search results
 importer_gui.py   (~580)  — the importer's window, its two file dialogs, and its start/stop lifecycle
@@ -27,18 +27,20 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~630)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
-tables.py         (~160)  — the table of the clusters or the years, with each one's size, keywords and example
+tables.py         (~180)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
                             (`raven.common.docwrite`), as a pure function of the dataset
-entry_renderer.py (~340)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
+entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
-search.py         (~530)  — the search: titles, abstracts and authors, or one field by prefix; the
+search.py         (~560)  — the search: titles, abstracts and authors, or one field by prefix; the
                             cluster and year searches; which items mention a keyword; and the three GUI elements
                             reporting the result
+authors.py        (~110)  — the prolific authors: who is who across the records, and each record's author group
+                            when the map is coloured by author
 importer_cli.py   (~140)  — `raven-importer` entry point
 llmclustering.py  (~240)  — `clustering_method = "llm"`: one LLM call groups a small corpus into named themes, laid
                             out as circles on a maximin Latin square
-displaystate.py   (~290)  — what each record is shown as: its label (`current_label_id`), as distinct from
+displaystate.py   (~320)  — what each record is shown as: its label (`current_label_id`), as distinct from
                             the importer's `cluster_id`, and its visibility; the purity cutoff, the
                             Misc mode, the year filter and how filters combine, which records can be
                             interacted with, and the groupings, the clusters ranked by size or purity among them. No DPG

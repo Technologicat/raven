@@ -115,7 +115,7 @@ def format_year_prefix(entry) -> str | None:
 
 def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None, dataset=None,
                               grouping=displaystate.CLUSTER):
-    """Gather item data for visualization, grouped by cluster or by year.
+    """Gather item data for visualization, grouped by cluster, by year or by author.
 
     `data_idxs`: `list`, the selection of items to include in the report. Item indices into `sorted_xxx`.
     `sort_key`: the order within each group, as a key function on an entry of `sorted_entries`.
@@ -125,7 +125,8 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
                against one dataset) index into a different dataset's `sorted_entries`.
 
     `grouping`: what to group by, one of `displaystate.GROUPINGS` (`displaystate.group_of`). A year group is titled
-                with its year, and carries no keywords.
+                with its year, an author group with the author's name, and neither carries keywords unless the dataset
+                has them for years.
 
     Return value is... complicated, see `annotation._render_worker` and `info_panel._update_info_panel` for usage examples.
     """
@@ -153,7 +154,7 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
     def format_cluster_annotation(cluster_id, *, themes_only=False):
         # The metadata for the group. Misc has no keywords computed, and a year has them only in a dataset imported with
     # them.
-        cluster_title = format_group_title(cluster_id, grouping)
+        cluster_title = format_group_title(cluster_id, grouping, dataset=dataset)
         if cluster_id != -1 and dataset.file_content.keywords_available:
             cluster_keywords = format_group_keywords(dataset.file_content, grouping, cluster_id, themes_only=themes_only)
         else:
@@ -178,26 +179,35 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
     return entries_by_cluster, format_cluster_annotation
 
 
-def format_group_title(group: int, grouping: str) -> str:
+def format_group_title(group: int, grouping: str, *, dataset=None) -> str:
     """A group's heading as the tooltip and the info panel show it: `"#42"` or `"Misc"` for a cluster, `"2022"` or
-    `"No year"` for a year (`displaystate.group_of`)."""
+    `"No year"` for a year, `"Joan Q. Bloggs"` or `"Others"` for an author (`displaystate.group_of`).
+
+    `dataset`: where an author's name is read from (`dataset.prolific_authors`); the live `app_state.dataset` if not
+               given.
+    """
     if grouping == displaystate.YEAR:
         return str(group) if group != -1 else "No year"
+    if displaystate.groups_are_authors(grouping):
+        if group == -1:
+            return "Others"
+        dataset = dataset if dataset is not None else app_state.dataset
+        return dataset.prolific_authors.names[group]
     return f"#{group}" if group != -1 else "Misc"
 
 
 def format_selection_heading(n_items: int, cluster_ids, *, grouping: str = displaystate.CLUSTER) -> str:
     """The info panel's heading for a selection: `"[1274 items total in 68 clusters + Misc]"`, or by year,
-    `"[1274 items total in 12 years + No year]"`.
+    `"[1274 items total in 12 years + No year]"`, or by author, `"[1274 items total in 40 authors + Others]"`.
 
     `n_items`: how many items are selected.
-    `cluster_ids`: the groups they are in (`displaystate.group_of` under `grouping`); `-1` is Misc, or no year, which
-                   is named rather than counted, not being one of the numbers.
+    `cluster_ids`: the groups they are in (`displaystate.group_of` under `grouping`); `-1` is Misc, no year or Others,
+                   which is named rather than counted, not being one of the numbers.
     """
     cluster_ids = set(cluster_ids)
     has_misc = -1 in cluster_ids
     n_clusters = len(cluster_ids - {-1})
-    noun = "year" if grouping == displaystate.YEAR else "cluster"
+    noun = "year" if grouping == displaystate.YEAR else "author" if displaystate.groups_are_authors(grouping) else "cluster"
     parts = []
     if n_clusters:
         parts.append(f"{n_clusters} {noun}{'s' if n_clusters != 1 else ''}")
@@ -209,8 +219,9 @@ def format_selection_heading(n_items: int, cluster_ids, *, grouping: str = displ
 def order_cluster_ids(cluster_ids, *, maybe_ranking=None):
     """Sort `cluster_ids` ascending, or in the order of `maybe_ranking`, with the misc group (`-1`) moved to the end.
 
-    `maybe_ranking`: the clusters in the order to show them, such as `colorscale.ranked_clusters` gives when colouring
-                     by size or purity; one not in it comes after those that are, ascending. `None` sorts ascending.
+    `maybe_ranking`: the groups in the order to show them, such as `colorscale.ranked_groups` gives in a ranked
+                     grouping (size, purity, the authors); one not in it comes after those that are, ascending. `None`
+                     sorts ascending.
 
     Returns a new list. Duplicate IDs are removed.
     """

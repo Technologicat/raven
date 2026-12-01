@@ -1445,13 +1445,14 @@ def _update_info_panel(*, task_env=None, env=None):
         cluster_id_to_display_idx_new = {}
 
         grouping = app_state.grouping
-        group_noun = "year" if grouping == displaystate.YEAR else "cluster"
+        group_noun = ("year" if grouping == displaystate.YEAR else "author" if displaystate.groups_are_authors(grouping)
+                      else "cluster")
         entries_by_cluster, formatter = entry_renderer.get_entries_for_selection(selection_data_idxs, max_n=gui_config.max_items_in_info_panel, dataset=ds, grouping=grouping)
 
         cluster_ids_in_selection_new.clear()
         cluster_id_to_display_idx_new.clear()
         cluster_ids = entry_renderer.order_cluster_ids(entries_by_cluster.keys(),
-                                                       maybe_ranking=colorscale.maybe_cluster_ranking(ds, grouping))
+                                                       maybe_ranking=colorscale.maybe_ranking(ds, grouping, shown_counts={group: len(group_entries) for group, group_entries in entries_by_cluster.items()}))
         cluster_ids_in_selection_new.extend(cluster_ids)
         cluster_id_to_display_idx_new.update({cluster_id: display_idx for display_idx, cluster_id in enumerate(cluster_ids_in_selection_new)})
 
@@ -1648,17 +1649,17 @@ def _update_info_panel(*, task_env=None, env=None):
                                    parent=entry_buttons_column_2_group)
                 dpg.bind_item_font(b, app_state.themes_and_fonts.icon_font_solid)
                 b_tooltip = dpg.add_tooltip(b)
-                cluster_name_str = entry_renderer.format_group_title(cluster_id, grouping)
+                cluster_name_str = entry_renderer.format_group_title(cluster_id, grouping, dataset=ds)
                 dpg.add_text(f"Select all items in the same {group_noun} ({cluster_name_str}) as this item [F7]\n    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect",
                              parent=b_tooltip)
                 dpg.set_item_callback(b, make_select_cluster(cluster_id))
 
-                # Item authors and year, on a line of their own, with the matched authors when the search looks in
-                # the authors. The container is a row (the button columns, then this), so the byline and title share
-                # a column.
+                # Item authors and year, on a line of their own, marking the authors the search matched, and while
+                # grouping by author, the author whose group the item is in. The container is a row (the button
+                # columns, then this), so the byline and title share a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
-                byline_text, matched_names = search.format_byline(entry, search.matched_authors(entry, search_string))
+                byline_text, matched_names = search.format_byline(entry, search.byline_authors(entry, search_string, grouping))
                 if matched_names:  # an author matched: the matched authors, in context
                     byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_names),),
                                                                 width=gui_config.title_wrap_w,

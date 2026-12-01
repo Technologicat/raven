@@ -54,7 +54,8 @@ SCALES = ("adaptive", "log", "linear")
 
 _TICK_FONT_SIZE = 8.0  # points
 _AXIS_TITLES = {displaystate.YEAR: "Year", displaystate.CLUSTER: "Cluster",
-                displaystate.SIZE: "Cluster, by size", displaystate.PURITY: "Cluster, by purity"}
+                displaystate.SIZE: "Cluster, by size", displaystate.PURITY: "Cluster, by purity",
+                displaystate.AUTHORS_BY_PAPERS: "Author, by papers", displaystate.AUTHORS_BY_NAME: "Author, by name"}
 _LABEL_GAP = 4.0  # points, between the axis and a label sitting at its tick
 _LEADER_GAP = 14.0  # points, between the axis and a label moved off its tick, leaving room for the leader
 _LINE = 1.25  # a label's height, in font sizes, the least distance between two labels
@@ -351,6 +352,8 @@ def _figure_for(ds, *, dpi: float):
     captions = None
     if _themes and displaystate.groups_are_clusters(grouping):
         captions = [f"{value} {_cluster_caption(ds.file_content, value)}".strip() for value in maybe_values.groups]
+    elif displaystate.groups_are_authors(grouping):  # an author's group number means nothing to a reader; the name does
+        captions = [ds.prolific_authors.names[value] for value in maybe_values.groups]
     title = pathlib.Path(ds.filename).stem if getattr(ds, "filename", None) else ""
     heights, scale, quantity, unit, ymax = maybe_values.counts, _scale, "Records", "", None
     if grouping == displaystate.PURITY:
@@ -367,7 +370,7 @@ def _figure_for(ds, *, dpi: float):
                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=gui_config.histogram_figure_size, dpi=dpi)
     return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
-                  file_content=ds.file_content)
+                  file_content=ds.file_content, ds=ds)
 
 
 def update(*, only_if_visible: bool = False) -> None:
@@ -405,7 +408,7 @@ def _render_worker(*, task_env) -> None:
         image[:rh, :rw] = rgba[:rh, :rw]
         bars = _bar_extents(fig, rgba.shape[0], maybe_figure.grouping, maybe_figure.groups)
         if bars is not None:
-            bars.counts, bars.file_content = maybe_figure.counts, maybe_figure.file_content
+            bars.counts, bars.file_content, bars.ds = maybe_figure.counts, maybe_figure.file_content, maybe_figure.ds
     global _bars, _hovered
     _bars = bars
     dpg.set_value("histogram_texture", array.array("f", image.ravel()))  # tag
@@ -466,7 +469,7 @@ def update_hover() -> bool:
     grouping, group = maybe_bar
     count = bars.counts[bars.groups.index(group)]
     dpg.set_value("histogram_tooltip_text",  # tag
-                  colorscale.describe_group(bars.file_content, grouping, group, count, "selected"))
+                  colorscale.describe_group(bars.ds, grouping, group, count, "selected"))
     dpg.show_item("histogram_tooltip_text")  # tag
     return True
 

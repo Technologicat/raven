@@ -27,7 +27,8 @@ No DPG here: `raven.visualizer.plotter.refresh_series` is what puts the groups o
 """
 
 __all__ = ["SHOWN", "GRAYED", "HIDDEN", "MISC_MODES", "YEAR_MODES",
-           "CLUSTER", "YEAR", "SIZE", "PURITY", "GROUPINGS", "groups_are_clusters",
+           "CLUSTER", "YEAR", "SIZE", "PURITY", "AUTHORS_BY_PAPERS", "AUTHORS_BY_NAME", "GROUPINGS",
+           "groups_are_clusters", "groups_are_authors",
            "init", "relabel_by_purity",
            "misc_verdict", "year_of", "group_of", "cluster_sizes", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
            "combine", "apply_filters",
@@ -50,14 +51,23 @@ CLUSTER = "cluster"
 YEAR = "year"
 SIZE = "size"
 PURITY = "purity"
+AUTHORS_BY_PAPERS = "author (papers)"
+AUTHORS_BY_NAME = "author (A–Z)"
 #: What the records can be grouped by, in the order a control cycles through them. Size and purity group by cluster, as
-#: `CLUSTER` does, and differ in the clusters' order and colours: largest or purest first (`rank_clusters`).
-GROUPINGS = (CLUSTER, YEAR, SIZE, PURITY)
+#: `CLUSTER` does, and differ in the clusters' order and colours: largest or purest first (`rank_clusters`). The two
+#: author groupings group by a record's most prolific author (`raven.visualizer.authors`), most prolific first or by
+#: name.
+GROUPINGS = (CLUSTER, YEAR, SIZE, PURITY, AUTHORS_BY_PAPERS, AUTHORS_BY_NAME)
 
 
 def groups_are_clusters(grouping: str) -> bool:
-    """Whether the groups of `grouping` are the clusters: true of all but `YEAR`."""
+    """Whether the groups of `grouping` are the clusters: `CLUSTER`, `SIZE` and `PURITY`."""
     return grouping in (CLUSTER, SIZE, PURITY)
+
+
+def groups_are_authors(grouping: str) -> bool:
+    """Whether the groups of `grouping` are the prolific authors: `AUTHORS_BY_PAPERS` and `AUTHORS_BY_NAME`."""
+    return grouping in (AUTHORS_BY_PAPERS, AUTHORS_BY_NAME)
 #: How restrictive each visibility is, for `combine`.
 _RESTRICTIVENESS = {SHOWN: 0, GRAYED: 1, HIDDEN: 2}
 
@@ -115,12 +125,16 @@ def year_of(entry) -> int | None:
 
 
 def group_of(entry, grouping: str) -> int:
-    """The group `entry` is shown in under `grouping`, one of `GROUPINGS`: its `current_label_id`, or its year.
+    """The group `entry` is shown in under `grouping`, one of `GROUPINGS`: its `current_label_id`, its year, or its
+    `author_group`.
 
-    A record with no year is in Misc (-1) when grouping by year.
+    A record with no year is in Misc (-1) when grouping by year, and one by no prolific author in Others (-1) when
+    grouping by author.
     """
     if groups_are_clusters(grouping):
         return entry.current_label_id
+    if groups_are_authors(grouping):
+        return getattr(entry, "author_group", -1)
     if grouping == YEAR:
         maybe_year = year_of(entry)
         return maybe_year if maybe_year is not None else -1
@@ -157,10 +171,12 @@ def rank_clusters(entries, maybe_cluster_purities, grouping: str) -> list[int]:
 
 def available_groupings(entries, maybe_cluster_purities) -> tuple[str, ...]:
     """The groupings a dataset supports, in `GROUPINGS` order: by year where its records have years, by purity where it
-    records the clusters' purity."""
+    records the clusters' purity, by author where any author is prolific (`entry.author_group`)."""
     has_years = year_bounds(entries) is not None
+    has_authors = any(getattr(entry, "author_group", -1) >= 0 for entry in entries)
     return tuple(g for g in GROUPINGS
-                 if not (g == YEAR and not has_years) and not (g == PURITY and maybe_cluster_purities is None))
+                 if not (g == YEAR and not has_years) and not (g == PURITY and maybe_cluster_purities is None)
+                 and not (groups_are_authors(g) and not has_authors))
 
 
 def year_bounds(entries) -> tuple[int, int] | None:

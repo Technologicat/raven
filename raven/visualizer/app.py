@@ -1173,7 +1173,7 @@ with timer() as tim:
                                 dpg.add_combo(items=list(displaystate.GROUPINGS),
                                               default_value=displaystate.CLUSTER,
                                               tag="color_by_combo",
-                                              width=80,
+                                              width=140,  # "author (papers)"
                                               callback=lambda: set_grouping(dpg.get_value("color_by_combo")))  # tag
                                 # The spacer keeps the drawlist from directly following the combo: there, DPG reports the
                                 # combo's focus as the bar's rectangles', and the combo never answers as focused.

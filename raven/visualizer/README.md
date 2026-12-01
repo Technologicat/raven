@@ -41,7 +41,7 @@
     - [How tight the clusters are, and showing loose ones as Misc](#how-tight-the-clusters-are-and-showing-loose-ones-as-misc)
     - [Gray out or hide Misc](#gray-out-or-hide-misc)
     - [Show only some years](#show-only-some-years)
-    - [Colour the map by year, size or purity](#colour-the-map-by-year-size-or-purity)
+    - [Colour the map by year, size, purity or author](#colour-the-map-by-year-size-purity-or-author)
     - [Create a word cloud](#create-a-word-cloud)
         - [Save the word cloud as PNG](#save-the-word-cloud-as-png)
     - [Draw a histogram for print](#draw-a-histogram-for-print)
@@ -585,12 +585,19 @@ The selector beside them chooses how the records outside the range are shown: **
 A dataset whose records carry no year has nothing to filter by, so the year fields do not appear.
 
 
-## Colour the map by year, size or purity
+## Colour the map by year, size, purity or author
 
-The **Colour by** selector, at the end of the years row, colours the map by **cluster**, by **year**, or by the
-clusters ranked by **size** or by **purity**. By year, each year takes a colour from the plot's colour scale,
+The **Colour by** selector, at the end of the years row, colours the map by **cluster**, by **year**, by the
+clusters ranked by **size** or by **purity**, or by **author**, the prolific authors by paper count or by name. By year, each year takes a colour from the plot's colour scale,
 earliest to latest, and a record with no year takes the *Misc* colour. The bar beside the selector shows the scale,
 with its first and last year, or its first and last cluster when colouring by cluster.
+
+**By author**, the most prolific authors get a colour each, counting every author of a paper: at most 100 of them,
+and none with fewer than two papers (`prolific_authors_max` and `prolific_authors_min_papers` in
+`raven.visualizer.config`). A paper by two of them goes to the more prolific, and every other paper is in *Others*.
+An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
+of the papers shown are theirs, and each byline marks the author whose group the paper is in. One author's papers
+all together are what a quoted author search finds, such as *@"Y. Wang"*.
 
 **The colour bar is also a sparkline**: each column's height is how many records of that cluster or year are shown in
 colour, and where a few large columns would flatten the rest, the heights are compressed so that the small ones show.
