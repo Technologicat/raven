@@ -833,6 +833,28 @@ def shared_last(lists: Sequence[Sequence[str]], *, keep: int = 2, shared_fractio
     return out
 
 
+# The comparable forms of each display form and its canonical term, both ways, for the display map seen last. A view
+# asks `lead_with` once per heading, and building this walks the whole vocabulary, which on a large corpus is most
+# of the cost of a panel. Kept for one map, by identity, holding it so its identity is not reused; a map is not
+# changed once made, so the identity says the index is current.
+_other_forms_cache: tuple = (None, {})
+
+
+def _other_forms(display: dict[str, str] | None) -> dict[str, str]:
+    """`{comparable form: comparable form}` from `display`'s display forms to their canonical terms and back."""
+    global _other_forms_cache
+    cached_display, cached = _other_forms_cache
+    if display is cached_display:
+        return cached
+    other_form: dict[str, str] = {}
+    for canonical, shown in (display or {}).items():
+        if canonical != shown:
+            other_form.setdefault(_comparable(shown), _comparable(canonical))
+            other_form.setdefault(_comparable(canonical), _comparable(shown))
+    _other_forms_cache = (display, other_form)  # one assignment, so a reader on another thread sees a matching pair
+    return other_form
+
+
 def lead_with(leading: Sequence[str], ranked: Sequence[tuple[str, float]], top: int, *,
               display: dict[str, str] | None = None, nested: bool = True) -> list[str]:
     """A label of at most `top` terms: `leading`, then terms of `ranked` that add something new.
@@ -851,11 +873,7 @@ def lead_with(leading: Sequence[str], ranked: Sequence[tuple[str, float]], top: 
     compared without case, hyphens or a final plural "s": after *reinforcement learning*, neither
     *Reinforcement Learning* nor *deep reinforcement learning* adds a term.
     """
-    other_form = {}
-    for canonical, shown in (display or {}).items():
-        if canonical != shown:
-            other_form.setdefault(_comparable(shown), _comparable(canonical))
-            other_form.setdefault(_comparable(canonical), _comparable(shown))
+    other_form = _other_forms(display)
 
     def forms(term: str) -> list[str]:
         c = _comparable(term)
