@@ -59,21 +59,39 @@ def reference_order(entry) -> tuple:
     A record with no authors sorts by its title in their place, as a reference list puts it, and by its
     abstract where it has no title either. Within each criterion a blank sorts after every non-blank value,
     so an undated work follows the dated ones by the same authors. Ties fall to the title, then the
-    abstract, and last to `data_idx`, so the order is fully determined however much of a record is blank.
+    abstract's opening, and last to `data_idx`, so the order is fully determined however much of a record
+    is blank.
 
     Ignores case, diacritics and surrounding whitespace, so `Sá` sorts before `Sipos`. A field the entry
     lacks counts as blank.
+
+    The key is kept on the entry, as `reference_key`, so a later sort reuses it.
     """
-    def text(field):
-        return common_utils.strip_diacritics(str(getattr(entry, field, ""))).strip().casefold()
+    # Every info panel build sorts the whole selection, so the key is computed once per record and kept:
+    # computed per build, stripping the diacritics was most of a large selection's build time.
+    try:
+        return entry.reference_key
+    except AttributeError:
+        pass
+
+    def text(field, max_chars=None):
+        value = str(getattr(entry, field, ""))
+        if max_chars is not None:  # the abstract only breaks ties, so its opening is enough
+            value = value[:max_chars]
+        return common_utils.strip_diacritics(value).strip().casefold()
 
     def blank_last(value):
         return (value == "", value)
 
-    author, year, title, abstract = text("author"), text("year"), text("title"), text("abstract")
+    author, year, title, abstract = text("author"), text("year"), text("title"), text("abstract", max_chars=200)
     sort_as = author or title or abstract
-    return (blank_last(sort_as), blank_last(year), blank_last(title), blank_last(abstract),
-            getattr(entry, "data_idx", 0))
+    key = (blank_last(sort_as), blank_last(year), blank_last(title), blank_last(abstract),
+           getattr(entry, "data_idx", 0))
+    try:
+        entry.reference_key = key
+    except AttributeError:  # an entry that takes no attributes, such as a namedtuple: computed each time
+        pass
+    return key
 
 
 def format_year_prefix(entry) -> str | None:

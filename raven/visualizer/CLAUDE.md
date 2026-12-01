@@ -30,7 +30,7 @@ histogram.py      (~630)  — the printable histogram: the selection per cluster
 tables.py         (~160)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
                             (`raven.common.docwrite`), as a pure function of the dataset
-entry_renderer.py (~320)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
+entry_renderer.py (~340)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
 search.py         (~340)  — the search: titles and abstracts, or one field by prefix, the authors among them; the
                             cluster and year searches; which items mention a keyword; and the three GUI elements
