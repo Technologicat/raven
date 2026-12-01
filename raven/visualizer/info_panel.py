@@ -391,6 +391,73 @@ def _get_content_area_size():
 
 
 # --------------------------------------------------------------------------------
+# Plain text with its search matches highlighted, cheaper than the Markdown renderer
+
+_word_widths: dict[str, float] = {}  # a word's width in the UI font, measured once and kept across builds
+
+
+def _word_width(word: str) -> float:
+    try:
+        return _word_widths[word]
+    except KeyError:
+        w = _word_widths[word] = _text_width(word)
+        return w
+
+
+def _wrap_lines(text: str, width: float) -> list[str]:
+    """`text` broken into lines no wider than `width` pixels, at its spaces, its own line breaks kept. A word wider
+    than `width` gets a line of its own."""
+    space = _word_width(" ")
+    lines = []
+    for paragraph in text.split("\n"):
+        line, line_w = [], 0.0
+        for word in paragraph.split(" "):
+            w = _word_width(word) if word else 0.0
+            if line and line_w + space + w > width:
+                lines.append(" ".join(line))
+                line, line_w = [], 0.0
+            line_w += (space if line else 0.0) + w
+            line.append(word)
+        lines.append(" ".join(line))
+    return lines
+
+
+def _match_spans(line: str, regexes) -> list[tuple[int, int]]:
+    """The spans of `line` the highlight patterns `regexes` match, merged where they touch or overlap."""
+    spans = sorted(m.span() for regex in regexes if regex for m in regex.finditer(line) if m.end() > m.start())
+    merged = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _add_highlighted_text(text: str, *, regexes, width: float, color, highlight_color, parent, tag) -> int | str:
+    """Add `text`, wrapped to `width` pixels, as plain text with what `regexes` match drawn in `highlight_color`.
+
+    A line per row of text segments, with no spacing between rows, so it takes the height a single wrapped text item
+    would. For the abstracts the panel highlights a search match in: the Markdown renderer lays out a long text far
+    more slowly, and an abstract is plain text. (Rendering abstracts as Markdown, should that be wanted, is a choice
+    of renderer to make with that cost in view.)
+    """
+    group = dpg.add_group(tag=tag, parent=parent)
+    for line in _wrap_lines(text, width):
+        row = dpg.add_group(horizontal=True, horizontal_spacing=0, parent=group)
+        position = 0
+        for start, end in _match_spans(line, regexes):
+            if start > position:
+                dpg.add_text(line[position:start], color=color, parent=row)
+            dpg.add_text(line[start:end], color=highlight_color, parent=row)
+            position = end
+        if position < len(line) or not line:
+            dpg.add_text(line[position:], color=color, parent=row)
+    dpg.bind_item_theme(group, "my_no_spacing_theme")  # tag  # rows abut, as the lines of one text item do
+    return group
+
+
+# --------------------------------------------------------------------------------
 # A heading's keywords, as links that select the records mentioning them
 
 _KEYWORD_LINK_HELP = ("Click a keyword to select the items mentioning it, in a title or an abstract.\n"
@@ -1701,9 +1768,10 @@ def _update_info_panel(*, task_env=None, env=None):
 
                 # Item abstract (optional)
                 if entry.abstract and highlight_abstract and common_utils.has_search_highlight(entry.abstract, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
-                    dpg_markdown.add_text(entry.abstract, wrap=gui_config.main_text_wrap_w, parent=entry_container_group, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", color=abstract_color,
-                                          highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
-                                          highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
+                    _add_highlighted_text(entry.abstract, regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                                          width=gui_config.main_text_wrap_w, color=abstract_color,
+                                          highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, parent=entry_container_group,
+                                          tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}")
                 elif entry.abstract:
                     dpg.add_text(entry.abstract, color=abstract_color, wrap=gui_config.main_text_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", parent=entry_container_group)
                 dpg.add_text("", tag=f"cluster_{cluster_id}_entry_{data_idx}_end_blank_text_build{env.internal_build_number}", parent=entry_container_group)

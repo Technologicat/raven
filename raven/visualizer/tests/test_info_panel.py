@@ -527,3 +527,33 @@ class TestLifecycle:
         monkeypatch.setattr(info_panel, "_task_manager", FakeTaskManager())
         info_panel.clear_tasks(wait=True)
         assert cleared == [True]
+
+
+class TestHighlightedText:
+    """The plain-text highlighter: its word wrapping and the spans it draws in the highlight colour."""
+
+    @staticmethod
+    def monospace(monkeypatch):
+        monkeypatch.setattr(info_panel, "_word_width", lambda word: 10.0 * len(word))
+
+    def test_lines_break_at_spaces_within_the_width(self, monkeypatch):
+        self.monospace(monkeypatch)
+        assert info_panel._wrap_lines("aaa bbb ccc", width=75.0) == ["aaa bbb", "ccc"]  # 30 + 10 + 30 = 70 fits
+
+    def test_a_word_wider_than_the_width_gets_a_line_of_its_own(self, monkeypatch):
+        self.monospace(monkeypatch)
+        assert info_panel._wrap_lines("a bbbbbbbbbb c", width=50.0) == ["a", "bbbbbbbbbb", "c"]
+
+    def test_the_text_s_own_line_breaks_are_kept(self, monkeypatch):
+        self.monospace(monkeypatch)
+        assert info_panel._wrap_lines("one\ntwo", width=500.0) == ["one", "two"]
+
+    def test_overlapping_and_touching_matches_merge(self):
+        import re
+        # "photo" at 0-5 and "otoca" at 2-7 overlap, and become one span.
+        assert info_panel._match_spans("photocatalytic", (re.compile("(photo)"), re.compile("(otoca)"))) == [(0, 7)]
+        # Spans that only touch merge too, so a highlight is one run of colour rather than two.
+        assert info_panel._match_spans("ab", (re.compile("(a)"), re.compile("(b)"))) == [(0, 2)]
+        # control: apart, they stay apart
+        assert info_panel._match_spans("a b", (re.compile("(a)"), re.compile("(b)"))) == [(0, 1), (2, 3)]
+        assert info_panel._match_spans("no match here", (re.compile("(xyz)"), None)) == []
