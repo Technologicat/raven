@@ -588,7 +588,7 @@ A dataset whose records carry no year has nothing to filter by, so the year fiel
 ## Colour the map by year, size, purity or author
 
 The **Colour by** selector, at the end of the years row, colours the map by **cluster**, by the clusters ranked by
-**size** or by **purity**, by **year**, or by **author**, the prolific authors by paper count or by name. By year, each year takes a colour from the plot's colour scale,
+**size** or by **purity**, by **year**, or by **author**, the prolific authors by name or by paper count. By year, each year takes a colour from the plot's colour scale,
 earliest to latest, and a record with no year takes the *Misc* colour. The bar beside the selector shows the scale,
 with its first and last year, or its first and last cluster when colouring by cluster.
 

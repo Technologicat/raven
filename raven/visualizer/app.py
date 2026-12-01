@@ -1534,7 +1534,7 @@ def render_help_extras(self: helpcard.HelpWindow,
                 - **cluster**: the clusters found in the data; Misc is the darkest colour.
                 - **size**, **purity**: the clusters ranked, the largest or the purest first and brightest.
                 - **year**: earliest to latest.
-                - **author (papers)**, **author (A–Z)**: the {self.c_hig}same{self.c_end} prolific authors either way, up to 100 with two or more papers each, ordered by paper count or by name. A paper goes to its most prolific author; the rest are in Others.
+                - **author (A–Z)**, **author (papers)**: the {self.c_hig}same{self.c_end} prolific authors either way, up to 100 with two or more papers each, ordered by name or by paper count. A paper goes to its most prolific author; the rest are in Others.
             """).strip(),
             "The bar beside the selector is the scale, each column as tall as its records shown. Hovering a column names it, and clicking selects it.")])
 
