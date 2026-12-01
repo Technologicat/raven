@@ -95,6 +95,15 @@ def _wait_until(predicate, timeout=10.0) -> bool:
     return False
 
 
+def _poll_until(expander, predicate, timeout=10.0) -> bool:
+    """`_wait_until`, polling `expander` before each check, as a frontend polls it every frame.
+
+    A single poll can be skipped: `Expander.poll` gives up at once while the run thread holds the lock, which it does
+    while publishing the very expansions a test has just waited for.
+    """
+    return _wait_until(lambda: (expander.poll(), predicate())[1], timeout=timeout)
+
+
 class TestExpansionsFrom:
     ENGLISH = {"English": "forms"}
     BOTH = {"English": "forms", "Finnish": "stems"}
@@ -265,8 +274,7 @@ class TestExpander:
             (folder / "glossary.md").write_text("## Hydra tax\nClosing one opens two.\n\n## Spork (sporks, foon)\n"
                                                 "A utensil.\n", encoding="utf-8")
             assert _wait_until(lambda: "foon" in lorebook.terms(book.entries))
-            expander.poll()
-            assert _wait_until(lambda: "foon" in book.expansions)
+            assert _poll_until(expander, lambda: "foon" in book.expansions)
         finally:
             expander.shutdown()
             book.shutdown()
@@ -283,8 +291,7 @@ class TestExpander:
             time.sleep(0.3)
             assert model.prompts == [], "still down"
             status[0] = llmclient.backend_ready
-            expander.poll()
-            assert _wait_until(lambda: "tax" in book.expansions)
+            assert _poll_until(expander, lambda: "tax" in book.expansions)
         finally:
             expander.shutdown()
             book.shutdown()
@@ -379,8 +386,7 @@ class TestExpander:
             assert _wait_until(lambda: "tax" in book.expansions)
             model.prompts.clear()
             llm_settings.model_record = llmclient._model_info(**(dict(llm_settings.model_record) | {"model_id": "other"}))
-            expander.poll()
-            assert _wait_until(lambda: len(model.terms_asked()) == 3), "every term is asked again for the new model"
+            assert _poll_until(expander, lambda: len(model.terms_asked()) == 3), "every term is asked again for the new model"
             assert len(list(ledger_dir.glob("expansions-*[!s].jsonl"))) == 2
         finally:
             expander.shutdown()
