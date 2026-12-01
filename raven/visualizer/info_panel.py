@@ -1255,7 +1255,9 @@ def _update_info_panel(*, task_env=None, env=None):
     selection_data_idxs = unbox(app_state.selection_data_idxs_box)
     search_result_data_idxs = unbox(app_state.search_result_data_idxs_box)
     search_string = unbox(app_state.search_string_box)
-    maybe_regex_case_sensitive, maybe_regex_case_insensitive = common_utils.compile_search_highlight_regexes(search_string)
+    maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
+    highlight_title = search.highlights_in(search_string, "title")
+    highlight_abstract = search.highlights_in(search_string, "abstract")
 
     # --------------------------------------------------------------------------------
     # Preserve scroll position across the update when possible.
@@ -1656,13 +1658,10 @@ def _update_info_panel(*, task_env=None, env=None):
                 dpg.add_text(f"{entry.author} ({entry.year})", color=title_color, wrap=gui_config.title_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}", parent=entry_heading_column_group)
 
                 # Item title (with search result highlight, if any)
-                if common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
+                if highlight_title and common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
                     entry_title_group = dpg_markdown.add_text(entry.title, wrap=gui_config.title_wrap_w, parent=entry_heading_column_group, tag=f"cluster_{cluster_id}_entry_{data_idx}_title_build{env.internal_build_number}", color=title_color,  # MD renderer renders into its own group
                                                               highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
                                                               highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
-                    if is_search_match:
-                        search_result_widgets_new.append(entry_title_container_group)
-                        search_result_widget_to_display_idx_new[entry_title_container_group] = len(search_result_widgets_new) - 1
                 else:  # search not active, or no match in this title -> render as plain text (much faster)
                     # Match the MD renderer's line spacing for visual consistency. Before scroll
                     # anchoring was introduced, line-height differences caused big scroll jumps
@@ -1689,6 +1688,11 @@ def _update_info_panel(*, task_env=None, env=None):
                             dpg.add_spacer(width=10, height=2, parent=entry_title_group)
                     dpg.bind_item_theme(entry_title_group, "my_no_spacing_theme")  # tag  # default spacing off, like in the MD renderer
 
+                # A search match is one whatever field it matched in, the abstract or the authors as much as the title.
+                if is_search_match:
+                    search_result_widgets_new.append(entry_title_container_group)
+                    search_result_widget_to_display_idx_new[entry_title_container_group] = len(search_result_widgets_new) - 1
+
                 entry_title_widgets_new[data_idx] = entry_title_container_group
                 widget_to_data_idx_new[entry_title_container_group] = data_idx
                 widget_to_display_idx_new[entry_title_container_group] = len(entry_title_widgets_new) - 1
@@ -1696,7 +1700,11 @@ def _update_info_panel(*, task_env=None, env=None):
                 dpg.set_item_user_data(entry_title_group, ("entry_title_text", data_idx))  # for `_is_entry_title_text_item`
 
                 # Item abstract (optional)
-                if entry.abstract:
+                if entry.abstract and highlight_abstract and common_utils.has_search_highlight(entry.abstract, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
+                    dpg_markdown.add_text(entry.abstract, wrap=gui_config.main_text_wrap_w, parent=entry_container_group, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", color=abstract_color,
+                                          highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                                          highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
+                elif entry.abstract:
                     dpg.add_text(entry.abstract, color=abstract_color, wrap=gui_config.main_text_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", parent=entry_container_group)
                 dpg.add_text("", tag=f"cluster_{cluster_id}_entry_{data_idx}_end_blank_text_build{env.internal_build_number}", parent=entry_container_group)
 

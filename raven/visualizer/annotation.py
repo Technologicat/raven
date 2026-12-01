@@ -61,6 +61,7 @@ from . import displaystate
 from . import entry_renderer
 from . import info_panel
 from . import plotter
+from . import search
 from .app_state import app_state
 
 gui_config = visualizer_config.gui_config
@@ -300,7 +301,8 @@ def _render_worker(*, task_env, env=None):
             search_string = unbox(app_state.search_string_box)
             search_result_data_idxs = unbox(app_state.search_result_data_idxs_box)
             selection_data_idxs = unbox(app_state.selection_data_idxs_box)
-            maybe_regex_case_sensitive, maybe_regex_case_insensitive = common_utils.compile_search_highlight_regexes(search_string)
+            maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
+            highlight_title = search.highlights_in(search_string, "title")
 
             # Actual content
             grouping = app_state.grouping
@@ -358,7 +360,7 @@ def _render_worker(*, task_env, env=None):
                             dpg.add_text(maybe_year_text, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_year_build{env.internal_build_number}", parent=item_group)  # "(2022)"
 
                         # Per-fragment search highlighting in the title (when matched), the same as in the info panel.
-                        if common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
+                        if highlight_title and common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
                             dpg_markdown.add_text(entry.title, wrap=gui_config.annotation_tooltip_w, parent=item_group, tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}", color=title_color,  # MD renderer renders into its own group
                                                   highlight=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
                                                   highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR)
