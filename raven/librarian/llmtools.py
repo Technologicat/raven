@@ -106,7 +106,7 @@ TOOLS = [
                                                           "description": "The search query."}}}}},
     {"type": "function",
      "function": {"name": "webfetch",
-                  "description": ("Retrieve a web page: its main content as clean Markdown, or its raw source. "
+                  "description": ("Retrieve a web page: its main content as clean Markdown or plain text, or its raw source. "
                                   "Some addresses are fetched in a more readable form, and the result names the "
                                   "address actually fetched: an arXiv paper as its HTML full text, a YouTube "
                                   "video as its transcript. A feed or an API's JSON comes back as sent, in "
@@ -118,10 +118,14 @@ TOOLS = [
                                  "properties": {"url": {"type": "string",
                                                         "description": "The URL to fetch."},
                                                 "format": {"type": "string",
-                                                           "enum": ["markdown", "raw"],
+                                                           "enum": ["markdown", "text", "raw"],
                                                            "description": ("'markdown' (the default): the page's main "
                                                                            "content, without navigation and other page "
-                                                                           "furniture, with its links. 'raw': the "
+                                                                           "furniture, with its links. 'text': the same "
+                                                                           "content as plain text, without links or "
+                                                                           "formatting, and so shorter; use it for "
+                                                                           "reading prose when the links are not "
+                                                                           "needed. 'raw': the "
                                                                            "response exactly as the site sent it, such "
                                                                            "as HTML, JSON or wiki markup; use it for "
                                                                            "an API or a data file, or where the page's "
@@ -129,7 +133,8 @@ TOOLS = [
                                                                            "source of a web page is mostly styling and "
                                                                            "navigation, and can run to millions of "
                                                                            "characters, so for reading a page, "
-                                                                           "'markdown' is the better choice.")},
+                                                                           "'markdown' or 'text' is the better "
+                                                                           "choice.")},
                                                 "offset": {"type": "integer",
                                                            "description": "Character offset to start reading from. Omit to start at the beginning."},
                                                 "length": {"type": "integer",
@@ -456,8 +461,9 @@ def webfetch(url: str, format: str = "markdown",
              offset: int | None = None, length: int | None = None) -> tuple[str, dict]:
     """Fetch a web page's main content, or its raw source, gated by the client-side domain allowlist.
 
-    `format`: "markdown" (the default), the page's main content; or "raw", the response as the site sent it.
-              The model chooses, so a value that is neither is taken as "markdown", with a log line.
+    `format`: "markdown" (the default), the page's main content with its links; "text", the same as plain
+              text; or "raw", the response as the site sent it. The model chooses, so a value that is none of
+              these is taken as "markdown", with a log line.
 
     `offset`, `length`: the character span of the page to return, both optional, clamped as `fetch_document`'s
                         are. A span that is not the whole page is headed with where it lies, and one that stops
@@ -495,7 +501,7 @@ def webfetch(url: str, format: str = "markdown",
             return (_format_webfetch_result(url, None, CANONICAL_NOT_ON_ALLOWLIST.format(host=(host or "(none)"))),
                     {"webfetch_denied_host": host, "grounding": False})
 
-    if format not in ("markdown", "raw"):
+    if format not in ("markdown", "text", "raw"):
         logger.info(f"webfetch: unknown format {format!r}; fetching as markdown.")
         format = "markdown"
 

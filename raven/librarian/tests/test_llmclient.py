@@ -3998,6 +3998,10 @@ class TestWebfetchFormat:
         llmtools.webfetch("https://example.com/")
         assert formats == ["markdown"]
 
+    def test_text_is_passed_to_the_server(self, formats):
+        llmtools.webfetch("https://example.com/", format="text")
+        assert formats == ["text"]
+
     def test_raw_is_passed_to_the_server(self, formats):
         llmtools.webfetch("https://example.com/api.json", format="raw")
         assert formats == ["raw"]
@@ -4006,9 +4010,9 @@ class TestWebfetchFormat:
         llmtools.webfetch("https://example.com/", format="pdf")
         assert formats == ["markdown"]
 
-    def test_the_schema_offers_the_two_formats(self):
+    def test_the_schema_offers_the_three_formats(self):
         [spec] = [t for t in llmtools.TOOLS if t["function"]["name"] == "webfetch"]
-        assert spec["function"]["parameters"]["properties"]["format"]["enum"] == ["markdown", "raw"]
+        assert spec["function"]["parameters"]["properties"]["format"]["enum"] == ["markdown", "text", "raw"]
         assert spec["function"]["parameters"]["required"] == ["url"]
 
 
