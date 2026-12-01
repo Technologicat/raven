@@ -25,7 +25,10 @@ Two features, arriving independently, both needing a part of Raven to receive so
 - **File upload from a phone** (`corpus-interrogation-sketch.md`) — a page served on the local network, so a
   paper on a phone can be pushed into the documents folder or into the current conversation.
 - **Visualizer ↔ Librarian communication** — already on the prerequisite list for the interrogation track:
-  hand a selection from the map to the chat, and get results back.
+  hand a selection from the map to the chat, and get results back. Both directions (the maintainer, 2026-12-01): a
+  Visualizer selection focuses the chat, and the chat can set up a selection, as when the model is asked for one
+  author's papers on a topic. The search the second needs is in the unified-DB brief (`13_…`, "The Visualizer's
+  search, for Librarian too").
 
 The first was initially answered with "then Librarian gains a server role". **That is rejected**, and the
 reasons generalize well past uploads:
