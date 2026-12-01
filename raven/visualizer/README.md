@@ -596,8 +596,12 @@ with its first and last year, or its first and last cluster when colouring by cl
 and none with fewer than two papers (`prolific_authors_max` and `prolific_authors_min_papers` in
 `raven.visualizer.config`). A paper by two of them goes to the more prolific, and every other paper is in *Others*.
 An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
-of the papers shown are theirs, and each byline marks the author whose group the paper is in. One author's papers
-all together are what a quoted author search finds, such as *@"Y. Wang"*.
+of the papers shown are theirs, and each byline marks the author whose group the paper is in.
+
+- **Selecting an author's group is not selecting all their papers.** The magic wand beside an item (**F7**), and a
+  click on the colour bar or the histogram, select the author's *group*, which leaves out their papers that went to
+  a more prolific co-author. To find every paper of one person, search for them, with their initials in quotes:
+  *@"Y. Wang"*.
 
 **The colour bar is also a sparkline**: each column's height is how many records of that cluster or year are shown in
 colour, and where a few large columns would flatten the rest, the heights are compressed so that the small ones show.
