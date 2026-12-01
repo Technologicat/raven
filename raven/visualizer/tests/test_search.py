@@ -398,3 +398,33 @@ class TestSearchingByField:
         assert search.highlights_in("plasma", "abstract") and search.highlights_in("plasma", "title")
         assert not search.highlights_in("plasma", "author"), "control"
         assert search.highlights_in("@smith", "author") and not search.highlights_in("@smith", "title")
+
+
+class TestByline:
+    @staticmethod
+    def entry(names):
+        return env(author=f"{names[0][1]} et al.", year="2021", author_full_names=[f"{f} {l}" for f, l in names],
+                   author_surnames=[l for _, l in names])
+
+    NAMES = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
+
+    def test_the_matched_author_shows_in_context(self):
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@smith"))
+        assert text == "Aaltonen, …, Smith, … (2021)" and highlighted == ["Smith"]
+
+    def test_a_first_name_match_highlights_the_surname(self):
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@john"))
+        assert highlighted == ["Smith"] and "Smith" in text
+
+    def test_the_last_author_needs_no_trailing_ellipsis(self):
+        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@virtanen"))
+        assert text == "Aaltonen, …, Virtanen (2021)"
+
+    def test_neighbours_are_not_separated_by_an_ellipsis(self):
+        text, _ = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@berg"))
+        assert text == "Aaltonen, Berg, … (2021)"
+
+    def test_no_match_keeps_the_short_byline(self):
+        """Control for the tests above."""
+        text, highlighted = search.format_byline(self.entry(self.NAMES), search.highlight_regexes("@nobody"))
+        assert text == "Aaltonen et al. (2021)" and highlighted == []

@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in",
+           "FIELDS", "parse_query", "prepare_authors", "highlight_regexes", "highlights_in", "format_byline",
            "find_matches",
            "records_mentioning",
            "update",
@@ -118,6 +118,30 @@ def highlights_in(search_string: str, field: str) -> bool:
     """Whether a match for `search_string` is to be highlighted in `field` ("title", "abstract" or "author")."""
     searched, _query = parse_query(search_string)
     return searched == field or (searched == "text" and field in ("title", "abstract"))
+
+
+def format_byline(entry, regexes) -> tuple[str, list[str]]:
+    """`entry`'s byline as the panel shows it during an author search, and the surnames in it to highlight.
+
+    `regexes`: the query's highlight patterns, from `highlight_regexes`.
+
+    The first author, then each author whose full name the patterns match, by surname, with "…" for the authors left
+    out between them and after the last: "Aaltonen, …, Smith, … (2021)". Where no author matches, or the record has
+    no authors to read, the usual short byline, "Aaltonen et al. (2021)", and nothing to highlight.
+    """
+    full_names, surnames = getattr(entry, "author_full_names", []), getattr(entry, "author_surnames", [])
+    matched = [k for k, name in enumerate(full_names) if common_utils.has_search_highlight(name, *regexes)]
+    if not matched:
+        return f"{entry.author} ({entry.year})", []
+    shown, previous = [], None
+    for k in sorted({0, *matched}):
+        if previous is not None and k > previous + 1:
+            shown.append("…")
+        shown.append(surnames[k])
+        previous = k
+    if previous < len(surnames) - 1:
+        shown.append("…")
+    return f"{', '.join(shown)} ({entry.year})", [surnames[k] for k in matched]
 
 
 def find_matches(dataset, search_string):

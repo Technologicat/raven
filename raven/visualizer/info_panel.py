@@ -97,6 +97,7 @@ __all__ = ["content_lock",
 
 import functools
 import gc
+import re
 import logging
 import threading
 import time
@@ -1325,6 +1326,7 @@ def _update_info_panel(*, task_env=None, env=None):
     maybe_regex_case_sensitive, maybe_regex_case_insensitive = search.highlight_regexes(search_string)
     highlight_title = search.highlights_in(search_string, "title")
     highlight_abstract = search.highlights_in(search_string, "abstract")
+    highlight_authors = search.highlights_in(search_string, "author")
 
     # --------------------------------------------------------------------------------
     # Preserve scroll position across the update when possible.
@@ -1718,11 +1720,23 @@ def _update_info_panel(*, task_env=None, env=None):
                              parent=b_tooltip)
                 dpg.set_item_callback(b, make_select_cluster(cluster_id))
 
-                # Item authors and year, on a line of their own: the search looks at titles only, and a
-                # prefix rendered in the same Markdown as the title would have its fragments highlighted too.
+                # Item authors and year, on a line of their own, highlighted only by an author search: a byline
+                # rendered in the same Markdown as the title would have a title search's fragments highlighted too.
                 # The container is a row (the button columns, then this), so the byline and title share a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
-                dpg.add_text(f"{entry.author} ({entry.year})", color=title_color, wrap=gui_config.title_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}", parent=entry_heading_column_group)
+                byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
+                byline_text, matched_surnames = (search.format_byline(entry, (maybe_regex_case_sensitive, maybe_regex_case_insensitive))
+                                                 if highlight_authors else (None, []))
+                if matched_surnames:  # an author search found this one: the matched authors, in context
+                    surnames_regex = re.compile(f"({'|'.join(re.escape(name) for name in matched_surnames)})")
+                    byline = _add_highlighted_text(byline_text, regexes=(surnames_regex,), width=gui_config.title_wrap_w,
+                                                   color=title_color, highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
+                                                   parent=entry_heading_column_group, tag=byline_tag)
+                else:
+                    byline = dpg.add_text(f"{entry.author} ({entry.year})", color=title_color, wrap=gui_config.title_wrap_w, tag=byline_tag, parent=entry_heading_column_group)
+                if len(getattr(entry, "author_full_names", [])) >= 3:  # the whole list, where the byline shortens it
+                    dpg.add_text(", ".join(entry.author_full_names), wrap=gui_config.main_text_wrap_w,
+                                 parent=dpg.add_tooltip(byline))
 
                 # Item title (with search result highlight, if any)
                 if highlight_title and common_utils.has_search_highlight(entry.title, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
