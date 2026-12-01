@@ -68,6 +68,22 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 - **A heading's keywords are links** that select the items mentioning them (title or abstract), with the combine modes.
 - The canonicalization goes through the answer cache now, so a re-import with unchanged prompts is quick.
 
+## Done 2026-12-01: the search, emphasis, and colouring by author
+
+- **Search**: titles, abstracts and authors; a field per term (`@`/`author:`, `^`/`title:`, `abstract:`, `#`, `~`),
+  quoted phrases, parenthesized groups; an author group is one person, initials match from the first and in quotes
+  exactly. Bylines show the matched authors with their given names (in full where the search matched them). The
+  tooltip shows each item's byline and the abstract around a match, lists search matches first, and fits its count
+  to the window. The overlapping-fragment highlight bug fixed in the Markdown renderer, the plain-text highlighter
+  (`raven.common.gui.highlighttext`, new) and the chat graph.
+- **Emphasis**: titles and abstracts draw their italics and bold (`raven.common.text.emphasis`); the importer
+  escapes literal asterisks from now on.
+- **Colouring by author** (`author (papers)`, `author (A–Z)`): the 100 most prolific authors, any position, at least
+  two papers; each record to its most prolific author; global colours, the info panel and tooltip ordered by the
+  papers shown; the byline marks the group's author. `investigations/author-colouring/` has the measurements.
+- **The info panel builds faster**: two vocabulary-sized hot spots in the keyword display cached, and the reference
+  sort key kept on the records.
+
 ## Next: Wednesday 2026-12-02, the AOKK meeting
 
 - **Done 2026-11-30 evening: the tables from the two AOKK variants**, in
@@ -88,15 +104,26 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 
 ## Next, this week
 
-- **Tuesday 2026-12-01: the cluster-count sweep, or the search work below**, the maintainer's choice on the day.
-- **Author search and abstract search** (`TODO.md`, the author-search item, for 0.2.11), with the snippet view; the
-  search is cheap, the GUI is the design work.
-- **Then the headings' keyword links search instead of select** (decided 2026-11-30, `TODO.md`, under the
+- **First after the meeting (decided 2026-12-01): the histogram window resizable.** The figure re-rendered at the
+  window's size, debounced, and the texture recreated; saving keeps the configured figure size. Bar captions are
+  unreadable with many bars, author names and cluster themes alike, because their size follows the bar pitch in a
+  fixed 8-inch figure.
+- **Then the headings' keyword links search instead of select**, also after the meeting; and with them (the
+  maintainer, 2026-12-01) **the authors in a byline and the year before a title become links too**, a click
+  searching for that one person (`@"A. Abuadala"`, the exact form) or that year (`~2010`) (decided 2026-11-30, `TODO.md`, under the
   abbreviation search): a click writes the keyword into the search bar, which then says what was clicked. Considered
   and set aside the same day: a header saying how the selection came about, since part of a selection can be painted
   by hand and has no description.
 - **The whole-selection copy**: Ctrl-click (text) and Ctrl+Shift-click (Markdown) on the copy button copies every
   selected item, not only what the panel shows (decided 2026-11-30; `TODO.md`, the full report item).
+- **The author preparation costs 3.7 s at load on the ~12k-record corpus** (`search.prepare_authors`, since
+  2026-12-01): profile it; caching repeated names is the obvious first try.
+- **A byline's first author has no initials** (the maintainer, 2026-12-01): "Abuadala et al." leaves no way to
+  tell, or search for, one Abuadala among several. The info panel's hover lists the full names for three or more
+  authors; the plot tooltip has no hover. The cheap fix is the first author's initials always, "A. Abuadala et
+  al."; whether every shown author gets them is to decide.
+- **Open, not decided (the maintainer, 2026-12-01)**: name variants such as "Nan-Qi Ren" and "Nanqi Ren" are likely
+  one person, and the author identity counts them as two. Whether to do anything about it is unsettled.
 - **The trends window**, filed (`TODO.md`), probably one window with the keywords display; after the salient terms
   are seen in use.
 

@@ -144,6 +144,24 @@ anyway (a saved Visualizer selection is the same idea with a different generator
   whether indexing every attachment globally wants a retention policy, since the index then outlives the
   chats whose attachments produced it.
 
+### The Visualizer's search, for Librarian too
+
+Added 2026-12-01, at the maintainer's request: **Librarian will want the Visualizer's search tools once the
+databases are one.** As built that day, in `raven.visualizer.search`:
+
+- **Fielded terms, all of which must match:** `@` or `author:`, `^` or `title:`, `abstract:`, `#` or `cluster:`, `~`
+  or `year:`, and plain terms over the title, the abstract and the authors. So `#1 ~2023 @smith hydrogen`.
+- **Phrases in quotes, groups in parentheses** (`^(Fe Mo Cu)`), and author groups that match one person, with
+  initials matched from the first and, in quotes, exactly (`@"Y. Wang"`): the way to find one person's papers.
+- **Author identity across records** (`raven.visualizer.authors`): full given names, with initials resolved where
+  only one full name fits them.
+
+What Librarian would do with it: give the model a way to name a set of records ("cluster 7's papers since 2020 by
+this group") and to search within it, which is the `include_documents` filter above with a query language in front
+of it; and let the person scope a chat to such a set. Which suggests where the code goes at unification, not yet decided: out of
+`raven.visualizer` into a layer both apps import, with the Visualizer's GUI-side parts (the highlight patterns for
+its views) staying behind.
+
 ## 2. When to cluster, and what a map is
 
 **[N] Visualizer: a dataset is a document scope, or several.** Clustering is expensive, so the question is
