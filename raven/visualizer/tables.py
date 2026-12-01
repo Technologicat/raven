@@ -18,6 +18,7 @@ import numpy as np
 from ..common import docwrite
 from ..common import keyphrases
 from ..common import tabular
+from ..common.text import emphasis
 
 from . import displaystate
 from . import entry_renderer
@@ -54,7 +55,7 @@ def example_records(file_content, member_idxs, n: int = N_EXAMPLES) -> list:
 
 def _describe(entry) -> str:
     """A record as the info panel shows it: "Coenen et al. (2021): Wordcraft: ..."."""
-    return f"{entry.author} ({entry.year}): {entry.title}"
+    return f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}"
 
 
 def _members(file_content, grouping: str) -> dict[int, list[int]]:

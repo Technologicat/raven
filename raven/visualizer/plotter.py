@@ -47,6 +47,7 @@ from unpythonic.env import env
 
 from ..common import numutils
 from ..common import utils as common_utils
+from ..common.text import emphasis
 from ..common.gui import utils as guiutils
 
 from . import colorscale
@@ -338,8 +339,8 @@ def parse_dataset_file(filename):
             displaystate.init(ds.sorted_entries)
             for data_idx, entry in enumerate(ds.sorted_entries):
                 entry.data_idx = data_idx  # index to `sorted_xxx`
-                entry.normalized_title = common_utils.normalize_search_string(entry.title.strip())  # for searching
-                entry.normalized_abstract = common_utils.normalize_search_string((getattr(entry, "abstract", "") or "").strip())
+                entry.normalized_title = common_utils.normalize_search_string(emphasis.strip(entry.title).strip())  # for searching
+                entry.normalized_abstract = common_utils.normalize_search_string(emphasis.strip(getattr(entry, "abstract", "") or "").strip())
                 search.prepare_authors(entry)
 
         # Find contiguous blocks with the same label (cluster ID).

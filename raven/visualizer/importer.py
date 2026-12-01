@@ -535,7 +535,7 @@ def _parse_input_files(*filenames):
                         continue
 
                     title = _field_or_placeholder(fields, "title", MISSING_TITLE, entry.key,
-                                                  lambda value: common_utils.normalize_whitespace(common_utils.unicodize_basic_markup(value)))
+                                                  lambda value: common_utils.normalize_whitespace(common_utils.unicodize_basic_markup(value, escape_asterisks=True)))
                     authors_str = _field_or_placeholder(fields, "author", MISSING_AUTHOR, entry.key,
                                                         common_utils.format_bibtex_authors)
                     year = _field_or_placeholder(fields, "year", MISSING_YEAR, entry.key)
@@ -561,7 +561,7 @@ def _parse_input_files(*filenames):
                                 logger.warning(f"_parse_input_files: dehyphenation failed for entry '{entry.key}' "
                                                f"of {filename}, using the abstract as-is. "
                                                f"{type(exc)}: {exc}")
-                        abstract = common_utils.unicodize_basic_markup(abstract)
+                        abstract = common_utils.unicodize_basic_markup(abstract, escape_asterisks=True)
                         # Last, so the notice is seen in the same form everything downstream will see. Markup
                         # conversion does not produce the copyright sign, but it does strip the grouping braces
                         # around `{\copyright}`, and the stripper knows that spelling too.

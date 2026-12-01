@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 
 from raven.common import utils
+from raven.common.text import emphasis
 
 
 # ---------------------------------------------------------------------------
@@ -494,6 +495,13 @@ class TestUnicodizeBasicMarkup:
 
     def test_html_italic_becomes_markdown(self):
         assert utils.unicodize_basic_markup("<i>italic</i>") == "*italic*"
+
+    def test_asterisks_already_there_can_be_escaped_so_only_the_written_emphasis_reads_as_emphasis(self):
+        text = utils.unicodize_basic_markup("Cp*Ir and Cp*Rh, <i>in vitro</i>", escape_asterisks=True)
+        assert text == r"Cp\*Ir and Cp\*Rh, *in vitro*"
+        # control: unescaped, the two literal asterisks pair up as emphasis
+        assert "Ir and Cp" in [run for run, style in emphasis.parse(utils.unicodize_basic_markup("Cp*Ir and Cp*Rh"))
+                               if style == "italic"]
         assert utils.unicodize_basic_markup("<em>italic</em>") == "*italic*"
 
     def test_underline_stays_inline_html(self):

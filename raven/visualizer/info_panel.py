@@ -112,6 +112,7 @@ from unpythonic.env import env as envcls
 from ..common import bgtask
 from ..common import numutils
 from ..common import utils as common_utils
+from ..common.text import emphasis
 
 from ..common.gui import animation as gui_animation
 from ..common.gui import highlighttext
@@ -697,7 +698,7 @@ def format_entry_citation(entry):
 
     The shape someone pastes into their notes or an email: authors, year, title.
     """
-    return f"{entry.author} ({entry.year}): {entry.title}"
+    return f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}"
 
 
 def _copy_entry_to_clipboard(item):
@@ -1275,7 +1276,7 @@ def _update_info_panel(*, task_env=None, env=None):
             if user_data is not None:
                 kind_, data_idx = user_data
                 entry = ds.sorted_entries[data_idx]
-                return f"{entry.author} ({entry.year}): {entry.title}"
+                return f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}"
         except Exception:
             pass
         return None
@@ -1551,6 +1552,7 @@ def _update_info_panel(*, task_env=None, env=None):
             dpg.add_text(entries_text, wrap=0, color=guiutils.DIM_TEXT_COLOR, tag=f"cluster_{cluster_id}_item_count_build{env.internal_build_number}", parent=cluster_header_group)
             keywords_group = dpg.add_group(tag=f"cluster_{cluster_id}_keywords_build{env.internal_build_number}", parent=cluster_header_group)
             bold_font = guiutils.load_extra_font(app_state.themes_and_fonts, gui_config.font_size, "OpenSans", "Bold")[1]
+            text_fonts = entry_renderer.text_fonts()
             # The width the keyword lines have: the panel's, less what the heading puts before them on its row.
             heading_w = (2 * (gui_config.font_size + 2 * guiutils.DPG_FRAME_PADDING_Y)  # the two arrow buttons
                          + _text_width(cluster_title) + _text_width(entries_text) + 4 * guiutils.DPG_ITEM_SPACING_X)
@@ -1677,7 +1679,7 @@ def _update_info_panel(*, task_env=None, env=None):
                                  else (None, None))
                 entry_title_group = highlighttext.add_highlighted_text(
                     entry.title, regexes=title_regexes, width=gui_config.title_wrap_w, color=title_color,
-                    highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, highlight_font=bold_font,
+                    highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, emphasis=True, fonts=text_fonts, highlight_bold=True,
                     parent=entry_heading_column_group,
                     tag=f"cluster_{cluster_id}_entry_{data_idx}_title_build{env.internal_build_number}")
 
@@ -1692,11 +1694,16 @@ def _update_info_panel(*, task_env=None, env=None):
                 dpg.set_item_user_data(entry_title_container_group, ("entry_title_container", data_idx))  # for `_is_entry_title_container_group`
                 dpg.set_item_user_data(entry_title_group, ("entry_title_text", data_idx))  # for `_is_entry_title_text_item`
 
-                # Item abstract (optional)
-                if entry.abstract and highlight_abstract and common_utils.has_search_highlight(entry.abstract, maybe_regex_case_sensitive, maybe_regex_case_insensitive):
-                    highlighttext.add_highlighted_text(entry.abstract, regexes=(maybe_regex_case_sensitive, maybe_regex_case_insensitive),
+                # Item abstract (optional): through the highlighter where it has a match or emphasis to draw, as a
+                # plain text item otherwise, which is cheaper.
+                abstract_regexes = ((maybe_regex_case_sensitive, maybe_regex_case_insensitive) if highlight_abstract
+                                    else (None, None))
+                if entry.abstract and ("*" in entry.abstract or
+                                       common_utils.has_search_highlight(emphasis.strip(entry.abstract), *abstract_regexes)):
+                    highlighttext.add_highlighted_text(entry.abstract, regexes=abstract_regexes,
                                                        width=gui_config.main_text_wrap_w, color=abstract_color,
-                                                       highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, parent=entry_container_group,
+                                                       highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR, emphasis=True,
+                                                       fonts=text_fonts, parent=entry_container_group,
                                                        tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}")
                 elif entry.abstract:
                     dpg.add_text(entry.abstract, color=abstract_color, wrap=gui_config.main_text_wrap_w, tag=f"cluster_{cluster_id}_entry_{data_idx}_abstract_build{env.internal_build_number}", parent=entry_container_group)
@@ -1704,10 +1711,10 @@ def _update_info_panel(*, task_env=None, env=None):
 
                 # Report: write item
                 if entry.abstract:
-                    report_text.write(f"{entry.author} ({entry.year}): {entry.title}\n\n{entry.abstract.strip()}\n\n")
+                    report_text.write(f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}\n\n{emphasis.strip(entry.abstract).strip()}\n\n")
                     report_md.write(f"### {entry.author} ({entry.year}): {entry.title}\n\n{entry.abstract.strip()}\n\n")
                 else:
-                    report_text.write(f"{entry.author} ({entry.year}): {entry.title}\n\n")  # TODO: tag as "[no abstract]"?
+                    report_text.write(f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}\n\n")  # TODO: tag as "[no abstract]"?
                     report_md.write(f"### {entry.author} ({entry.year}): {entry.title}\n\n")  # TODO: tag as "[no abstract]"?
 
             if task_env is None or not task_env.cancelled:

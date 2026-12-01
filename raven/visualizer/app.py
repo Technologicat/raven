@@ -260,9 +260,10 @@ with timer() as tim:
     dpg.create_context()
 
     app_state.themes_and_fonts = guiutils.bootup(font_size=gui_config.font_size)
-    # The bold face of the keyword captions ("Themes:", "Quoted:"), loaded here so that the render workers building
-    # the tooltip and the info panel only ever find it in the cache.
-    guiutils.load_extra_font(app_state.themes_and_fonts, gui_config.font_size, "OpenSans", "Bold")
+    # The faces of the keyword captions ("Themes:", "Quoted:"), of the emphasis in titles and abstracts, and of search
+    # matches, loaded here so that the render workers building the tooltip and the info panel only ever find them in
+    # the cache.
+    entry_renderer.text_fonts()
 
     # https://dearpygui.readthedocs.io/en/latest/documentation/themes.html#plot-colors
     with dpg.theme(tag="my_plotter_theme"):

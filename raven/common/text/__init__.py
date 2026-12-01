@@ -20,6 +20,8 @@ Currently:
     streams in and while it is spoken.
   - `subtitles`, cutting a long sentence into subtitle cards that fit, and timing
     each card against the speech. Used by the avatar's subtitler.
+  - `emphasis`, Markdown emphasis in otherwise plain text: the styled runs to draw,
+    or the plain text to search. Used by the Visualizer's titles and abstracts.
   - `entities`, decoding HTML character entities. Used by the BibTeX tools and
     by `common.utils.unicodize_basic_markup`.
   - `stopwords`, the words that say nothing about what a piece of research is
@@ -30,8 +32,8 @@ Currently:
 
 Submodules are independently importable; this package also re-exports the public
 API, so callers can `from raven.common import text` and use `text.normalize(...)`.
-`entities`, `stopwords` and `english_stopwords` are the exceptions, imported as modules: `decode` and
-`resolve` say what they do only beside the module name, and so do the word lists.
+`emphasis`, `entities`, `stopwords` and `english_stopwords` are the exceptions, imported as modules: `parse`,
+`strip`, `decode` and `resolve` say what they do only beside the module name, and so do the word lists.
 """
 
 from .normalize import normalize  # noqa: F401 -- re-export submodule public API

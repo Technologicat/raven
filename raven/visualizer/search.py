@@ -45,6 +45,7 @@ import dearpygui.dearpygui as dpg
 from unpythonic import box, unbox
 
 from ..common import utils as common_utils
+from ..common.text import emphasis
 
 from .app_state import app_state
 from . import colorscale
@@ -166,7 +167,7 @@ def abstract_snippet(entry, search_string: str, regexes, *, context: int = 40) -
     field, _query = parse_query(search_string)
     if field not in ("text", "abstract"):
         return None
-    abstract = getattr(entry, "abstract", "") or ""
+    abstract = emphasis.strip(getattr(entry, "abstract", "") or "")  # as a reader sees it, the excerpt being plain text
     starts = [m for regex in regexes if regex for m in [regex.search(abstract)] if m is not None]
     if not starts:
         return None

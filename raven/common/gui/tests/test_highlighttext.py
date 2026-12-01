@@ -1,4 +1,4 @@
-"""Unit tests for raven.common.gui.highlighttext: its word wrapping, and the widget it builds."""
+"""Unit tests for raven.common.gui.highlighttext: its word wrapping, and the widget it builds, emphasis included."""
 
 import re
 
@@ -58,3 +58,39 @@ class TestWidget:
             assert len(dpg.get_item_children(group, slot=1)) == 2
         finally:
             dpg.delete_item(window)
+
+
+class TestEmphasis:
+    FONTS = {"italic": "I", "bold": "B", "bold_italic": "BI"}  # stand-ins, recorded rather than bound
+
+    @pytest.fixture
+    def bound_fonts(self, monkeypatch):
+        bound = {}
+        monkeypatch.setattr(highlighttext.dpg, "bind_item_font", lambda item, font: bound.__setitem__(item, font))
+        return bound
+
+    def segments(self, text, bound, *, regexes=(None,), highlight_bold=False, emphasis=True):
+        window = dpg.add_window()
+        try:
+            group = highlighttext.add_highlighted_text(text, regexes=regexes, width=500.0, color=(100, 100, 100),
+                                                       highlight_color=(255, 0, 0), parent=window,
+                                                       emphasis=emphasis, fonts=self.FONTS,
+                                                       highlight_bold=highlight_bold)
+            (row,) = dpg.get_item_children(group, slot=1)
+            return [(dpg.get_value(item), bound.get(item)) for item in dpg.get_item_children(row, slot=1)]
+        finally:
+            dpg.delete_item(window)
+
+    def test_each_style_is_drawn_in_its_font_without_its_delimiters(self, dpg_context, monospace, bound_fonts):
+        assert self.segments("a *b* **c** ***d***", bound_fonts) == [("a ", None), ("b", "I"), (" ", None), ("c", "B"),
+                                                                     (" ", None), ("d", "BI")]
+
+    def test_without_emphasis_the_delimiters_are_text(self, dpg_context, monospace, bound_fonts):
+        """Control for the test above."""
+        assert self.segments("a *b*", bound_fonts, emphasis=False) == [("a *b*", None)]
+
+    def test_a_match_in_italic_is_bold_italic_and_matches_are_found_without_the_delimiters(self, dpg_context, monospace,
+                                                                                           bound_fonts):
+        regexes = (re.compile("(vitro c)"),)  # spans the end of the italic run, so it must see the plain text
+        assert self.segments("*in vitro* case", bound_fonts, regexes=regexes, highlight_bold=True) == [
+            ("in ", "I"), ("vitro", "BI"), (" c", "B"), ("ase", None)]

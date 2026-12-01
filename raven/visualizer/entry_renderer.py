@@ -20,6 +20,8 @@ Public API:
     lines (`[]` where there are none); `themes_only=True` passes through to it.
   - `reference_order(entry)` — the sort key of a reference list: authors (or
     the title, when there are none), then year, then title.
+  - `text_fonts()` — the italic, bold and bold italic faces titles and abstracts
+    are drawn in, by style, for `raven.common.gui.highlighttext`.
   - `order_cluster_ids(cluster_ids)` — sort ascending with the misc group
     (cluster `-1`) moved to the end.
   - `format_dataset_purity(file_content)`, `format_cluster_purity(file_content,
@@ -34,7 +36,7 @@ Cross-module state read via `app_state`:
   `file_content.vis_keywords_by_cluster`).
 """
 
-__all__ = ["reference_order", "format_year_prefix", "get_entries_for_selection",
+__all__ = ["reference_order", "text_fonts", "format_year_prefix", "get_entries_for_selection",
            "format_group_title", "format_selection_heading", "order_cluster_ids",
            "PURITY_EXPLANATION", "format_dataset_purity", "format_cluster_purity",
            "format_cluster_keywords", "format_group_keywords", "format_keyword_lines"]
@@ -46,6 +48,7 @@ from unpythonic.env import env
 
 from ..common import keyphrases
 from ..common import utils as common_utils
+from ..common.gui import utils as guiutils
 
 from . import config as visualizer_config
 from . import displaystate
@@ -92,6 +95,16 @@ def reference_order(entry) -> tuple:
     except AttributeError:  # an entry that takes no attributes, such as a namedtuple: computed each time
         pass
     return key
+
+
+def text_fonts() -> dict:
+    """The faces titles and abstracts are drawn in besides the regular one, by style, as
+    `raven.common.gui.highlighttext.add_highlighted_text` takes them: italic, bold and bold italic. Loaded on first
+    use and cached."""
+    def load(variant):
+        return guiutils.load_extra_font(app_state.themes_and_fonts, visualizer_config.gui_config.font_size,
+                                        "OpenSans", variant)[1]
+    return {"italic": load("Italic"), "bold": load("Bold"), "bold_italic": load("BoldItalic")}
 
 
 def format_year_prefix(entry) -> str | None:

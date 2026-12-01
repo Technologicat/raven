@@ -35,6 +35,7 @@ import unicodedata
 import numpy as np
 
 from . import stringmaps
+from .text import emphasis
 from .text import entities
 
 # --------------------------------------------------------------------------------
@@ -624,7 +625,7 @@ def _markdown_emphasis(delimiter, match_obj):
     trailing = text[len(text.rstrip()):]
     return f"{leading}{delimiter}{content}{delimiter}{trailing}"
 
-def unicodize_basic_markup(s):
+def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     """Convert simple HTML/LaTeX markup into Unicode, as far as reasonably possible.
 
     Apply `normalize_unicode` (which see), and then convert
@@ -632,8 +633,14 @@ def unicodize_basic_markup(s):
     to their Unicode equivalents.
 
     Bold and italic, in either dialect, become Markdown (`**bold**`, `*italic*`).
+
+    `escape_asterisks`: whether to escape the asterisks already in `s` (`\\*`), so that only the emphasis this
+                        writes reads as emphasis; for text a reader sees through `raven.common.text.emphasis`.
+                        Off, a footnote mark or a "Cp*" stays as it is, and two of them in one text may pair up.
     """
     s = normalize_unicode(s)
+    if escape_asterisks:  # before the emphasis passes below write any
+        s = emphasis.escape(s)
 
     # LaTeX single-token ligatures (`\ae`, `\oe`, `\o`, `\l`, `\ss`, `\aa`, `\i`, `\j`, …).
     # Must run before brace stripping. The idiomatic way to write e.g. "ønly" in

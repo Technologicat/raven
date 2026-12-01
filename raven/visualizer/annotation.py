@@ -338,6 +338,7 @@ def _render_worker(*, task_env, env=None):
             # only the themes are shown; the info panel has the terms.
             keyword_themes_only = len([cluster_id for cluster_id in clusters_at_mouse if cluster_id != -1]) > 2
             bold_font = guiutils.load_extra_font(app_state.themes_and_fonts, gui_config.font_size, "OpenSans", "Bold")[1]
+            text_fonts = entry_renderer.text_fonts()
 
             have_jumpable_item = False  # for whether we should show the help for that
 
@@ -400,7 +401,8 @@ def _render_worker(*, task_env, env=None):
                         highlighttext.add_highlighted_text(entry.title, regexes=title_regexes, width=column_w,
                                                            color=title_color,
                                                            highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
-                                                           highlight_font=bold_font, parent=text_column,
+                                                           emphasis=True, fonts=text_fonts, highlight_bold=True,
+                                                           parent=text_column,
                                                            tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
                         # Under the title, the byline, its matched authors highlighted during an author search;
                         # then, where the abstract matched, the stretch around the match.

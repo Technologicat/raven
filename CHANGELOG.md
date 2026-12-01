@@ -336,6 +336,8 @@
 
 #### Raven-visualizer
 
+- **Italic and bold in titles and abstracts are drawn in italic and bold**, where they showed as asterisks, as in *\*Clostridium butyricum\**.
+  - A literal asterisk in a title or an abstract, such as a footnote mark, no longer reads as emphasis in a dataset imported from now on.
 - **A search highlights every fragment it matched, including ones that overlap.**
   - Searching *photo otoca* highlighted only *photo* in *photocatalytic*, though the title matched.
   - The same applied to Raven-librarian's chat search, in the chat log and the chat graph.
