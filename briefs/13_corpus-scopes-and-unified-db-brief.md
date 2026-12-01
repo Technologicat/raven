@@ -156,7 +156,9 @@ databases are one.** As built that day, in `raven.visualizer.search`:
 - **Author identity across records** (`raven.visualizer.authors`): full given names, with initials resolved where
   only one full name fits them.
 
-What Librarian would do with it: give the model a way to name a set of records ("cluster 7's papers since 2020 by
+What Librarian would do with it, the details to be thought out later: the model names a set of records itself, in
+the course of a conversation (the maintainer's example: "Please recommend papers on topic X" … "Who's the most
+prolific author on that topic? Could you show me their papers?"); and it can name one ("cluster 7's papers since 2020 by
 this group") and to search within it, which is the `include_documents` filter above with a query language in front
 of it; and let the person scope a chat to such a set. Which suggests where the code goes at unification, not yet decided: out of
 `raven.visualizer` into a layer both apps import, with the Visualizer's GUI-side parts (the highlight patterns for
