@@ -770,6 +770,25 @@ def display_forms(terms: Sequence[str], display: dict[str, str]) -> list[str]:
     feedback" becomes "reinforcement learning from human feedback (RLHF)". A term that carries a parenthesis is kept
     as given, already naming its abbreviation or its gloss.
     """
+    index, casing = _display_index(display)
+
+    def recased(term: str) -> str:
+        return " ".join(casing.get(w.lower(), w) for w in term.split())
+    return [term if "(" in term else index.get(_comparable(term)) or recased(term) for term in terms]
+
+
+# `display_forms`'s two lookup tables, for the display map seen last: it is called once per group, and building them
+# walks the whole vocabulary. Kept as `_other_forms_cache` is, which see.
+_display_index_cache: tuple = (None, ({}, {}))
+
+
+def _display_index(display: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    """`(index, casing)` for `display`: the display form of each comparable canonical term, and each word's casing as
+    the display forms most often write it, keyed by the word in lowercase."""
+    global _display_index_cache
+    cached_display, cached = _display_index_cache
+    if display is cached_display:
+        return cached
     index: dict[str, str] = {}
     for canonical, shown in display.items():
         index.setdefault(_comparable(canonical), shown)
@@ -780,11 +799,9 @@ def display_forms(terms: Sequence[str], display: dict[str, str]) -> list[str]:
     for shown in display.values():
         for word in shown.split():
             word_forms[word.lower()][word] += 1
-
-    def recased(term: str) -> str:
-        return " ".join(word_forms[w.lower()].most_common(1)[0][0] if w.lower() in word_forms else w
-                        for w in term.split())
-    return [term if "(" in term else index.get(_comparable(term)) or recased(term) for term in terms]
+    casing = {lowered: forms.most_common(1)[0][0] for lowered, forms in word_forms.items()}
+    _display_index_cache = (display, (index, casing))  # one assignment, so a reader on another thread sees a matching pair
+    return index, casing
 
 
 def without_umbrella_terms(lists: Sequence[Sequence[str]], *, threshold_fraction: float = 0.1) -> list[list[str]]:
