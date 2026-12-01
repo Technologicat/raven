@@ -116,6 +116,10 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   by hand and has no description.
 - **The whole-selection copy**: Ctrl-click (text) and Ctrl+Shift-click (Markdown) on the copy button copies every
   selected item, not only what the panel shows (decided 2026-11-30; `TODO.md`, the full report item).
+- **Keywords for an author's group** (the maintainer, 2026-12-01: "so nice", and the GUI suggests to expect them,
+  clusters and years having them). Cluster and year keywords are made at import; the author groups are found at
+  load, from settings that can change, so the keywording runs at load (phrases, which are cheap) or the groups move
+  into the importer (which would allow the LLM's themes too). A design call before building.
 - **The author preparation costs 3.7 s at load on the ~12k-record corpus** (`search.prepare_authors`, since
   2026-12-01): profile it; caching repeated names is the obvious first try.
 - **A byline's first author has no initials** (the maintainer, 2026-12-01): "Abuadala et al." leaves no way to
