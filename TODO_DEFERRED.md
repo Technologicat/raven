@@ -2194,6 +2194,11 @@ Do at the same time, since they are the same decision: the sibling item recordin
 
 *Cluster: markdown-renderer · Cost: M · Gate: ? · Filed: 2026-08-14 · See also: `briefs/reference/font-glyph-coverage.md`*
 
+**Aimed at 0.2.12** (decided 2026-12-01). Candidates to run through the two checks below, none of them checked yet:
+Noto Sans (OFL; covering every script is that project's stated goal), DejaVu Sans (Bitstream Vera license, very broad
+coverage), Source Sans 3 and IBM Plex Sans (both OFL). The hydrogen corpus shows the cost of waiting: chemistry
+writes subscript `x` (U+2093) often, and every one renders as a missing-glyph box.
+
 Neither shipped font is satisfactory, and the measurements make the tradeoff exact (2026-08-14, tables and
 script in the reference doc):
 
