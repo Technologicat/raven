@@ -79,6 +79,9 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
     has *self-regulated learning (SRL)* under More themes, not Themes: the LLM names it for so many clusters that the
     umbrella filter keeps it off every Themes line, the one it is about included. And its Quoted line lists both
     *self-regulated learning (SRL)* and *self-regulation (SRL)*, two phrases sharing the abbreviation.
+    The maintainer (2026-12-01): the only casualty seen so far, but the ranking could do better; **an LLM pass over
+    every corpus's clusters, to find others like it, before the final ship-or-tune-further decision on the
+    keywords.** Soon, not on 2026-12-01.
 - **After the meeting, on the team's side**: the hand check of `03a-CHECK-BY-HAND.xlsx`, which fixes the final keeps.
 - **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started. Tuesday's task, or after
   the meeting (the maintainer, 2026-11-30).
