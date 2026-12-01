@@ -75,6 +75,11 @@ def test_every_match_of_every_pattern_is_marked_and_none_entries_are_skipped(dpg
     assert red_text("Ab ab cd AB", None, "ab", re.compile("cd")) == "Ab|ab|cd|AB"
 
 
+def test_overlapping_matches_of_one_pattern_are_all_marked(dpg_context):
+    """A search's fragments arrive as one alternation: for "photo otoca", "photo" is 0-5 and "otoca" 2-7."""
+    assert red_text("photocatalytic", "photo|otoca").replace("|", "") == "photoca"
+
+
 def test_a_match_spanning_styling_is_matched_on_the_displayed_text(dpg_context):
     """`**las**er` displays as "laser", so searching "laser" finds it."""
     assert red_text("a **las**er beam", "laser").replace("|", "") == "laser"

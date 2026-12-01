@@ -399,14 +399,19 @@ def _highlight_entities(clear_text: str,
 
     Offsets are plain string indices, which is what `parser.parse`'s offsets are too.
 
-    Matches of different regexes may overlap, and each gets its own entities. A segment covered twice is
-    still rendered once: `AttributeController` keeps one `Bold`, and both highlights carry the same colour.
+    Matches may overlap, whether of different regexes or of one: a search's fragments arrive as one
+    alternation, and for the query "photo otoca", "photocatalytic" holds "photo" at 0-5 and "otoca" at 2-7,
+    which a scan resuming where its last match ended would not find. So each scan resumes one character past
+    where its match began. Each match gets its own entities, and a segment covered twice is still rendered
+    once: `AttributeController` keeps one `Bold`, and both highlights carry the same colour.
     """
     entities = []
     for maybe_regex in highlight:
         if maybe_regex is None:
             continue
-        for match in maybe_regex.finditer(clear_text):
+        position = 0
+        while (match := maybe_regex.search(clear_text, position)) is not None:
+            position = match.start() + 1
             start, end = match.span()
             if end <= start:  # an empty match highlights nothing, and a zero-length entity breaks segmenting
                 continue
