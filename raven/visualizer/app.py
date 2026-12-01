@@ -1520,10 +1520,10 @@ def render_help_extras(self: helpcard.HelpWindow,
                 - A fragment with **at least one uppercase** letter matches **{self.c_hig}case-sensitively{self.c_end}**. E.g. *"TiO"* matches only titanium oxide, not *"bastion"*.
                 - You can use regular numbers in place of subscript/superscript ones. E.g. *"h2so4"* matches also *"H₂SO₄"*, and *"x2"* matches also *"x²"*.
                 - **@** or **author:**, **^** or **title:**, **abstract:** keeps a term to that field, and parentheses give it several terms in any order. E.g. *"@smith"*, *"^hydrogen"*, *'^"steam reforming"'*, *"^(Fe Mo Cu)"*.
-                - An author group is one person, and initials match given names: *"@(X.-M. Li)"* finds Xiao-Ming Li, not a Li beside a Ma.
+                - An author group is one person, and initials match given names: *"@(X.-M. Li)"* finds Xiao-Ming Li, not a Li beside an X.-M. Ma.
                 - Initials match from the first: *"@(Y. Wang)"* finds also Y.-T. Wang. In quotes they must be all of them: *'@"Y. Wang"'* leaves Y.-T. Wang out.
-                - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#7-"* (7 and up), *"#-7"* (up to 7), *"#misc"*.
-                - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"* (2019 on), *"~-2015"* (up to 2015), *"~none"*.
+                - **#** and a cluster's number finds that cluster's papers; so does **cluster:** and a number. E.g. *"#7"*, *"#7-9"*, *"#7-"* (7 and up), *"#-7"* (up to and including 7), *"#misc"*.
+                - **~** and a year finds that year's papers; so does **year:** and a year. E.g. *"~2022"*, *"~2019-2022"*, *"~2019-"* (2019 on), *"~-2015"* (up to and including 2015), *"~none"*.
                 - Terms of every kind combine. E.g. *"#1 ~2023 @smith hydrogen"*.
             """).strip())])
 
