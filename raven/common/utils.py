@@ -10,7 +10,7 @@ __all__ = ["absolutize_filename", "canonical_path",
            "normalize_whitespace", "normalize_unicode", "strip_diacritics",
            "unicodize_basic_markup",
            "normalize_search_string", "search_string_to_fragments", "make_search_matcher",
-           "search_fragment_to_highlight_regex_fragment", "compile_search_highlight_regexes", "has_search_highlight",
+           "search_fragment_to_highlight_regex_fragment", "compile_search_highlight_regexes", "has_search_highlight", "search_highlight_spans",
            "chunkify_text",
            "toml_string"]
 
@@ -853,6 +853,37 @@ def has_search_highlight(text, maybe_regex_case_sensitive, maybe_regex_case_inse
     return any(maybe_regex.search(text)
                for maybe_regex in (maybe_regex_case_sensitive, maybe_regex_case_insensitive)
                if maybe_regex)
+
+
+def search_highlight_spans(text: str, regexes) -> list[tuple[int, int]]:
+    """Return `(start, end)` for every search match in `text`, in order, merged where they touch or overlap, so
+    that one highlighted stretch is one span.
+
+    `regexes`: compiled patterns or `None`s, such as the pair from `compile_search_highlight_regexes`.
+
+    Overlapping matches count, of different patterns and of one: a query's fragments become one alternation,
+    so for the query "photo otoca", "photocatalytic" holds "photo" at 0-5 and "otoca" at 2-7, and the result
+    is `[(0, 7)]`.
+    """
+    spans = []
+    for regex in regexes:
+        if not regex:
+            continue
+        # `finditer` resumes where its last match ended, and so would find "photo" alone in the example
+        # above; resuming one past where each match began finds the overlapping ones too.
+        position = 0
+        while (match := regex.search(text, position)) is not None:
+            if match.end() > match.start():  # an empty match highlights nothing
+                spans.append(match.span())
+            position = match.start() + 1
+    spans.sort()
+    merged = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
 
 def chunkify_text(text: str, chunk_size: int, overlap: int, extra: float, trimmer: Optional[Callable] = None) -> List[Dict]:
     """Sliding-window text chunker with overlap, e.g. for chunking documents for fine-grained search.

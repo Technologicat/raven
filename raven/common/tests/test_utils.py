@@ -835,6 +835,24 @@ class TestSearchHighlight:
     def test_a_case_sensitive_fragment_in_the_wrong_case_is_no_highlight(self):
         assert not self.has_highlight("laser ablation", "Laser")
 
+    # Where the matches are, for a caller that paints them itself.
+    @staticmethod
+    def spans(text, search_string):
+        return utils.search_highlight_spans(text, utils.compile_search_highlight_regexes(search_string))
+
+    def test_overlapping_matches_of_one_query_are_all_found_and_merged(self):
+        # The fragments become one alternation: "photo" is 0-5 and "otoca" 2-7.
+        assert self.spans("photocatalytic", "photo otoca") == [(0, 7)]
+
+    def test_matches_of_both_case_rules_merge_where_they_touch(self):
+        assert self.spans("TiOxide", "TiO xide") == [(0, 7)]
+        # control: apart, they stay apart
+        assert self.spans("TiO and xide", "TiO xide") == [(0, 3), (8, 12)]
+
+    def test_no_search_and_no_match_give_no_spans(self):
+        assert self.spans("Laser ablation", "") == []
+        assert self.spans("Laser ablation", "photocatalysis") == []
+
     def test_the_compiled_highlighters_are_regexes(self):
         # The contract the docstring states, and what `has_search_highlight`'s truthiness test relies on.
         case_sensitive, case_insensitive = utils.compile_search_highlight_regexes("Laser ablation")

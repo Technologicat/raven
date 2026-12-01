@@ -56,6 +56,7 @@ import strip_markdown
 from ..common import color as common_color
 from ..common import numutils as common_numutils
 from ..common import text as common_text
+from ..common import utils as common_utils
 from ..common.gui.xdotwidget import constants as xdotconstants
 from ..common.gui.xdotwidget import graph as xdotgraph
 from ..common.gui.xdotwidget import renderer as xdotrenderer
@@ -1166,25 +1167,6 @@ class _Run:
     bold: bool = False
 
 
-def _match_spans(text: str, highlight: Tuple) -> List[Tuple[int, int]]:
-    """Return `(start, end)` for every search match in `text`, merged where they overlap, in order.
-
-    Two regexes, the case rule splitting the query's fragments between them. They hold disjoint fragments,
-    but two *different* fragments can still land on overlapping stretches of text — and one painted stretch
-    should be one run rather than two abutting ones that happen to look like it.
-    """
-    spans = sorted(match.span()
-                   for regex in highlight if regex is not None
-                   for match in regex.finditer(text))
-    merged: List[Tuple[int, int]] = []
-    for start, end in spans:
-        if merged and start <= merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
-        else:
-            merged.append((start, end))
-    return merged
-
-
 def _runs_for_line(line: _WrappedLine, spans: Sequence[Tuple[int, int]],
                    match_color: Optional[xdotconstants.Color]) -> List[_Run]:
     """Split one wrapped line into its runs, given where the matches are in the text it was wrapped from.
@@ -1246,7 +1228,7 @@ def _snippet_around_first_match(text: str, highlight: Tuple, lead_in_width: floa
     instead puts it wherever the prose's average letter width leaves it, which is a different place in
     every box.
     """
-    spans = _match_spans(text, highlight)
+    spans = common_utils.search_highlight_spans(text, highlight)
     if not spans:  # the box matched in a text this is not, or a wrapped line lost the fragment
         return text
     start = spans[0][0]
@@ -1485,7 +1467,7 @@ def _speaker_and_label_of(datastore: chattree.Forest, node_id: str, state: "View
             return []
         # Normalized as `_wrap` normalizes, and idempotently, so the spans are in the same coordinates the
         # lines report their offsets in.
-        return _match_spans(" ".join(what.split()), maybe_highlight)
+        return common_utils.search_highlight_spans(" ".join(what.split()), maybe_highlight)
 
     lines = wrap(plain, max_lines)
     tool_calls = (payload.get("message") or {}).get("tool_calls") or ()

@@ -332,7 +332,7 @@
 
 - **A search highlights every fragment it matched, including ones that overlap.**
   - Searching *photo otoca* highlighted only *photo* in *photocatalytic*, though the title matched.
-  - The same applied to Raven-librarian's chat search.
+  - The same applied to Raven-librarian's chat search, in the chat log and the chat graph.
 - **A dataset given on the command line that cannot be opened is reported in a dialog**, as one chosen in the app is; the app hung at startup instead. The same dialog now reports a dataset that cannot be read when opened from the file dialog or dropped on the window.
 - **The info panel's heading no longer counts Misc as a cluster.** With all items selected it read *in 69 clusters* where the clusters are numbered up to #67; it now reads *in 68 clusters + Misc*.
 - **A dataset with no clusters opens instead of crashing the app.** Where every record was an outlier, colouring the map divided zero by zero, and the plotting library crashed on the result.
