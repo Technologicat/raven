@@ -522,13 +522,18 @@ def normalize_whitespace(s: str) -> str:
     # # https://stackoverflow.com/questions/46501292/normalize-whitespace-with-python
     return " ".join(s.strip().split())
 
+# The Unicode hyphens, as the ASCII one: fonts often lack them, and a search typed with "-" should find them.
+# NFKC already turns the non-breaking hyphen into the plain one; both are listed so neither depends on that.
+_HYPHENS = str.maketrans({"\u2010": "-",   # HYPHEN
+                          "\u2011": "-"})  # NON-BREAKING HYPHEN
+
 def normalize_unicode(s: str) -> str:  # SillyTavern-extras/server.py
     """Normalize a Unicode string.
 
-    Convert `s` into NFKC form (see `unicodedata.normalize`).
+    Convert `s` into NFKC form (see `unicodedata.normalize`), and the Unicode hyphens (U+2010, U+2011) into "-".
     """
     # https://stackoverflow.com/questions/16467479/normalizing-unicode
-    return unicodedata.normalize("NFKC", s)
+    return unicodedata.normalize("NFKC", s).translate(_HYPHENS)
 
 def strip_diacritics(s: str) -> str:
     """`s` with its diacritics removed, and compatibility forms flattened: `"Sá"` -> `"Sa"`, `"ﬁ"` -> `"fi"`.

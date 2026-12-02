@@ -403,6 +403,16 @@ class TestNormalizeUnicode:
         # But ﬁ (U+FB01, fi ligature) → "fi"
         assert utils.normalize_unicode("\ufb01") == "fi"
 
+    def test_the_unicode_hyphens_become_the_ascii_one(self):
+        import unicodedata
+        word = "co\u2010occurrence"  # HYPHEN, which UI fonts often lack
+        assert unicodedata.normalize("NFKC", word) != "co-occurrence", "control: NFKC alone keeps it"
+        assert utils.normalize_unicode(word) == "co-occurrence"
+        assert utils.normalize_unicode("self\u2011regulated") == "self-regulated"  # NON-BREAKING HYPHEN
+        assert utils.unicodize_basic_markup(word) == "co-occurrence", "what a title or an abstract is cleaned with"
+        assert utils.normalize_search_string(word) == utils.normalize_search_string("co-occurrence"), \
+            "a search typed with the ASCII hyphen finds it"
+
 
 class TestStripDiacritics:
     def test_accents_go_and_the_base_letters_stay(self):

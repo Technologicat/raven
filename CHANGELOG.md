@@ -353,6 +353,9 @@
 
 #### Raven-visualizer
 
+- **A typographic hyphen in a title or an abstract no longer shows as a replacement glyph**, as in "co�occurrence".
+  - It is now written as an ordinary hyphen, so a search typed with "-" also finds those records.
+  - In a dataset imported from now on; an older one needs importing again.
 - **Italic and bold in titles and abstracts are drawn in italic and bold**, where they showed as asterisks, as in *\*Clostridium butyricum\**.
   - A literal asterisk in a title or an abstract, such as a footnote mark, no longer reads as emphasis in a dataset imported from now on.
 - **A search highlights every fragment it matched, including ones that overlap.**
