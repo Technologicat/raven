@@ -136,8 +136,16 @@ manual sweep and a final clustering at the count that suits this study.
   its size, without hovering every bar. Belongs with the resizable histogram.
 - **Swap the info panel's arrow and wand buttons vertically** (the maintainer, 2026-12-02), so the arrow, which
   searches by the title, points at the title.
-- **Drag to select in the plotter** (the maintainer, 2026-12-02): left out originally for DearPyGui's limitations, and
-  could be built by hand; would be very useful. To be discussed.
+- **Drag to select in the plotter**, decided by the maintainer on 2026-12-02 after a look at the options:
+  - **Built by hand** on our own press, move and release handlers, not on DearPyGui's query rectangles: its plot UX is
+    quirky, and a hand-built drag gives control over the gesture and the modes.
+  - **Left-drag**, as everywhere else. Not Alt+drag, which Linux desktops often take for moving the window; not the
+    middle or right button, since macOS is supported. The existing right-drag zoom has the same problem.
+  - **Three modes, chosen by a toggle** in the toolbar, or in the plotter's help if it fits there: rectangle (the
+    default), lasso, and paint (today's radius brush).
+  - **It combines with the selection by the Visualizer's chords**: bare drag replaces, Shift adds, Ctrl subtracts,
+    Ctrl+Shift intersects.
+  - The plotter's on-screen help exists because a cold user could do nothing in DearPyGui's plot without it.
 - **Open, not to symmetrize naively: what Ctrl and Shift do across every clickable field.** The title's search button
   handles them differently from the links added 2026-12-02; the reasonable feature set has to be worked out first, so
   the same features can work on every clickable field.
