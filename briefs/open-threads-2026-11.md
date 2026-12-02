@@ -102,6 +102,23 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 - **Still open from 2026-11-24**: the number of clusters, perhaps by a sweep; not started. Tuesday's task, or after
   the meeting (the maintainer, 2026-11-30).
 
+## Schedule: feature work ends this week, writing from Monday 2026-12-07
+
+Decided by the maintainer on 2026-12-02: two studies are waiting for a writeup with deadlines near, so the feature work
+is finished this week, and from Monday the work is writing, the health-education methods and the AOKK article.
+
+- **The AOKK article is not a classical systematic review**: a discussion, with examples, of what AI tools such as
+  Raven can give a reviewer. Several observations about the dataset were made in the meeting of 2026-12-02, with the
+  maintainer working in Raven; the details come from the meeting's transcript (Copilot), which the maintainer is
+  waiting for.
+- **One observation: how concentrated a field is by researcher**, i.e. how skewed papers-per-author is toward a few
+  prolific authors. AI in education looks flat: in the kept-and-held set, the most prolific author has 8 of 1,177
+  papers, where the hydrogen corpus's has 228 of ~12k. A number for it is a candidate metric (the share of papers the
+  top few authors are on, or a Gini coefficient over papers per author; `investigations/author-colouring/` has the
+  counts per corpus), and could be shown beside the dataset's purity.
+- **Another: useful clusters.** Purity ≥ 50% and ≥ 20 records picked 11 clusters, covering 598 of the 1,177 records
+  (the maintainer, 2026-12-02). See the minimum-size cutoff and the cut-tuning items below.
+
 ## Next, this week
 
 - **First after the meeting (decided 2026-12-01): the histogram window resizable.** The figure re-rendered at the
@@ -122,6 +139,18 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   import too, not only at load. The cost to plan for (the maintainer): a hundred or so prolific authors means
   possibly hours of GPU time for the LLM's themes. Open: whether that part is opt-in, with phrase keywords, which
   are cheap, as the default.
+- **Choosing useful clusters is multiobjective** (the maintainer, 2026-12-02): in the AOKK kept-and-held map, #58
+  has 74% purity with five records, while most high-purity clusters are large; purity ≥ 50% and ≥ 20 records
+  picked out 11 useful clusters by hand. Proposed: a minimum size beside the purity cutoff, a cluster below
+  either going to Misc (small, through the same relabelling); later perhaps a size–purity scatter of the clusters.
+- **Tune the agglomeration cut at import from purity and size** (the maintainer, 2026-12-02): one merge tree on the
+  high-dimensional embeddings, cut at many cluster counts, purity measured per cut, the cut chosen for a large
+  share of large, pure clusters, before the language analysis. This is the open cluster-count sweep, with an
+  objective. The objective's thresholds are ours, so measure it on every corpus first (an investigation), and
+  wire it in only if they agree.
+- **Table export, agreed 2026-12-02**: an every-title mode, chosen in the type selector (documents: every paper per
+  group; spreadsheets: a row per paper); the importer keeps each record's DOI (or URL), and the datasets are
+  re-imported; links in the export, plain DOI URLs as the interim.
 - **An `author (focus)` mode, for 0.2.11 at an appropriate point** (decided 2026-12-01): the authors' counterpart
   of purity, filling the cell the groupings' grid leaves empty (identity / count / quality: cluster, size, purity;
   author (A–Z), author (papers), —). Focus is how concentrated an author's papers are on the map: a specialist in
