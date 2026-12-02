@@ -106,3 +106,23 @@ class TestFocus:
         prolific = find(entries)
         assert prolific.names == ["Bo Berg", "Ada Aaltonen"]
         assert prolific.papers[1] == [0, 1, 2], "the joint paper is in Berg's group, and still Aaltonen's paper"
+
+
+class TestConcentration:
+    def test_the_gini_coefficient_of_papers_per_author(self):
+        # Two authors on one paper each and two on three each: G = 0.25, the README's example.
+        entries = [record("Ada Aaltonen")] + [record("Bo Berg")] + [record("Cy Castro", "Dee Dahl")] * 3
+        c = authors.concentration(entries)
+        assert c.authors == 4 and c.single_share == 0.5
+        assert c.gini == pytest.approx(0.25)
+        even = authors.concentration([record("Ada Aaltonen", "Bo Berg")] * 3)
+        assert even.gini == pytest.approx(0.0), "control: every author on as many papers"
+
+    def test_no_authors_no_concentration(self):
+        assert authors.concentration([record()]) is None
+
+    def test_the_readout(self):
+        c = authors.Concentration(authors=3767, single_share=0.886, gini=0.1234)
+        assert authors.format_concentration(c) == "3,767 authors, 89% with one paper, Gini 0.12"
+        assert authors.format_concentration(c, short=True) == "3,767 authors, 89% w/ one paper, Gini 0.12"
+        assert authors.format_concentration(None) is None

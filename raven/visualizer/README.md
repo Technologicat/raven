@@ -38,9 +38,10 @@
     - [Load a dataset file in the GUI](#load-a-dataset-file-in-the-gui)
     - [Load a dataset file from the command line, when starting the app](#load-a-dataset-file-from-the-command-line-when-starting-the-app)
     - [Put the info panel on the right](#put-the-info-panel-on-the-right)
-    - [How tight the clusters are, and showing loose ones as Misc](#how-tight-the-clusters-are-and-showing-loose-ones-as-misc)
+    - [How tight the clusters are, and the ones worth reading](#how-tight-the-clusters-are-and-the-ones-worth-reading)
     - [Gray out or hide Misc](#gray-out-or-hide-misc)
     - [Show only some years](#show-only-some-years)
+    - [How concentrated the authorship is](#how-concentrated-the-authorship-is)
     - [Colour the map by year, size, purity or author](#colour-the-map-by-year-size-purity-or-author)
     - [Create a word cloud](#create-a-word-cloud)
         - [Save the word cloud as PNG](#save-the-word-cloud-as-png)
@@ -537,15 +538,17 @@ raven-visualizer --panel-side right mydata.pickle
 ```
 
 
-## How tight the clusters are, and showing loose ones as Misc
+## How tight the clusters are, and the ones worth reading
 
-The row above the plot gives the dataset's **cluster purity**, as in *"Cluster purity: 58% on average"*. For a record in a cluster, purity is the share of its closest neighbours in meaning (in the embedding space) that are in the same cluster; the row gives the average over every record in a cluster. Each cluster's header, in the info panel and in the plot's tooltip, gives that cluster's own, as *"purity 62%"*.
+The row above the plot gives the dataset's **cluster purity**, as in *"Purity 58%"*. For a record in a cluster, purity is the share of its closest neighbours in meaning (in the embedding space) that are in the same cluster; the row gives the average over every record in a cluster. Each cluster's header, in the info panel and in the plot's tooltip, gives that cluster's own, as *"purity 62%"*.
 
 - **High purity** means the cluster is a tight topic: its records' nearest neighbours are each other.
 - **Low purity** means the cluster overlaps its neighbours: its records are related, but each has closer neighbours elsewhere. Read such a cluster as a region of the map rather than as a topic.
 - **Compare clusters within one dataset, not across datasets.** A collection on a single topic has low purity throughout, because everything in it is related; a broad one has high purity. There is no general threshold for a "good" cluster.
 
-The **Misc cutoff** sliders, at the right end of the row, show clusters as *Misc*: on the map, in the info panel and in the tooltip. **purity** moves every cluster below the chosen purity, and **size** every cluster with fewer records than the chosen number; a cluster below either goes. Together they pick out the clusters that are both tight and large enough to read, at, say, purity 50% and size 20. They work live, and your selection is kept as clusters come and go. At 0, every cluster is shown as itself. Hover over a slider for a reminder; Ctrl+click it to type a value.
+**The Misc cutoff sliders narrow the map to the clusters worth reading**: those both tight enough and large enough to be a topic, rather than a loose region or a handful of papers. Set **purity** and **size**, at the right end of the row, and the clusters at or above both keep their colours, on the map, in the info panel and in the tooltip; the rest are shown as *Misc*. Set the Misc selector to *grayed* or *hidden*, and what is left in colour is what you want to look at. Purity 50% and size 20, say, leaves the clusters where most of each record's nearest neighbours are in its own cluster and that have twenty records or more.
+
+The sliders work live, and your selection is kept as clusters come and go. At 0, every cluster is shown as itself. Hover over a slider for a reminder; Ctrl+click it to type a value.
 
 The cutoffs change only what is shown. The dataset file is unchanged, and the sliders start at 0 whenever a dataset is loaded. The size slider is there also for a dataset that does not record purity.
 
@@ -589,6 +592,37 @@ The selector beside them chooses how the records outside the range are shown: **
 **The year filter and the Misc selector work together**: a record is in colour only if both show it, hidden if either hides it, and grayed otherwise. So you can, say, hide the noise and gray the other years at once. Everything else is as for Misc above: what can be selected, how search counts, the pill, and *Show all*.
 
 A dataset whose records carry no year has nothing to filter by, so the year fields do not appear.
+
+
+## How concentrated the authorship is
+
+Beside the purity, the row above the plot says how the papers are spread over the people who wrote them, as in
+*"3,767 authors, 89% w/ one paper, Gini 0.12"*. Hover over it for a reminder.
+
+- **Authors**: how many different people wrote the dataset's papers, counting every author of a paper, each person
+  once however many of the papers they are on. A person is told apart by surname and given names, as for colouring by
+  author.
+- **With one paper**: the share of those people who are on only one paper of the dataset.
+- **Gini**: one number for how unevenly the papers are spread over the authors. 0 means every author is on as many
+  papers; it rises towards 1 as fewer authors are on more of the papers.
+
+**What the Gini coefficient is.** Pick two authors at random and take the difference between their paper counts. The
+Gini coefficient is that difference, on average over every pair, divided by twice the average paper count. An example:
+if half the authors have one paper and half have three, two authors picked at random differ by two papers half the time
+and by none otherwise, an average difference of one; the average count is two, so Gini is 1 / (2 × 2) = 0.25. If
+everyone has the same count, every difference is zero, and so is Gini. It is named for the statistician Corrado Gini,
+who introduced it in 1912, and is best known as a measure of income inequality; here the "income" is papers. See
+[Gini coefficient](https://en.wikipedia.org/wiki/Gini_coefficient) for more.
+
+**What it tells you.** A field where a few research groups write much of the literature has a higher Gini, and fewer
+of its authors appear only once; a field of many people each writing a paper or two on the topic is flat, with a Gini
+near zero. That is a property of the field as the dataset samples it, and worth reporting beside the topics.
+
+**Compare datasets of similar size, or read the numbers as a description of one.** All three depend on the dataset's
+size: in a dataset of a hundred papers, nearly everyone is on one of them, whatever the field, so the share with one
+paper is high and Gini is low. A large dataset gives a prolific author room to show.
+
+The same line opens a table export (see below), so the numbers can go into an article.
 
 
 ## Colour the map by year, size, purity or author
@@ -753,6 +787,9 @@ The save-as dialog offers spreadsheets, `.xlsx` and `.ods`, which open as they a
 and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, for reading or for pasting into an
 article. The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone
 has no themes; its label goes in the Quoted column.
+
+**The export opens with a line on the dataset as a whole**: its records, its cluster purity, and how concentrated its
+authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading.
 
 **The example titles are picked from the group's core outwards**: its records ranked by how close each is to their
 average in meaning, and taken at even steps along that ranking, so the most typical comes first and the edges get a

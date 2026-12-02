@@ -22,6 +22,7 @@ from ..common import keyphrases
 from ..common import tabular
 from ..common.text import emphasis
 
+from . import authors
 from . import colorscale
 from . import displaystate
 from . import entry_renderer
@@ -115,6 +116,23 @@ def _in_reference_order(file_content, member_idxs) -> list:
     return sorted((file_content.vis_data[k] for k in member_idxs), key=entry_renderer.reference_order)
 
 
+def _dataset_summary(ds) -> str | None:
+    """A line on `ds` as a whole: its records, its cluster purity, and how concentrated its authorship is, those it
+    records; `None` for a dataset that records none of the last two."""
+    file_content = ds.file_content
+    parts = []
+    maybe_purity = getattr(file_content, "dataset_purity", None)
+    if maybe_purity is not None:
+        parts.append(f"cluster purity {maybe_purity:.0%} on average")
+    maybe_concentration = authors.format_concentration(getattr(ds, "author_concentration", None))
+    if maybe_concentration is not None:
+        parts.append(maybe_concentration)
+    if not parts:
+        return None
+    n = len(file_content.vis_data)
+    return f"The dataset: {n:,} record{'s' if n != 1 else ''}; {'; '.join(parts)}."
+
+
 def group_table(ds, grouping: str, *, every_title: bool = False) -> tuple[list[str], list[str], list[list[object]]]:
     """The table of `ds`'s clusters, years or prolific authors under `grouping`, as `(comments, columns, rows)` for
     `tabular.write_table`.
@@ -135,6 +153,7 @@ def group_table(ds, grouping: str, *, every_title: bool = False) -> tuple[list[s
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
     kind = "year" if grouping == displaystate.YEAR else "author" if displaystate.groups_are_authors(grouping) else "cluster"
     comments = [f"Raven-visualizer: {name}, one row per {kind}.",
+                *filter(None, [_dataset_summary(ds)]),
                 "Records: how many records of the dataset are in it, whatever the display filters show.",
                 "Themes, Quoted: the keywords as the info panel shows them. More themes: the LLM's other keywords for it.",
                 f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line."]
@@ -200,8 +219,11 @@ def group_document(ds, grouping: str, *, every_title: bool = False) -> list[tupl
     """
     comments, columns, rows = group_table(ds, grouping, every_title=every_title)
     kind = "Years" if grouping == displaystate.YEAR else "Authors" if displaystate.groups_are_authors(grouping) else "Clusters"
+    maybe_summary = _dataset_summary(ds)
+    explanations = comments[2:] if maybe_summary is not None else comments[1:]  # the summary is the first after the title
     blocks = [docwrite.heading(1, f"{kind}: {comments[0].removeprefix('Raven-visualizer: ').split(',')[0]}"),
-              docwrite.paragraph(" ".join(comments[1:]))]
+              *([docwrite.paragraph(maybe_summary)] if maybe_summary is not None else []),
+              docwrite.paragraph(" ".join(explanations))]
     for row in rows:
         cells = dict(zip(columns, row))
         blocks.append(docwrite.heading(2, row[0] if columns[0] == "Author" else f"{columns[0]} {row[0]}"))
@@ -236,6 +258,7 @@ def paper_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
     kind = "Year" if grouping == displaystate.YEAR else "Author" if displaystate.groups_are_authors(grouping) else "Cluster"
     comments = [f"Raven-visualizer: {name}, every record, one row each, grouped by {kind.lower()}.",
+                *filter(None, [_dataset_summary(ds)]),
                 "Link: the record's DOI as a link, else its URL, where the dataset has either."]
     members = _members(file_content, grouping, with_misc=True)
 

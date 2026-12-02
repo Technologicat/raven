@@ -12,7 +12,8 @@ fewer than `min_papers` papers; every other record is in Others (-1). A record b
 so that it has one colour.
 """
 
-__all__ = ["OTHERS", "ProlificAuthors", "find_prolific", "focus"]
+__all__ = ["OTHERS", "ProlificAuthors", "find_prolific", "focus",
+           "Concentration", "CONCENTRATION_EXPLANATION", "concentration", "format_concentration"]
 
 import collections
 import dataclasses
@@ -149,3 +150,46 @@ def focus(prolific: ProlificAuthors, vectors) -> list[float | None]:
         similarity_sum = float(np.sum(v @ v.T)) - n  # every ordered pair, less each paper with itself
         result.append(similarity_sum / (n * (n - 1)))
     return result
+
+
+Concentration = collections.namedtuple("Concentration", ["authors", "single_share", "gini"])
+
+#: What `format_concentration`'s readout means, for its tooltip.
+CONCENTRATION_EXPLANATION = (
+    "Authors: how many different people wrote the dataset's papers, counting every author of a paper.\n"
+    "With one paper: the share of them who are on only one paper of the dataset.\n"
+    "Gini: how unevenly the papers are spread over the authors, from 0, every author on as many papers, towards 1,\n"
+    "a few authors on most of them. The Gini coefficient (Corrado Gini, 1912), best known for income inequality.\n"
+    "\n"
+    "All three depend on the dataset's size: in a small dataset nearly everyone has one paper. Compare datasets of\n"
+    "similar size, or read them as a description of this one.")
+
+
+def concentration(entries) -> Concentration | None:
+    """How concentrated the authorship of `entries` is: how many authors there are, the share of them on only one of
+    the records, and the Gini coefficient of the papers per author. `None` where no record has an author to read.
+
+    An author is a person as `find_prolific` identifies them, counting every author of a record. The Gini coefficient
+    is in [0, 1): 0 where every author is on as many papers, towards 1 where a few are on most of them.
+    """
+    papers = collections.Counter(key for entry_authors in _authors(entries) for key in {a[0] for a in entry_authors})
+    if not papers:
+        return None
+    counts = np.sort(np.fromiter(papers.values(), dtype=np.float64))
+    n = len(counts)
+    # The mean absolute difference over every pair, halved and divided by the mean, from the sorted counts:
+    # G = sum_i (2i - n - 1) x_i / (n sum_i x_i), with i from 1.
+    gini = float(np.dot(2 * np.arange(1, n + 1) - n - 1, counts) / (n * counts.sum()))
+    return Concentration(authors=n, single_share=float(np.mean(counts == 1)), gini=gini)
+
+
+def format_concentration(maybe_concentration: Concentration | None, *, short: bool = False) -> str | None:
+    """`maybe_concentration` as a readout, "3,767 authors, 89% with one paper, Gini 0.12", or `None`.
+
+    `short`: "w/" for "with", for a row with little room.
+    """
+    if maybe_concentration is None:
+        return None
+    c = maybe_concentration
+    return (f"{c.authors:,} author{'s' if c.authors != 1 else ''}, {c.single_share:.0%} {'w/' if short else 'with'}"
+            f" one paper, Gini {c.gini:.2f}")

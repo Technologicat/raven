@@ -346,6 +346,7 @@ def parse_dataset_file(filename):
                 search.prepare_authors(entry)
         ds.prolific_authors = authors.find_prolific(ds.sorted_entries, max_authors=visualizer_config.prolific_authors_max,
                                                     min_papers=visualizer_config.prolific_authors_min_papers)
+        ds.author_concentration = authors.concentration(ds.sorted_entries)
         maybe_vectors = getattr(ds.file_content, "vectors", None)  # kept by datasets imported since 2026-11-30
         ds.author_focus = (authors.focus(ds.prolific_authors, maybe_vectors[ds.sorted_orig_data_idxs])
                            if maybe_vectors is not None else None)
@@ -473,6 +474,10 @@ def load_dataset(ds):
             (dpg.show_item if maybe_purity_text is not None else dpg.hide_item)(item)
         if maybe_purity_text is not None:
             dpg.set_value("dataset_purity_text", maybe_purity_text)  # tag
+        maybe_concentration_text = authors.format_concentration(ds.author_concentration, short=True)
+        (dpg.show_item if maybe_concentration_text is not None else dpg.hide_item)("author_concentration_text")  # tag
+        separator = "· " if maybe_purity_text is not None else ""  # one readout: "Purity 56% · 3,767 authors, ..."
+        dpg.set_value("author_concentration_text", f"{separator}{maybe_concentration_text or ''}")  # tag
         dpg.show_item("display_filters_group")  # tag
         # The fit covers every series, the hover highlight's too, which a mouse move during the load may have
         # filled from the previous dataset; empty it so that the zoom fits this dataset alone.

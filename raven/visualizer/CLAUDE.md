@@ -27,7 +27,7 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~630)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
-tables.py         (~270)  — the table of the clusters or the years, with each one's size, keywords and example
+tables.py         (~290)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
@@ -35,7 +35,7 @@ entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, t
 search.py         (~590)  — the search: titles, abstracts and authors, a field per term, phrases and groups; the
                             cluster and year searches; the bylines' author matching; and the three GUI elements
                             reporting the result
-authors.py        (~150)  — the prolific authors: who is who across the records, and each record's author group
+authors.py        (~190)  — the prolific authors: who is who across the records, and each record's author group
                             when the map is coloured by author
 importer_cli.py   (~140)  — `raven-importer` entry point
 llmclustering.py  (~240)  — `clustering_method = "llm"`: one LLM call groups a small corpus into named themes, laid

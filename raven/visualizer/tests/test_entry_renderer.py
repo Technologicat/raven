@@ -412,7 +412,7 @@ class TestClusterIDOrdering:
 
 class TestPurityReadouts:
     def test_the_dataset_purity_is_a_short_readout_with_a_percentage(self):
-        assert entry_renderer.format_dataset_purity(env(dataset_purity=0.583)) == "Cluster purity: 58% on average"
+        assert entry_renderer.format_dataset_purity(env(dataset_purity=0.583)) == "Purity 58%"
 
     def test_a_dataset_imported_before_purity_was_measured_has_no_readout(self):
         # The field is absent from the file altogether, not `None`.

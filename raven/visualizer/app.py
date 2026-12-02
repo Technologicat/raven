@@ -122,6 +122,7 @@ with timer() as tim:
 
     from .app_state import app_state  # Visualizer-wide shared state namespace (see `app_state.py`)
     from . import annotation
+    from . import authors
     from . import colorscale
     from . import config as visualizer_config
     from . import displaystate
@@ -1128,7 +1129,10 @@ with timer() as tim:
                         dpg.add_table_column(width_fixed=True)
                         with dpg.table_row():
                             with dpg.group(horizontal=True):
-                                dpg.add_text("", tag="dataset_purity_text", color=guiutils.DIM_TEXT_COLOR)
+                                # One readout in two texts, each with its own tooltip; spaced as a space is.
+                                with dpg.group(horizontal=True, horizontal_spacing=4):
+                                    dpg.add_text("", tag="dataset_purity_text", color=guiutils.DIM_TEXT_COLOR)
+                                    dpg.add_text("", tag="author_concentration_text", color=guiutils.DIM_TEXT_COLOR)
                                 # Says that not every record is in full colour, and is the way back: present exactly
                                 # while a display filter grays or hides something.
                                 filters_pill = pill.Pill(tag="filters",
@@ -1234,9 +1238,12 @@ with timer() as tim:
                 # The explanation of both the readout and the cutoff, on the slider: a reader hovers a control, not a label.
                 with dpg.tooltip("purity_cutoff_slider", tag="purity_cutoff_tooltip"):  # tag
                     dpg.add_text(entry_renderer.PURITY_EXPLANATION, tag="purity_cutoff_tooltip_text")
+                with dpg.tooltip("author_concentration_text", tag="author_concentration_tooltip"):  # tag
+                    dpg.add_text(authors.CONCENTRATION_EXPLANATION, tag="author_concentration_tooltip_text")
                 with dpg.tooltip("size_cutoff_slider", tag="size_cutoff_tooltip"):  # tag
-                    dpg.add_text("Clusters with fewer records than this are shown as Misc, on the map and in the info panel.\n"
-                                 "With the purity cutoff, a cluster below either goes to Misc.\n\n"
+                    dpg.add_text("The clusters with at least this many records keep their colours; the rest are shown as Misc,\n"
+                                 "on the map and in the info panel. With the purity cutoff, this narrows the map to the clusters\n"
+                                 "worth reading: a cluster below either cutoff goes to Misc.\n\n"
                                  "Ctrl+click to type a value.",
                                  tag="size_cutoff_tooltip_text")
 

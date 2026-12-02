@@ -117,7 +117,10 @@
 - **The Visualizer says how tight its clusters are.** A line above the plot gives the dataset's cluster purity: on average, how many of a clustered record's closest neighbours are in its own cluster. Each cluster's header in the info panel gives its own.
   - The importer measures it in the embedding space, whichever clustering method made the clusters. A dataset imported with an earlier version shows neither; importing it again adds them.
   - A slider beside it shows the clusters below a chosen purity as Misc, on the map and in the info panel, and back again as it moves. The selection is kept.
-  - A second slider does the same for clusters below a chosen size, so that, say, purity 50% and size 20 leave the clusters that are both tight and large enough to read.
+  - A second slider does the same for clusters below a chosen size. Together they narrow the map to the clusters worth reading: purity 50% and size 20, say, keep in colour the clusters that are both tight and large enough to be a topic, and Misc grayed or hidden sets the rest aside.
+- **The Visualizer says how concentrated a dataset's authorship is**, beside the purity: how many authors, the share of them on only one paper, and the Gini coefficient of papers per author, from 0 where everyone is on as many papers towards 1 where a few authors are on most of them.
+  - The same line opens a table export.
+  - All three depend on the dataset's size; the README explains them, Gini included.
 - **Misc can be grayed out or hidden.** A selector above the plot shows the records in Misc in colour, grayed out beneath the rest, or not at all, together with any clusters the cutoffs have moved there.
   - **F4** and **Shift+F4** step through the three. **Ctrl+M** puts the keyboard on the selector, where the arrow keys, Home and End choose and Esc leaves, as with the combos in Raven's other apps.
   - While anything is grayed or hidden, a pill above the plot and the plot's title say how many records are in focus or on screen. Clicking the pill shows everything again.

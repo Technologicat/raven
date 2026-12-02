@@ -30,6 +30,21 @@ def ds():
     return env(file_content=file_content, sorted_entries=entries, filename="/data/test.pickle")
 
 
+class TestDatasetSummary:
+    def test_the_export_says_what_the_dataset_is_as_a_whole(self, ds):
+        from raven.visualizer import authors
+        ds.file_content.dataset_purity = 0.56
+        ds.author_concentration = authors.Concentration(authors=3767, single_share=0.886, gini=0.1234)
+        line = "The dataset: 6 records; cluster purity 56% on average; 3,767 authors, 89% with one paper, Gini 0.12."
+        assert tables.group_table(ds, displaystate.CLUSTER)[0][1] == line
+        assert tables.paper_table(ds, displaystate.CLUSTER)[0][1] == line
+        blocks = tables.group_document(ds, displaystate.CLUSTER)
+        assert any(line in str(block) for block in blocks[:3]), "the document's intro"
+
+    def test_a_dataset_recording_neither_gets_no_line(self, ds):
+        assert not any(c.startswith("The dataset:") for c in tables.group_table(ds, displaystate.CLUSTER)[0])
+
+
 class TestGroupTable:
     def test_clusters_by_number_with_size_purity_and_keywords(self, ds):
         _comments, columns, rows = tables.group_table(ds, displaystate.CLUSTER)

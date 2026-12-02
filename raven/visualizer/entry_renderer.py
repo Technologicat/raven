@@ -234,7 +234,8 @@ def order_cluster_ids(cluster_ids, *, maybe_ranking=None):
 PURITY_EXPLANATION = ("Cluster purity: of a record's closest neighbours in meaning, the share in its own cluster.\n"
                       "The line gives the average over every record in a cluster; each cluster's header gives its own.\n"
                       "\n"
-                      "Clusters with purity below the cutoff are shown as Misc, on the map and in the info panel.\n"
+                      "The clusters at or above the cutoff keep their colours; the rest are shown as Misc, on the map\n"
+                      "and in the info panel. With the size cutoff, this narrows the map to the clusters worth reading.\n"
                       "At 0%, every cluster is shown as itself. Ctrl+click the slider to type a value.")
 
 
@@ -249,7 +250,7 @@ def format_dataset_purity(file_content) -> str | None:
     maybe_purity = getattr(file_content, "dataset_purity", None)
     if maybe_purity is None:
         return None
-    return f"Cluster purity: {maybe_purity:.0%} on average"
+    return f"Purity {maybe_purity:.0%}"
 
 
 def format_cluster_purity(file_content, cluster_id: int) -> str | None:
