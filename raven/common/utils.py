@@ -571,6 +571,11 @@ _latex_ligatures = {
     r"\i": "ı", r"\j": "ȷ",
 }
 
+# Any of them, the longest first, so `\ss` is not read as `\s` and an `s`; a letter after one makes it a longer
+# command, so it is left alone.
+_LATEX_LIGATURE = re.compile("(" + "|".join(re.escape(cmd) for cmd in sorted(_latex_ligatures, key=len, reverse=True))
+                             + r")(?![a-zA-Z])")
+
 # LaTeX text-style commands → the HTML tag `unicodize_basic_markup` handles the same thing as.
 _latex_text_styles = {
     "textbf": "b",
@@ -642,13 +647,18 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     if escape_asterisks:  # before the emphasis passes below write any
         s = emphasis.escape(s)
 
+    # Each group of passes below runs only where the character every one of its patterns needs is in the text: a
+    # backslash for the LaTeX ones, `<` or `&` for the HTML ones. Most text has none of them, and skipping a pass
+    # that cannot match changes nothing.
+    has_latex = "\\" in s
+
     # LaTeX single-token ligatures (`\ae`, `\oe`, `\o`, `\l`, `\ss`, `\aa`, `\i`, `\j`, …).
     # Must run before brace stripping. The idiomatic way to write e.g. "ønly" in
     # BibTeX is `{\o}nly` — the braces terminate the `\o` command. Once we strip the
     # braces, `{\o}nly` becomes `\only`, and `\o` followed by a letter no longer matches.
     # The right-side letter-lookahead prevents false matches inside longer identifiers.
-    for cmd, repl in _latex_ligatures.items():
-        s = re.sub(re.escape(cmd) + r"(?![a-zA-Z])", repl, s)
+    if has_latex:
+        s = _LATEX_LIGATURE.sub(lambda m: _latex_ligatures[m.group(1)], s)
 
     # LaTeX accent commands of the form `\X{c}` (braced argument). Must run before
     # brace stripping — otherwise the braces disappear and `\c{c}` collapses to the
@@ -656,7 +666,8 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     # without braces, and are handled in a second pass below after brace stripping.
     # `\w` (not `[a-zA-Z]`) so we match e.g. `\"{ı}` — which arises from `\"{\i}`
     # after the ligature pass above has turned `\i` into dotless-i (U+0131).
-    s = re.sub(r"""\\(["'`^~=.cvuHkr])\{(\w)\}""", _apply_latex_accent, s)
+    if has_latex:
+        s = re.sub(r"""\\(["'`^~=.cvuHkr])\{(\w)\}""", _apply_latex_accent, s)
 
     # The same letter-named accents, space-terminated instead of braced (`\c e`, `\k a`, `\v s`).
     # A LaTeX control word ends at the first non-letter, so the space *is* the terminator and this
@@ -666,21 +677,24 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     # braced pass does — afterwards `\c e` has lost the group that told us where it ended.
     # Only the letter-named accents: for `\"a` and friends the command name is punctuation, which
     # self-terminates, so a space there would be a literal space rather than a separator.
-    s = re.sub(r"""\\([cvuHkr])\s+(\w)""", _apply_latex_accent, s)
+    if has_latex:
+        s = re.sub(r"""\\([cvuHkr])\s+(\w)""", _apply_latex_accent, s)
 
     # LaTeX text-style commands, rewritten as the HTML tags they correspond to, so that the HTML passes
     # below handle both dialects alike. Must run before brace stripping, which would otherwise leave the
     # command name glued to its argument (`\textit{in vitro}` → `\textitin vitro`). The argument may hold
     # one level of grouping braces (`\textit{{AutoPBL}}`); those go with the brace-stripping pass.
-    for command, tag in _latex_text_styles.items():
+    for command, tag in (_latex_text_styles.items() if has_latex else ()):
         s = re.sub(r"\\" + command + r"\{((?:[^{}]|\{[^{}]*\})*)\}", rf"<{tag}>\1</{tag}>", s)
 
     # LaTeX's text-mode angle brackets, written as the entities so that the tag passes below cannot take
     # `\textless b\textgreater` for markup; the last entity pass turns them into the characters. Before
     # brace stripping, which would lose the difference between `\textless{} x`, whose space is text, and
     # `\textless x`, whose space only ends the command's name and goes with it.
-    s = re.sub(r"\\textless(\{\}|(?![a-zA-Z]) ?)", "&lt;", s)
-    s = re.sub(r"\\textgreater(\{\}|(?![a-zA-Z]) ?)", "&gt;", s)
+    if has_latex:
+        s = re.sub(r"\\textless(\{\}|(?![a-zA-Z]) ?)", "&lt;", s)
+    if has_latex:
+        s = re.sub(r"\\textgreater(\{\}|(?![a-zA-Z]) ?)", "&gt;", s)
 
     # Strip BibTeX case-preservation grouping braces (`{Word}`, `{ACRONYM}`, and nested
     # forms like `{{AutoPBL}}`). `bibtexparser` is a pure parser: it hands us the raw
@@ -698,30 +712,32 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     # LaTeX accent commands of the form `\Xc` (no braces). Only the non-letter accents:
     # the letter-named ones (`\c`, `\v`, `\u`, `\H`, `\k`, `\r`) need *some* separator from their
     # argument, brace or space, and both spellings were handled above.
-    s = re.sub(r"""\\(["'`^~=.])(\w)""", _apply_latex_accent, s)
+    if has_latex:
+        s = re.sub(r"""\\(["'`^~=.])(\w)""", _apply_latex_accent, s)
 
     # Remove LaTeX escapes (including those produced by `raven.papers.utils.bibtex_escape`).
     # `\{` and `\}` are not listed here — they were handled by the brace-stripping pass above.
-    s = s.replace(r"\%", "%")
-    s = s.replace(r"\$", "$")
-    s = s.replace(r"\#", "#")
-    s = s.replace(r"\&", "&")
+    if has_latex:
+        s = s.replace(r"\%", "%").replace(r"\$", "$").replace(r"\#", "#").replace(r"\&", "&")
 
     # HTML entities, all but the three that could become markup or another entity, so that what is inside
     # a `<sub>` or `<sup>` is characters by the time the next pass maps them. A no-break space folds to a
     # plain one, since what reads this wants word boundaries.
-    s = entities.decode(s, fold_spaces=True, spare="<>&")
+    if "&" in s:
+        s = entities.decode(s, fold_spaces=True, spare="<>&")
 
     # Replace HTML with Unicode in chemical formulas (e.g. "CO₂", "NOₓ") and math (e.g. "x²")
-    substitute_sub = functools.partial(_substitute_chars, stringmaps.regular_to_subscript, "sub", "_")
-    substitute_sup = functools.partial(_substitute_chars, stringmaps.regular_to_superscript, "sup", "^")
-    s = re.sub(r"<sub>(.*?)</sub>", substitute_sub, s, flags=re.IGNORECASE)
-    s = re.sub(r"<sup>(.*?)</sup>", substitute_sup, s, flags=re.IGNORECASE)
+    if "<" in s:
+        substitute_sub = functools.partial(_substitute_chars, stringmaps.regular_to_subscript, "sub", "_")
+        substitute_sup = functools.partial(_substitute_chars, stringmaps.regular_to_superscript, "sup", "^")
+        s = re.sub(r"<sub>(.*?)</sub>", substitute_sub, s, flags=re.IGNORECASE)
+        s = re.sub(r"<sup>(.*?)</sup>", substitute_sup, s, flags=re.IGNORECASE)
 
     # Emphasis becomes Markdown. Underline has no Markdown syntax of its own (`_x_` is italic), so `<u>` stays,
     # as the raw inline HTML that CommonMark passes through.
-    s = re.sub(r"<(b|strong)>(.*?)</\1>", functools.partial(_markdown_emphasis, "**"), s, flags=re.IGNORECASE)
-    s = re.sub(r"<(i|em)>(.*?)</\1>", functools.partial(_markdown_emphasis, "*"), s, flags=re.IGNORECASE)
+    if "<" in s:
+        s = re.sub(r"<(b|strong)>(.*?)</\1>", functools.partial(_markdown_emphasis, "**"), s, flags=re.IGNORECASE)
+        s = re.sub(r"<(i|em)>(.*?)</\1>", functools.partial(_markdown_emphasis, "*"), s, flags=re.IGNORECASE)
 
     # Then the entities for `<`, `>` and `&`, after the tag passes, so that `&lt;b&gt;` written as entities
     # stays text rather than becoming markup they would act on. One pass, so a source's `&amp;lt;` comes
@@ -730,7 +746,8 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     #
     # `\&` is unescaped near the top of this function, so a BibTeX file's `Q\&amp;A` arrives here as
     # `Q&amp;A` — the commonest entity in a database export by a wide margin.
-    s = entities.decode(s, fold_spaces=True)
+    if "&" in s:
+        s = entities.decode(s, fold_spaces=True)
 
     # The LaTeX sequence `\"{\i}` (→ "naïve") uses dotless-i purely as a typesetting
     # trick — the intended letter is i, written dotless so the diaeresis dots don't
@@ -739,8 +756,9 @@ def unicodize_basic_markup(s, *, escape_asterisks: bool = False):
     # "dotless-i with accent" — so if we leave the dotless form in place, the NFC
     # pass below can't compose the sequence. Swap dotless → dotted whenever a
     # combining diacritic follows, so NFC can do its job. Same story for \j → ȷ.
-    s = re.sub("ı([̀-ͯ])", r"i\1", s)
-    s = re.sub("ȷ([̀-ͯ])", r"j\1", s)
+    if "ı" in s or "ȷ" in s:
+        s = re.sub("ı([̀-ͯ])", r"i\1", s)
+        s = re.sub("ȷ([̀-ͯ])", r"j\1", s)
 
     # Final NFC pass composes the `base + combining-mark` sequences produced by
     # the LaTeX accent passes (e.g. "ä" → "ä") into their precomposed forms
