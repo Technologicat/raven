@@ -66,12 +66,11 @@
   - Parentheses give a prefix several terms, in any order: `^(Fe Mo Cu)`.
   - An author group matches one person, and initials match given names: `@(X.-M. Li)` finds Xiao-Ming Li, not a Li beside an X.-M. Ma.
   - Initials match from the first, `@(Y. Wang)` finding Y.-T. Wang too; in quotes they must be all of them, `@"Y. Wang"` leaving Y.-T. Wang out.
-  - A term in double quotes is a phrase, matched as written: `"cat photo"` finds *cat photo* and not *photocatalytic*.
+  - A term in double quotes is a phrase, its words in order: `"cat photo"` finds *cat photo* and not *photocatalytic*. Hyphens and spaces count alike, a plural on its last word is left off, and `"fast weight programmer (FWP)"` finds either half.
   - A match is highlighted in the abstract the info panel shows, and a matched author shows in the byline with their given names, in full where the search matched in them, as *Aaltonen, …, J. Smith, … (2021)*; hovering a byline shows the full author list.
   - The plot's tooltip shows each item's authors under its title, the matched ones among them, and where the abstract matched, the stretch around the match.
-- **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase selects the items mentioning it, in a title or an abstract.
-  - Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as everywhere else.
-  - A keyword nothing mentions flashes red, and the selection stays as it was.
+- **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase searches for it, as a phrase in quotes, so the search bar says what was clicked.
+  - With Shift, the keyword is added to the search, narrowing it.
 - **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, its keywords and five example titles, from a toolbar button.
   - As a spreadsheet (`.xlsx`, `.ods`, `.tsv`) or a document with a section per cluster or year (`.docx`, `.odt`, `.md`).
   - It follows the colouring: by size or purity, the clusters are ranked, the largest or the purest first.

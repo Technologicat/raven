@@ -69,8 +69,10 @@
 - **Every author is searched, not only the first**, by any part of their name. The info panel shows the matched
   authors in each byline, as *Aaltonen, …, **Smith**, … (2021)*, and hovering a byline that shortens three or more
   authors shows them all.
-- **A term in double quotes is a phrase**, matched as written: *"cat photo"* finds *cat photo* and not
-  *photocatalytic*.
+- **A term in double quotes is a phrase**, its words in order: *"cat photo"* finds *cat photo* and not
+  *photocatalytic*. Hyphens and spaces count alike, so *"chain of thought"* finds *chain-of-thought*; a plural on its
+  last word is left off, so *"LLM agents"* finds *LLM agent* too; and a phrase ending in an abbreviation in
+  parentheses finds either half, *"fast weight programmer (FWP)"* finding *FWP* alone as well.
 - **To keep a term to one field**, start it with `@` or `author:`, `^` or `title:`, or `abstract:`: *@smith*,
   *^hydrogen*, and *^"steam reforming"* for a phrase in the titles. Parentheses give a prefix several terms, in any
   order: *^(Fe Mo Cu)*.
@@ -343,10 +345,10 @@ phrases the names they use: *double descent* is a theme, *ImageNet* a quoted phr
 - **Themes are written as the studies write them**: in the corpus's own casing, and with the abbreviation where the
   studies spell one out, as in *reinforcement learning from human feedback (RLHF)*.
 - **A tooltip over more than two clusters shows the themes alone**, to leave room for the titles.
-- **In the info panel, each keyword is a link**: clicking it selects the items that mention it, in a title or an
-  abstract. **Shift** adds them to the selection, **Ctrl** subtracts them, and **Ctrl+Shift** intersects. A term
+- **In the info panel, each keyword is a link**: clicking it searches for it, as a phrase in quotes in the search
+  field, so the search bar says what was clicked; with **Shift**, it is added to the search, narrowing it. A term
   naming its abbreviation, as in *reinforcement learning from human feedback (RLHF)*, finds the abbreviation alone
-  too. A theme worded as the LLM words it may be mentioned nowhere; it then flashes red and the selection stays.
+  too. A theme worded as the LLM words it may be mentioned nowhere, and the search then finds nothing.
 
 **LLM cluster keywords are made comparable across clusters**, if you have set `clusters_keyword_method =
 "llm"`. Each cluster is keyworded on its own, so one concept can come back under several spellings — an

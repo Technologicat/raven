@@ -24,8 +24,8 @@ writing to the search field.
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
            "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "matched_authors", "byline_authors", "byline_highlight_regex", "abstract_snippet",
+           "keyword_search_string",
            "find_matches",
-           "records_mentioning",
            "update",
            "interactable_matches",
            "format_match_count",
@@ -157,6 +157,35 @@ def prepare_authors(entry) -> None:
     entry.normalized_authors = common_utils.normalize_search_string("; ".join(full))
 
 
+# A phrase naming its abbreviation: "fast weight programmer (FWP)".
+_ABBREVIATED = re.compile(r"\s*(.*?)\s*\(([^()]+)\)\s*")
+
+
+def _phrase_pattern(phrase: str) -> str:
+    """The regex a quoted phrase matches, for finding it and for highlighting it alike.
+
+    Its words in order, separated by spaces or hyphens, so "chain of thought" finds "chain-of-thought"; a plural "s"
+    on its last word left off, so "LLM agents" finds "LLM agent" too; case-sensitively where it carries an uppercase
+    letter. A phrase ending in an abbreviation in parentheses matches either half: the long form so, or the
+    abbreviation alone as a whole word, with its case and an optional plural "s".
+    """
+    maybe_parts = _ABBREVIATED.fullmatch(phrase)
+    long_form, maybe_abbreviation = (maybe_parts.group(1), maybe_parts.group(2).strip()) if maybe_parts else (phrase, None)
+    words = [common_utils.normalize_search_string(word) for word in re.split(r"[\s\-]+", long_form) if word]
+    alternatives = []
+    if words:
+        last = words[-1]
+        if len(last) > 3 and last.endswith("s") and not last.endswith("ss"):  # the stem finds the singular and the plural
+            words[-1] = last[:-1]
+        body = r"[\s\-]+".join(common_utils.search_fragment_to_highlight_regex_fragment(word) for word in words)
+        lowercase = " ".join(words).lower() == " ".join(words)
+        alternatives.append(f"(?i:{body})" if lowercase else body)
+    if maybe_abbreviation:
+        abbreviation = common_utils.normalize_search_string(maybe_abbreviation)
+        alternatives.append(rf"\b{common_utils.search_fragment_to_highlight_regex_fragment(abbreviation)}s?\b")
+    return f"(?:{'|'.join(alternatives)})"
+
+
 def highlight_regexes(search_string: str, field: str):
     """The highlight patterns for what `search_string` looks for in `field` ("title", "abstract" or "author"): its
     terms with no prefix, and those prefixed with that field, as `common_utils.compile_search_highlight_regexes` gives
@@ -165,20 +194,19 @@ def highlight_regexes(search_string: str, field: str):
     for term in parse_terms(search_string):
         if term.field not in ("text", field):
             continue
-        if term.phrase:  # one piece, its words joined by any whitespace, as the text may wrap or space them
-            words = [common_utils.normalize_search_string(word) for word in term.value.split()]
-            pieces.append((" ".join(words),
-                           r"\s+".join(common_utils.search_fragment_to_highlight_regex_fragment(word) for word in words)))
+        if term.phrase:  # carries its own case rule (`_phrase_pattern`), so it goes with the case-sensitive pieces
+            pieces.append((term.value, _phrase_pattern(term.value), True))
         else:
             fragment = common_utils.normalize_search_string(term.value)
-            pieces.append((fragment, common_utils.search_fragment_to_highlight_regex_fragment(fragment)))
+            pieces.append((fragment, common_utils.search_fragment_to_highlight_regex_fragment(fragment),
+                           fragment.lower() != fragment))
     if not pieces:
         return None, None
     # Longest first, so that where two share a stretch the alternation takes the whole of the longer, as
-    # `common_utils.compile_search_highlight_regexes` does. A piece carrying an uppercase letter is case-sensitive.
+    # `common_utils.compile_search_highlight_regexes` does. A fragment carrying an uppercase letter is case-sensitive.
     pieces.sort(key=lambda piece: -len(piece[0]))
-    case_sensitive = [regex for text, regex in pieces if text.lower() != text]
-    case_insensitive = [regex for text, regex in pieces if text.lower() == text]
+    case_sensitive = [regex for _text, regex, sensitive in pieces if sensitive]
+    case_insensitive = [regex for _text, regex, sensitive in pieces if not sensitive]
     return (re.compile(f"({'|'.join(case_sensitive)})") if case_sensitive else None,
             re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
@@ -341,6 +369,13 @@ def abstract_snippet(entry, regexes, *, context: int = 40) -> str | None:
     return f"{'…' if start > 0 else ''}{text}{'…' if end < len(abstract) else ''}"
 
 
+def keyword_search_string(keyword: str, current: str, *, add: bool) -> str:
+    """The search a click on a keyword link runs, for `keyword`: the keyword as a quoted phrase, or with `add`, that phrase added to the
+    `current` search as one more term, narrowing it."""
+    phrase = f'"{keyword}"'
+    return f"{current.rstrip()} {phrase}" if add and current.strip() else phrase
+
+
 def find_matches(dataset, search_string):
     """Return the indices (into `sorted_xxx`) of the entries matching `search_string`.
 
@@ -355,7 +390,9 @@ def find_matches(dataset, search_string):
         `abstract:` narrow it to one of them, and `^` is short for `title:`. A fragment must appear somewhere in its field, in any order with the
         others, and one carrying an uppercase letter matches case-sensitively. So "cat photo" finds
         "photocatalytic". See `common_utils.make_search_matcher`.
-      - A quoted term is a phrase, which must appear as written: `"cat photo"` finds "cat photo" alone.
+      - A quoted term is a phrase, its words in order: `"cat photo"` finds "cat photo" and not "photocatalytic".
+        Hyphens and spaces count alike, a plural on its last word is left off, and a phrase ending in an
+        abbreviation in parentheses finds either half: `"fast weight programmer (FWP)"`.
       - Parentheses give a prefix several terms, in any order: `^(Fe Mo Cu)`.
       - `#` or `cluster:` and a number takes in that cluster's entries, `~` or `year:` and a year that year's. Either
         takes a range, with a dash, and an open end leaves out its number: `"#7-9"`, `"~2019-2022"`, `"~2019-"`,
@@ -403,18 +440,13 @@ def find_matches(dataset, search_string):
 
 
 def _make_matcher(terms: list[Term]):
-    """A predicate `matches(text) -> bool` for fragment and phrase `terms`: every fragment somewhere in `text`, every
-    phrase as written, each case-sensitively where it carries an uppercase letter."""
+    """A predicate `matches(text) -> bool` for fragment and phrase `terms`: every fragment somewhere in `text`,
+    case-sensitively where it carries an uppercase letter, and every phrase as `_phrase_pattern` matches it."""
     matches_fragments = common_utils.make_search_matcher(" ".join(term.value for term in terms if not term.phrase))
-    phrases = [common_utils.normalize_search_string(term.value) for term in terms if term.phrase]
-    case_sensitive = [phrase for phrase in phrases if phrase.lower() != phrase]
-    case_insensitive = [phrase for phrase in phrases if phrase.lower() == phrase]
+    phrases = [re.compile(_phrase_pattern(term.value)) for term in terms if term.phrase]
 
     def matches(text: str) -> bool:
-        if not matches_fragments(text) or not all(phrase in text for phrase in case_sensitive):
-            return False
-        text_lowercase = text.lower()
-        return all(phrase in text_lowercase for phrase in case_insensitive)
+        return matches_fragments(text) and all(phrase.search(text) for phrase in phrases)
     return matches
 
 
@@ -451,31 +483,6 @@ def _range_mask(entries, term: Term) -> np.ndarray:
     high = int(last) if last is not None else (math.inf if dash else low)
     return np.fromiter(((v := value_of(entry)) is not None and low <= v <= high for entry in entries),
                        dtype=bool, count=len(entries))
-
-
-def records_mentioning(dataset, term: str) -> np.ndarray:
-    """The indices (into `sorted_xxx`) of the entries whose title or abstract mentions `term`, a keyword as a heading
-    shows it, such as a theme or a quoted phrase.
-
-    Matched as a phrase, without case, hyphens read as spaces and a plural "s" on its last word ignored, so "LLM agents"
-    finds "LLM agent" and "chain of thought" finds "chain-of-thought". A term naming its abbreviation, as in
-    "reinforcement learning from human feedback (RLHF)", also matches the abbreviation alone, as a whole word and with
-    its case. Empty for a term no entry mentions, which an LLM's theme, worded as the model words it, can be.
-    """
-    def plain(text: str) -> str:
-        return " ".join(text.lower().replace("-", " ").split())
-    maybe_parts = re.fullmatch(r"\s*(.*?)\s*\(([^()]+)\)\s*", term)
-    long_form, maybe_abbreviation = (maybe_parts.group(1), maybe_parts.group(2)) if maybe_parts else (term, None)
-    phrase = plain(long_form)
-    if phrase.endswith("s") and not phrase.endswith("ss") and len(phrase) > 3:
-        phrase = phrase[:-1]  # the stem matches the singular and the plural alike
-    maybe_abbreviation_re = (re.compile(rf"\b{re.escape(maybe_abbreviation)}s?\b") if maybe_abbreviation else None)
-    data_idxs = []
-    for data_idx, entry in enumerate(dataset.sorted_entries):
-        text = f"{entry.title} {getattr(entry, 'abstract', '') or ''}"
-        if (phrase and phrase in plain(text)) or (maybe_abbreviation_re is not None and maybe_abbreviation_re.search(text)):
-            data_idxs.append(data_idx)
-    return np.array(data_idxs, dtype=np.int64)
 
 
 # --------------------------------------------------------------------------------

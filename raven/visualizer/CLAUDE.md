@@ -32,8 +32,8 @@ tables.py         (~180)  — the table of the clusters or the years, with each 
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
                             the themes and terms lines, a cluster's or a year's
-search.py         (~560)  — the search: titles, abstracts and authors, or one field by prefix; the
-                            cluster and year searches; which items mention a keyword; and the three GUI elements
+search.py         (~560)  — the search: titles, abstracts and authors, a field per term, phrases and groups; the
+                            cluster and year searches; the bylines' author matching; and the three GUI elements
                             reporting the result
 authors.py        (~110)  — the prolific authors: who is who across the records, and each record's author group
                             when the map is coloured by author

@@ -394,8 +394,8 @@ def _get_content_area_size():
 # --------------------------------------------------------------------------------
 # A heading's keywords, as links that select the records mentioning them
 
-_KEYWORD_LINK_HELP = ("Click a keyword to select the items mentioning it, in a title or an abstract.\n"
-                      "    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect")
+_KEYWORD_LINK_HELP = ("Click a keyword to search for it, in titles, abstracts and authors.\n"
+                      "    with Shift: add it to the search, finding the items that mention both")
 _link_theme = None  # DPG ID of the theme colouring a keyword as a link, made on first use
 
 
@@ -415,20 +415,13 @@ def _get_link_theme():
     return _link_theme
 
 
-def _select_records_mentioning(sender, app_data, user_data) -> None:
-    """Keyword link callback: select the items whose title or abstract mentions the keyword (`user_data`), in the
-    combine mode the keyboard says (`selection.keyboard_state_to_mode`)."""
+def _search_for_keyword(sender, app_data, user_data) -> None:
+    """Keyword link callback: search for the keyword (`user_data`) as a phrase, or with Shift, add it to the
+    search."""
     dpg.set_value(sender, False)  # a selectable remembers being clicked; this one is a link, not a choice
-    ds = app_state.dataset
-    if ds is None:
-        return
-    data_idxs = displaystate.interactable(ds.sorted_entries, search.records_mentioning(ds, user_data),
-                                          grayed_selectable=app_state.grayed_selectable)
-    if not len(data_idxs):
-        logger.info(f"_select_records_mentioning: no item that can be selected mentions '{user_data}'.")
-        gui_animation.flash_button(button=sender, duration=gui_config.acknowledgment_duration, ok=False)
-        return
-    selection.update(data_idxs, selection.keyboard_state_to_mode(), wait=False)
+    add = selection.keyboard_state_to_mode() == "add"  # Shift alone; Ctrl, with Shift or without, does as a click
+    dpg.set_value("search_field", search.keyword_search_string(user_data, dpg.get_value("search_field") or "", add=add))  # tag
+    search.update(wait=False)
 
 
 def _add_keyword_links(terms: list[str], *, parent, width: float) -> None:
@@ -455,7 +448,7 @@ def _add_keyword_links(terms: list[str], *, parent, width: float) -> None:
             if row is None or (row_w > 0 and row_w + w > width):
                 row, row_w = dpg.add_group(horizontal=True, horizontal_spacing=4, parent=rows), 0.0
             # A selectable rather than text, for ImGui's hover highlight, sized to the text so it lights up only itself.
-            link = dpg.add_selectable(label=piece, width=w, user_data=term, callback=_select_records_mentioning,
+            link = dpg.add_selectable(label=piece, width=w, user_data=term, callback=_search_for_keyword,
                                       parent=row)
             dpg.bind_item_theme(link, _get_link_theme())
             row_w += w + 4

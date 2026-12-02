@@ -1515,7 +1515,7 @@ def render_help_extras(self: helpcard.HelpWindow,
             "\n".join(f"- **{key}**: {what}" for key, what in _SEARCH_FIELD_EDIT_KEYS))],
         [helpcard.section(
             "**How search works**",
-            f"A search looks in the papers' **titles, abstracts and authors**, and by **year** and **cluster**. Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. A term in **double quotes** is a phrase, matched as written. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
+            f"A search looks in the papers' **titles, abstracts and authors**, and by **year** and **cluster**. Each space-separated search term is a **fragment**. For a data point to match, **all** fragments must match, and their ordering does **not** matter. A term in **double quotes** is a phrase, its words in order; hyphens and spaces count alike, a plural is left off, and *'\"long form (ABBR)\"'* finds either half. The {c_search}search result{self.c_end} and {c_selection}selection{self.c_end} sets are **independent**, and {c_search}search results{self.c_end} live-update as you type.",
             textwrap.dedent(f"""
                 - A **lowercase** fragment matches **{self.c_hig}case-insensitively{self.c_end}**. E.g. *"hydrogen"* matches also *"Hydrogen"*.
                 - A fragment with **at least one uppercase** letter matches **{self.c_hig}case-sensitively{self.c_end}**. E.g. *"TiO"* matches only titanium oxide, not *"bastion"*.

@@ -131,11 +131,8 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
   - **The search side, not only the labels** (the maintainer, 2026-11-27): a query naming a known abbreviation also
     searches its long form, and the other way round, inflected forms included as the lorebook matches them. And a query
     such as "fast weight programmer (FWP)" matches either half, which until there is an OR in the search syntax is the
-    only way to ask for both.
-  - **And then the headings' keyword links search** (maintainer, 2026-11-30): a click writes the keyword into the
-    search bar, which then says what was clicked, rather than only selecting. Waits on this and on the abstract
-    search, since until both, the bar would miss most of what the link finds; meanwhile a click selects, through
-    `raven.visualizer.search.records_mentioning`, which knows only the abbreviation a keyword itself names.
+    only way to ask for both. The last part is done for a quoted phrase (2026-12-02): `"fast weight programmer (FWP)"`
+    finds either half, and the headings' keyword links search with it.
   - **The aliases also serve hybrid labels**: `keyphrases.lead_with` already treats an abbreviation and the long
     form the corpus defines for it as one term, so cluster 38 does not show *low-rank adaptation* and then
     *lora*. Pairs no paper in the corpus defines are left, and the same alias table would cover them.

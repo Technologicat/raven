@@ -325,31 +325,50 @@ class TestWhoGetsTold:
         assert unbox(search.search_string_box) == "cat"
 
 
-class TestRecordsMentioning:
+class TestPhrases:
+    """A quoted phrase finds what a keyword link has to: hyphens as spaces, a plural left off, an abbreviation alone."""
     @staticmethod
     def dataset():
         def entry(title, abstract=""):
-            return env(title=title, abstract=abstract, normalized_title=title)
-        return env(sorted_entries=[entry("Training LLM agents"),
+            return env(title=title, abstract=abstract, normalized_title=common_utils.normalize_search_string(title),
+                       normalized_abstract=common_utils.normalize_search_string(abstract))
+        return env(sorted_entries=[entry("Training an LLM agent"),
                                    entry("A study", "We use chain-of-thought prompting."),
                                    entry("RLHF at scale"),
-                                   entry("Unrelated", "Nothing about it; WORLDHF is not an abbreviation we use.")])
+                                   entry("Unrelated", "Nothing about it; WORLDHF is not an abbreviation we use."),
+                                   entry("Reinforcement learning from human feedback, revisited")])
 
-    def test_a_phrase_in_the_title_or_the_abstract(self):
-        assert list(search.records_mentioning(self.dataset(), "LLM agent")) == [0]
-        assert list(search.records_mentioning(self.dataset(), "chain of thought")) == [1], "hyphens read as spaces"
+    def found(self, query):
+        return list(search.find_matches(self.dataset(), query))
 
-    def test_a_plural_term_finds_the_singular(self):
-        assert list(search.records_mentioning(self.dataset(), "LLM agents")) == [0]
+    def test_hyphens_and_spaces_count_alike(self):
+        assert self.found('"chain of thought"') == [1]
+        assert self.found('"chain thought"') == [], "control: the words still have to be in order, all of them"
 
-    def test_a_term_naming_its_abbreviation_also_matches_the_abbreviation_alone(self):
-        found = list(search.records_mentioning(self.dataset(), "reinforcement learning from human feedback (RLHF)"))
-        assert found == [2]
-        # control: the abbreviation inside another word does not match
-        assert 3 not in found
+    def test_a_plural_finds_the_singular(self):
+        assert self.found('"LLM agents"') == [0]
+        assert self.found('"LLM agent"') == [0]
 
-    def test_a_term_nothing_mentions_finds_nothing(self):
-        assert len(search.records_mentioning(self.dataset(), "goal misgeneralization")) == 0
+    def test_a_phrase_naming_its_abbreviation_finds_either_half(self):
+        assert self.found('"reinforcement learning from human feedback (RLHF)"') == [2, 4]
+        assert self.found('"reinforcement learning from human feedback"') == [4], "control: without it, the long form"
+
+    def test_the_abbreviation_matches_as_a_whole_word_with_its_case(self):
+        assert 3 not in self.found('"reinforcement learning from human feedback (RLHF)"'), "inside WORLDHF"
+        assert self.found('"x (rlhf)"') == [], "lowercase is not the abbreviation"
+
+    def test_a_phrase_is_highlighted_as_it_matched(self):
+        regexes = search.highlight_regexes('"chain of thought"', "abstract")
+        assert common_utils.search_highlight_spans("We use chain-of-thought prompting.", regexes) == [(7, 23)]
+
+
+class TestKeywordLinks:
+    def test_a_click_searches_for_the_keyword_as_a_phrase(self):
+        assert search.keyword_search_string("chain of thought", "@smith", add=False) == '"chain of thought"'
+
+    def test_with_shift_the_keyword_is_added_to_the_search(self):
+        assert search.keyword_search_string("chain of thought", "@smith ", add=True) == '@smith "chain of thought"'
+        assert search.keyword_search_string("LLM agents", "", add=True) == '"LLM agents"', "nothing to add it to"
 
 
 class TestSearchingByField:
@@ -476,8 +495,9 @@ class TestCombiningTerms:
             "control: as a phrase, the order matters"
 
     def test_a_phrase_is_highlighted_whole(self):
-        _, case_insensitive = search.highlight_regexes('"cat photo"', "abstract")
-        assert case_insensitive.findall("a cat photo, a photocatalyst") == ["cat photo"]
+        regexes = search.highlight_regexes('"cat photo"', "abstract")
+        text = "a cat photo, a photocatalyst"
+        assert [text[a:b] for a, b in common_utils.search_highlight_spans(text, regexes)] == ["cat photo"]
 
 
 def authored(names, title="A study"):
