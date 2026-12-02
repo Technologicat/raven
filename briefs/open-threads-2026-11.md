@@ -108,9 +108,10 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
   window's size, debounced, and the texture recreated; saving keeps the configured figure size. Bar captions are
   unreadable with many bars, author names and cluster themes alike, because their size follows the bar pitch in a
   fixed 8-inch figure.
-- **Then the headings' keyword links search instead of select**, also after the meeting; and with them (the
-  maintainer, 2026-12-01) **the authors in a byline and the year before a title become links too**, a click
-  searching for that one person (`@"A. Abuadala"`, the exact form) or that year (`~2010`) (decided 2026-11-30, `TODO.md`, under the
+- **Done 2026-12-02: the headings' keyword links search instead of select**, a quoted phrase finding what the link
+  found (hyphens as spaces, a plural left off, `"long form (ABBR)"` either half). Still to do (the maintainer,
+  2026-12-01): **the authors in a byline and the year before a title become links too**, a click searching for that
+  one person (`@"A. Abuadala"`, the exact form) or that year (`~2010`) (decided 2026-11-30, `TODO.md`, under the
   abbreviation search): a click writes the keyword into the search bar, which then says what was clicked. Considered
   and set aside the same day: a header saying how the selection came about, since part of a selection can be painted
   by hand and has no description.
@@ -203,6 +204,10 @@ maintainer has read the whole arXiv evidence comparison.
   adopted prompt. Waiting on the coauthor for the two further exclusions, the reasons for the authors' own ten
   exclusions if the flowchart keeps the breakdown, and the word clouds. Two small fixes in the manuscript's
   Table 5 are noted in the study's README.
+  - **The maintainer may not have reviewed the draft yet** (2026-12-02): "reviewed" above may describe that
+    session's own read. A review by the maintainer is planned for 2026-12-02.
+- **The AOKK study needs a methodology section too** (the maintainer, 2026-12-02), in the manner of the
+  health-education one; the run's record is in `investigations/aokk-corpus-scope/README.md`.
 
 - **The AOKK scoping review: year filtering is done (2026-11-20); next, clusters from the final keeps.**
   - **The clusters wait twice**: on the team's keep-sample ratings, which fix the final keeps, and on our design
