@@ -153,7 +153,7 @@ def get_entries_for_selection(data_idxs, *, sort_key=reference_order, max_n=None
 
     def format_cluster_annotation(cluster_id, *, themes_only=False):
         # The metadata for the group. Misc has no keywords computed, and a year has them only in a dataset imported with
-    # them.
+        # them.
         cluster_title = format_group_title(cluster_id, grouping, dataset=dataset)
         if cluster_id != -1 and dataset.file_content.keywords_available:
             cluster_keywords = format_group_keywords(dataset.file_content, grouping, cluster_id, themes_only=themes_only)
