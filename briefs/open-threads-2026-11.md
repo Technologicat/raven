@@ -136,11 +136,9 @@ sorted by size, each cluster's purity; sorted by purity, its size), then the agg
 article. Also for this week (the maintainer, 2026-12-02): the plotter's selection modes, rectangle, lasso and paint
 (decided below). Smaller items queued: swapping the arrow and wand buttons.
 
-- **U+2010 HYPHEN renders as "�"** in titles and abstracts that use it ("co‐occurrence", "self‐regulated"): the UI
-  font has no glyph for it. Present in the datasets before 2026-12-02 too. A search for "co-occurrence" with an ASCII
-  hyphen presumably misses it as well; unchecked. Remedy to choose: fold the Unicode hyphens to "-" where text is
-  cleaned (`raven.common.utils.normalize_unicode`, which reaches display and search alike), or add the glyphs to the
-  font atlas (display only).
+- **The Unicode hyphens are folded to "-"** (done 2026-12-02, in `raven.common.utils.normalize_unicode`), so they no
+  longer render as "�" and a search typed with "-" finds them; a dataset shows it once imported again, which the
+  end-of-week re-import covers.
 
 - **The cut sweep has its objective now** (agreed 2026-12-02): one merge tree per corpus, cut at many cluster counts,
   each cut scored by the clusters that clear purity ≥ 50% and size ≥ 20 (how many, and how many records they hold),
