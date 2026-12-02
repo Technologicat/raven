@@ -357,6 +357,20 @@ def test_replacing_the_filter_list_re_derives_the_save_extension(make_dialog):
     assert picker.default_file_extension is None  # no principled choice among several
 
 
+def test_choosing_another_type_re_derives_the_save_extension(make_dialog):
+    """A name typed with no extension takes the type the user chose, not the first one offered."""
+    picker = make_dialog(filter_list=[".xlsx", ".docx"], save_mode=True)
+    assert picker.default_file_extension == ".xlsx", "control: the first type, before any choice"
+    picker.set_type_filter(".docx")
+    assert picker.default_file_extension == ".docx"
+
+
+def test_choosing_another_type_leaves_an_explicit_save_extension_alone(make_dialog):
+    picker = make_dialog(filter_list=[".xlsx", ".docx"], save_mode=True, default_file_extension=".bak")
+    picker.set_type_filter(".docx")
+    assert picker.default_file_extension == ".bak"
+
+
 def test_replacing_the_filter_list_leaves_an_explicit_save_extension_alone(make_dialog):
     """What the caller stated is the caller's, and no filter change may quietly overwrite it."""
     picker = make_dialog(filter_list=[".png"], save_mode=True, default_file_extension=".bak")

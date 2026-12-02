@@ -1442,6 +1442,16 @@ class FileDialog:
             self._active_extensions = self._filter_extensions[label]
         else:  # not one of the offered items; read it as a literal extension, as the single-extension form did
             self._active_extensions = None if label == ".*" else (label.lower(),)
+        # A save dialog's default extension is nearly always the one extension its filter names, so derive
+        # it rather than making the caller write it a third time; and again whenever the filter changes, so
+        # that a name typed with no extension takes the type the user chose. Only for a filter naming exactly
+        # one: among several there is no principled choice, and silently picking the first would be a rule
+        # nobody could predict from a call site.
+        if not self._default_file_extension_was_given:
+            if self._active_extensions is not None and len(self._active_extensions) == 1:
+                self.default_file_extension = self._active_extensions[0]
+            else:
+                self.default_file_extension = None
 
     def get_directory_path(self, directory_name: str) -> str | None:
         """Where the shortcut named `directory_name` should go, or `None` if this user has no such place.
@@ -1545,16 +1555,6 @@ class FileDialog:
                                              for ext in extensions}))
         # `None` means "the first item", which is what a caller listing the types it wants almost always means.
         self._set_type_filter(self._filter_labels[0] if file_filter is None else file_filter)
-
-        # A save dialog's default extension is nearly always the one extension its filter names, so derive
-        # it rather than making the caller write it a third time. Only for a filter naming exactly one:
-        # among several there is no principled choice, and silently picking the first would be a rule
-        # nobody could predict from a call site.
-        if not self._default_file_extension_was_given:
-            if self._active_extensions is not None and len(self._active_extensions) == 1:
-                self.default_file_extension = self._active_extensions[0]
-            else:
-                self.default_file_extension = None
 
     def _row_extent(self, idx: int) -> tuple[float, float] | None:
         """Where row `idx` sits inside the table's scrollable content, as `(top, height)`."""
