@@ -347,7 +347,8 @@ phrases the names they use: *double descent* is a theme, *ImageNet* a quoted phr
 - **A tooltip over more than two clusters shows the themes alone**, to leave room for the titles.
 - **In the info panel, a byline's authors and its year are links**: clicking an author searches for that person, in
   the exact form with their initials, as *@"J. Q. Bloggs"*, and clicking the year searches for that year, *~2021*; with
-  **Shift**, the term is added to the search. Every author a byline names shows their initials.
+  **Shift**, the term is added to the search. Every author a byline names shows their initials. Clicking *et al.*, or
+  a *…* standing for authors left out, lists every author of the paper, each a link; *fewer* goes back.
 - **In the info panel, each keyword is a link**: clicking it searches for it, as a phrase in quotes in the search
   field, so the search bar says what was clicked; with **Shift**, it is added to the search, narrowing it. A term
   naming its abbreviation, as in *reinforcement learning from human feedback (RLHF)*, finds the abbreviation alone

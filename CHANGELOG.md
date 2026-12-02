@@ -71,6 +71,7 @@
   - The plot's tooltip shows each item's authors under its title, the matched ones among them, and where the abstract matched, the stretch around the match.
 - **A byline's authors and year are links**: in the info panel, clicking an author searches for that person, by their initials exactly, and clicking the year searches for that year; with Shift, the term is added to the search.
   - Every author a byline names shows their initials, the first one included: *J. Q. Bloggs et al.*
+  - Clicking *et al.*, or a *…* standing for authors left out, lists every author, each a link; *fewer* shortens it again.
 - **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase searches for it, as a phrase in quotes, so the search bar says what was clicked.
   - With Shift, the keyword is added to the search, narrowing it.
 - **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, its keywords and five example titles, from a toolbar button.

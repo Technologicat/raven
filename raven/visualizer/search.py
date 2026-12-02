@@ -210,17 +210,23 @@ def highlight_regexes(search_string: str, field: str):
             re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
 
-BylinePart = collections.namedtuple("BylinePart", ["text", "maybe_query", "highlighted"], defaults=(None, False))
+BylinePart = collections.namedtuple("BylinePart", ["text", "maybe_query", "highlighted", "toggle"],
+                                    defaults=(None, False, False))
 
 
-def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[BylinePart]:
-    """`entry`'s byline, in parts: each a `BylinePart(text, maybe_query, highlighted)`, the query being the search a
-    click on that part runs (an author, as `@"J. Q. Bloggs"`, the exact form; the year, as `~2021`), and
-    `highlighted` marking a matched author. Joined, the texts are `format_byline`'s byline.
+def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded: bool = False) -> list[BylinePart]:
+    """`entry`'s byline, in parts: each a `BylinePart(text, maybe_query, highlighted, toggle)`, the query being the
+    search a click on that part runs (an author, as `@"J. Q. Bloggs"`, the exact form; the year, as `~2021`),
+    `highlighted` marking a matched author, and `toggle` a part that stands for authors left out ("et al.", "…"), or
+    in the expanded byline, the part that shortens it again. Joined, the texts are `format_byline`'s byline.
 
     `matched`: which of `entry`'s authors the search matched, and whether in their given names, from
                `matched_authors`; `{}` for the plain byline.
     `year`: whether to end with the year, "(2021)". A view showing the year elsewhere leaves it out.
+    `expanded`: every author, ending with a toggle, "fewer", after the year.
+
+    The last author, where the byline shows them right after the one before, follows an "and": "I. Adler and Y. Shani",
+    "K. Hartley, M. Hayak and U. Ko".
 
     Every author the byline names is shown with their given names, in full where the search matched in them and as
     initials otherwise. With no author matched, the short byline: "J. Q. Bloggs", "J. Bloggs and B. Berg", "J. Bloggs et
@@ -241,12 +247,18 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[
     parts = []
     if not surnames:  # no authors to read: the importer's byline, which says so
         parts.append(BylinePart(entry.author))
+    elif expanded:
+        last = len(surnames) - 1
+        for k in range(len(surnames)):
+            if k:
+                parts.append(BylinePart(" and " if k == last else ", "))
+            parts.append(author(k))
     elif not matched:
         parts.append(author(0))
         if len(surnames) == 2:
             parts.extend([BylinePart(" and "), author(1)])
         elif len(surnames) > 2:
-            parts.append(BylinePart(" et al."))
+            parts.extend([BylinePart(" "), BylinePart("et al.", toggle=True)])
     else:
         # An ellipsis standing for one author takes about the room of the name, so that author is shown instead.
         shown = sorted({0, *matched})
@@ -256,15 +268,18 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[
         previous = None
         for k in shown:
             if previous is not None:
-                parts.append(BylinePart(", …, " if k > previous + 1 else ", "))
+                parts.extend([BylinePart(", "), BylinePart("…", toggle=True), BylinePart(", ")] if k > previous + 1
+                             else [BylinePart(" and " if k == last else ", ")])
             parts.append(author(k))
             previous = k
         if previous < len(surnames) - 1:
-            parts.append(BylinePart(", …"))
+            parts.extend([BylinePart(", "), BylinePart("…", toggle=True)])
     if year and str(entry.year).strip():
         maybe_year = displaystate.year_of(entry)
         parts.extend([BylinePart(" ("), BylinePart(str(entry.year), f"~{maybe_year}" if maybe_year is not None else None),
                       BylinePart(")")])
+    if expanded and len(surnames) > 2:
+        parts.extend([BylinePart("  "), BylinePart("fewer", toggle=True)])
     return parts
 
 

@@ -396,7 +396,9 @@ def _get_content_area_size():
 
 _KEYWORD_LINK_HELP = ("Click a keyword to search for it, in titles, abstracts and authors.\n"
                       "    with Shift: add it to the search, finding the items that mention both")
-_BYLINE_LINK_HELP = "Click an author to search for their papers, or the year for that year's; with Shift, add it to the search."
+_BYLINE_LINK_HELP = ("Click an author to search for their papers, or the year for that year's; with Shift, add it to the search.\n"
+                     "Click \"et al.\" or \"…\" to list every author.")
+_expanded_bylines = set()  # the records whose byline lists every author, by data index; kept across panel rebuilds
 _link_theme = None  # DPG ID of the theme colouring a keyword as a link, made on first use
 _matched_link_theme = None  # the same, in the search highlight's colour, for a matched author
 
@@ -443,20 +445,55 @@ def _add_link(label: str, query: str, *, parent, matched: bool = False):
     return link
 
 
-def _add_byline(parts, *, parent, width: float, color, tag) -> int | str:
+def _toggle_byline(sender, app_data, user_data) -> None:
+    """Byline toggle callback: list every author of the record, or go back to the short byline. `user_data` is the
+    record's data index, its short byline and its full one."""
+    dpg.set_value(sender, False)  # a selectable remembers being clicked; this one is a link, not a choice
+    data_idx, short, full = user_data
+    _expanded_bylines.symmetric_difference_update({data_idx})
+    expanded = data_idx in _expanded_bylines
+    with guiutils.nonexistent_ok():  # the panel may have been rebuilt since
+        dpg.configure_item(short, show=not expanded)
+        dpg.configure_item(full, show=expanded)
+
+
+def _add_byline_rows(parts, *, parent, width: float, color, show: bool = True) -> int | str:
     """Add a byline from `parts` (`search.byline_parts`) to `parent`, the authors and the year as links, in rows that
-    fit in `width` pixels. Returns the group holding it, which takes `tag`."""
-    group = dpg.add_group(tag=tag, parent=parent)
+    fit in `width` pixels. A toggle part's callback is set by the caller. Returns the group holding it."""
+    group = dpg.add_group(parent=parent, show=show)
     row, row_w = None, 0.0
     for part in parts:
         w = _text_width(part.text)
         if row is None or (row_w > 0 and row_w + w > width):
             row, row_w = dpg.add_group(horizontal=True, horizontal_spacing=0, parent=group), 0.0
-        if part.maybe_query is not None:
+        if part.toggle:
+            link = dpg.add_selectable(label=part.text, width=w, parent=row, user_data="toggle")
+            dpg.bind_item_theme(link, _get_link_theme())
+        elif part.maybe_query is not None:
             _add_link(part.text, part.maybe_query, parent=row, matched=part.highlighted)
         else:
             dpg.add_text(part.text, color=color, parent=row)
         row_w += w
+    return group
+
+
+def _add_byline(entry, data_idx: int, matched: dict[int, bool], *, parent, width: float, color, tag) -> int | str:
+    """Add `entry`'s byline to `parent`: the short one, and where it leaves authors out, also the full one, hidden,
+    which its "et al." and "…" show. Returns the group holding them, which takes `tag`."""
+    group = dpg.add_group(tag=tag, parent=parent)
+    short_parts = search.byline_parts(entry, matched)
+    if not any(part.toggle for part in short_parts):
+        _add_byline_rows(short_parts, parent=group, width=width, color=color)
+        return group
+    expanded = data_idx in _expanded_bylines
+    short = _add_byline_rows(short_parts, parent=group, width=width, color=color, show=not expanded)
+    full = _add_byline_rows(search.byline_parts(entry, matched, expanded=True), parent=group, width=width, color=color,
+                            show=expanded)
+    for half in (short, full):  # the toggles, found by their marker, now that both halves exist
+        for row in dpg.get_item_children(half, slot=1):
+            for item in dpg.get_item_children(row, slot=1):
+                if dpg.get_item_user_data(item) == "toggle":
+                    dpg.configure_item(item, callback=_toggle_byline, user_data=(data_idx, short, full))
     return group
 
 
@@ -1686,7 +1723,7 @@ def _update_info_panel(*, task_env=None, env=None):
                 # columns, then this), so the byline and title share a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
-                byline = _add_byline(search.byline_parts(entry, search.byline_authors(entry, search_string, grouping)),
+                byline = _add_byline(entry, data_idx, search.byline_authors(entry, search_string, grouping),
                                      parent=entry_heading_column_group, width=gui_config.title_wrap_w,
                                      color=title_color, tag=byline_tag)
                 # The whole author list, where the byline shortens it, and what its links do.

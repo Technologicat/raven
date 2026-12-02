@@ -571,11 +571,11 @@ class TestByline:
 
     def test_a_single_author_left_out_is_shown_rather_than_an_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES[:2]), "@aaltonen")
-        assert text == "A. Aaltonen, B. Berg (2021)", "the second of two authors, after the first matched"
+        assert text == "A. Aaltonen and B. Berg (2021)", "the second of two authors, after the first matched"
         text, _ = self.byline(self.entry(self.NAMES), "@smith")
         assert text == "A. Aaltonen, B. Berg, J. Smith, … (2021)", "between the first and the match; the two after stay an ellipsis"
         text, _ = self.byline(self.entry(self.NAMES), "@castro")
-        assert text == "A. Aaltonen, …, C. Castro, E. Virtanen (2021)", "the last one, after the match"
+        assert text == "A. Aaltonen, …, C. Castro and E. Virtanen (2021)", "the last one, after the match"
 
     def test_neighbours_are_not_separated_by_an_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES), "@berg")
@@ -600,8 +600,8 @@ class TestByline:
 
     def test_a_match_in_the_given_names_shows_them_in_full(self):
         entry = self.entry([("Ada", "Aaltonen"), ("John", "Smith")])
-        assert self.byline(entry, "@john")[0] == "A. Aaltonen, John Smith (2021)"
-        assert self.byline(entry, "@smith")[0] == "A. Aaltonen, J. Smith (2021)", "control: a surname match shows initials"
+        assert self.byline(entry, "@john")[0] == "A. Aaltonen and John Smith (2021)"
+        assert self.byline(entry, "@smith")[0] == "A. Aaltonen and J. Smith (2021)", "control: a surname match shows initials"
 
     def test_a_suffix_among_the_given_names_goes_after_the_surname(self):
         """As a record may write it, "Bloggs, A. B. Jr."; the standard form is "Bloggs, Jr., A. B."."""
@@ -617,6 +617,21 @@ class TestByline:
         links = [(part.text, part.maybe_query) for part in search.byline_parts(entry, {}) if part.maybe_query]
         assert links == [("A. Aaltonen", '@"A. Aaltonen"'), ("J. R. Roe", '@"J. R. Roe"'), ("2021", "~2021")]
         assert search.format_byline(entry, {})[0] == "A. Aaltonen and J. R. Roe (2021)"
+
+    def test_the_parts_leaving_authors_out_toggle_the_full_list(self):
+        toggles = [part.text for part in search.byline_parts(self.entry(self.NAMES), {}) if part.toggle]
+        assert toggles == ["et al."]
+        toggles = [part.text for part in search.byline_parts(self.entry(self.LONG), {3: False}) if part.toggle]
+        assert toggles == ["…", "…"], "one for each gap"
+        assert not any(part.toggle for part in search.byline_parts(self.entry(self.NAMES[:2]), {})), \
+            "control: two authors leave nobody out"
+
+    def test_the_expanded_byline_lists_every_author_and_can_be_shortened(self):
+        parts = search.byline_parts(self.entry(self.NAMES), {2: True}, expanded=True)
+        assert "".join(part.text for part in parts) == ("A. Aaltonen, B. Berg, John Smith, C. Castro and E. Virtanen (2021)"
+                                                        "  fewer")
+        assert [part.text for part in parts if part.toggle] == ["fewer"]
+        assert [part.text for part in parts if part.highlighted] == ["John Smith"], "a match stays marked"
 
     def test_an_author_link_finds_that_person_exactly(self):
         """The link's query is the exact form, so it leaves out another author of the same surname and initial."""
