@@ -29,7 +29,7 @@ No DPG here: `raven.visualizer.plotter.refresh_series` is what puts the groups o
 __all__ = ["SHOWN", "GRAYED", "HIDDEN", "MISC_MODES", "YEAR_MODES",
            "CLUSTER", "YEAR", "SIZE", "PURITY", "AUTHORS_BY_PAPERS", "AUTHORS_BY_NAME", "AUTHORS_BY_FOCUS", "GROUPINGS",
            "groups_are_clusters", "groups_are_authors",
-           "init", "relabel_by_purity",
+           "init", "relabel_by_cutoffs",
            "misc_verdict", "year_of", "group_of", "cluster_sizes", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
            "combine", "apply_filters",
            "points_by_label", "points_with_visibility", "visibility_counts", "summary",
@@ -83,24 +83,29 @@ def init(entries) -> None:
         entry.visibility = SHOWN
 
 
-def relabel_by_purity(entries, maybe_cluster_purities, cutoff: float) -> bool:
-    """Show the records of every cluster whose purity is below `cutoff` as Misc (-1), and every other record under
-    its own cluster.
+def relabel_by_cutoffs(entries, maybe_cluster_purities, *, min_purity: float = 0.0, min_size: int = 0) -> bool:
+    """Show the records of every cluster whose purity is below `min_purity`, or whose size is below `min_size`, as
+    Misc (-1), and every other record under its own cluster.
 
     `maybe_cluster_purities`: the dataset's `cluster_purities`, indexed by cluster ID, or `None` for a dataset that
-                              does not record them, in which case nothing is relabelled. A cluster whose purity is
-                              `None` (undefined) keeps its label.
-    `cutoff`: in [0, 1]. At 0 every cluster is shown as itself.
+                              does not record them, in which case the purity cutoff relabels nothing. A cluster whose
+                              purity is `None` (undefined) is not moved by the purity cutoff.
+    `min_purity`: in [0, 1]. At 0, no cluster is moved for its purity.
+    `min_size`: a cluster's size is its records in `entries`, by cluster ID, whatever the filters show. At 0 or 1, no
+                cluster is moved for its size.
 
     Returns whether any entry's label changed, so that a caller can skip redrawing.
     """
+    sizes = collections.Counter(entry.cluster_id for entry in entries)
     changed = False
     for entry in entries:
         cluster_id = entry.cluster_id
-        demote = (maybe_cluster_purities is not None
-                  and 0 <= cluster_id < len(maybe_cluster_purities)
-                  and maybe_cluster_purities[cluster_id] is not None
-                  and maybe_cluster_purities[cluster_id] < cutoff)
+        too_impure = (maybe_cluster_purities is not None
+                      and 0 <= cluster_id < len(maybe_cluster_purities)
+                      and maybe_cluster_purities[cluster_id] is not None
+                      and maybe_cluster_purities[cluster_id] < min_purity)
+        too_small = cluster_id >= 0 and sizes[cluster_id] < min_size
+        demote = too_impure or too_small
         label = -1 if demote else cluster_id
         if entry.current_label_id != label:
             entry.current_label_id = label
@@ -111,7 +116,7 @@ def relabel_by_purity(entries, maybe_cluster_purities, cutoff: float) -> bool:
 def misc_verdict(entry, mode: str) -> str:
     """How the Misc filter would show `entry`: as `mode` if it is labelled Misc (-1), else `SHOWN`.
 
-    Reads `current_label_id`, so a cluster `relabel_by_purity` has moved to Misc goes with it.
+    Reads `current_label_id`, so a cluster `relabel_by_cutoffs` has moved to Misc goes with it.
     """
     return mode if entry.current_label_id == -1 else SHOWN
 
@@ -242,7 +247,7 @@ def apply_filters(entries, *, misc_mode: str = SHOWN,
                   maybe_year_range: tuple[int, int] | None = None, year_mode: str = GRAYED) -> bool:
     """Set every entry's visibility from all the display filters at once (`combine`).
 
-    `misc_mode`: how Misc is shown, one of `MISC_MODES` (`misc_verdict`). Call this after `relabel_by_purity`,
+    `misc_mode`: how Misc is shown, one of `MISC_MODES` (`misc_verdict`). Call this after `relabel_by_cutoffs`,
                  which decides what Misc is.
     `maybe_year_range`, `year_mode`: the year filter (`year_verdict`); `year_mode` is one of `YEAR_MODES`.
 

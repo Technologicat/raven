@@ -545,9 +545,9 @@ The row above the plot gives the dataset's **cluster purity**, as in *"Cluster p
 - **Low purity** means the cluster overlaps its neighbours: its records are related, but each has closer neighbours elsewhere. Read such a cluster as a region of the map rather than as a topic.
 - **Compare clusters within one dataset, not across datasets.** A collection on a single topic has low purity throughout, because everything in it is related; a broad one has high purity. There is no general threshold for a "good" cluster.
 
-The **Misc cutoff** slider, at the right end of the row, shows every cluster below the chosen purity as *Misc*: on the map, in the info panel and in the tooltip. It works live, and your selection is kept as clusters come and go. At 0%, every cluster is shown as itself. Hover over the slider for a reminder of all this; Ctrl+click it to type a value.
+The **Misc cutoff** sliders, at the right end of the row, show clusters as *Misc*: on the map, in the info panel and in the tooltip. **purity** moves every cluster below the chosen purity, and **size** every cluster with fewer records than the chosen number; a cluster below either goes. Together they pick out the clusters that are both tight and large enough to read, at, say, purity 50% and size 20. They work live, and your selection is kept as clusters come and go. At 0, every cluster is shown as itself. Hover over a slider for a reminder; Ctrl+click it to type a value.
 
-The cutoff changes only what is shown. The dataset file is unchanged, and the slider starts at 0% whenever a dataset is loaded.
+The cutoffs change only what is shown. The dataset file is unchanged, and the sliders start at 0 whenever a dataset is loaded. The size slider is there also for a dataset that does not record purity.
 
 **A cluster can appear on the map in several separate pieces**, when the clusters were found in the embedding space (*Agglomerative*). Its purity says which of two things you are seeing:
 
@@ -559,7 +559,7 @@ HDBSCAN finds its clusters on the map itself, so with that method each cluster i
 
 ## Gray out or hide Misc
 
-The **Misc** selector, in the row above the plot, chooses how the records in *Misc* are shown: **shown** in colour, **grayed** out beneath everything else, or **hidden**. **F4** steps to the next choice, and **Shift+F4** back; or **Ctrl+M** puts the keyboard on the selector, where the arrow keys, **Home** and **End** choose, and **Esc** leaves. Clusters that the purity cutoff shows as *Misc* go with it, so the two together let you set aside whatever you take to be noise.
+The **Misc** selector, in the row above the plot, chooses how the records in *Misc* are shown: **shown** in colour, **grayed** out beneath everything else, or **hidden**. **F4** steps to the next choice, and **Shift+F4** back; or **Ctrl+M** puts the keyboard on the selector, where the arrow keys, **Home** and **End** choose, and **Esc** leaves. Clusters that the cutoffs show as *Misc* go with it, so the two together let you set aside whatever you take to be noise.
 
 Graying out keeps the shape of the whole collection in view, while hiding leaves only the rest.
 
@@ -571,9 +571,9 @@ While records are grayed out, the **Grayed points selectable** checkbox, under t
 
 **Search still finds every match**: one among hidden records is counted but not drawn, as in *"[7 matches, 3 hidden]"*, and one among grayed records is highlighted like any other. Selecting the matches takes only those that can be selected.
 
-**Whenever records are grayed out or hidden, the app says so**: a pill beside the purity line reads, for example, *"1,422 of 2,032 in focus · Show all"* when records are grayed, or *"Showing 1,422 of 2,032"* when some are hidden. The plot's title carries the same count. **Click the pill to show everything again**: it resets the Misc selector, the purity cutoff and the years at once. With everything shown, neither the pill nor the count appears.
+**Whenever records are grayed out or hidden, the app says so**: a pill beside the purity line reads, for example, *"1,422 of 2,032 in focus · Show all"* when records are grayed, or *"Showing 1,422 of 2,032"* when some are hidden. The plot's title carries the same count. **Click the pill to show everything again**: it resets the Misc selector, the cutoffs and the years at once. With everything shown, neither the pill nor the count appears.
 
-Like the purity cutoff, this changes only what is shown, and starts from showing everything whenever a dataset is loaded.
+Like the cutoffs, this changes only what is shown, and starts from showing everything whenever a dataset is loaded.
 
 A dataset imported before Raven measured purity shows neither the row nor the cluster purities. Importing it again adds them; the embeddings are cached beside the BibTeX file, so that is quick.
 

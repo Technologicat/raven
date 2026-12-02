@@ -30,6 +30,7 @@ __all__ = ["GRAYED_SERIES", "GRAYED_COLOR",
            "create_highlight_series",
            "clear_cluster_color_themes"]
 
+import collections
 import itertools
 import logging
 import os
@@ -443,6 +444,9 @@ def load_dataset(ds):
         # The display filters start from showing everything, as `displaystate.init` left the records. The purity
         # readout and its slider need the purity the importer stores, so a dataset without it shows only the rest.
         dpg.set_value("purity_cutoff_slider", 0)  # tag
+        cluster_sizes = collections.Counter(entry.cluster_id for entry in ds.sorted_entries if entry.cluster_id >= 0)
+        dpg.configure_item("size_cutoff_slider", max_value=max(cluster_sizes.values(), default=1))  # tag
+        dpg.set_value("size_cutoff_slider", 0)  # tag
         dpg.set_value("misc_mode_combo", displaystate.SHOWN)  # tag
         # The year filter starts at the dataset's whole span, which is what switching it off means. A dataset with no
         # years at all has nothing to filter by, so its controls are not shown.

@@ -375,15 +375,16 @@ def set_grayed_selectable(selectable: bool) -> None:
 def apply_display_filters():
     """Apply the display filters as their controls now stand, and redraw whatever shows the records.
 
-    The purity cutoff first, which decides what is labelled Misc, then how Misc and the years are shown. See
+    The purity and size cutoffs first, which decide what is labelled Misc, then how Misc and the years are shown. See
     `raven.visualizer.displaystate`.
     """
     ds = app_state.dataset
     if ds is None:
         return
-    relabelled = displaystate.relabel_by_purity(ds.sorted_entries,
-                                                getattr(ds.file_content, "cluster_purities", None),
-                                                dpg.get_value("purity_cutoff_slider") / 100)  # tag
+    relabelled = displaystate.relabel_by_cutoffs(ds.sorted_entries,
+                                                 getattr(ds.file_content, "cluster_purities", None),
+                                                 min_purity=dpg.get_value("purity_cutoff_slider") / 100,  # tag
+                                                 min_size=dpg.get_value("size_cutoff_slider"))  # tag
     restyled = displaystate.apply_filters(ds.sorted_entries,
                                           misc_mode=dpg.get_value("misc_mode_combo"),  # tag
                                           maybe_year_range=_chosen_year_range(),
@@ -391,7 +392,8 @@ def apply_display_filters():
     # Each reset is available exactly while its filter is not at rest. Set before the early return below: a range
     # can narrow without changing what is shown, and its reset must still come on.
     (dpg.enable_item if _chosen_year_range() is not None else dpg.disable_item)("reset_years_button")  # tag
-    (dpg.enable_item if dpg.get_value("purity_cutoff_slider") > 0 else dpg.disable_item)("reset_misc_cutoff_button")  # tag
+    cutoffs_at_rest = dpg.get_value("purity_cutoff_slider") == 0 and dpg.get_value("size_cutoff_slider") <= 1  # tag
+    (dpg.disable_item if cutoffs_at_rest else dpg.enable_item)("reset_misc_cutoff_button")  # tag
     if not (relabelled or restyled):
         return
     plotter.refresh_series(ds)
@@ -527,14 +529,16 @@ def reset_years() -> None:
 
 
 def reset_misc_cutoff() -> None:
-    """Set the Misc cutoff back to 0%, keeping the filter mode. Callback of the Misc filter's reset."""
+    """Set the Misc cutoffs back to 0, keeping the filter mode. Callback of the Misc filter's reset."""
     dpg.set_value("purity_cutoff_slider", 0)  # tag
+    dpg.set_value("size_cutoff_slider", 0)  # tag
     apply_display_filters()
 
 
 def show_all():
     """Undo every display filter at once: the way back to seeing all the data."""
     dpg.set_value("purity_cutoff_slider", 0)  # tag
+    dpg.set_value("size_cutoff_slider", 0)  # tag
     dpg.set_value("misc_mode_combo", displaystate.SHOWN)  # tag
     maybe_bounds = getattr(app_state.dataset, "year_bounds", None)
     if maybe_bounds is not None:
@@ -1138,16 +1142,25 @@ with timer() as tim:
                                               tag="misc_mode_combo",
                                               width=80,
                                               callback=lambda: apply_display_filters())
+                                dpg.add_spacer(width=8)
+                                dpg.add_text("Misc cutoff", color=guiutils.DIM_TEXT_COLOR, tag="purity_cutoff_label_text")
+                                # Each slider names its quantity in its own text, so the row needs no more labels.
                                 with dpg.group(tag="purity_cutoff_controls", horizontal=True):
-                                    dpg.add_spacer(width=8)
-                                    dpg.add_text("Misc cutoff", color=guiutils.DIM_TEXT_COLOR, tag="purity_cutoff_label_text")
                                     dpg.add_slider_int(tag="purity_cutoff_slider",
                                                        min_value=0,
                                                        max_value=100,
                                                        default_value=0,
-                                                       format="%d%%",
-                                                       width=160,
+                                                       format="purity %d%%",
+                                                       width=120,
                                                        callback=lambda: apply_display_filters())
+                                # The maximum is the largest cluster's size, set when a dataset is loaded.
+                                dpg.add_slider_int(tag="size_cutoff_slider",
+                                                   min_value=0,
+                                                   max_value=100,
+                                                   default_value=0,
+                                                   format="size %d",
+                                                   width=100,
+                                                   callback=lambda: apply_display_filters())
                     with dpg.table(**table_options):
                         dpg.add_table_column(width_stretch=True)
                         dpg.add_table_column(width_fixed=True)
@@ -1195,7 +1208,7 @@ with timer() as tim:
                     dpg.add_text("Show every year again. Keeps the filter mode.",
                                  tag="reset_years_tooltip_text")
                 with dpg.tooltip("reset_misc_cutoff_button", tag="reset_misc_cutoff_tooltip"):  # tag
-                    dpg.add_text("Set the Misc cutoff back to 0%, showing every cluster as itself. Keeps the filter mode.",
+                    dpg.add_text("Set the Misc cutoffs back to 0, showing every cluster as itself. Keeps the filter mode.",
                                  tag="reset_misc_cutoff_tooltip_text")
                 with dpg.tooltip("year_mode_combo", tag="year_mode_tooltip"):  # tag
                     dpg.add_text("How the records outside the years are shown: grayed out beneath the rest, or hidden.\n\n"
@@ -1221,6 +1234,11 @@ with timer() as tim:
                 # The explanation of both the readout and the cutoff, on the slider: a reader hovers a control, not a label.
                 with dpg.tooltip("purity_cutoff_slider", tag="purity_cutoff_tooltip"):  # tag
                     dpg.add_text(entry_renderer.PURITY_EXPLANATION, tag="purity_cutoff_tooltip_text")
+                with dpg.tooltip("size_cutoff_slider", tag="size_cutoff_tooltip"):  # tag
+                    dpg.add_text("Clusters with fewer records than this are shown as Misc, on the map and in the info panel.\n"
+                                 "With the purity cutoff, a cluster below either goes to Misc.\n\n"
+                                 "Ctrl+click to type a value.",
+                                 tag="size_cutoff_tooltip_text")
 
                 # Plotter.
                 # Configure explicitly so we are future-proof against possible defaults changes in DPG.

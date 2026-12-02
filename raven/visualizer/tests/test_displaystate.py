@@ -18,40 +18,59 @@ class TestInit:
         assert [e.current_label_id for e in entries] == [0, 0, 1, -1]
 
 
-class TestRelabelByPurity:
+class TestRelabelByCutoffs:
     PURITIES = [0.62, 0.30, None]  # cluster 2's purity is undefined
 
     def test_clusters_below_the_cutoff_are_shown_as_misc(self):
         entries = entries_of(0, 1, 1, 2, -1)
-        assert displaystate.relabel_by_purity(entries, self.PURITIES, 0.5)
+        assert displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.5)
         assert [e.current_label_id for e in entries] == [0, -1, -1, 2, -1]
 
     def test_the_importers_label_is_kept_underneath(self):
         entries = entries_of(0, 1)
-        displaystate.relabel_by_purity(entries, self.PURITIES, 0.5)
+        displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.5)
         assert [e.cluster_id for e in entries] == [0, 1]
 
     def test_lowering_the_cutoff_brings_a_cluster_back(self):
         entries = entries_of(0, 1, 1)
-        displaystate.relabel_by_purity(entries, self.PURITIES, 0.5)
-        assert displaystate.relabel_by_purity(entries, self.PURITIES, 0.0)
+        displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.5)
+        assert displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.0)
         assert [e.current_label_id for e in entries] == [0, 1, 1]
 
     def test_a_cutoff_that_changes_nothing_says_so(self):
         # The caller skips the redraw on False; the control is the first relabel, which does change something.
         entries = entries_of(0, 1)
-        assert displaystate.relabel_by_purity(entries, self.PURITIES, 0.5)
-        assert not displaystate.relabel_by_purity(entries, self.PURITIES, 0.4)
+        assert displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.5)
+        assert not displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=0.4)
 
     def test_a_cluster_with_undefined_purity_keeps_its_label_at_any_cutoff(self):
         entries = entries_of(2)
-        displaystate.relabel_by_purity(entries, self.PURITIES, 1.0)
+        displaystate.relabel_by_cutoffs(entries, self.PURITIES, min_purity=1.0)
         assert entries[0].current_label_id == 2
 
     def test_a_dataset_without_purities_is_left_alone(self):
         entries = entries_of(0, 1)
-        assert not displaystate.relabel_by_purity(entries, None, 1.0)
+        assert not displaystate.relabel_by_cutoffs(entries, None, min_purity=1.0)
         assert [e.current_label_id for e in entries] == [0, 1]
+
+
+    def test_clusters_smaller_than_the_size_cutoff_are_shown_as_misc(self):
+        entries = entries_of(0, 0, 0, 1, 1, 2, -1)
+        assert displaystate.relabel_by_cutoffs(entries, None, min_size=3)
+        assert [e.current_label_id for e in entries] == [0, 0, 0, -1, -1, -1, -1], \
+            "a cluster at the cutoff stays, one below it goes, and that works without purities"
+
+    def test_a_cluster_below_either_cutoff_goes_to_misc(self):
+        entries = entries_of(0, 0, 0, 1, 1, 1, 3)
+        purities = [0.62, 0.30, None, 0.9]
+        displaystate.relabel_by_cutoffs(entries, purities, min_purity=0.5, min_size=2)
+        assert [e.current_label_id for e in entries] == [0, 0, 0, -1, -1, -1, -1], \
+            "cluster 1 for its purity, cluster 3 for its size"
+
+    def test_the_size_counts_every_record_whatever_the_filters_show(self):
+        entries = entries_of(0, 0, 0)
+        entries[0].visibility = displaystate.HIDDEN
+        assert not displaystate.relabel_by_cutoffs(entries, None, min_size=3), "three records, so at the cutoff"
 
 
 class TestMiscMode:
@@ -62,7 +81,7 @@ class TestMiscMode:
 
     def test_a_cluster_moved_to_misc_by_purity_goes_with_misc(self):
         entries = entries_of(0, 1, -1)
-        displaystate.relabel_by_purity(entries, [0.9, 0.1], 0.5)
+        displaystate.relabel_by_cutoffs(entries, [0.9, 0.1], min_purity=0.5)
         displaystate.apply_filters(entries, misc_mode=displaystate.HIDDEN)
         assert [e.visibility for e in entries] == ["shown", "hidden", "hidden"]
 
@@ -186,7 +205,7 @@ class TestSummary:
 class TestPointsByLabel:
     def test_records_are_grouped_by_the_label_shown_keeping_their_indices(self):
         entries = entries_of(0, 1, 0, 1, -1)
-        displaystate.relabel_by_purity(entries, [0.9, 0.1], 0.5)
+        displaystate.relabel_by_cutoffs(entries, [0.9, 0.1], min_purity=0.5)
         assert displaystate.points_by_label(entries) == {0: [0, 2], -1: [1, 3, 4]}
 
     def test_grayed_and_hidden_records_are_in_no_colour_series(self):
@@ -248,7 +267,7 @@ class TestTheInfoPanelAndTooltipGroupByTheLabelShown:
         entries = entries_of(0, 1, 1)
         dataset = env(sorted_entries=entries,
                       file_content=env(keywords_available=False, vis_keywords_by_cluster=[]))
-        displaystate.relabel_by_purity(entries, [0.9, 0.1], 0.5)
+        displaystate.relabel_by_cutoffs(entries, [0.9, 0.1], min_purity=0.5)
         entries_by_cluster, _ = entry_renderer.get_entries_for_selection(range(3), dataset=dataset)
         assert sorted(entries_by_cluster) == [-1, 0]
         assert [data_idx for data_idx, _ in entries_by_cluster[-1]] == [1, 2]
