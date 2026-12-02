@@ -51,7 +51,8 @@ thousands of records, where the LLM keyworder's prompt does not.
   being the corpus's own counts; years under about 120 records give only phrases at z 1.3 to 1.9, none significant.
 - **`run_aokk_years.sh`**: the two AOKK v3 variants with LLM keywords and evidence, with the year keywords and the
   embeddings (2026-11-30), from a worktree frozen at the current commit so the main tree can be pulled meanwhile;
-  outputs `data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`, skipping one that exists.
+  outputs `data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`, skipping one that exists. The first argument names the output's suffix: `years`, the default, for that run; `links` for 2026-12-02's, which keeps each record's DOI and URL.
+
 - **`run_new_imports.sh`**: each corpus again after the changes of 2026-11-24, with LLM keywords given the
   evidence and with hybrid keywords; resumable one import at a time, smallest corpora first. Before the first
   run, the previous evidence datasets are renamed `CORPUS-evidence-2026-11-23.pickle` (and `.log`), so that
