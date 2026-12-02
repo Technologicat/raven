@@ -600,9 +600,15 @@ with its first and last year, or its first and last cluster when colouring by cl
 **By author**, the most prolific authors get a colour each, counting every author of a paper: at most 100 of them,
 and none with fewer than two papers (`prolific_authors_max` and `prolific_authors_min_papers` in
 `raven.visualizer.config`). The author modes colour the same authors; *author (A–Z)* orders them by name,
-*author (papers)* by paper count, and *author (focus)* by how focused their work is: the mean similarity in meaning
-between every two of their papers, high for a specialist and lower for a generalist across the map. Focus needs the
-records' embeddings, which a dataset keeps since 2026-11-30. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
+*author (papers)* by paper count, and *author (focus)* by how focused their work is, most focused first.
+
+**Focus** is the mean cosine similarity between the embeddings of every two of an author's papers in the dataset: the
+same embeddings the map is laid out from, so it measures how close together their papers sit in meaning. High for an
+author whose papers are on one topic, lower for one whose papers are spread across the map. It counts all of their
+papers the dataset holds, also those coloured as another author's, and none outside it. The scale depends on the
+embedding model and the field, so compare it between authors in one dataset, not as an absolute number. The colour
+bar labels each column with it, and hovering a column shows it. It needs the records' embeddings, which a dataset
+keeps since 2026-11-30, so the mode is offered only there. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
 An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
 of the papers shown are theirs, and each byline marks the author whose group the paper is in.
 

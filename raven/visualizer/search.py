@@ -224,8 +224,9 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[
 
     Every author the byline names is shown with their given names, in full where the search matched in them and as
     initials otherwise. With no author matched, the short byline: "J. Q. Bloggs", "J. Bloggs and B. Berg", "J. Bloggs et
-    al.". With matches, the first author and each matched one, "…" standing for the authors left out between them and
-    after the last: "A. Aaltonen, …, J. R. Smith, …", or "A. Aaltonen, …, John Smith, …" for `@john`.
+    al.". With matches, the first author and each matched one, "…" standing for two or more authors left out between them or after
+    the last, a single one being shown: "A. Aaltonen, …, J. R. Smith, …", or "A. Aaltonen, …, John Smith, …" for
+    `@john`; "I. Adler, Y. Shani" for `@adler`.
     """
     surnames = getattr(entry, "author_surnames", [])
     display_initials = getattr(entry, "author_display_initials", [""] * len(surnames))
@@ -247,8 +248,13 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[
         elif len(surnames) > 2:
             parts.append(BylinePart(" et al."))
     else:
+        # An ellipsis standing for one author takes about the room of the name, so that author is shown instead.
+        shown = sorted({0, *matched})
+        last = len(surnames) - 1
+        shown = sorted({*shown, *(a + 1 for a, b in zip(shown, shown[1:]) if b == a + 2),
+                        *([last] if shown[-1] == last - 1 else [])})
         previous = None
-        for k in sorted({0, *matched}):
+        for k in shown:
             if previous is not None:
                 parts.append(BylinePart(", …, " if k > previous + 1 else ", "))
             parts.append(author(k))

@@ -129,8 +129,15 @@ def focus(prolific: ProlificAuthors, vectors) -> list[float | None]:
 
     `vectors`: the records' embeddings, a row per entry in the order `find_prolific` was given them.
     """
-    # Pairwise rather than each paper against the author's mean: a mean an author's own few papers make up sits close
-    # to each of them, so a two-paper author would look focused for having two papers.
+    # Two alternatives were measured and set aside (`investigations/author-colouring/`):
+    #
+    # - The share of an author's papers in their commonest cluster needs no embeddings, but with a few papers per
+    #   author it takes only a handful of distinct values, and a large part of the authors tie at 1, so it ranks
+    #   few of them.
+    # - Each paper against the author's mean embedding ranks authors much as this does, but the mean is made of the
+    #   papers it is compared with, so it sits closer to each of them the fewer there are, and the score rises as the
+    #   paper count falls. Between every two papers, no paper is compared with itself, and the score barely depends
+    #   on the count.
     result = []
     for idxs in prolific.papers:
         if len(idxs) < 2:

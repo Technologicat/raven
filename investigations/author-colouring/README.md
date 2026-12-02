@@ -33,3 +33,24 @@ author in one corpus and has to be excluded.
 In the two small corpora the twelfth first author has one record, so a colour there marks one paper and says nothing
 about who writes a lot. So colouring by author picks out a handful of people on a map that stays almost entirely
 "Others": a highlight rather than a partition of the corpus, as clusters and years are.
+
+## Measuring how focused an author is (2026-12-02)
+
+`focus_measures.py` compares three measures for the *author (focus)* colouring, on the datasets that keep the records'
+embeddings: the share of an author's papers in their commonest cluster, the mean similarity of each paper to the
+author's mean embedding (centroid), and the mean similarity between every two of their papers (pairwise, which
+shipped as `raven.visualizer.authors.focus`). On the two AOKK v3 sets, top 100 authors with at least two papers:
+
+| | kept and held (1,177) | kept (682) |
+|---|---|---|
+| share: distinct values; authors at 1.0 | 12; 21 | 9; 33 |
+| pairwise range, median | 0.41–0.79, 0.59 | 0.41–0.93, 0.61 |
+| centroid range | 0.75–0.93 | 0.77–0.98 |
+| Spearman pairwise ~ share | 0.61 | 0.61 |
+| Spearman pairwise ~ centroid | 0.93 | 0.80 |
+| Spearman paper count ~ pairwise | −0.11 | −0.24 |
+| Spearman paper count ~ centroid | −0.46 | −0.76 |
+
+The share ties too many authors to rank them. Centroid and pairwise agree on the ranking, but centroid favours the
+authors with fewest papers, the mean being made of the papers compared with it; pairwise depends on the count far
+less. The other corpora have no embeddings yet and are skipped; they get them when re-imported.

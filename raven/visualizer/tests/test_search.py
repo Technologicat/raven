@@ -554,9 +554,11 @@ class TestByline:
         return search.format_byline(entry, search.matched_authors(entry, query), **kwargs)
 
     NAMES = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
+    # Two authors on each side of Smith, so neither gap is a single author, which the byline would show.
+    LONG = [("Ada", "Aaltonen"), ("Bo", "Berg"), ("Dee", "Dahl"), ("John", "Smith"), ("Cy", "Castro"), ("Eve", "Virtanen")]
 
     def test_the_matched_author_shows_in_context(self):
-        text, highlighted = self.byline(self.entry(self.NAMES), "@smith")
+        text, highlighted = self.byline(self.entry(self.LONG), "@smith")
         assert text == "A. Aaltonen, …, J. Smith, … (2021)" and highlighted == ["J. Smith"]
 
     def test_a_first_name_match_highlights_the_surname(self):
@@ -566,6 +568,14 @@ class TestByline:
     def test_the_last_author_needs_no_trailing_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES), "@virtanen")
         assert text == "A. Aaltonen, …, E. Virtanen (2021)"
+
+    def test_a_single_author_left_out_is_shown_rather_than_an_ellipsis(self):
+        text, _ = self.byline(self.entry(self.NAMES[:2]), "@aaltonen")
+        assert text == "A. Aaltonen, B. Berg (2021)", "the second of two authors, after the first matched"
+        text, _ = self.byline(self.entry(self.NAMES), "@smith")
+        assert text == "A. Aaltonen, B. Berg, J. Smith, … (2021)", "between the first and the match; the two after stay an ellipsis"
+        text, _ = self.byline(self.entry(self.NAMES), "@castro")
+        assert text == "A. Aaltonen, …, C. Castro, E. Virtanen (2021)", "the last one, after the match"
 
     def test_neighbours_are_not_separated_by_an_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES), "@berg")
@@ -579,13 +589,12 @@ class TestByline:
         assert search.byline_highlight_regex([]) is None, "control: no author matched, nothing to highlight"
 
     def test_the_year_can_be_left_out(self):
-        assert self.byline(self.entry(self.NAMES), "@smith",
-                                    year=False)[0] == "A. Aaltonen, …, J. Smith, …"
+        assert self.byline(self.entry(self.LONG), "@smith", year=False)[0] == "A. Aaltonen, …, J. Smith, …"
         assert search.format_byline(self.entry(self.NAMES), {}, year=False) == ("A. Aaltonen et al.", [])
 
     def test_a_matched_author_shows_their_initials_hyphens_kept(self):
         """So an initials search shows what it matched: "J. R." in "J. R. Roe"."""
-        entry = self.entry([("Ada", "Aaltonen"), ("John Ronald", "Roe"), ("Xiao-Ming", "Li")])
+        entry = self.entry([("Ada", "Aaltonen"), ("John Ronald", "Roe"), ("Bo", "Berg"), ("Cy", "Castro"), ("Xiao-Ming", "Li")])
         assert self.byline(entry, "@J.R.")[0] == "A. Aaltonen, J. R. Roe, … (2021)"
         assert self.byline(entry, "@(X.-M. Li)")[0] == "A. Aaltonen, …, X.-M. Li (2021)"
 

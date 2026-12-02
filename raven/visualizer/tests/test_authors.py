@@ -64,11 +64,11 @@ class TestGroups:
 
     def test_a_byline_marks_the_author_whose_group_a_record_is_in(self):
         from raven.visualizer import displaystate
-        entries = [record("Ada Aaltonen", "Bo Berg", "Cy Castro")] + [record("Cy Castro")] * 2
+        entries = [record("Ada Aaltonen", "Bo Berg", "Dee Dahl", "Cy Castro")] + [record("Cy Castro")] * 2
         find(entries)
-        assert entries[0].author_group_index == 2
-        assert search.byline_authors(entries[0], "", displaystate.AUTHORS_BY_PAPERS) == {2: False}
-        assert search.format_byline(entries[0], {2: False})[0] == "A. Aaltonen, …, C. Castro (2021)"
+        assert entries[0].author_group_index == 3
+        assert search.byline_authors(entries[0], "", displaystate.AUTHORS_BY_PAPERS) == {3: False}
+        assert search.format_byline(entries[0], {3: False})[0] == "A. Aaltonen, …, C. Castro (2021)"
         assert search.byline_authors(entries[0], "", displaystate.CLUSTER) == {}, "control: grouped by cluster, none"
 
     def test_the_name_shown_is_the_commonest_with_the_given_names_written_out(self):

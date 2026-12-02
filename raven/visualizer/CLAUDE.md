@@ -35,7 +35,7 @@ entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, t
 search.py         (~590)  — the search: titles, abstracts and authors, a field per term, phrases and groups; the
                             cluster and year searches; the bylines' author matching; and the three GUI elements
                             reporting the result
-authors.py        (~140)  — the prolific authors: who is who across the records, and each record's author group
+authors.py        (~150)  — the prolific authors: who is who across the records, and each record's author group
                             when the map is coloured by author
 importer_cli.py   (~140)  — `raven-importer` entry point
 llmclustering.py  (~240)  — `clustering_method = "llm"`: one LLM call groups a small corpus into named themes, laid
