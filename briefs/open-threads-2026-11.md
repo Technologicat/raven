@@ -121,6 +121,23 @@ is finished this week, and from Monday the work is writing, the health-education
 
 ## Next, this week
 
+Decided 2026-12-02, in the maintainer's order: the small UX items first (done: byline author and year links, initials
+for every named author, *author (focus)*, the load-time fix), then the minimum cluster size beside the purity cutoff,
+a concentration number for the dataset, and the resizable histogram; then at least the investigation of the
+agglomeration cut, since the cluster count for the AOKK article is still open. Failing an autoselector by Friday, a
+manual sweep and a final clustering at the count that suits this study.
+
+- **Re-import every dataset with the importer as it stands at the end of the week** (or once it is declared final
+  for the week), so all of them carry embeddings, DOIs and URLs. The two AOKK v3 sets were re-imported on 2026-12-02 as
+  `-links` (`run_aokk_years.sh links`).
+- **An expandable author list in the byline**: on an "et al." paper only the first author is a link. The maintainer's
+  pointer: Librarian's chat log has expandable parts to take the pattern from.
+- **An auxiliary value per bar in the histogram**: sorted by size, the purity of each cluster, and sorted by purity,
+  its size, without hovering every bar. Belongs with the resizable histogram.
+- **Open, not to symmetrize naively: what Ctrl and Shift do across every clickable field.** The title's search button
+  handles them differently from the links added 2026-12-02; the reasonable feature set has to be worked out first, so
+  the same features can work on every clickable field.
+
 - **First after the meeting (decided 2026-12-01): the histogram window resizable.** The figure re-rendered at the
   window's size, debounced, and the texture recreated; saving keeps the configured figure size. Bar captions are
   unreadable with many bars, author names and cluster themes alike, because their size follows the bar pitch in a
