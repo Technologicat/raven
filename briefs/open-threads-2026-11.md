@@ -134,6 +134,10 @@ manual sweep and a final clustering at the count that suits this study.
   pointer: Librarian's chat log has expandable parts to take the pattern from.
 - **An auxiliary value per bar in the histogram**: sorted by size, the purity of each cluster, and sorted by purity,
   its size, without hovering every bar. Belongs with the resizable histogram.
+- **Swap the info panel's arrow and wand buttons vertically** (the maintainer, 2026-12-02), so the arrow, which
+  searches by the title, points at the title.
+- **Drag to select in the plotter** (the maintainer, 2026-12-02): left out originally for DearPyGui's limitations, and
+  could be built by hand; would be very useful. To be discussed.
 - **Open, not to symmetrize naively: what Ctrl and Shift do across every clickable field.** The title's search button
   handles them differently from the links added 2026-12-02; the reasonable feature set has to be worked out first, so
   the same features can work on every clickable field.
