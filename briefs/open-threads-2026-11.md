@@ -121,10 +121,19 @@ is finished this week, and from Monday the work is writing, the health-education
 
 ## Next, this week
 
-Decided 2026-12-02, in the maintainer's order: the small UX items first (done: byline author and year links, initials
-for every named author, *author (focus)*, the load-time fix), then the minimum cluster size beside the purity cutoff,
-a concentration number for the dataset, and the resizable histogram; then at least the investigation of the
-agglomeration cut, since the cluster count for the AOKK article is still open. Failing an autoselector by Friday, a
+Decided 2026-12-02, in the maintainer's order: the small UX items first, then the minimum cluster size beside the
+purity cutoff, a concentration number for the dataset, and the resizable histogram; then at least the investigation of
+the agglomeration cut, since the cluster count for the AOKK article is still open.
+
+**Done 2026-12-02**: byline author and year links, initials for every named author, an expandable author list
+("et al."), "and" before the last author, *author (focus)* (documented, with `investigations/author-colouring/`), the
+load-time fix (`unicodize_basic_markup`), the size cutoff beside the purity cutoff (the sliders now labelled
+*Cutoff*), and the authorship concentration readout (authors, share with one paper, Gini) in the row and the table
+export. The two AOKK v3 sets re-imported with DOIs as `-links`.
+
+**Next, 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
+sorted by size, each cluster's purity; sorted by purity, its size), then the agglomeration cut sweep for the AOKK
+article. Smaller items queued: swapping the arrow and wand buttons, drag to select in the plotter (decided below). Failing an autoselector by Friday, a
 manual sweep and a final clustering at the count that suits this study.
 
 - **Re-import every dataset with the importer as it stands at the end of the week** (or once it is declared final
