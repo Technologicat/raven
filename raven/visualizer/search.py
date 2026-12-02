@@ -23,7 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "BylinePart", "byline_parts", "format_byline", "added_search_string", "matched_authors", "byline_authors", "byline_highlight_regex", "abstract_snippet",
+           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "BylinePart", "byline_parts", "format_byline", "added_search_string", "matched_authors", "group_author", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "update",
            "interactable_matches",
@@ -210,18 +210,22 @@ def highlight_regexes(search_string: str, field: str):
             re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
 
-BylinePart = collections.namedtuple("BylinePart", ["text", "maybe_query", "highlighted", "toggle"],
-                                    defaults=(None, False, False))
+BylinePart = collections.namedtuple("BylinePart", ["text", "maybe_query", "highlighted", "toggle", "group"],
+                                    defaults=(None, False, False, False))
 
 
-def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded: bool = False) -> list[BylinePart]:
-    """`entry`'s byline, in parts: each a `BylinePart(text, maybe_query, highlighted, toggle)`, the query being the
-    search a click on that part runs (an author, as `@"J. Q. Bloggs"`, the exact form; the year, as `~2021`),
-    `highlighted` marking a matched author, and `toggle` a part that stands for authors left out ("et al.", "…"), or
-    in the expanded byline, the part that shortens it again. Joined, the texts are `format_byline`'s byline.
+def byline_parts(entry, matched: dict[int, bool], *, maybe_group_author: int | None = None, year: bool = True,
+                 expanded: bool = False) -> list[BylinePart]:
+    """`entry`'s byline, in parts: each a `BylinePart(text, maybe_query, highlighted, toggle, group)`, the query being
+    the search a click on that part runs (an author, as `@"J. Q. Bloggs"`, the exact form; the year, as `~2021`),
+    `highlighted` marking an author the search matched, `toggle` a part that stands for authors left out ("et al.",
+    "…"), or in the expanded byline, the part that shortens it again, and `group` the author whose group `entry` is in.
+    Joined, the texts are `format_byline`'s byline.
 
     `matched`: which of `entry`'s authors the search matched, and whether in their given names, from
                `matched_authors`; `{}` for the plain byline.
+    `maybe_group_author`: the index of the author whose group `entry` is in while grouping by author (`group_author`),
+                          shown in the byline as a matched author is, with or without a search.
     `year`: whether to end with the year, "(2021)". A view showing the year elsewhere leaves it out.
     `expanded`: every author, ending with a toggle, "fewer", after the year.
 
@@ -242,7 +246,9 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded
         given = given_names[k] if matched.get(k) else display_initials[k]
         name = f"{given} {surnames[k]}" if given else surnames[k]
         query = f'@"{display_initials[k]} {surnames[k]}"' if display_initials[k] else f'@"{surnames[k]}"'
-        return BylinePart(name, query, k in matched)
+        return BylinePart(name, query, k in matched, group=k == maybe_group_author)
+
+    shown_authors = {*matched, *([maybe_group_author] if maybe_group_author is not None else [])}
 
     parts = []
     if not surnames:  # no authors to read: the importer's byline, which says so
@@ -253,7 +259,7 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded
             if k:
                 parts.append(BylinePart(" and " if k == last else ", "))
             parts.append(author(k))
-    elif not matched:
+    elif not shown_authors:
         parts.append(author(0))
         if len(surnames) == 2:
             parts.extend([BylinePart(" and "), author(1)])
@@ -261,7 +267,7 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded
             parts.extend([BylinePart(" "), BylinePart("et al.", toggle=True)])
     else:
         # An ellipsis standing for one author takes about the room of the name, so that author is shown instead.
-        shown = sorted({0, *matched})
+        shown = sorted({0, *shown_authors})
         last = len(surnames) - 1
         shown = sorted({*shown, *(a + 1 for a, b in zip(shown, shown[1:]) if b == a + 2),
                         *([last] if shown[-1] == last - 1 else [])})
@@ -283,14 +289,16 @@ def byline_parts(entry, matched: dict[int, bool], *, year: bool = True, expanded
     return parts
 
 
-def format_byline(entry, matched: dict[int, bool], *, year: bool = True) -> tuple[str, list[str]]:
+def format_byline(entry, matched: dict[int, bool], *, maybe_group_author: int | None = None,
+                  year: bool = True) -> tuple[str, list[str]]:
     """`entry`'s byline as text, as `byline_parts` describes it, and the matched authors' names as it shows them, to
     highlight: "A. Aaltonen, …, J. R. Smith, … (2021)" and `["J. R. Smith"]`. With no author matched, the short byline,
     "A. Aaltonen et al. (2021)", and nothing to highlight.
 
-    `matched`: as for `byline_parts`. `year`: whether to end with the year.
+    `matched`, `maybe_group_author`: as for `byline_parts`; the group's author is shown, and not highlighted.
+    `year`: whether to end with the year.
     """
-    parts = byline_parts(entry, matched, year=year)
+    parts = byline_parts(entry, matched, maybe_group_author=maybe_group_author, year=year)
     return "".join(part.text for part in parts), [part.text for part in parts if part.highlighted]
 
 
@@ -374,15 +382,10 @@ def matched_authors(entry, search_string: str) -> dict[int, bool]:
     return matched
 
 
-def byline_authors(entry, search_string: str, grouping: str) -> dict[int, bool]:
-    """The authors a byline marks for `entry`, as `format_byline` takes them: those `search_string` matches
-    (`matched_authors`), and while grouping by author (`grouping`), the author whose group `entry` is in, which says
-    why it is under that heading."""
-    matched = matched_authors(entry, search_string)
-    maybe_group_author = getattr(entry, "author_group_index", None)
-    if displaystate.groups_are_authors(grouping) and maybe_group_author is not None:
-        matched.setdefault(maybe_group_author, False)
-    return dict(sorted(matched.items()))
+def group_author(entry, grouping: str) -> int | None:
+    """While grouping by author (`grouping`), the index of the author whose group `entry` is in, which a byline shows
+    to say why the record is under that heading; else `None`."""
+    return getattr(entry, "author_group_index", None) if displaystate.groups_are_authors(grouping) else None
 
 
 def _matches_given_names(term: Term, entry, k: int) -> bool:

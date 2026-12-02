@@ -434,10 +434,9 @@ def load_dataset(ds):
         for grouping in _RANKED_GROUPINGS:
             if grouping not in ds.available_groupings:
                 continue
-            ranked = colorscale.ranked_groups(ds, grouping)
-            for rank, label in enumerate(ranked):
+            for label in colorscale.ranked_groups(ds, grouping):
                 _add_series(_ranked_tag("series", grouping, label), _ranked_tag("theme", grouping, label),
-                            colorscale.series_color(colorscale.rank_color_position(rank, len(ranked))))
+                            colorscale.group_color(ds, grouping, label))
 
         ds.plot_label = f"Semantic map [{os.path.basename(ds.absolute_filename)}]"
         dpg.set_item_label("plot", ds.plot_label)  # tag

@@ -6,7 +6,7 @@ is the app's (`hovered`).
 """
 
 __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
-           "ranked_groups", "maybe_ranking", "colormap_position",
+           "ranked_groups", "group_color", "maybe_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover", "describe_group"]
 
@@ -100,6 +100,17 @@ def ranked_groups(ds, grouping: str) -> list[int]:
         cache[grouping] = displaystate.rank_clusters(ds.sorted_entries,
                                                      getattr(ds.file_content, "cluster_purities", None), grouping)
     return cache[grouping]
+
+
+def group_color(ds, grouping: str, group: int) -> list[int] | None:
+    """The colour `group` has on the map under the ranked `grouping` (size, purity, or an author grouping), as RGBA
+    in [0, 255]; `None` for a grouping that is not ranked, or a group that is not in its ranking (Misc, Others)."""
+    if not (grouping in (displaystate.SIZE, displaystate.PURITY) or displaystate.groups_are_authors(grouping)):
+        return None
+    ranked = ranked_groups(ds, grouping)
+    if group not in ranked:
+        return None
+    return series_color(rank_color_position(ranked.index(group), len(ranked)))
 
 
 def maybe_ranking(ds, grouping: str, *, shown_counts: dict[int, int] | None = None) -> list[int] | None:

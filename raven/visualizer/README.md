@@ -645,7 +645,8 @@ embedding model and the field, so compare it between authors in one dataset, not
 bar labels each column with it, and hovering a column shows it. It needs the records' embeddings, which a dataset
 keeps since 2026-11-30, so the mode is offered only there. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
 An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
-of the papers shown are theirs, and each byline marks the author whose group the paper is in.
+of the papers shown are theirs, and each byline shows the author whose group the paper is in: in the info panel in the
+group's colour, so it does not read as a search match, which is red.
 
 - **Selecting an author's group is not selecting all their papers.** The magic wand beside an item (**F7**), and a
   click on the colour bar or the histogram, select the author's *group*, which leaves out their papers that went to

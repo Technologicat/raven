@@ -18,7 +18,7 @@ config.py         (~450)  — Configuration-as-code (import settings, models, GU
                             constellation, since these stages are `mayberemote` services
 plotter.py        (~560)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
                             refilling the series when the display state changes
-colorscale.py     (~410)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
+colorscale.py     (~430)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
                             records shown per value, with a tooltip, a click that selects, and a glow over the
                             selection and the search results
 importer_gui.py   (~580)  — the importer's window, its two file dialogs, and its start/stop lifecycle

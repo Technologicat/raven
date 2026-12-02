@@ -67,9 +67,12 @@ class TestGroups:
         entries = [record("Ada Aaltonen", "Bo Berg", "Dee Dahl", "Cy Castro")] + [record("Cy Castro")] * 2
         find(entries)
         assert entries[0].author_group_index == 3
-        assert search.byline_authors(entries[0], "", displaystate.AUTHORS_BY_PAPERS) == {3: False}
-        assert search.format_byline(entries[0], {3: False})[0] == "A. Aaltonen, …, C. Castro (2021)"
-        assert search.byline_authors(entries[0], "", displaystate.CLUSTER) == {}, "control: grouped by cluster, none"
+        assert search.group_author(entries[0], displaystate.AUTHORS_BY_PAPERS) == 3
+        text, highlighted = search.format_byline(entries[0], {}, maybe_group_author=3)
+        assert text == "A. Aaltonen, …, C. Castro (2021)" and highlighted == [], "shown, and not as a search match"
+        parts = search.byline_parts(entries[0], {}, maybe_group_author=3)
+        assert [part.text for part in parts if part.group] == ["C. Castro"]
+        assert search.group_author(entries[0], displaystate.CLUSTER) is None, "control: grouped by cluster, none"
 
     def test_the_name_shown_is_the_commonest_with_the_given_names_written_out(self):
         entries = [record("J. Q. Bloggs")] * 3 + [record("Joan Quinn Bloggs")]

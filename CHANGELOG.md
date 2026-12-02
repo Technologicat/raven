@@ -87,7 +87,7 @@
 - **Colour the map by author**: *author (A–Z)*, *author (papers)* and *author (focus)* in the *Colour by* selector colour the most prolific authors, counting every author of a paper, and group the info panel and the tooltip by author.
   - At most 100 authors, none with fewer than two papers: `prolific_authors_max` and `prolific_authors_min_papers` in `raven.visualizer.config`. A paper by two of them goes to the more prolific; the rest are *Others*.
   - The same author written with full given names and with initials counts as one, where only one full name fits the initials.
-  - The info panel and the tooltip list the authors by how many of the papers shown are theirs, and each byline marks the author whose group the paper is in.
+  - The info panel and the tooltip list the authors by how many of the papers shown are theirs, and each byline shows the author whose group the paper is in, in the info panel in the group's colour.
   - *author (focus)* orders them by how focused their work is: the mean similarity in meaning between every two of their papers. In a dataset that keeps the records' embeddings.
 - **Colour the map by the clusters' size or purity**, beside cluster and year (**F2**, or the *Colour by* selector).
   - The largest or purest cluster comes first and brightest, in the info panel, the tooltip and the colour bar.

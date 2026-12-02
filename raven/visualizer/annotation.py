@@ -404,7 +404,9 @@ def _render_worker(*, task_env, env=None):
                                                            tag=f"cluster_{cluster_id}_item_{data_idx}_annotation_title_build{env.internal_build_number}")
                         # Under the title, the byline, its matched authors highlighted; then, where the abstract
                         # matched, the stretch around the match.
-                        byline_text, matched_names = search.format_byline(entry, search.byline_authors(entry, search_string, grouping), year=False)
+                        byline_text, matched_names = search.format_byline(entry, search.matched_authors(entry, search_string),
+                                                                             maybe_group_author=search.group_author(entry, grouping),
+                                                                             year=False)
                         if byline_text.strip():
                             # Plain, not bold, as in the info panel's byline; with no author matched, nothing.
                             highlighttext.add_highlighted_text(byline_text,
