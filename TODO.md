@@ -210,6 +210,10 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
   year table in the export have shown the scorer picks the right terms; the window is that table, made explorable.
   - **Probably one window with the keywords/themes display below** (maintainer, 2026-11-30): the themes and salient
     terms as a list beside their heatmap over the years.
+  - **And the dataset's metrics per year** (maintainer, 2026-12-02): cluster purity and the authorship concentration
+    (authors, the share with one paper, the Gini coefficient; `raven.visualizer.authors.concentration`), so a field
+    becoming more or less concentrated over time shows. Each year is a smaller dataset, so the size caveat in the
+    README applies doubly.
 
 - **[Medium]** Configurable coloring modes: by cluster (current default), by year (newer = brighter), by input BibTeX filename (to see new data at a glance). Store import-source metadata in the dataset. Handle Misc/outlier items for year-coloring (toggle show/hide?).
 
