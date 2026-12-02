@@ -204,8 +204,7 @@ maintainer has read the whole arXiv evidence comparison.
   adopted prompt. Waiting on the coauthor for the two further exclusions, the reasons for the authors' own ten
   exclusions if the flowchart keeps the breakdown, and the word clouds. Two small fixes in the manuscript's
   Table 5 are noted in the study's README.
-  - **The maintainer may not have reviewed the draft yet** (2026-12-02): "reviewed" above may describe that
-    session's own read. A review by the maintainer is planned for 2026-12-02.
+  - **Whether the maintainer has reviewed it is unclear** (2026-12-02): the maintainer will check after the meeting.
 - **The AOKK study needs a methodology section too** (the maintainer, 2026-12-02), in the manner of the
   health-education one; the run's record is in `investigations/aokk-corpus-scope/README.md`.
 
