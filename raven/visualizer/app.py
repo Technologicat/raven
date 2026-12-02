@@ -1221,8 +1221,10 @@ with timer() as tim:
                                  "While focused: Left, Right to move the years; with Shift the first year only, with Ctrl the last",
                                  tag="year_mode_tooltip_text")
                 with dpg.tooltip("color_by_combo", tag="color_by_tooltip"):  # tag
-                    dpg.add_text("What the map is coloured by: the cluster, the year, or the clusters ranked by size or by\n"
-                                 "purity, the largest or purest brightest. A record with no year takes the Misc colour.\n\n"
+                    dpg.add_text("What the map is coloured by, and the info panel and the tooltip grouped by:\n"
+                                 "the cluster; the clusters ranked by size or by purity, the largest or purest brightest;\n"
+                                 "the year, a record with no year taking the Misc colour; or the most prolific authors,\n"
+                                 "by name, by paper count, or by how focused their papers are, the rest in Others.\n\n"
                                  "[F2] next, [Shift+F2] previous\n"
                                  "[Ctrl+B] to focus; then Up, Down, Home, End to choose, Esc to leave",
                                  tag="color_by_tooltip_text")
