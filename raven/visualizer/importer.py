@@ -581,7 +581,9 @@ def _parse_input_files(*filenames):
                                                                  bibtex_author=fields["author"].value if "author" in fields else None,
                                                                  year=year,
                                                                  title=title,
-                                                                 abstract=abstract))
+                                                                 abstract=abstract,
+                                                                 doi=_doi_of(fields),
+                                                                 url=_field_text(fields, "url")))
                 except Exception as exc:
                     logger.warning(f"_parse_input_files: skipping entry '{entry.key}' of {filename}, "
                                    f"which failed to parse. {type(exc)}: {exc}")
@@ -593,6 +595,24 @@ def _parse_input_files(*filenames):
     return env(parsed_data_by_filename=parsed_data_by_filename,
                n_entries_total=n_entries_total,
                resolved_filenames=resolved_filenames)
+
+
+def _field_text(fields, name: str) -> str | None:
+    """BibTeX field `name` of a record (`fields`, its `fields_dict`), stripped of whitespace and grouping braces, or
+    `None` where the record has none."""
+    if name not in fields:
+        return None
+    text = str(fields[name].value).strip().strip("{}").strip()
+    return text or None
+
+
+def _doi_of(fields) -> str | None:
+    """A record's DOI, bare, as "10.1000/xyz123": without a resolver prefix the field may carry. `None` where it has
+    none."""
+    maybe_doi = _field_text(fields, "doi")
+    if maybe_doi is None:
+        return None
+    return re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", maybe_doi, flags=re.IGNORECASE) or None
 
 
 def _inputs_digest(texts: list[str]) -> str:

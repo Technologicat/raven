@@ -7,7 +7,7 @@ package, not as a figure to quote. Re-measure before quoting one. `python script
 checks this table against the package, including whether every module is in it.
 
 ```
-importer.py       (~2.4k) — BibTeX import pipeline: parse, embed, cluster, reduce, keywords, LLM summarize
+importer.py       (~2.5k) — BibTeX import pipeline: parse, embed, cluster, reduce, keywords, LLM summarize
 info_panel.py     (~1.9k) — the info panel: its header and navigation bar, content build, scrolling,
                             navigation, anchors
 app.py            (~2.2k) — GUI app: window layout, event wiring, the main render loop
@@ -27,7 +27,7 @@ word_cloud.py     (~440)  — word cloud rendering, from phrases, words or the c
 histogram.py      (~630)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, shown in a window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
-tables.py         (~180)  — the table of the clusters or the years, with each one's size, keywords and example
+tables.py         (~270)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and

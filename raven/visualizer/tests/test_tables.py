@@ -121,3 +121,49 @@ class TestDocument:
         path = tmp_path / f"years{suffix}"
         tables.save(ds, displaystate.YEAR, path)
         assert "Year 2023" in docextract.extract_text(path)
+
+
+class TestEveryTitle:
+    @pytest.fixture
+    def big(self):
+        """Cluster 0 of seven papers, more than the five examples, and one paper in Misc."""
+        entries = [entry(0, "2021", title=f"Paper {k}") for k in range(7)] + [entry(-1, "2022", title="Stray")]
+        file_content = env(vis_keywords_by_cluster=[["a"]], cluster_purities=[0.5], keyphrase_display={},
+                           vis_data=entries)
+        return env(file_content=file_content, sorted_entries=entries, filename="/data/big.pickle")
+
+    def test_every_title_lists_them_all_in_reference_order(self, big):
+        _comments, columns, rows = tables.group_table(big, displaystate.CLUSTER, every_title=True)
+        assert columns[-1] == "Titles"
+        assert rows[0][-1].split("\n") == [f"Author (2021): Paper {k}" for k in range(7)]
+        _comments, columns, rows = tables.group_table(big, displaystate.CLUSTER)
+        assert len(rows[0][-1].split("\n")) == tables.N_EXAMPLES, "control: by default, the examples"
+
+    def test_the_document_closes_with_the_rest(self, big, tmp_path):
+        path = tmp_path / "every.md"
+        tables.save(big, displaystate.CLUSTER, path, every_title=True)
+        text = path.read_text(encoding="utf-8")
+        assert "## Misc" in text and "- Author (2022): Stray" in text and "- Author (2021): Paper 6" in text
+        tables.save(big, displaystate.CLUSTER, path)
+        assert "Stray" not in path.read_text(encoding="utf-8"), "control: by default, the groups alone"
+
+    def test_a_spreadsheet_gets_a_row_per_paper_the_rest_last(self, big, tmp_path):
+        _comments, columns, rows = tables.paper_table(big, displaystate.CLUSTER)
+        assert columns == ["Cluster", "Title", "Authors", "Year", "Link"]
+        assert len(rows) == 8 and rows[0][:2] == [0, "Paper 0"] and rows[-1][:2] == ["Misc", "Stray"]
+        assert rows[0][3] == 2021 and isinstance(rows[0][0], int), "numbers stay numbers, for sorting"
+        path = tmp_path / "every.tsv"
+        tables.save(big, displaystate.CLUSTER, path, every_title=True)
+        assert "Stray" in path.read_text(encoding="utf-8")
+
+
+class TestLinks:
+    def test_a_doi_links_through_the_resolver_and_a_url_stands_in_for_it(self):
+        with_doi = env(author="A", year="2021", title="t", doi="10.1000/xyz", url="https://example.org/x")
+        with_url = env(author="A", year="2021", title="t", doi=None, url="https://example.org/x")
+        neither = env(author="A", year="2021", title="t")
+        assert tables._link(with_doi) == "https://doi.org/10.1000/xyz"
+        assert tables._link(with_url) == "https://example.org/x"
+        assert tables._link(neither) is None, "a dataset imported before they were kept"
+        assert tables._describe(with_doi, with_link=True) == "A (2021): t https://doi.org/10.1000/xyz"
+        assert tables._describe(neither, with_link=True) == "A (2021): t"

@@ -577,6 +577,11 @@ app_state.filedialog_save = None
 app_state.filedialog_save_histogram = None
 app_state.filedialog_export_table = None
 
+# The export's formats, and the same again listing every paper: the type selector is where that choice is looked for.
+_TABLE_FORMATS = (".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md")
+_EVERY_PAPER = "Every paper"
+
+
 def initialize_filedialogs(default_path):  # called at app startup, once we parse the default path from cmdline args (or set a default if not specified).
     """Create the file dialogs."""
     global filedialog_open
@@ -600,11 +605,12 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                      filter_list=[".png", ".pdf", ".svg"],
                                                      save_mode=True,
                                                      default_path=default_path)
-    app_state.filedialog_export_table = FileDialog(title="Export a table of the clusters or the years",
+    app_state.filedialog_export_table = FileDialog(title="Export a table of the clusters, years or authors",
                                                    themes_and_fonts=app_state.themes_and_fonts,
                                                    tag="export_table_dialog",
                                                    callback=_export_table_callback,
-                                                   filter_list=[".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md"],
+                                                   filter_list=[*_TABLE_FORMATS,
+                                                                *((f"{_EVERY_PAPER}, {ext}", [ext]) for ext in _TABLE_FORMATS)],
                                                    save_mode=True,
                                                    default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)
@@ -630,10 +636,11 @@ def _export_table_callback(selected_files):
     if not selected_files or app_state.dataset is None:
         return
     filename, ds, grouping = selected_files[0], app_state.dataset, app_state.grouping
+    every_title = app_state.filedialog_export_table.file_filter.startswith(_EVERY_PAPER)
 
     def write_task():
         try:
-            tables.save(ds, grouping, filename)
+            tables.save(ds, grouping, filename, every_title=every_title)
         except Exception as exc:
             logger.error(f"_export_table_callback.write_task: could not write '{filename}': {type(exc)}: {exc}")
             gui_animation.flash_button(button="export_table_button", message=f"Could not write '{filename}'",  # tag

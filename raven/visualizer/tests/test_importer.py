@@ -191,6 +191,20 @@ def test_a_record_with_neither_a_title_nor_an_abstract_is_skipped(missing_fields
                for record in caplog.records)
 
 
+def test_parse_input_files_keeps_the_doi_bare_and_the_url(tmp_path, monkeypatch):
+    path = tmp_path / "links.bib"
+    path.write_text(
+        "@article{a,\n  title = {With a DOI},\n  author = {Bloggs, Joan},\n  year = {2021},\n"
+        "  doi = {https://doi.org/10.1000/XYZ123},\n}\n"
+        "@article{b,\n  title = {With a URL},\n  author = {Bloggs, Joan},\n  year = {2021},\n"
+        "  url = {https://example.org/paper},\n}\n",
+        encoding="utf-8")
+    monkeypatch.setattr(importer.visualizer_config, "dehyphenate", False)
+    entries = parsed_entries(importer._parse_input_files(str(path)))
+    assert (entries[0].doi, entries[0].url) == ("10.1000/XYZ123", None), "the resolver prefix goes, the case stays"
+    assert (entries[1].doi, entries[1].url) == (None, "https://example.org/paper")
+
+
 def test_parse_input_files_survives_a_failing_dehyphenator(two_record_bib, monkeypatch, caplog):
     # One malformed abstract used to abort the whole import, discarding every record already processed --
     # an hour's work on a large bibliography, with no way to skip the offending record. Dehyphenation is

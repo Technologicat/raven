@@ -1,14 +1,16 @@
-"""A table of the clusters, or of the years, for a spreadsheet or an article: each with its size and its keywords.
+"""A table of the clusters, the years or the prolific authors, for a spreadsheet or an article: each with its size and
+its keywords.
 
 The table follows the map's colouring: by cluster, the clusters in number order; by size or purity, the same clusters
-ranked, the largest or the purest first; by year, the years. Each row carries a few example titles, picked from the
-group's core outwards. Written in the format the file's extension names: a spreadsheet (`.xlsx`, `.ods`, `.tsv`, by
-`raven.common.tabular`), or a document with a section per group (`.md`, `.docx`, `.odt`, by `raven.common.docwrite`).
+ranked, the largest or the purest first; by year, the years; by author, the prolific authors. Each row carries a few example titles, picked from the
+group's core outwards, or every title, in which case a spreadsheet becomes a row per record. Written in the format the
+file's extension names: a spreadsheet (`.xlsx`, `.ods`, `.tsv`, by `raven.common.tabular`), or a document with a section
+per group (`.md`, `.docx`, `.odt`, by `raven.common.docwrite`).
 
 No DPG: the rows are a pure function of the dataset, and the save dialog lives in `app.py`.
 """
 
-__all__ = ["FORMATS", "N_EXAMPLES", "example_records", "group_table", "group_document", "save"]
+__all__ = ["FORMATS", "N_EXAMPLES", "example_records", "group_table", "group_document", "paper_table", "save"]
 
 import collections
 import pathlib
@@ -53,14 +55,26 @@ def example_records(file_content, member_idxs, n: int = N_EXAMPLES) -> list:
     return [file_content.vis_data[k] for k in order]
 
 
-def _describe(entry) -> str:
-    """A record as the info panel shows it: "Coenen et al. (2021): Wordcraft: ..."."""
-    return f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}"
+def _describe(entry, *, with_link: bool = False) -> str:
+    """A record as the info panel shows it: "Coenen et al. (2021): Wordcraft: ...". With `with_link`, its `_link`
+    after it, where it has one."""
+    text = f"{entry.author} ({entry.year}): {emphasis.strip(entry.title)}"
+    maybe_link = _link(entry) if with_link else None
+    return f"{text} {maybe_link}" if maybe_link else text
 
 
-def _members(file_content, grouping: str) -> dict[int, list[int]]:
+def _link(entry) -> str | None:
+    """Where a record can be found: its DOI as a resolver URL, else its URL; `None` where the dataset has neither, as
+    one imported before they were kept."""
+    maybe_doi = getattr(entry, "doi", None)
+    if maybe_doi:
+        return f"https://doi.org/{maybe_doi}"
+    return getattr(entry, "url", None) or None
+
+
+def _members(file_content, grouping: str, *, with_misc: bool = False) -> dict[int, list[int]]:
     """Indices into `file_content.vis_data` of each cluster's records, each year's, or each prolific author's group's,
-    by the importer's clusters."""
+    by the importer's clusters. With `with_misc`, also the rest under -1: Misc, no year, or Others."""
     members = collections.defaultdict(list)
     for k, entry in enumerate(file_content.vis_data):
         if grouping == displaystate.YEAR:
@@ -69,17 +83,42 @@ def _members(file_content, grouping: str) -> dict[int, list[int]]:
             group = getattr(entry, "author_group", -1)
         else:
             group = int(entry.cluster_id)
-        if group is not None and group >= 0:
-            members[group].append(k)
+        if group is None or group < 0:
+            if with_misc:
+                members[-1].append(k)
+            continue
+        members[group].append(k)
     return members
 
 
-def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[object]]]:
+def _group_order(ds, grouping: str) -> list[int]:
+    """The groups of `ds` under `grouping` in the order the table lists them: the clusters by number, or ranked by size
+    or purity; the years; the prolific authors by paper count or by name."""
+    if displaystate.groups_are_authors(grouping):
+        prolific = ds.prolific_authors
+        return list(range(len(prolific.names))) if grouping == displaystate.AUTHORS_BY_PAPERS else list(prolific.by_name)
+    if grouping == displaystate.YEAR:
+        maybe_years = getattr(ds.file_content, "year_keywords", None)
+        if maybe_years is not None:
+            return list(maybe_years["years"])
+        return sorted({year for entry in ds.sorted_entries if (year := displaystate.year_of(entry)) is not None})
+    if grouping in (displaystate.SIZE, displaystate.PURITY):
+        return displaystate.rank_clusters(ds.sorted_entries, getattr(ds.file_content, "cluster_purities", None), grouping)
+    return sorted(displaystate.cluster_sizes(ds.sorted_entries))
+
+
+def _in_reference_order(file_content, member_idxs) -> list:
+    """The records at `member_idxs` (indices into `file_content.vis_data`) as a reference list orders them."""
+    return sorted((file_content.vis_data[k] for k in member_idxs), key=entry_renderer.reference_order)
+
+
+def group_table(ds, grouping: str, *, every_title: bool = False) -> tuple[list[str], list[str], list[list[object]]]:
     """The table of `ds`'s clusters, years or prolific authors under `grouping`, as `(comments, columns, rows)` for
     `tabular.write_table`.
 
     `ds`: a loaded dataset (`app_state.dataset`).
     `grouping`: one of `displaystate.GROUPINGS`.
+    `every_title`: list every record's title, in reference-list order, rather than a few examples.
 
     A cluster's row: its number, how many records the importer put in it, its purity in percent, its Themes and Quoted
     lines as the info panel shows them, and all of the LLM's themes for it. A year's row: the year, its records, and
@@ -96,10 +135,16 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
                 "Records: how many records of the dataset are in it, whatever the display filters show.",
                 "Themes, Quoted: the keywords as the info panel shows them. More themes: the LLM's other keywords for it.",
                 f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line."]
+    if every_title:
+        comments[-1] = ("Titles: every one of its records, as a reference list orders them, one per line, each with its "
+                        "DOI or URL where the dataset has it.")
+    titles_column = "Titles" if every_title else "Example titles"
     members = _members(file_content, grouping)
 
     def examples(group: int) -> str:
-        return "\n".join(_describe(entry) for entry in example_records(file_content, members.get(group, [])))
+        records = (_in_reference_order(file_content, members.get(group, [])) if every_title
+                   else example_records(file_content, members.get(group, [])))
+        return "\n".join(_describe(entry, with_link=every_title) for entry in records)
 
     def keyword_cells(group: int, maybe_all_themes) -> list[object]:
         lines = entry_renderer.format_group_keywords(file_content, grouping, group)
@@ -114,45 +159,43 @@ def group_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[obje
 
     if displaystate.groups_are_authors(grouping):
         prolific = ds.prolific_authors
-        order = range(len(prolific.names)) if grouping == displaystate.AUTHORS_BY_PAPERS else prolific.by_name
         comments[1:3] = ["Papers: how many records of the dataset the author is on. Records: how many of those are in "
                          "the author's group, a record by a more prolific author being in theirs."]
         rows = [[prolific.names[group], int(prolific.counts[group]), len(members.get(group, [])), examples(group)]
-                for group in order]
-        return comments, ["Author", "Papers", "Records", "Example titles"], rows
+                for group in _group_order(ds, grouping)]
+        return comments, ["Author", "Papers", "Records", titles_column], rows
 
     if grouping == displaystate.YEAR:
         counts = collections.Counter(displaystate.year_of(entry) for entry in ds.sorted_entries)
         maybe_years = getattr(file_content, "year_keywords", None)
-        years = maybe_years["years"] if maybe_years is not None else sorted(y for y in counts if y is not None)
         maybe_llm = maybe_years["llm_keywords"] if maybe_years is not None else None
         rows = [[year, counts.get(year, 0), *keyword_cells(year, maybe_llm[k] if maybe_llm is not None else None),
                  examples(year)]
-                for k, year in enumerate(years)]
-        return comments, ["Year", "Records", "Themes", "Quoted", "More themes", "Example titles"], rows
+                for k, year in enumerate(_group_order(ds, grouping))]
+        return comments, ["Year", "Records", "Themes", "Quoted", "More themes", titles_column], rows
 
     sizes = displaystate.cluster_sizes(ds.sorted_entries)
     purities = getattr(file_content, "cluster_purities", None)
     maybe_llm = getattr(file_content, "cluster_llm_keywords", None)
-    if grouping in (displaystate.SIZE, displaystate.PURITY):
-        order = displaystate.rank_clusters(ds.sorted_entries, purities, grouping)
-    else:
-        order = sorted(sizes)
     rows = []
-    for cluster_id in order:
+    for cluster_id in _group_order(ds, grouping):
         purity = purities[cluster_id] if purities is not None and cluster_id < len(purities) else None
         all_themes = maybe_llm[cluster_id] if maybe_llm is not None and cluster_id < len(maybe_llm) else None
         # Plain Python numbers: a NumPy integer is not an `int`, and `write_table` would write it as text.
         rows.append([int(cluster_id), int(sizes.get(cluster_id, 0)),
                      round(100 * float(purity), 1) if purity is not None else None,
                      *keyword_cells(cluster_id, all_themes), examples(cluster_id)])
-    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "More themes", "Example titles"], rows
+    return comments, ["Cluster", "Records", "Purity (%)", "Themes", "Quoted", "More themes", titles_column], rows
 
 
-def group_document(ds, grouping: str) -> list[tuple]:
+def group_document(ds, grouping: str, *, every_title: bool = False) -> list[tuple]:
     """The same as `group_table`, as a document for `docwrite.write_document`: a section per cluster, year or author,
-    its figures and keywords as labelled lines, and its example titles as a list."""
-    comments, columns, rows = group_table(ds, grouping)
+    its figures and keywords as labelled lines, and its example titles as a list.
+
+    `every_title`: list every record of each group, and close with a section for the rest (Misc, no year, or Others),
+    so that the document holds every record of the dataset.
+    """
+    comments, columns, rows = group_table(ds, grouping, every_title=every_title)
     kind = "Years" if grouping == displaystate.YEAR else "Authors" if displaystate.groups_are_authors(grouping) else "Clusters"
     blocks = [docwrite.heading(1, f"{kind}: {comments[0].removeprefix('Raven-visualizer: ').split(',')[0]}"),
               docwrite.paragraph(" ".join(comments[1:]))]
@@ -168,16 +211,56 @@ def group_document(ds, grouping: str) -> list[tuple]:
         for label in ("Themes", "Quoted", "More themes"):
             if cells.get(label):
                 blocks.append(docwrite.paragraph(docwrite.bold(f"{label}:"), f" {cells[label]}"))
-        if cells["Example titles"]:
-            blocks.append(docwrite.bullets(cells["Example titles"].split("\n")))
+        titles = cells[columns[-1]]
+        if titles:
+            blocks.append(docwrite.bullets(titles.split("\n")))
+    if every_title:
+        maybe_rest = _members(ds.file_content, grouping, with_misc=True).get(-1)
+        if maybe_rest:
+            blocks.append(docwrite.heading(2, entry_renderer.format_group_title(-1, grouping, dataset=ds)))
+            blocks.append(docwrite.paragraph(f"{len(maybe_rest)} record{'s' if len(maybe_rest) != 1 else ''}"))
+            blocks.append(docwrite.bullets([_describe(entry, with_link=True)
+                                            for entry in _in_reference_order(ds.file_content, maybe_rest)]))
     return blocks
 
 
-def save(ds, grouping: str, path: str | pathlib.Path) -> None:
-    """Write the table of `ds`'s clusters, years or prolific authors under `grouping` to `path`, in the format its extension names
-    (`FORMATS`): a spreadsheet (`group_table`) or a document (`group_document`)."""
+def paper_table(ds, grouping: str) -> tuple[list[str], list[str], list[list[object]]]:
+    """Every record of `ds`, a row each, as `(comments, columns, rows)` for `tabular.write_table`: its group under
+    `grouping`, its title, authors, year, and where to find it (`_link`). The groups in the order `group_table` lists them, the rest (Misc, no
+    year, or Others) last; the records in each as a reference list orders them.
+    """
+    file_content = ds.file_content
+    name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
+    kind = "Year" if grouping == displaystate.YEAR else "Author" if displaystate.groups_are_authors(grouping) else "Cluster"
+    comments = [f"Raven-visualizer: {name}, every record, one row each, grouped by {kind.lower()}.",
+                "Link: the record's DOI as a link, else its URL, where the dataset has either."]
+    members = _members(file_content, grouping, with_misc=True)
+
+    def group_cell(group: int) -> object:
+        # A plain number for a cluster or a year, which a spreadsheet can sort and filter as one; a name otherwise.
+        if group != -1 and (displaystate.groups_are_clusters(grouping) or grouping == displaystate.YEAR):
+            return int(group)
+        return entry_renderer.format_group_title(group, grouping, dataset=ds)
+
+    rows = []
+    for group in [*_group_order(ds, grouping), -1]:
+        for entry in _in_reference_order(file_content, members.get(group, [])):
+            authors = "; ".join(getattr(entry, "author_full_names", None) or []) or entry.author
+            rows.append([group_cell(group), emphasis.strip(entry.title), authors,
+                         maybe_year if (maybe_year := displaystate.year_of(entry)) is not None else None,
+                         _link(entry)])
+    return comments, [kind, "Title", "Authors", "Year", "Link"], rows
+
+
+def save(ds, grouping: str, path: str | pathlib.Path, *, every_title: bool = False) -> None:
+    """Write the table of `ds`'s clusters, years or prolific authors under `grouping` to `path`, in the format its
+    extension names (`FORMATS`): a spreadsheet (`group_table`) or a document (`group_document`).
+
+    `every_title`: every record rather than a few examples per group: in a document, every title in each group's
+    section; in a spreadsheet, a row per record (`paper_table`).
+    """
     if pathlib.Path(path).suffix.lower().lstrip(".") in docwrite.FORMATS:
-        docwrite.write_document(path, group_document(ds, grouping))
+        docwrite.write_document(path, group_document(ds, grouping, every_title=every_title))
     else:
-        comments, columns, rows = group_table(ds, grouping)
+        comments, columns, rows = paper_table(ds, grouping) if every_title else group_table(ds, grouping)
         tabular.write_table(path, comments, columns, rows)
