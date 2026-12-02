@@ -362,13 +362,13 @@ class TestPhrases:
         assert common_utils.search_highlight_spans("We use chain-of-thought prompting.", regexes) == [(7, 23)]
 
 
-class TestKeywordLinks:
-    def test_a_click_searches_for_the_keyword_as_a_phrase(self):
-        assert search.keyword_search_string("chain of thought", "@smith", add=False) == '"chain of thought"'
+class TestLinks:
+    def test_a_click_searches_for_the_link_s_term(self):
+        assert search.added_search_string('"chain of thought"', "@smith", add=False) == '"chain of thought"'
 
-    def test_with_shift_the_keyword_is_added_to_the_search(self):
-        assert search.keyword_search_string("chain of thought", "@smith ", add=True) == '@smith "chain of thought"'
-        assert search.keyword_search_string("LLM agents", "", add=True) == '"LLM agents"', "nothing to add it to"
+    def test_with_shift_the_term_is_added_to_the_search(self):
+        assert search.added_search_string('"chain of thought"', "@smith ", add=True) == '@smith "chain of thought"'
+        assert search.added_search_string("~2021", "", add=True) == "~2021", "nothing to add it to"
 
 
 class TestSearchingByField:
@@ -557,7 +557,7 @@ class TestByline:
 
     def test_the_matched_author_shows_in_context(self):
         text, highlighted = self.byline(self.entry(self.NAMES), "@smith")
-        assert text == "Aaltonen, …, J. Smith, … (2021)" and highlighted == ["J. Smith"]
+        assert text == "A. Aaltonen, …, J. Smith, … (2021)" and highlighted == ["J. Smith"]
 
     def test_a_first_name_match_highlights_the_surname(self):
         text, highlighted = self.byline(self.entry(self.NAMES), "@john")
@@ -565,11 +565,11 @@ class TestByline:
 
     def test_the_last_author_needs_no_trailing_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES), "@virtanen")
-        assert text == "Aaltonen, …, E. Virtanen (2021)"
+        assert text == "A. Aaltonen, …, E. Virtanen (2021)"
 
     def test_neighbours_are_not_separated_by_an_ellipsis(self):
         text, _ = self.byline(self.entry(self.NAMES), "@berg")
-        assert text == "Aaltonen, B. Berg, … (2021)"
+        assert text == "A. Aaltonen, B. Berg, … (2021)"
 
     def test_the_highlight_marks_each_matched_author_s_whole_surname(self):
         """`@smith` on "Goldsmith" marks all of it, as a first-name match must: the byline shows no first names."""
@@ -580,19 +580,19 @@ class TestByline:
 
     def test_the_year_can_be_left_out(self):
         assert self.byline(self.entry(self.NAMES), "@smith",
-                                    year=False)[0] == "Aaltonen, …, J. Smith, …"
-        assert search.format_byline(self.entry(self.NAMES), [], year=False) == ("Aaltonen et al.", [])
+                                    year=False)[0] == "A. Aaltonen, …, J. Smith, …"
+        assert search.format_byline(self.entry(self.NAMES), {}, year=False) == ("A. Aaltonen et al.", [])
 
     def test_a_matched_author_shows_their_initials_hyphens_kept(self):
         """So an initials search shows what it matched: "J. R." in "J. R. Roe"."""
         entry = self.entry([("Ada", "Aaltonen"), ("John Ronald", "Roe"), ("Xiao-Ming", "Li")])
-        assert self.byline(entry, "@J.R.")[0] == "Aaltonen, J. R. Roe, … (2021)"
-        assert self.byline(entry, "@(X.-M. Li)")[0] == "Aaltonen, …, X.-M. Li (2021)"
+        assert self.byline(entry, "@J.R.")[0] == "A. Aaltonen, J. R. Roe, … (2021)"
+        assert self.byline(entry, "@(X.-M. Li)")[0] == "A. Aaltonen, …, X.-M. Li (2021)"
 
     def test_a_match_in_the_given_names_shows_them_in_full(self):
         entry = self.entry([("Ada", "Aaltonen"), ("John", "Smith")])
-        assert self.byline(entry, "@john")[0] == "Aaltonen, John Smith (2021)"
-        assert self.byline(entry, "@smith")[0] == "Aaltonen, J. Smith (2021)", "control: a surname match shows initials"
+        assert self.byline(entry, "@john")[0] == "A. Aaltonen, John Smith (2021)"
+        assert self.byline(entry, "@smith")[0] == "A. Aaltonen, J. Smith (2021)", "control: a surname match shows initials"
 
     def test_a_suffix_among_the_given_names_goes_after_the_surname(self):
         """As a record may write it, "Bloggs, A. B. Jr."; the standard form is "Bloggs, Jr., A. B."."""
@@ -603,10 +603,20 @@ class TestByline:
         assert entry.author_full_names == ["A. B. Bloggs Jr."] and entry.author_initials == ["ab"]
         assert self.byline(entry, "@(A.B. bloggs)")[0] == "A. B. Bloggs Jr. (2021)"
 
+    def test_the_authors_and_the_year_are_links_to_searches(self):
+        entry = self.entry([("Ada", "Aaltonen"), ("John Ronald", "Roe")])
+        links = [(part.text, part.maybe_query) for part in search.byline_parts(entry, {}) if part.maybe_query]
+        assert links == [("A. Aaltonen", '@"A. Aaltonen"'), ("J. R. Roe", '@"J. R. Roe"'), ("2021", "~2021")]
+        assert search.format_byline(entry, {})[0] == "A. Aaltonen and J. R. Roe (2021)"
+
+    def test_an_author_link_finds_that_person_exactly(self):
+        """The link's query is the exact form, so it leaves out another author of the same surname and initial."""
+        assert search.parse_terms('@"J. R. Roe"') == [search.Term("author", "J. R. Roe", True)]
+
     def test_no_match_keeps_the_short_byline(self):
         """Control for the tests above."""
         text, highlighted = self.byline(self.entry(self.NAMES), "@nobody")
-        assert text == "Aaltonen et al. (2021)" and highlighted == []
+        assert text == "A. Aaltonen et al. (2021)" and highlighted == []
 
 
 class TestAbstractSnippet:

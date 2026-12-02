@@ -55,7 +55,8 @@ SCALES = ("adaptive", "log", "linear")
 _TICK_FONT_SIZE = 8.0  # points
 _AXIS_TITLES = {displaystate.YEAR: "Year", displaystate.CLUSTER: "Cluster",
                 displaystate.SIZE: "Cluster, by size", displaystate.PURITY: "Cluster, by purity",
-                displaystate.AUTHORS_BY_PAPERS: "Author, by papers", displaystate.AUTHORS_BY_NAME: "Author, by name"}
+                displaystate.AUTHORS_BY_PAPERS: "Author, by papers", displaystate.AUTHORS_BY_NAME: "Author, by name",
+                displaystate.AUTHORS_BY_FOCUS: "Author, by focus"}
 _LABEL_GAP = 4.0  # points, between the axis and a label sitting at its tick
 _LEADER_GAP = 14.0  # points, between the axis and a label moved off its tick, leaving room for the leader
 _LINE = 1.25  # a label's height, in font sizes, the least distance between two labels

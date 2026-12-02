@@ -277,7 +277,9 @@ class TestRankingClusters:
         from unpythonic.env import env
         with_everything = [env(cluster_id=0, year="2021", author_group=0)]
         without = [env(cluster_id=0, year="", author_group=-1)]
-        assert displaystate.available_groupings(with_everything, [0.5]) == displaystate.GROUPINGS
+        assert displaystate.available_groupings(with_everything, [0.5], author_focus=True) == displaystate.GROUPINGS
+        assert displaystate.AUTHORS_BY_FOCUS not in displaystate.available_groupings(with_everything, [0.5]), \
+            "control: no focus without the embeddings"
         assert displaystate.available_groupings(without, None) == (displaystate.CLUSTER, displaystate.SIZE)
 
     def test_the_author_groupings_group_by_the_author_group(self):

@@ -89,6 +89,9 @@ def ranked_groups(ds, grouping: str) -> list[int]:
     on it."""
     if displaystate.groups_are_authors(grouping):
         prolific = ds.prolific_authors
+        if grouping == displaystate.AUTHORS_BY_FOCUS:  # the most focused first; one with no focus last
+            focus = ds.author_focus
+            return sorted(range(len(prolific.names)), key=lambda group: (focus[group] is None, -(focus[group] or 0.0)))
         return list(range(len(prolific.names))) if grouping == displaystate.AUTHORS_BY_PAPERS else prolific.by_name
     cache = getattr(ds, "cluster_ranks", None)
     if cache is None:
@@ -174,6 +177,9 @@ def _end_label(ds, grouping: str, value: int) -> str:
         return str(ds.prolific_authors.counts[value])
     if grouping == displaystate.AUTHORS_BY_NAME:
         return ds.prolific_authors.surnames[value][:1].upper()
+    if grouping == displaystate.AUTHORS_BY_FOCUS:
+        maybe_focus = ds.author_focus[value]
+        return f"{maybe_focus:.2f}" if maybe_focus is not None else ""
     if grouping == displaystate.SIZE:
         return str(_cluster_sizes(ds)[value])
     if grouping == displaystate.PURITY:
@@ -402,8 +408,10 @@ def describe_group(ds, grouping: str, group: int, count: int, what: str) -> str:
     shown in colour, purity 75%", "Joan Q. Bloggs: 12 records shown in colour, of 14 papers"."""
     if displaystate.groups_are_authors(grouping):
         prolific = ds.prolific_authors
+        maybe_focus = ds.author_focus[group] if getattr(ds, "author_focus", None) is not None else None
         return (f"{prolific.names[group]}: {count} record{'s' if count != 1 else ''} {what}, "
-                f"of {prolific.counts[group]} paper{'s' if prolific.counts[group] != 1 else ''}")
+                f"of {prolific.counts[group]} paper{'s' if prolific.counts[group] != 1 else ''}"
+                + (f", focus {maybe_focus:.2f}" if maybe_focus is not None else ""))
     file_content = ds.file_content
     name = f"#{group}" if displaystate.groups_are_clusters(grouping) else str(group)
     maybe_purity = (entry_renderer.format_cluster_purity(file_content, group)

@@ -68,7 +68,7 @@ class TestGroups:
         find(entries)
         assert entries[0].author_group_index == 2
         assert search.byline_authors(entries[0], "", displaystate.AUTHORS_BY_PAPERS) == {2: False}
-        assert search.format_byline(entries[0], {2: False})[0] == "Aaltonen, …, C. Castro (2021)"
+        assert search.format_byline(entries[0], {2: False})[0] == "A. Aaltonen, …, C. Castro (2021)"
         assert search.byline_authors(entries[0], "", displaystate.CLUSTER) == {}, "control: grouped by cluster, none"
 
     def test_the_name_shown_is_the_commonest_with_the_given_names_written_out(self):
@@ -85,3 +85,24 @@ class TestShownOrder:
         assert colorscale.maybe_ranking(ds, displaystate.AUTHORS_BY_PAPERS, shown_counts={0: 1, 1: 4, 2: 4}) == [1, 2, 0]
         assert colorscale.maybe_ranking(ds, displaystate.AUTHORS_BY_NAME, shown_counts={0: 1, 1: 4}) == [0, 1, 2], \
             "by name, the counts do not matter"
+
+
+
+class TestFocus:
+    def test_focus_is_the_mean_similarity_of_every_two_papers(self):
+        import numpy as np
+        prolific = authors.ProlificAuthors(names=["A", "B", "C"], counts=[2, 3, 1], surnames=["a", "b", "c"],
+                                           by_name=[0, 1, 2], papers=[[0, 1], [2, 3, 4], [5]])
+        vectors = np.array([[1, 0], [1, 0],            # A: two papers on one topic
+                            [1, 0], [0, 1], [-1, 0],   # B: three spread out
+                            [1, 1]], dtype=np.float32)
+        focus = authors.focus(prolific, vectors)
+        assert focus[0] == pytest.approx(1.0)
+        assert focus[1] == pytest.approx((0 - 1 + 0) / 3), "the pairs: (1,0)·(0,1), (1,0)·(-1,0), (0,1)·(-1,0)"
+        assert focus[2] is None, "one paper has no pair"
+
+    def test_find_prolific_lists_every_paper_of_an_author_not_only_their_group(self):
+        entries = [record("Ada Aaltonen")] * 2 + [record("Bo Berg", "Ada Aaltonen")] + [record("Bo Berg")] * 3
+        prolific = find(entries)
+        assert prolific.names == ["Bo Berg", "Ada Aaltonen"]
+        assert prolific.papers[1] == [0, 1, 2], "the joint paper is in Berg's group, and still Aaltonen's paper"

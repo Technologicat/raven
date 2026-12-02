@@ -12,11 +12,13 @@ fewer than `min_papers` papers; every other record is in Others (-1). A record b
 so that it has one colour.
 """
 
-__all__ = ["OTHERS", "ProlificAuthors", "find_prolific"]
+__all__ = ["OTHERS", "ProlificAuthors", "find_prolific", "focus"]
 
 import collections
 import dataclasses
 import re
+
+import numpy as np
 
 from ..common import utils as common_utils
 
@@ -34,11 +36,14 @@ class ProlificAuthors:
     `counts`: how many of the dataset's records each author is on.
     `surnames`: each author's surname, normalized: lowercase, without diacritics.
     `by_name`: the group numbers in alphabetical order, by surname and then given names.
+    `papers`: each author's records, as indices into the entries given to `find_prolific`: every record they are on,
+              not only those in their group.
     """
     names: list[str]
     counts: list[int]
     surnames: list[str]
     by_name: list[int]
+    papers: list[list[int]] = dataclasses.field(default_factory=list)
 
 
 def _is_initials(given: str) -> bool:
@@ -103,10 +108,37 @@ def find_prolific(entries, *, max_authors: int, min_papers: int) -> ProlificAuth
     ranked_keys = sorted((key for key, count in counts.items() if count >= min_papers),
                          key=lambda key: (-counts[key], key))[:max_authors]
     group_of = {key: group for group, key in enumerate(ranked_keys)}
+    papers = [[] for _ in ranked_keys]
+    for k, entry_authors in enumerate(authors):
+        for group in {group_of[key] for key, *_ in entry_authors if key in group_of}:
+            papers[group].append(k)
     for entry, entry_authors in zip(entries, authors):
         in_groups = [(group_of[key], k) for key, _, _, k in entry_authors if key in group_of]
         entry.author_group, entry.author_group_index = min(in_groups) if in_groups else (OTHERS, None)
     return ProlificAuthors(names=[display_name(key) for key in ranked_keys],
                            counts=[counts[key] for key in ranked_keys],
                            surnames=[key[0] for key in ranked_keys],
-                           by_name=sorted(range(len(ranked_keys)), key=lambda group: ranked_keys[group]))
+                           by_name=sorted(range(len(ranked_keys)), key=lambda group: ranked_keys[group]),
+                           papers=papers)
+
+
+def focus(prolific: ProlificAuthors, vectors) -> list[float | None]:
+    """How focused each prolific author's work is, in [-1, 1]: the mean cosine similarity between the embeddings of
+    every two of their papers. Near 1, papers on one topic; lower, papers spread across the map. `None` for an author
+    with fewer than two papers.
+
+    `vectors`: the records' embeddings, a row per entry in the order `find_prolific` was given them.
+    """
+    # Pairwise rather than each paper against the author's mean: a mean an author's own few papers make up sits close
+    # to each of them, so a two-paper author would look focused for having two papers.
+    result = []
+    for idxs in prolific.papers:
+        if len(idxs) < 2:
+            result.append(None)
+            continue
+        v = np.asarray(vectors[idxs], dtype=np.float32)
+        v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
+        n = len(idxs)
+        similarity_sum = float(np.sum(v @ v.T)) - n  # every ordered pair, less each paper with itself
+        result.append(similarity_sum / (n * (n - 1)))
+    return result

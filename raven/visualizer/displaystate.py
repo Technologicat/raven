@@ -27,7 +27,7 @@ No DPG here: `raven.visualizer.plotter.refresh_series` is what puts the groups o
 """
 
 __all__ = ["SHOWN", "GRAYED", "HIDDEN", "MISC_MODES", "YEAR_MODES",
-           "CLUSTER", "YEAR", "SIZE", "PURITY", "AUTHORS_BY_PAPERS", "AUTHORS_BY_NAME", "GROUPINGS",
+           "CLUSTER", "YEAR", "SIZE", "PURITY", "AUTHORS_BY_PAPERS", "AUTHORS_BY_NAME", "AUTHORS_BY_FOCUS", "GROUPINGS",
            "groups_are_clusters", "groups_are_authors",
            "init", "relabel_by_purity",
            "misc_verdict", "year_of", "group_of", "cluster_sizes", "rank_clusters", "available_groupings", "year_bounds", "YEAR_RANGE_ENDS", "step_year_range", "year_verdict",
@@ -53,12 +53,14 @@ SIZE = "size"
 PURITY = "purity"
 AUTHORS_BY_PAPERS = "author (papers)"
 AUTHORS_BY_NAME = "author (A–Z)"
+AUTHORS_BY_FOCUS = "author (focus)"
 #: What the records can be grouped by, in the order a control cycles through them, alike ones together: the three by
-#: cluster, then year, then the two by author; in each pair, the groups as they are named before the groups ranked, as
-#: cluster before size, so author by name before author by papers. Size and purity group by cluster, as `CLUSTER` does,
-#: and differ in the clusters' order and colours: largest or purest first (`rank_clusters`). The two author groupings
-#: group by a record's most prolific author (`raven.visualizer.authors`), by name or most prolific first.
-GROUPINGS = (CLUSTER, SIZE, PURITY, YEAR, AUTHORS_BY_NAME, AUTHORS_BY_PAPERS)
+#: cluster, then year, then the three by author, each three in the same order: the groups as they are named, ranked by
+#: size, ranked by a quality (cluster, size, purity; author by name, by papers, by focus). Size and purity group by
+#: cluster, as `CLUSTER` does, and differ in the clusters' order and colours: largest or purest first
+#: (`rank_clusters`). The author groupings group by a record's most prolific author (`raven.visualizer.authors`), by
+#: name, most prolific first, or most focused first (`raven.visualizer.authors.focus`).
+GROUPINGS = (CLUSTER, SIZE, PURITY, YEAR, AUTHORS_BY_NAME, AUTHORS_BY_PAPERS, AUTHORS_BY_FOCUS)
 
 
 def groups_are_clusters(grouping: str) -> bool:
@@ -67,8 +69,9 @@ def groups_are_clusters(grouping: str) -> bool:
 
 
 def groups_are_authors(grouping: str) -> bool:
-    """Whether the groups of `grouping` are the prolific authors: `AUTHORS_BY_PAPERS` and `AUTHORS_BY_NAME`."""
-    return grouping in (AUTHORS_BY_PAPERS, AUTHORS_BY_NAME)
+    """Whether the groups of `grouping` are the prolific authors: `AUTHORS_BY_NAME`, `AUTHORS_BY_PAPERS` and
+    `AUTHORS_BY_FOCUS`."""
+    return grouping in (AUTHORS_BY_NAME, AUTHORS_BY_PAPERS, AUTHORS_BY_FOCUS)
 #: How restrictive each visibility is, for `combine`.
 _RESTRICTIVENESS = {SHOWN: 0, GRAYED: 1, HIDDEN: 2}
 
@@ -170,14 +173,16 @@ def rank_clusters(entries, maybe_cluster_purities, grouping: str) -> list[int]:
     raise ValueError(f"rank_clusters: {grouping!r} is not a ranking; rankings: {SIZE!r}, {PURITY!r}")
 
 
-def available_groupings(entries, maybe_cluster_purities) -> tuple[str, ...]:
+def available_groupings(entries, maybe_cluster_purities, *, author_focus: bool = False) -> tuple[str, ...]:
     """The groupings a dataset supports, in `GROUPINGS` order: by year where its records have years, by purity where it
-    records the clusters' purity, by author where any author is prolific (`entry.author_group`)."""
+    records the clusters' purity, by author where any author is prolific (`entry.author_group`), and by their focus
+    where it is known (`author_focus`, which needs the records' embeddings)."""
     has_years = year_bounds(entries) is not None
     has_authors = any(getattr(entry, "author_group", -1) >= 0 for entry in entries)
     return tuple(g for g in GROUPINGS
                  if not (g == YEAR and not has_years) and not (g == PURITY and maybe_cluster_purities is None)
-                 and not (groups_are_authors(g) and not has_authors))
+                 and not (groups_are_authors(g) and not has_authors)
+                 and not (g == AUTHORS_BY_FOCUS and not author_focus))
 
 
 def year_bounds(entries) -> tuple[int, int] | None:

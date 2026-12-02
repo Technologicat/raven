@@ -345,6 +345,9 @@ def parse_dataset_file(filename):
                 search.prepare_authors(entry)
         ds.prolific_authors = authors.find_prolific(ds.sorted_entries, max_authors=visualizer_config.prolific_authors_max,
                                                     min_papers=visualizer_config.prolific_authors_min_papers)
+        maybe_vectors = getattr(ds.file_content, "vectors", None)  # kept by datasets imported since 2026-11-30
+        ds.author_focus = (authors.focus(ds.prolific_authors, maybe_vectors[ds.sorted_orig_data_idxs])
+                           if maybe_vectors is not None else None)
 
         # Find contiguous blocks with the same label (cluster ID).
         ds.cluster_id_jump_data_idxs = np.where(np.diff(ds.sorted_labels, prepend=np.nan))[0]  # https://stackoverflow.com/a/65657397
@@ -424,7 +427,8 @@ def load_dataset(ds):
         # per cluster for size and purity, whose groups are the clusters, only the colour differing; per prolific author
         # for the author groupings, by paper count or by name.
         ds.available_groupings = displaystate.available_groupings(ds.sorted_entries,
-                                                                  getattr(ds.file_content, "cluster_purities", None))
+                                                                  getattr(ds.file_content, "cluster_purities", None),
+                                                                  author_focus=ds.author_focus is not None)
         for grouping in _RANKED_GROUPINGS:
             if grouping not in ds.available_groupings:
                 continue
@@ -474,8 +478,10 @@ def load_dataset(ds):
 
 
 # The groupings that rank their groups, each with a series per group (`_ranked_tag`).
-_RANKED_GROUPINGS = (displaystate.SIZE, displaystate.PURITY, displaystate.AUTHORS_BY_PAPERS, displaystate.AUTHORS_BY_NAME)
-_TAG_SLUGS = {displaystate.AUTHORS_BY_PAPERS: "author_papers", displaystate.AUTHORS_BY_NAME: "author_name"}
+_RANKED_GROUPINGS = (displaystate.SIZE, displaystate.PURITY, displaystate.AUTHORS_BY_NAME, displaystate.AUTHORS_BY_PAPERS,
+                     displaystate.AUTHORS_BY_FOCUS)
+_TAG_SLUGS = {displaystate.AUTHORS_BY_PAPERS: "author_papers", displaystate.AUTHORS_BY_NAME: "author_name",
+              displaystate.AUTHORS_BY_FOCUS: "author_focus"}
 
 
 def _ranked_tag(kind: str, grouping: str, label: int) -> str:

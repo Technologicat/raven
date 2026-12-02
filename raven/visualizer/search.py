@@ -23,8 +23,7 @@ writing to the search field.
 
 __all__ = ["search_string_box",
            "search_result_data_idxs_box",
-           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "format_byline", "matched_authors", "byline_authors", "byline_highlight_regex", "abstract_snippet",
-           "keyword_search_string",
+           "FIELDS", "Term", "parse_terms", "prepare_authors", "highlight_regexes", "BylinePart", "byline_parts", "format_byline", "added_search_string", "matched_authors", "byline_authors", "byline_highlight_regex", "abstract_snippet",
            "find_matches",
            "update",
            "interactable_matches",
@@ -211,40 +210,73 @@ def highlight_regexes(search_string: str, field: str):
             re.compile(f"({'|'.join(case_insensitive)})", re.IGNORECASE) if case_insensitive else None)
 
 
-def format_byline(entry, matched: dict[int, bool], *, year: bool = True) -> tuple[str, list[str]]:
-    """`entry`'s byline as the panel shows it during an author search, and the names in it to highlight.
+BylinePart = collections.namedtuple("BylinePart", ["text", "maybe_query", "highlighted"], defaults=(None, False))
+
+
+def byline_parts(entry, matched: dict[int, bool], *, year: bool = True) -> list[BylinePart]:
+    """`entry`'s byline, in parts: each a `BylinePart(text, maybe_query, highlighted)`, the query being the search a
+    click on that part runs (an author, as `@"J. Q. Bloggs"`, the exact form; the year, as `~2021`), and
+    `highlighted` marking a matched author. Joined, the texts are `format_byline`'s byline.
 
     `matched`: which of `entry`'s authors the search matched, and whether in their given names, from
                `matched_authors`; `{}` for the plain byline.
     `year`: whether to end with the year, "(2021)". A view showing the year elsewhere leaves it out.
 
-    The first author by surname, then each matched author with their given names, in full where the search matched in
-    them and as initials otherwise, so the byline shows what matched; with "…" for the authors left out between them
-    and after the last: "Aaltonen, …, J. R. Smith, … (2021)", or "Aaltonen, …, John Smith, … (2021)" for `@john`. Returns the byline and the matched authors' names as it shows them. Where no
-    author matched, or the record has no authors to read, the usual short byline, "Aaltonen et al. (2021)", and
-    nothing to highlight.
+    Every author the byline names is shown with their given names, in full where the search matched in them and as
+    initials otherwise. With no author matched, the short byline: "J. Q. Bloggs", "J. Bloggs and B. Berg", "J. Bloggs et
+    al.". With matches, the first author and each matched one, "…" standing for the authors left out between them and
+    after the last: "A. Aaltonen, …, J. R. Smith, …", or "A. Aaltonen, …, John Smith, …" for `@john`.
     """
     surnames = getattr(entry, "author_surnames", [])
     display_initials = getattr(entry, "author_display_initials", [""] * len(surnames))
     given_names = getattr(entry, "author_given_names", [""] * len(surnames))
-    year_suffix = f" ({entry.year})" if year else ""
-    if not matched:
-        return f"{entry.author}{year_suffix}", []
 
-    def name_of(k: int) -> str:
-        if k not in matched:
-            return surnames[k]
-        given = given_names[k] if matched[k] else display_initials[k]
-        return f"{given} {surnames[k]}" if given else surnames[k]
-    shown, previous = [], None
-    for k in sorted({0, *matched}):
-        if previous is not None and k > previous + 1:
-            shown.append("…")
-        shown.append(name_of(k))
-        previous = k
-    if previous < len(surnames) - 1:
-        shown.append("…")
-    return f"{', '.join(shown)}{year_suffix}", [name_of(k) for k in matched]
+    def author(k: int) -> BylinePart:
+        given = given_names[k] if matched.get(k) else display_initials[k]
+        name = f"{given} {surnames[k]}" if given else surnames[k]
+        query = f'@"{display_initials[k]} {surnames[k]}"' if display_initials[k] else f'@"{surnames[k]}"'
+        return BylinePart(name, query, k in matched)
+
+    parts = []
+    if not surnames:  # no authors to read: the importer's byline, which says so
+        parts.append(BylinePart(entry.author))
+    elif not matched:
+        parts.append(author(0))
+        if len(surnames) == 2:
+            parts.extend([BylinePart(" and "), author(1)])
+        elif len(surnames) > 2:
+            parts.append(BylinePart(" et al."))
+    else:
+        previous = None
+        for k in sorted({0, *matched}):
+            if previous is not None:
+                parts.append(BylinePart(", …, " if k > previous + 1 else ", "))
+            parts.append(author(k))
+            previous = k
+        if previous < len(surnames) - 1:
+            parts.append(BylinePart(", …"))
+    if year and str(entry.year).strip():
+        maybe_year = displaystate.year_of(entry)
+        parts.extend([BylinePart(" ("), BylinePart(str(entry.year), f"~{maybe_year}" if maybe_year is not None else None),
+                      BylinePart(")")])
+    return parts
+
+
+def format_byline(entry, matched: dict[int, bool], *, year: bool = True) -> tuple[str, list[str]]:
+    """`entry`'s byline as text, as `byline_parts` describes it, and the matched authors' names as it shows them, to
+    highlight: "A. Aaltonen, …, J. R. Smith, … (2021)" and `["J. R. Smith"]`. With no author matched, the short byline,
+    "A. Aaltonen et al. (2021)", and nothing to highlight.
+
+    `matched`: as for `byline_parts`. `year`: whether to end with the year.
+    """
+    parts = byline_parts(entry, matched, year=year)
+    return "".join(part.text for part in parts), [part.text for part in parts if part.highlighted]
+
+
+def added_search_string(term: str, current: str, *, add: bool) -> str:
+    """The search a link runs for `term`: `term` alone, or with `add`, `term` added to the `current` search as one more
+    term, narrowing it."""
+    return f"{current.rstrip()} {term}" if add and current.strip() else term
 
 
 # A fragment made of initials alone: "Y.", "X.-M.", "J.R.", "J. Q."
@@ -367,13 +399,6 @@ def abstract_snippet(entry, regexes, *, context: int = 40) -> str | None:
         end = maybe_space if maybe_space != -1 else len(abstract)
     text = " ".join(abstract[start:end].split())
     return f"{'…' if start > 0 else ''}{text}{'…' if end < len(abstract) else ''}"
-
-
-def keyword_search_string(keyword: str, current: str, *, add: bool) -> str:
-    """The search a click on a keyword link runs, for `keyword`: the keyword as a quoted phrase, or with `add`, that phrase added to the
-    `current` search as one more term, narrowing it."""
-    phrase = f'"{keyword}"'
-    return f"{current.rstrip()} {phrase}" if add and current.strip() else phrase
 
 
 def find_matches(dataset, search_string):

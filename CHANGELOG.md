@@ -69,6 +69,8 @@
   - A term in double quotes is a phrase, its words in order: `"cat photo"` finds *cat photo* and not *photocatalytic*. Hyphens and spaces count alike, a plural on its last word is left off, and `"fast weight programmer (FWP)"` finds either half.
   - A match is highlighted in the abstract the info panel shows, and a matched author shows in the byline with their given names, in full where the search matched in them, as *Aaltonen, …, J. Smith, … (2021)*; hovering a byline shows the full author list.
   - The plot's tooltip shows each item's authors under its title, the matched ones among them, and where the abstract matched, the stretch around the match.
+- **A byline's authors and year are links**: in the info panel, clicking an author searches for that person, by their initials exactly, and clicking the year searches for that year; with Shift, the term is added to the search.
+  - Every author a byline names shows their initials, the first one included: *J. Q. Bloggs et al.*
 - **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase searches for it, as a phrase in quotes, so the search bar says what was clicked.
   - With Shift, the keyword is added to the search, narrowing it.
 - **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, its keywords and five example titles, from a toolbar button.
@@ -81,10 +83,11 @@
   - **Themes**, the LLM's keywords for the year's studies, without those most years share.
   - **Quoted**, the phrases the year's studies use more than the other years' do, where significantly so.
   - `year_keywords` in `raven.visualizer.config` turns them off at import.
-- **Colour the map by author**: *author (papers)* and *author (A–Z)* in the *Colour by* selector colour the most prolific authors, counting every author of a paper, and group the info panel and the tooltip by author.
+- **Colour the map by author**: *author (A–Z)*, *author (papers)* and *author (focus)* in the *Colour by* selector colour the most prolific authors, counting every author of a paper, and group the info panel and the tooltip by author.
   - At most 100 authors, none with fewer than two papers: `prolific_authors_max` and `prolific_authors_min_papers` in `raven.visualizer.config`. A paper by two of them goes to the more prolific; the rest are *Others*.
   - The same author written with full given names and with initials counts as one, where only one full name fits the initials.
   - The info panel and the tooltip list the authors by how many of the papers shown are theirs, and each byline marks the author whose group the paper is in.
+  - *author (focus)* orders them by how focused their work is: the mean similarity in meaning between every two of their papers. In a dataset that keeps the records' embeddings.
 - **Colour the map by the clusters' size or purity**, beside cluster and year (**F2**, or the *Colour by* selector).
   - The largest or purest cluster comes first and brightest, in the info panel, the tooltip and the colour bar.
   - In purity mode, the colour bar's columns are the clusters' purities, as the histogram's bars are.

@@ -345,6 +345,9 @@ phrases the names they use: *double descent* is a theme, *ImageNet* a quoted phr
 - **Themes are written as the studies write them**: in the corpus's own casing, and with the abbreviation where the
   studies spell one out, as in *reinforcement learning from human feedback (RLHF)*.
 - **A tooltip over more than two clusters shows the themes alone**, to leave room for the titles.
+- **In the info panel, a byline's authors and its year are links**: clicking an author searches for that person, in
+  the exact form with their initials, as *@"J. Q. Bloggs"*, and clicking the year searches for that year, *~2021*; with
+  **Shift**, the term is added to the search. Every author a byline names shows their initials.
 - **In the info panel, each keyword is a link**: clicking it searches for it, as a phrase in quotes in the search
   field, so the search bar says what was clicked; with **Shift**, it is added to the search, narrowing it. A term
   naming its abbreviation, as in *reinforcement learning from human feedback (RLHF)*, finds the abbreviation alone
@@ -596,8 +599,10 @@ with its first and last year, or its first and last cluster when colouring by cl
 
 **By author**, the most prolific authors get a colour each, counting every author of a paper: at most 100 of them,
 and none with fewer than two papers (`prolific_authors_max` and `prolific_authors_min_papers` in
-`raven.visualizer.config`). The two author modes colour the same authors; *author (A–Z)* orders them by name where
-*author (papers)* orders them by paper count. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
+`raven.visualizer.config`). The author modes colour the same authors; *author (A–Z)* orders them by name,
+*author (papers)* by paper count, and *author (focus)* by how focused their work is: the mean similarity in meaning
+between every two of their papers, high for a specialist and lower for a generalist across the map. Focus needs the
+records' embeddings, which a dataset keeps since 2026-11-30. A paper by two of them goes to the more prolific, and every other paper is in *Others*.
 An author's colour stays the same whatever is selected; the info panel and the tooltip list the authors by how many
 of the papers shown are theirs, and each byline marks the author whose group the paper is in.
 

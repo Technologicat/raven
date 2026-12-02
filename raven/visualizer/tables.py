@@ -22,6 +22,7 @@ from ..common import keyphrases
 from ..common import tabular
 from ..common.text import emphasis
 
+from . import colorscale
 from . import displaystate
 from . import entry_renderer
 
@@ -95,6 +96,8 @@ def _group_order(ds, grouping: str) -> list[int]:
     """The groups of `ds` under `grouping` in the order the table lists them: the clusters by number, or ranked by size
     or purity; the years; the prolific authors by paper count or by name."""
     if displaystate.groups_are_authors(grouping):
+        if grouping == displaystate.AUTHORS_BY_FOCUS:
+            return colorscale.ranked_groups(ds, grouping)
         prolific = ds.prolific_authors
         return list(range(len(prolific.names))) if grouping == displaystate.AUTHORS_BY_PAPERS else list(prolific.by_name)
     if grouping == displaystate.YEAR:

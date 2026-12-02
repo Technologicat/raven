@@ -396,7 +396,9 @@ def _get_content_area_size():
 
 _KEYWORD_LINK_HELP = ("Click a keyword to search for it, in titles, abstracts and authors.\n"
                       "    with Shift: add it to the search, finding the items that mention both")
+_BYLINE_LINK_HELP = "Click an author to search for their papers, or the year for that year's; with Shift, add it to the search."
 _link_theme = None  # DPG ID of the theme colouring a keyword as a link, made on first use
+_matched_link_theme = None  # the same, in the search highlight's colour, for a matched author
 
 
 def _text_width(text: str, font=None) -> float:
@@ -405,23 +407,57 @@ def _text_width(text: str, font=None) -> float:
     return maybe_size[0] if maybe_size else 10.0 * len(text)  # a guess, if DPG cannot say yet
 
 
-def _get_link_theme():
-    global _link_theme
-    if _link_theme is None:  # explicit parents: the panel is built in a background thread
-        theme = dpg.add_theme()
-        component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
-        dpg.add_theme_color(dpg.mvThemeCol_Text, guiutils.LINK_COLOR, parent=component)
-        _link_theme = theme
+def _make_link_theme(color):
+    # Explicit parents: the panel is built in a background thread.
+    theme = dpg.add_theme()
+    component = dpg.add_theme_component(dpg.mvSelectable, parent=theme)
+    dpg.add_theme_color(dpg.mvThemeCol_Text, color, parent=component)
+    return theme
+
+
+def _get_link_theme(*, matched: bool = False):
+    """The theme colouring a selectable as a link; with `matched`, in the search highlight's colour."""
+    global _link_theme, _matched_link_theme
+    if matched:
+        if _matched_link_theme is None:
+            _matched_link_theme = _make_link_theme(guiutils.SEARCH_HIGHLIGHT_COLOR)
+        return _matched_link_theme
+    if _link_theme is None:
+        _link_theme = _make_link_theme(guiutils.LINK_COLOR)
     return _link_theme
 
 
-def _search_for_keyword(sender, app_data, user_data) -> None:
-    """Keyword link callback: search for the keyword (`user_data`) as a phrase, or with Shift, add it to the
-    search."""
+def _search_for(sender, app_data, user_data) -> None:
+    """Link callback: search for the term the link carries (`user_data`), or with Shift, add it to the search."""
     dpg.set_value(sender, False)  # a selectable remembers being clicked; this one is a link, not a choice
     add = selection.keyboard_state_to_mode() == "add"  # Shift alone; Ctrl, with Shift or without, does as a click
-    dpg.set_value("search_field", search.keyword_search_string(user_data, dpg.get_value("search_field") or "", add=add))  # tag
+    dpg.set_value("search_field", search.added_search_string(user_data, dpg.get_value("search_field") or "", add=add))  # tag
     search.update(wait=False)
+
+
+def _add_link(label: str, query: str, *, parent, matched: bool = False):
+    """Add `label` to `parent` as a link searching for `query`. A selectable rather than text, for ImGui's hover
+    highlight, sized to the text so it lights up only itself."""
+    link = dpg.add_selectable(label=label, width=_text_width(label), user_data=query, callback=_search_for, parent=parent)
+    dpg.bind_item_theme(link, _get_link_theme(matched=matched))
+    return link
+
+
+def _add_byline(parts, *, parent, width: float, color, tag) -> int | str:
+    """Add a byline from `parts` (`search.byline_parts`) to `parent`, the authors and the year as links, in rows that
+    fit in `width` pixels. Returns the group holding it, which takes `tag`."""
+    group = dpg.add_group(tag=tag, parent=parent)
+    row, row_w = None, 0.0
+    for part in parts:
+        w = _text_width(part.text)
+        if row is None or (row_w > 0 and row_w + w > width):
+            row, row_w = dpg.add_group(horizontal=True, horizontal_spacing=0, parent=group), 0.0
+        if part.maybe_query is not None:
+            _add_link(part.text, part.maybe_query, parent=row, matched=part.highlighted)
+        else:
+            dpg.add_text(part.text, color=color, parent=row)
+        row_w += w
+    return group
 
 
 def _add_keyword_links(terms: list[str], *, parent, width: float) -> None:
@@ -448,9 +484,7 @@ def _add_keyword_links(terms: list[str], *, parent, width: float) -> None:
             if row is None or (row_w > 0 and row_w + w > width):
                 row, row_w = dpg.add_group(horizontal=True, horizontal_spacing=4, parent=rows), 0.0
             # A selectable rather than text, for ImGui's hover highlight, sized to the text so it lights up only itself.
-            link = dpg.add_selectable(label=piece, width=w, user_data=term, callback=_search_for_keyword,
-                                      parent=row)
-            dpg.bind_item_theme(link, _get_link_theme())
+            _add_link(piece, f'"{term}"', parent=row)
             row_w += w + 4
 
 
@@ -1652,17 +1686,13 @@ def _update_info_panel(*, task_env=None, env=None):
                 # columns, then this), so the byline and title share a column.
                 entry_heading_column_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_heading_column_group_build{env.internal_build_number}", parent=entry_title_container_group)
                 byline_tag = f"cluster_{cluster_id}_entry_{data_idx}_byline_build{env.internal_build_number}"
-                byline_text, matched_names = search.format_byline(entry, search.byline_authors(entry, search_string, grouping))
-                if matched_names:  # an author matched: the matched authors, in context
-                    byline = highlighttext.add_highlighted_text(byline_text, regexes=(search.byline_highlight_regex(matched_names),),
-                                                                width=gui_config.title_wrap_w,
-                                                                color=title_color, highlight_color=guiutils.SEARCH_HIGHLIGHT_COLOR,
-                                                                parent=entry_heading_column_group, tag=byline_tag)
-                else:
-                    byline = dpg.add_text(f"{entry.author} ({entry.year})", color=title_color, wrap=gui_config.title_wrap_w, tag=byline_tag, parent=entry_heading_column_group)
-                if len(getattr(entry, "author_full_names", [])) >= 3:  # the whole list, where the byline shortens it
-                    dpg.add_text(", ".join(entry.author_full_names), wrap=gui_config.main_text_wrap_w,
-                                 parent=dpg.add_tooltip(byline))
+                byline = _add_byline(search.byline_parts(entry, search.byline_authors(entry, search_string, grouping)),
+                                     parent=entry_heading_column_group, width=gui_config.title_wrap_w,
+                                     color=title_color, tag=byline_tag)
+                # The whole author list, where the byline shortens it, and what its links do.
+                full_names = getattr(entry, "author_full_names", [])
+                byline_tooltip = (f"{', '.join(full_names)}\n\n" if len(full_names) >= 3 else "") + _BYLINE_LINK_HELP
+                dpg.add_text(byline_tooltip, wrap=gui_config.main_text_wrap_w, parent=dpg.add_tooltip(byline))
 
                 # Item title, with a search's matches highlighted in bold, by the plain-text highlighter: the
                 # Markdown renderer is slower, and a title is plain text. One path for a title with a match and one
