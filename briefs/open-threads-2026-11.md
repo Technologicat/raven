@@ -133,7 +133,18 @@ export. The two AOKK v3 sets re-imported with DOIs as `-links`.
 
 **Next, 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
 sorted by size, each cluster's purity; sorted by purity, its size), then the agglomeration cut sweep for the AOKK
-article. Smaller items queued: swapping the arrow and wand buttons, drag to select in the plotter (decided below). Failing an autoselector by Friday, a
+article. Smaller items queued: swapping the arrow and wand buttons, drag to select in the plotter (decided below).
+
+- **The cut sweep has its objective now** (agreed 2026-12-02): one merge tree per corpus, cut at many cluster counts,
+  each cut scored by the clusters that clear purity ≥ 50% and size ≥ 20 (how many, and how many records they hold),
+  on the high-dimensional embeddings before any language analysis. An investigation first, across all six corpora,
+  since tuning a cut to a count defined by thresholds we chose is fitting a number to our own examples; wired into
+  the importer only if the corpora agree.
+- **A size-against-purity scatter of the clusters, in the histogram window** (agreed 2026-12-02): one point per
+  cluster, so the cutoffs are not chosen blind. The size and purity cutoffs it would inform work well as built.
+- **Observed once, not reproduced** (the maintainer, 2026-12-02): an author name in a byline stayed highlighted.
+  Unknown whether the search highlight or the link's hover or click state; to watch for, and to catch with `--repl`
+  if it recurs. Failing an autoselector by Friday, a
 manual sweep and a final clustering at the count that suits this study.
 
 - **Re-import every dataset with the importer as it stands at the end of the week** (or once it is declared final
