@@ -140,11 +140,15 @@ article. Smaller items queued: swapping the arrow and wand buttons, drag to sele
   on the high-dimensional embeddings before any language analysis. An investigation first, across all six corpora,
   since tuning a cut to a count defined by thresholds we chose is fitting a number to our own examples; wired into
   the importer only if the corpora agree.
+  - **The size threshold should scale with the corpus** (the maintainer, 2026-12-02): 20 records is 1.7% of the AOKK
+    kept-and-held set and 0.2% of hydrogen. Candidates to build side by side and judge on the results: a fixed count,
+    a share of the corpus, and something between (the square root of its size, say).
 - **A size-against-purity scatter of the clusters, in the histogram window** (agreed 2026-12-02): one point per
   cluster, so the cutoffs are not chosen blind. The size and purity cutoffs it would inform work well as built.
-- **Observed once, not reproduced** (the maintainer, 2026-12-02): an author name in a byline stayed highlighted.
-  Unknown whether the search highlight or the link's hover or click state; to watch for, and to catch with `--repl`
-  if it recurs. Failing an autoselector by Friday, a
+- **Observed once, not reproduced** (the maintainer, 2026-12-02): an author name in a byline stayed red, the search
+  highlight's colour, which a byline link takes when built as matched: by the search, or as the group's author when
+  colouring by author. So likely a byline built in one of those states and not rebuilt when the search or the colouring
+  changed; unverified. To catch with `--repl` if it recurs: the link's bound theme, and what the panel was built with. Failing an autoselector by Friday, a
 manual sweep and a final clustering at the count that suits this study.
 
 - **Re-import every dataset with the importer as it stands at the end of the week** (or once it is declared final
