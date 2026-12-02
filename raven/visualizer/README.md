@@ -546,7 +546,7 @@ The row above the plot gives the dataset's **cluster purity**, as in *"Purity 58
 - **Low purity** means the cluster overlaps its neighbours: its records are related, but each has closer neighbours elsewhere. Read such a cluster as a region of the map rather than as a topic.
 - **Compare clusters within one dataset, not across datasets.** A collection on a single topic has low purity throughout, because everything in it is related; a broad one has high purity. There is no general threshold for a "good" cluster.
 
-**The Misc cutoff sliders narrow the map to the clusters worth reading**: those both tight enough and large enough to be a topic, rather than a loose region or a handful of papers. Set **purity** and **size**, at the right end of the row, and the clusters at or above both keep their colours, on the map, in the info panel and in the tooltip; the rest are shown as *Misc*. Set the Misc selector to *grayed* or *hidden*, and what is left in colour is what you want to look at. Purity 50% and size 20, say, leaves the clusters where most of each record's nearest neighbours are in its own cluster and that have twenty records or more.
+**The Cutoff sliders narrow the map to the clusters worth reading**: those both tight enough and large enough to be a topic, rather than a loose region or a handful of papers. Set **purity** and **size**, at the right end of the row, and the clusters at or above both keep their colours, on the map, in the info panel and in the tooltip; the rest are shown as *Misc*. Set the Misc selector to *grayed* or *hidden*, and what is left in colour is what you want to look at. Purity 50% and size 20, say, leaves the clusters where most of each record's nearest neighbours are in its own cluster and that have twenty records or more.
 
 The sliders work live, and your selection is kept as clusters come and go. At 0, every cluster is shown as itself. Hover over a slider for a reminder; Ctrl+click it to type a value.
 
@@ -664,8 +664,8 @@ colour, and where a few large columns would flatten the rest, the heights are co
 
 **Size and purity still group by cluster, and change the order and the colours**: the largest or purest cluster
 first and brightest. A cluster's size is how many records the import put in it, so the order holds still while
-the filters change; purity is the share of each record's closest neighbours in its own cluster (see the Misc cutoff
-above). The colour bar, the info panel, the tooltip and the histogram then go in that order: the histogram becomes
+the filters change; purity is the share of each record's closest neighbours in its own cluster (see the Cutoff
+sliders above). The colour bar, the info panel, the tooltip and the histogram then go in that order: the histogram becomes
 a ranked bar chart, each bar labelled with its cluster's number, and in purity mode its bars are the clusters' purity,
 in percent, for each cluster the selection reaches. The colour bar's ends then say what the ranking measures, the
 largest and the smallest cluster's size, or the highest and the lowest purity; in purity mode its columns are the

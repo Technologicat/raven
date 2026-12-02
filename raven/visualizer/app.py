@@ -530,7 +530,7 @@ def reset_years() -> None:
 
 
 def reset_misc_cutoff() -> None:
-    """Set the Misc cutoffs back to 0, keeping the filter mode. Callback of the Misc filter's reset."""
+    """Set the cutoffs back to 0, keeping the filter mode. Callback of the Misc filter's reset."""
     dpg.set_value("purity_cutoff_slider", 0)  # tag
     dpg.set_value("size_cutoff_slider", 0)  # tag
     apply_display_filters()
@@ -1147,7 +1147,7 @@ with timer() as tim:
                                               width=80,
                                               callback=lambda: apply_display_filters())
                                 dpg.add_spacer(width=8)
-                                dpg.add_text("Misc cutoff", color=guiutils.DIM_TEXT_COLOR, tag="purity_cutoff_label_text")
+                                dpg.add_text("Cutoff", color=guiutils.DIM_TEXT_COLOR, tag="purity_cutoff_label_text")
                                 # Each slider names its quantity in its own text, so the row needs no more labels.
                                 with dpg.group(tag="purity_cutoff_controls", horizontal=True):
                                     dpg.add_slider_int(tag="purity_cutoff_slider",
@@ -1212,7 +1212,7 @@ with timer() as tim:
                     dpg.add_text("Show every year again. Keeps the filter mode.",
                                  tag="reset_years_tooltip_text")
                 with dpg.tooltip("reset_misc_cutoff_button", tag="reset_misc_cutoff_tooltip"):  # tag
-                    dpg.add_text("Set the Misc cutoffs back to 0, showing every cluster as itself. Keeps the filter mode.",
+                    dpg.add_text("Set the cutoffs back to 0, showing every cluster as itself. Keeps the filter mode.",
                                  tag="reset_misc_cutoff_tooltip_text")
                 with dpg.tooltip("year_mode_combo", tag="year_mode_tooltip"):  # tag
                     dpg.add_text("How the records outside the years are shown: grayed out beneath the rest, or hidden.\n\n"
