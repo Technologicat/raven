@@ -1,0 +1,9 @@
+cut	clusters	coverage	fixed_clusters	fixed_records	share_clusters	share_records	sqrt_clusters	sqrt_records
+5	5	1.0000	3	103	4	121	4	121
+10	9	0.9850	3	73	4	91	4	91
+15	9	0.8421	3	69	4	80	4	80
+20	10	0.7744	1	22	4	57	3	52
+25	6	0.6165	1	22	3	52	3	52
+30	6	0.5639	1	22	5	68	5	68
+35	6	0.4962	1	22	6	66	5	61
+40	6	0.4511	1	20	6	60	4	50

@@ -630,6 +630,39 @@ size minus one, capped at 10. A random group of the same size would score about 
   is cut into fragments under the minimum: health education (117) had no cluster at all, biology (165) 4 with 142
   outliers, geography (128) 2 with 113.
 
+## Where to cut the tree: clusters worth reading (2026-12-03)
+
+**Question:** is there a cut that leaves the most clusters worth reading, and could the importer choose it? Worth
+reading follows the maintainer's manual recipe for the AOKK study: purity at least 0.5 and at least 20 records, which
+on the kept-and-held set gave 11 clusters holding 598 of 1,177 records at the shipped cut of 100. `cut_sweep.py`
+cuts each corpus's tree at every multiple of 5 up to a third of its size (at most 400), and counts those clusters
+under three size rules, made to agree at 20 records on that set: a fixed 20, a share of the corpus (1.7%), and
+0.58 × √N. Both of the script's checks passed on every corpus: the tree cuts exactly as the importer clusters
+(ARI 1.0000), and the purity equals the importer's. Tables: `cut_sweep_<corpus>.tsv`.
+
+| corpus | records | most clusters worth reading: fixed / share / sqrt (at cut) |
+|---|---|---|
+| AOKK v3, kept and held | 1,177 | 11 / 11 / 11 (100), on a plateau of 9–11 from 40 to 140 |
+| AOKK v3, kept | 682 | 7 (45) / 8 (65) / 7 (45), a plateau of 6–8 from 15 to 140 |
+| AOKK, all kept and held | 2,032 | 16 (140) / 13 (120) / 14 (225) |
+| arXiv AI | 1,274 | 16 / 16 / 16 (70–80), falling after |
+| ECCOMAS 2024 | 2,519 | 32 (125) / 19 (55) / 26 (115) |
+| hydrogen production | 11,974 | 87 (395) / 16 (195) / 48 (325), still rising under fixed and sqrt at the last cut |
+| biology education | 163 | 2 (5) / 9 (40) / 5 (45) |
+| geography education | 133 | 3 (5) / 6 (35) / 5 (30) |
+
+- **For the AOKK article, the shipped cut stands.** On the kept-and-held set the count of clusters worth reading
+  peaks at the cut of 100, and nearby cuts give nearly the same, so the choice is not fragile.
+- **The records those clusters hold is no objective**: on every corpus it is largest at the coarsest cut, five
+  clusters each holding a large share of the corpus and pure for that reason. Only the count has an interior peak.
+- **The count has a peak on the medium corpora, under every rule, and none on the largest.** On hydrogen it keeps
+  rising to the last cut under the fixed and square-root rules; only the share rule flattens, at about 14. So an
+  autoselector cannot maximize the count alone: a large corpus also needs a bound, such as how many clusters a reader
+  can take in, or a floor on coverage. That is a design decision, not a number to fit here.
+- **A fixed size threshold does not carry across corpus sizes.** On the two small corpora it leaves one to three
+  clusters at most; the share and square-root rules leave four to nine. The square-root rule falls between the other
+  two on every corpus, which makes it the candidate, unverified against a reader's judgement.
+
 ## Scripts
 
 | script | what it answers |
@@ -637,6 +670,7 @@ size minus one, capped at 10. A random group of the same size would score about 
 | `clusterlab.py` | shared loading, normalization, centering, PCA and the scoring metrics. Not a script |
 | `sweep.py` | which HDBSCAN hyperparameters give what, in a chosen space. `--center`, `--pca N`, `--metric` |
 | `cluster_purity.py` | how tight the importer's agglomerative clusters are: purity per cluster across corpora, with a histogram per corpus |
+| `cut_sweep.py` | where to cut the agglomerative tree: per cut, how many clusters clear a purity and a size threshold, under three size rules; checks the tree and the purity against the importer's first |
 | `map_layout.py` | how much of a dataset's high-D clustering a 2D layout keeps: neighbour agreement for the importer's map and for openTSNE variants, against a random floor and the embedding space itself, with a plot of each |
 | `show_clusters.py` | one configuration's clusters with their titles, nearest-the-centre first, for judging coherence. `--algorithm agglomerative` fits the recommended method; `--llm-keywords` labels each cluster with the LLM (see below); `--assign-outliers` tests brief item 3 |
 | `compare_methods.py` | HDBSCAN vs k-means vs agglomerative vs the shipped 2D labelling, on one yardstick. **Unmatched — read with `matched_control.py`, not alone** |

@@ -149,6 +149,10 @@ article. Also for this week (the maintainer, 2026-12-02): the plotter's selectio
 - **Histogram size presets** (the maintainer, 2026-12-03, to return to after the word cloud): physical sizes, since
   its text is in points, e.g. a column width (~8.5 cm) and a page width (~17.5 cm), with an aspect or a height to
   choose; the sizes are the maintainer's call.
+- **The cut sweep ran on 2026-12-03** (`investigations/highdim-clustering/`, *Where to cut the tree*): **for the
+  AOKK article the shipped cut of 100 stands**, being where the count of clusters worth reading peaks on the
+  kept-and-held set, inside a plateau. An autoselector is not settled: the count has no peak on the largest corpus,
+  so it needs a bound as well, a design question; the square-root size rule is the candidate.
 - **The cut sweep has its objective now** (agreed 2026-12-02): one merge tree per corpus, cut at many cluster counts,
   each cut scored by the clusters that clear purity ≥ 50% and size ≥ 20 (how many, and how many records they hold),
   on the high-dimensional embeddings before any language analysis. An investigation first, across all six corpora,
