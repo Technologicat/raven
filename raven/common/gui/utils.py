@@ -10,6 +10,7 @@ __all__ = ["screen_to_content", "content_to_screen", "zoom_keep_point",  # re-ex
            "compute_zoom_to_fit", "compute_tooltip_position_scalar",  # ...ditto
 
            "DISABLED_TEXT_COLOR", "DEFAULT_TEXT_COLOR", "DEFAULT_BUTTON_BG_COLOR",  # what the default theme draws
+           "TOGGLED_BUTTON_COLOR", "TOGGLED_BUTTON_HOVER_COLOR",  # a button that stays down
            "DIM_TEXT_COLOR",  # secondary text: a hint, the help beneath a value
            "CAUTION_COLOR",  # "read this, but nothing has gone wrong"
            "SEARCH_HIGHLIGHT_COLOR",  # a search match, inside otherwise normally coloured text
@@ -22,6 +23,7 @@ __all__ = ["screen_to_content", "content_to_screen", "zoom_keep_point",  # re-ex
            "load_extra_font",  # another font, once `bootup` has run
            "get_font_path",  # mostly internal, but available for exotic use cases
            "setup_default_font", "setup_icon_fonts", "setup_markdown", "setup_themes",  # granular low-level app bootup API
+           "set_toggled",  # a button held down by `setup_themes`' toggled theme
 
            "nonexistent_ok",
            "maybe_delete_item", "has_child_items", "find_hidden_ancestor", "is_shown_all_the_way_up", "item_identifiers", "describe_item",
@@ -46,7 +48,8 @@ __all__ = ["screen_to_content", "content_to_screen", "zoom_keep_point",  # re-ex
 
            "MinimumShowTime",  # a status light that stays up long enough to be seen
 
-           "get_pixels_per_plotter_data_unit"]
+           "get_pixels_per_plotter_data_unit",
+           "PlotScreenMap"]  # viewport to plot coordinates, outside the plotting area too
 
 import logging
 logger = logging.getLogger(__name__)
@@ -102,6 +105,11 @@ DEFAULT_TEXT_COLOR = (255, 255, 255)
 # so the fade ran to a colour a shade too dark and snapped at the end. Declaring it is what stops a
 # transcription of a default from drifting away from the default.
 DEFAULT_BUTTON_BG_COLOR = (51, 51, 55)
+
+# A button that stays down (`toggled_button_theme`, `set_toggled`): a muted blue, opaque, and a lighter one under
+# the mouse.
+TOGGLED_BUTTON_COLOR = (36, 84, 122)
+TOGGLED_BUTTON_HOVER_COLOR = (46, 108, 158)
 
 # Secondary text, read after the text beside it: a hint, a count in brackets, the help beneath a tooltip's value.
 # Unlike `DISABLED_TEXT_COLOR` it says nothing about whether anything can be used.
@@ -527,11 +535,29 @@ def setup_themes() -> env:
         with dpg.theme_component(dpg.mvAll):
             dpg.add_theme_color(dpg.mvThemeCol_Text, color.hex_to_rgb("#9ea2eeff"))
 
+    # A button that stays down: the chosen one of a set of mode buttons, or a toggle that is on. DPG has no
+    # such state of its own.
+    with dpg.theme(tag="toggled_button_theme") as toggled_button_theme:
+        with dpg.theme_component(dpg.mvButton):
+            dpg.add_theme_color(dpg.mvThemeCol_Button, TOGGLED_BUTTON_COLOR, category=dpg.mvThemeCat_Core)
+            dpg.add_theme_color(dpg.mvThemeCol_ButtonHovered, TOGGLED_BUTTON_HOVER_COLOR, category=dpg.mvThemeCat_Core)
+            dpg.add_theme_color(dpg.mvThemeCol_ButtonActive, TOGGLED_BUTTON_HOVER_COLOR, category=dpg.mvThemeCat_Core)
+
     return env(global_theme=global_theme,
                my_no_spacing_theme=my_no_spacing_theme,
                disablable_widget_theme=disablable_widget_theme,
                disablable_red_widget_theme=disablable_red_widget_theme,
-               disablable_blue_widget_theme=disablable_blue_widget_theme)
+               disablable_blue_widget_theme=disablable_blue_widget_theme,
+               toggled_button_theme=toggled_button_theme)
+
+
+def set_toggled(button: str | int, toggled: bool) -> None:
+    """Show `button` (DPG tag or ID) as held down, or release it, with `toggled_button_theme` from `setup_themes`.
+
+    For a set of mode buttons, call this on each of them with whether it is the chosen one. A released button
+    gets no theme of its own, so it looks like any other button.
+    """
+    dpg.bind_item_theme(button, "toggled_button_theme" if toggled else None)  # tag
 
 # ---------------------------------------------------------------------------
 # DPG item management
@@ -1548,3 +1574,83 @@ def get_pixels_per_plotter_data_unit(plot_widget: str | int,
     pixels_per_data_unit_x = pixels_w / data_w
     pixels_per_data_unit_y = pixels_h / data_h
     return pixels_per_data_unit_x, pixels_per_data_unit_y
+
+
+class PlotScreenMap:
+    """Viewport position to plot data coordinates for a DPG plot, beyond the edges of its plotting area too.
+
+    DPG's `get_plot_mouse_pos` stops updating once the mouse leaves the plot, and DPG does not report where the
+    plotting area is inside the plot widget (the axis labels and the title take part of the widget's rectangle).
+    So this learns the plotting area from the mouse: call `observe` once per frame from the render loop, and
+    whenever the mouse is over the plot, the frame's viewport position and plot position are a matched pair. Two
+    pairs far enough apart, on each axis, place that axis's pixel extent, after which `to_data` converts any
+    viewport position under the plot's current axis limits — so zooming and panning keep it valid. Moving or
+    resizing the plot widget starts the learning over.
+
+    `plot_widget`, `xaxis`, `yaxis`: DPG tags or IDs of the plot and its two axes.
+
+    Not thread-safe; `observe` and `to_data` are meant for the render thread, where the mouse position and the
+    plot's own reading of it come from the same frame.
+    """
+    _MIN_SPREAD_PIXELS = 20  # a pair closer than this on an axis places its extent too roughly to use
+
+    def __init__(self, plot_widget: str | int, xaxis: str | int, yaxis: str | int):
+        self.plot_widget = plot_widget
+        self.xaxis = xaxis
+        self.yaxis = yaxis
+        self._reset(None)
+
+    def _reset(self, rect) -> None:
+        self._rect = rect  # the plot widget's `(rect_min, rect_size)` the samples below were taken under
+        # Per axis, the samples at the smallest and the largest fraction across the axis limits, as `(fraction, pixel)`.
+        self._x_lo = self._x_hi = self._y_lo = self._y_hi = None
+
+    def observe(self) -> None:
+        """Take this frame's sample, if the mouse is over the plot. Call once per frame, from the render loop."""
+        state = dpg.get_item_state(self.plot_widget)
+        rect = (tuple(state.get("rect_min", ())), tuple(state.get("rect_size", ())))
+        if rect != self._rect:
+            self._reset(rect)
+        if not state.get("hovered", False):
+            return
+        sx, sy = dpg.get_mouse_pos(local=False)
+        px, py = dpg.get_plot_mouse_pos()
+        xmin, xmax = dpg.get_axis_limits(self.xaxis)
+        ymin, ymax = dpg.get_axis_limits(self.yaxis)
+        if xmax == xmin or ymax == ymin:
+            return
+        u = (px - xmin) / (xmax - xmin)
+        v = (py - ymin) / (ymax - ymin)
+        if self._x_lo is None or u < self._x_lo[0]:
+            self._x_lo = (u, sx)
+        if self._x_hi is None or u > self._x_hi[0]:
+            self._x_hi = (u, sx)
+        if self._y_lo is None or v < self._y_lo[0]:
+            self._y_lo = (v, sy)
+        if self._y_hi is None or v > self._y_hi[0]:
+            self._y_hi = (v, sy)
+
+    @staticmethod
+    def _extent(lo, hi):
+        """The pixel at fraction 0 of the axis limits, and the pixels per unit fraction, or `None` if not known yet."""
+        if lo is None or hi is None or abs(hi[1] - lo[1]) < PlotScreenMap._MIN_SPREAD_PIXELS:
+            return None
+        (u1, s1), (u2, s2) = lo, hi
+        scale = (s2 - s1) / (u2 - u1)
+        return s1 - u1 * scale, scale
+
+    def is_calibrated(self) -> bool:
+        """Whether both axes have been placed, so that `to_data` can answer."""
+        return self._extent(self._x_lo, self._x_hi) is not None and self._extent(self._y_lo, self._y_hi) is not None
+
+    def to_data(self, viewport_pos=None):
+        """The plot data coordinates `(x, y)` of `viewport_pos` (default: the mouse), or `None` until calibrated."""
+        ex = self._extent(self._x_lo, self._x_hi)
+        ey = self._extent(self._y_lo, self._y_hi)
+        if ex is None or ey is None:
+            return None
+        sx, sy = viewport_pos if viewport_pos is not None else dpg.get_mouse_pos(local=False)
+        xmin, xmax = dpg.get_axis_limits(self.xaxis)
+        ymin, ymax = dpg.get_axis_limits(self.yaxis)
+        return (xmin + (sx - ex[0]) / ex[1] * (xmax - xmin),
+                ymin + (sy - ey[0]) / ey[1] * (ymax - ymin))

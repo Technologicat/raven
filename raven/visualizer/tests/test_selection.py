@@ -372,6 +372,12 @@ class TestWhoGetsToldAndWhetherTheyAreAskedToWait:
         assert gui.mouse_hover.last_kwargs["wait"] is True
         assert gui.word_cloud.last_kwargs["wait"] is True
 
+    def test_the_info_panel_wait_is_passed_on_and_defaults_to_the_panels_own(self, gui):
+        selection.update([0, 1], wait=True, info_panel_wait_duration=0.5)
+        assert gui.info_panel.last_kwargs["wait_duration"] == 0.5
+        selection.update([2], wait=True)
+        assert gui.info_panel.last_kwargs["wait_duration"] is None, "no duration given, so the panel's default applies"
+
     def test_an_ordinary_selection_change_asks_nobody_to_wait(self, gui):
         # Negative control for the test above: `wait` is forwarded rather than always set.
         selection.update([0, 1])

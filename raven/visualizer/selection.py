@@ -164,7 +164,8 @@ def redo():
 # --------------------------------------------------------------------------------
 # Selection update (with modes)
 
-def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, update_selection_undo_history=True):
+def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, update_selection_undo_history=True,
+           info_panel_wait_duration=None):
     """Update `app_state.selection_data_idxs_box`, updating also the selection undo stack (optionally) and the GUI.
 
     `new_selection_data_idxs`: `np.array` (or `list`) of indices to `sorted_xxx`
@@ -177,6 +178,8 @@ def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, 
              Used when loading a new dataset.
     `wait`: bool, whether to wait for more keyboard/mouse input before starting long-running GUI updates.
             Used by mouse-draw select.
+    `info_panel_wait_duration`: with `wait`, the seconds the info panel waits for more input before it rebuilds;
+                                `None` for its default. A drag-select waits longer than typing does.
     `update_selection_undo_history`: as it says on the tin. Mouse-draw mode sets this to `False` so that
                                      every small movement of the mouse won't emit a separate undo entry.
 
@@ -241,7 +244,7 @@ def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, 
     # Selection updates don't typically happen quickly in succession, so we can usually
     # tell the deferred updates to start immediately. The exception to the rule is the
     # mouse-draw select, which calls us with `wait=True`.
-    app_state.update_info_panel(wait=wait)
+    app_state.update_info_panel(wait=wait, wait_duration=info_panel_wait_duration)
     app_state.update_mouse_hover(force=True, wait=wait)
     word_cloud.update(new_selection_data_idxs, only_if_visible=True, wait=wait)
     histogram.update(only_if_visible=True)

@@ -37,6 +37,7 @@
 - [Visualize](#visualize)
     - [Load a dataset file in the GUI](#load-a-dataset-file-in-the-gui)
     - [Load a dataset file from the command line, when starting the app](#load-a-dataset-file-from-the-command-line-when-starting-the-app)
+    - [Select in the plot](#select-in-the-plot)
     - [Put the info panel on the right](#put-the-info-panel-on-the-right)
     - [How tight the clusters are, and the ones worth reading](#how-tight-the-clusters-are-and-the-ones-worth-reading)
     - [Gray out or hide Misc](#gray-out-or-hide-misc)
@@ -527,6 +528,18 @@ raven-visualizer mydata.pickle
 ```
 
 
+## Select in the plot
+
+A left-drag in the plot selects, in one of three ways, chosen by the buttons beside the *Plotter controls* title,
+under the info panel: a **rectangle** (the default), a **lasso** drawn around the records, or **painting** them
+with a brush. With Shift the drag adds to the selection, with Ctrl it subtracts, and with Ctrl+Shift it keeps only
+what the drag and the selection share. A click without a drag picks the records under the cursor, whatever the mode.
+
+A drag can carry on past the edge of the plot, which selects up to the edge, so records along it are easy to reach.
+
+The same panel holds the zoom buttons: zoom in, zoom out (also **Numpad +** and **Numpad −**), and reset (also
+**Ctrl+Home**, or a double-click in the plot).
+
 ## Put the info panel on the right
 
 By default the info panel is on the left, the plot on the right, and the toolbar between them. Press **Ctrl+Shift+P**, or click the ↔ button in the toolbar, to swap the sides; the toolbar stays in the middle. Handy for pair work at one screen.
@@ -883,6 +896,7 @@ can be read down without leaving the field.
 | `Ctrl+U` | To the start of the current cluster, or year ("up") |
 | `Ctrl+N` / `Ctrl+P` | To the next / previous cluster, or year |
 | `Ctrl+Home` | Reset the plotter's zoom |
+| `Numpad +` / `Numpad -` | Zoom the plotter in / out |
 
 ### The current item, and the selection
 

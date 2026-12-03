@@ -1266,14 +1266,14 @@ def rebuild_dimmer_overlay():
 # --------------------------------------------------------------------------------
 # Info panel updater: task submitter
 
-def update(*, wait=True, wait_duration=0.25):
+def update(*, wait=True, wait_duration=None):
     """Update the data displayed in the info panel. Public API.
 
     Markdown rendering may take a while, so we try to avoid triggering extra updates.
 
     `wait`: whether to wait a short cancellation period before starting the update (debounces
             rapid repeat triggers, e.g. keyboard input).
-    `wait_duration`: float, seconds.
+    `wait_duration`: float, seconds; `None` for `gui_config.info_panel_wait_duration`.
 
     **Implementation notes**
 
@@ -1292,6 +1292,8 @@ def update(*, wait=True, wait_duration=0.25):
     The last two features let the user type more into the search field without each letter
     triggering a (possibly lengthy) update separately. *Running* tasks are never cancelled.
     """
+    if wait_duration is None:
+        wait_duration = gui_config.info_panel_wait_duration
     info_panel_render_task = bgtask.ManagedTask(category="raven_visualizer_info_panel_render",
                                                 entrypoint=_update_info_panel,
                                                 running_poll_interval=0.1,

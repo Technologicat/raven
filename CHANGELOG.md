@@ -142,6 +142,13 @@
   - Two radio buttons in the word cloud window choose, and **Shift+F10** switches from anywhere. The choice is kept between sessions.
   - Phrases are counted as the cluster keywords are, an abbreviation and its long form being one phrase.
   - A dataset imported before this has words only; import it again for phrases.
+- **Select by rectangle or by lasso, as well as by painting**: three buttons beside the *Plotter controls* title choose what a left-drag in the plot does. Rectangle is the default.
+  - Shift, Ctrl and Ctrl+Shift add to the selection, subtract from it and intersect with it, as before.
+  - A click without a drag picks the records under the cursor, in every mode.
+  - A drag can carry on past the edge of the plot, selecting up to the edge.
+  - The info panel waits for the mouse to rest before showing the new selection: `drag_select_info_panel_wait_duration` during a drag, and `info_panel_wait_duration` otherwise, both in `raven.visualizer.config`.
+- **Zoom in and zoom out buttons**, in the *Plotter controls* panel, with *Reset zoom*, which has moved there from the toolbar.
+  - Numpad + and − zoom too.
 
 #### Raven-server
 
@@ -358,6 +365,8 @@
 
 #### Raven-visualizer
 
+- **A Ctrl+Shift paint stroke kept only the selected records under the brush where the stroke ended.** It now keeps the selected records found anywhere along the stroke.
+- **A fast paint stroke could skip records, or select along a straight line instead of the curve drawn**, and one released quickly could select as a click at its starting point.
 - **Saving the word cloud no longer reports success before the file is written.** A save that failed, to a folder without write permission say, was announced as saved and went unreported.
   - The save button now flashes green once the file is written, and red if it could not be, with the reason in the log.
 - **A typographic hyphen in a title or an abstract no longer shows as a replacement glyph**, as in "co�occurrence".

@@ -25,6 +25,8 @@ import pytest
 
 dpg = pytest.importorskip("dearpygui.dearpygui", reason="dearpygui not installed (GUI toolkit absent in CI)")
 
+from unpythonic.env import env  # noqa: E402 -- after importorskip by design
+
 from raven.common.gui import utils as guiutils  # noqa: E402 -- after importorskip by design
 
 # What the constellation actually paces at; see `raven.config.GUI_IDLE_FRAMERATE`. Spelled out rather than
@@ -757,3 +759,65 @@ class TestBrowsingACombo:
         guiutils.browse_combo(combo, dpg.mvKey_End, choices=["x", "y", "z"], callback=lambda: heard.append("given"))
         assert dpg.get_value(combo) == "z"
         assert heard == ["given"]
+
+
+class TestPlotScreenMap:
+    """`PlotScreenMap` learns where a plot's plotting area is from the mouse, and maps past its edges.
+
+    DPG is replaced by a plot whose plotting area is known exactly: x data `[-10, 10]` across pixels 80..1080, y
+    data `[-5, 5]` from pixel 650 (bottom) up to 150 (top). The plot widget's own rectangle is deliberately larger,
+    as DPG's is, so a map that used it instead of the samples would come out wrong.
+    """
+    AREA_LEFT, AREA_WIDTH = 80.0, 1000.0
+    AREA_BOTTOM, AREA_HEIGHT = 650.0, 500.0  # y grows down on screen, up in data
+
+    @pytest.fixture
+    def fake_plot(self, monkeypatch):
+        state = env(mouse=(0.0, 0.0), hovered=False, rect=([10, 100], [1100, 620]),
+                    xlim=(-10.0, 10.0), ylim=(-5.0, 5.0))
+
+        def truth(sx, sy):
+            (x0, x1), (y0, y1) = state.xlim, state.ylim
+            return (x0 + (sx - self.AREA_LEFT) / self.AREA_WIDTH * (x1 - x0),
+                    y0 + (self.AREA_BOTTOM - sy) / self.AREA_HEIGHT * (y1 - y0))
+
+        monkeypatch.setattr(guiutils.dpg, "get_item_state",
+                            lambda item: {"hovered": state.hovered, "rect_min": state.rect[0], "rect_size": state.rect[1]})
+        monkeypatch.setattr(guiutils.dpg, "get_mouse_pos", lambda local=True: state.mouse)
+        monkeypatch.setattr(guiutils.dpg, "get_plot_mouse_pos", lambda: truth(*state.mouse))
+        monkeypatch.setattr(guiutils.dpg, "get_axis_limits", lambda axis: state.xlim if axis == "x" else state.ylim)
+        state.truth = truth
+        return state
+
+    def hover(self, fake_plot, mapper, *positions):
+        fake_plot.hovered = True
+        for pos in positions:
+            fake_plot.mouse = pos
+            mapper.observe()
+        fake_plot.hovered = False
+
+    def test_maps_past_the_edge_once_two_samples_spread_on_each_axis(self, fake_plot):
+        mapper = guiutils.PlotScreenMap("plot", "x", "y")
+        assert mapper.to_data((0.0, 0.0)) is None, "nothing observed yet, so nothing can be mapped"
+        self.hover(fake_plot, mapper, (300.0, 300.0))
+        assert not mapper.is_calibrated(), "one sample places neither axis"
+        self.hover(fake_plot, mapper, (700.0, 500.0))
+        assert mapper.is_calibrated()
+        outside = (20.0, 700.0)  # left of and below the plotting area
+        assert mapper.to_data(outside) == pytest.approx(fake_plot.truth(*outside))
+
+    def test_samples_off_the_plot_are_ignored(self, fake_plot):
+        mapper = guiutils.PlotScreenMap("plot", "x", "y")
+        for pos in ((300.0, 300.0), (700.0, 500.0)):  # not hovered: DPG's plot reading is stale there
+            fake_plot.mouse = pos
+            mapper.observe()
+        assert not mapper.is_calibrated()
+
+    def test_zoom_keeps_the_map_and_a_moved_plot_resets_it(self, fake_plot):
+        mapper = guiutils.PlotScreenMap("plot", "x", "y")
+        self.hover(fake_plot, mapper, (300.0, 300.0), (700.0, 500.0))
+        fake_plot.xlim, fake_plot.ylim = (-2.0, 3.0), (0.0, 1.0)  # zoomed and panned: the area's pixels are the same
+        assert mapper.to_data((1200.0, 100.0)) == pytest.approx(fake_plot.truth(1200.0, 100.0))
+        fake_plot.rect = ([10, 100], [900, 620])  # the plot widget resized
+        mapper.observe()
+        assert not mapper.is_calibrated(), "a resized plot has moved its plotting area, so the samples no longer apply"

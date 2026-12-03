@@ -18,12 +18,12 @@ encapsulated here; external cleanup goes through `clear_cluster_color_themes`.
 
 __all__ = ["GRAYED_SERIES", "GRAYED_COLOR",
            "get_visible_datapoints",
-           "get_data_idxs_at_mouse",
+           "get_data_idxs_at_mouse", "get_data_idxs_near",
            "compute_highlight_alpha",
            "brush_outline_points",
            "clear_select_radius_indicator",
            "draw_select_radius_indicator",
-           "reset_zoom",
+           "reset_zoom", "zoom",
            "parse_dataset_file",
            "load_dataset",
            "refresh_series",
@@ -127,9 +127,6 @@ def get_data_idxs_at_mouse(dataset: env | None = None) -> np.ndarray:
     dataset = dataset if dataset is not None else app_state.dataset
     if dataset is None:  # nothing plotted when no dataset loaded
         return common_utils.make_blank_index_array()
-    pixels_per_data_unit_x, pixels_per_data_unit_y = guiutils.get_pixels_per_plotter_data_unit("plot", "axis0", "axis1")  # tag
-    if pixels_per_data_unit_x == 0.0 or pixels_per_data_unit_y == 0.0:
-        return common_utils.make_blank_index_array()
 
     # FIXME: DPG BUG WORKAROUND: when not initialized yet, `get_plot_mouse_pos` returns `[0, 0]`.
     # This happens especially if the mouse cursor starts outside the plot area when the app starts.
@@ -138,8 +135,23 @@ def get_data_idxs_at_mouse(dataset: env | None = None) -> np.ndarray:
     first_time = (p == np.array([0.0, 0.0])).all()  # exactly zero - unlikely to happen otherwise (since we likely get asymmetric axis limits from t-SNE)
     if first_time:
         return common_utils.make_blank_index_array()
+    return get_data_idxs_near(p, dataset=dataset)
 
-    # Find `k` data points nearest to the mouse cursor.
+
+def get_data_idxs_near(p, dataset: env | None = None) -> np.ndarray:
+    """Like `get_data_idxs_at_mouse`, but for the plot-space point `p` instead of the mouse position.
+
+    The brush reaches `gui_config.selection_brush_radius_pixels` from `p` on screen, at the current zoom.
+    """
+    dataset = dataset if dataset is not None else app_state.dataset
+    if dataset is None:  # nothing plotted when no dataset loaded
+        return common_utils.make_blank_index_array()
+    pixels_per_data_unit_x, pixels_per_data_unit_y = guiutils.get_pixels_per_plotter_data_unit("plot", "axis0", "axis1")  # tag
+    if pixels_per_data_unit_x == 0.0 or pixels_per_data_unit_y == 0.0:
+        return common_utils.make_blank_index_array()
+    p = np.asarray(p, dtype=float)
+
+    # Find `k` data points nearest to `p`.
     # Since the plot aspect ratio is not necessarily square, we need x/y distances separately to judge the pixel distance.
     # Hence the data space distances the `kdtree` gives us are not meaningful for our purposes.
     data_space_distances, data_idxs = dataset.kdtree.query(p, k=gui_config.datapoints_at_mouse_max_neighbors)  # `data_idxs`: item indices into `sorted_xxx`
@@ -149,8 +161,8 @@ def get_data_idxs_at_mouse(dataset: env | None = None) -> np.ndarray:
     # with those raises, so drop them before we do. Bibliographies of a few dozen entries are ordinary.
     data_idxs = data_idxs[np.isfinite(data_space_distances)]
 
-    # Compute pixel distance, from mouse cursor, of each matched data point.
-    deltas = dataset.sorted_lowdim_data[data_idxs, :] - p  # Distances from mouse cursor in data space, tensor of shape [k, 2].
+    # Compute pixel distance, from `p`, of each matched data point.
+    deltas = dataset.sorted_lowdim_data[data_idxs, :] - p  # Distances from `p` in data space, tensor of shape [k, 2].
     deltas[:, 0] *= pixels_per_data_unit_x  # pixel distance, x
     deltas[:, 1] *= pixels_per_data_unit_y  # pixel distance, y
     pixel_distance = (deltas[:, 0]**2 + deltas[:, 1]**2)**0.5
@@ -284,6 +296,25 @@ def reset_zoom():
     """Reset the plotter's zoom level to show all data."""
     dpg.fit_axis_data("axis0")  # tag
     dpg.fit_axis_data("axis1")  # tag
+
+
+def zoom(factor: float) -> None:
+    """Zoom the plotter by `factor` about the centre of the view: in when above 1, out when below.
+
+    Waits for two frames, so call it from an event callback or a background thread, never from the render loop.
+    """
+    for axis in ("axis0", "axis1"):  # tag
+        lo, hi = dpg.get_axis_limits(axis)
+        centre = (lo + hi) / 2
+        half = (hi - lo) / 2 / factor
+        dpg.set_axis_limits(axis, centre - half, centre + half)
+    # `set_axis_limits` also locks the axis there, so the mouse could no longer pan or zoom it. Once the plot has drawn
+    # at the new limits it keeps them as its view, and releasing the lock leaves them in place. Two frames is what
+    # was measured to hold (2026-12-03).
+    for _ in range(2):
+        guiutils.split_frame(operation="plotter.zoom: the new axis limits", required=True)
+    dpg.set_axis_limits_auto("axis0")  # tag
+    dpg.set_axis_limits_auto("axis1")  # tag
 
 
 # --------------------------------------------------------------------------------

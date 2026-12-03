@@ -456,11 +456,15 @@ gui_config = env(  # ----------------------------------------
                  glow_cycle_duration=2.0,  # seconds, for glow animations.
                  acknowledgment_duration=1.0,  # seconds, for button flashes upon clicking/hotkey.
                  scroll_ends_here_duration=0.5,  # seconds, for scrolling-past-end animation fadeout.
+                 info_panel_wait_duration=0.25,  # seconds of quiet before the info panel rebuilds after a burst of input: typing a search, repeated undo
                  smooth_scrolling=True,  # whether to animate scrolling (all info panel scrolling, except scrollbar and mouse wheel, which are handled internally by DPG)
                  smooth_scrolling_step_parameter=0.8,  # Essentially, a nondimensional rate in the half-open interval (0, 1]; see math comment after `raven.common.gui.animation.SmoothScrolling`.
                  # ----------------------------------------
                  # Mouse
                  selection_brush_radius_pixels=10,
+                 zoom_factor=1.2,  # per click of the plotter's zoom buttons, or press of Numpad + / -; zooming out divides by it
+                 drag_select_click_threshold_pixels=4,
+                 drag_select_info_panel_wait_duration=0.5,  # seconds the mouse must rest during a drag-select before the info panel rebuilds; see `info_panel_wait_duration`  # a press that moves less than this before release is a click, picking under the brush
                  datapoints_at_mouse_max_neighbors=100,  # affects performance
                  # ----------------------------------------
                  # Max numbers of dynamic stuff to put into GUI.

@@ -126,6 +126,7 @@ with timer() as tim:
     from . import colorscale
     from . import config as visualizer_config
     from . import displaystate
+    from . import dragselect
     from . import entry_renderer
     from . import histogram
     from . import importer  # BibTeX importer
@@ -778,6 +779,7 @@ def update_animations():
     # Update various other things that need per-frame updates
 
     info_panel.update_navigation_controls()  # Info panel top/bottom/pageup/pagedown buttons
+    dragselect.on_frame()  # samples the mouse for a drag-select in progress
 
     if importer.has_task():
         importer_gui.update_status()
@@ -786,6 +788,25 @@ def update_animations():
     # Render all currently running animations
 
     gui_animation.animator.render_frame()
+
+
+def reset_zoom():
+    """Show the whole map, flashing the reset zoom button to say so, whether clicked or pressed as Ctrl+Home."""
+    plotter.reset_zoom()
+    gui_animation.flash_button(button="zoom_reset_button", tooltip="zoom_reset_tooltip",  # tag
+                               duration=gui_config.acknowledgment_duration)
+
+def zoom_in():
+    """Zoom the map in about the centre of the view, flashing the zoom in button, whether clicked or pressed."""
+    gui_animation.flash_button(button="zoom_in_button", tooltip="zoom_in_tooltip",  # tag
+                               duration=gui_config.acknowledgment_duration)
+    plotter.zoom(gui_config.zoom_factor)
+
+def zoom_out():
+    """Zoom the map out about the centre of the view, flashing the zoom out button, whether clicked or pressed."""
+    gui_animation.flash_button(button="zoom_out_button", tooltip="zoom_out_tooltip",  # tag
+                               duration=gui_config.acknowledgment_duration)
+    plotter.zoom(1.0 / gui_config.zoom_factor)
 
 
 # --------------------------------------------------------------------------------
@@ -842,7 +863,28 @@ with timer() as tim:
                     def _():
                         help_heading_color = (255, 255, 255, 255)
                         help_text_color = (180, 180, 180, 255)
-                        dpg.add_text("Plotter help", color=help_heading_color, tag="plotter_help_header_text")
+                        # The title, and on the same line the plotter's buttons: the selection modes, and reset zoom.
+                        with dpg.table(header_row=False, borders_innerV=False, borders_outerV=False):
+                            dpg.add_table_column(width_stretch=True)
+                            dpg.add_table_column(width_fixed=True)
+                            with dpg.table_row():
+                                dpg.add_text("Plotter controls", color=help_heading_color, tag="plotter_help_header_text")
+                                with dpg.group(horizontal=True):
+                                    dragselect.build_mode_buttons(app_state.themes_and_fonts)
+                                    dpg.add_spacer(width=8)
+                                    for tag, icon, callback, caption in (("zoom_in_button", fa.ICON_MAGNIFYING_GLASS_PLUS, zoom_in, "Zoom in [Numpad +]"),  # tag
+                                                                         ("zoom_out_button", fa.ICON_MAGNIFYING_GLASS_MINUS, zoom_out, "Zoom out [Numpad -]")):  # tag
+                                        dpg.add_button(label=icon, tag=tag, callback=callback, width=gui_config.toolbutton_w)
+                                        dpg.bind_item_font(tag, app_state.themes_and_fonts.icon_font_solid)
+                                        with dpg.tooltip(tag, tag=f"{tag[:-len('_button')]}_tooltip"):  # tag
+                                            dpg.add_text(caption)
+                                    dpg.add_button(label=fa.ICON_HOUSE,
+                                                   tag="zoom_reset_button",
+                                                   callback=reset_zoom,
+                                                   width=gui_config.toolbutton_w)
+                                    dpg.bind_item_font("zoom_reset_button", app_state.themes_and_fonts.icon_font_solid)  # tag
+                                    with dpg.tooltip("zoom_reset_button", tag="zoom_reset_tooltip"):  # tag
+                                        dpg.add_text("Reset zoom [Ctrl+Home]", tag="zoom_reset_tooltip_text")
                         with dpg.drawlist(width=gui_config.info_panel_w - 20, height=1):
                             dpg.draw_line((0, 0), (gui_config.info_panel_w - 21, 0), color=(140, 140, 140, 255), thickness=1)
                         with dpg.table(header_row=False):
@@ -863,11 +905,11 @@ with timer() as tim:
                                 dpg.add_text("Double-click", color=help_text_color)
                             with dpg.table_row():
                                 dpg.add_text("Select", color=help_heading_color)
-                                dpg.add_text("LMB (hold)", color=help_text_color)
+                                dpg.add_text("Left-drag", color=help_text_color)
                                 dpg.add_text("Select more", color=help_heading_color)
-                                dpg.add_text("Shift+LMB", color=help_text_color)
+                                dpg.add_text("with Shift", color=help_text_color)
                                 dpg.add_text("Select less", color=help_heading_color)
-                                dpg.add_text("Ctrl+LMB", color=help_text_color)
+                                dpg.add_text("with Ctrl", color=help_text_color)
 
             # Toolbar
             with dpg.group(horizontal=False, tag="toolbar_group"):
@@ -904,18 +946,7 @@ with timer() as tim:
                 with dpg.tooltip("open_importer_window_button", tag="open_importer_window_tooltip"):  # tag
                     dpg.add_text("Import BibTeX files [Ctrl+I]", tag="open_importer_window_tooltip_text")
 
-                add_separator()
-
-                # Zoom controls
-
-                dpg.add_button(label=fa.ICON_HOUSE,
-                               tag="zoom_reset_button",
-                               callback=plotter.reset_zoom,
-                               indent=gui_config.toolbutton_indent,
-                               width=gui_config.toolbutton_w)
-                dpg.bind_item_font("zoom_reset_button", app_state.themes_and_fonts.icon_font_solid)  # tag
-                with dpg.tooltip("zoom_reset_button", tag="zoom_reset_tooltip"):  # tag
-                    dpg.add_text("Reset zoom [Ctrl+Home]", tag="zoom_reset_tooltip_text")
+                # Zoom to selection. (Reset zoom is with the plotter's controls, in the panel under the info panel.)
 
                 # # TODO: Does not work currently (tested: DPG 1.11, 2.0.0), sets constraints too so zoom/pan no longer works. Wait for new DPG version?
                 # def zoom_to_selection():
@@ -1724,14 +1755,10 @@ def mouse_click_callback(sender, app_data):
     # `sender` is always the handler registry; `app_data` contains the tag/ID of the actual GUI widget that triggered the event.
     mouse_button, real_sender_ = app_data  # for documentation of `app_data` only
 
-    # Left-click to select
+    # Left-click or left-drag to select; `mouse_release_callback` ends it, click or drag.
     if mouse_button == dpg.mvMouseButton_Left:
         lmb_pressed_inside_plot = True
-        plotter.draw_select_radius_indicator()
-        selection.update(plotter.get_data_idxs_at_mouse(),
-                         selection.keyboard_state_to_mode(),
-                         wait=False,
-                         update_selection_undo_history=False)  # `mouse_release_callback` will commit regardless of if this event is actually a click or a starting mouse-draw
+        dragselect.begin()
 
     # Right-click to scroll to item at mouse cursor (if it is shown in the info panel)
     elif mouse_button == dpg.mvMouseButton_Right:
@@ -1803,20 +1830,14 @@ def mouse_move_callback():
         histogram.update_drag()
         return
 
+    # A drag-select begun inside the plot goes on following the mouse outside it, so a rectangle can reach the edge.
+    if lmb_pressed_inside_plot and dragselect.is_dragging():
+        dragselect.move()
+
     if not mouse_inside_plot_widget():
         annotation.clear_mouse_hover()
         return
     # We are inside the plot widget.
-
-    # We do the following in likely-fastest-to-likely-slowest order, to refresh each relevant GUI element as quickly as possible.
-
-    # mouse-draw select (but only when drag began inside the plot)
-    if lmb_pressed_inside_plot and dpg.is_mouse_button_down(dpg.mvMouseButton_Left):
-        plotter.draw_select_radius_indicator()
-        selection.update(plotter.get_data_idxs_at_mouse(),
-                         selection.keyboard_state_to_mode(),
-                         wait=True,
-                         update_selection_undo_history=False)  # mouse release will commit later.
 
     # plotter data tooltip
     app_state.update_mouse_hover(force=False, wait=True)
@@ -1827,6 +1848,8 @@ def mouse_release_callback(sender, app_data):
     global lmb_pressed_inside_plot
     drag_was_in_plot = lmb_pressed_inside_plot
     lmb_pressed_inside_plot = False  # finalize the drag
+    if app_data == dpg.mvMouseButton_Left:
+        dragselect.end()  # commits the selection to the undo history, wherever the mouse is now
     word_cloud.on_mouse_released()  # a resize of its window, ending here, makes the window square around the cloud
     histogram.on_mouse_released()  # ...and keeps the histogram's window inside the viewport
 
@@ -1849,10 +1872,8 @@ def mouse_release_callback(sender, app_data):
 
     mouse_button = app_data  # for documentation of `app_data` only
 
-    # commit new selection to undo history when mouse-draw select ends
     if mouse_button == dpg.mvMouseButton_Left:
-        plotter.clear_select_radius_indicator()
-        selection.commit_change_to_undo_history()
+        plotter.clear_select_radius_indicator()  # the Shift/Ctrl preview, if the key is still held
 
 # The app's non-modal subwindows that bind keys of their own, as `(window tag, handler)`. Each handler
 # takes the key and reports whether it acted on it; the bindings live in the window's own module, beside
@@ -2045,7 +2066,7 @@ def hotkeys_callback(sender, app_data):
         elif key == dpg.mvKey_B and dpg.is_item_shown("year_filter_controls"):  # tag  # B for by, as in colour by
             gui_animation.give_focus("color_by_combo")  # tag
         elif key == dpg.mvKey_Home:
-            plotter.reset_zoom()
+            reset_zoom()
         elif key == dpg.mvKey_N:
             info_panel.scroll_to_next_cluster()
         elif key == dpg.mvKey_P:
@@ -2081,6 +2102,11 @@ def hotkeys_callback(sender, app_data):
             info_panel.go_to_top()
         elif key == dpg.mvKey_End:
             info_panel.go_to_bottom()
+        # Numpad only, as in Raven-xdot-viewer: on some layouts the main row's + and - both arrive as `mvKey_Minus`.
+        elif key == dpg.mvKey_Add:
+            zoom_in()
+        elif key == dpg.mvKey_Subtract:
+            zoom_out()
 
 # Set up global mouse and keyboard handlers
 with dpg.handler_registry(tag="global_handler_registry"):  # global (whole viewport)

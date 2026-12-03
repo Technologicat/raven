@@ -57,6 +57,7 @@ from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
 from . import colorscale
 from . import config as visualizer_config
 from . import displaystate
+from . import dragselect
 from . import entry_renderer
 from . import info_panel
 from . import plotter
@@ -224,6 +225,12 @@ def update(*, force=False, wait=True, wait_duration=0.05, env=None):
 
     For more notes, see `update_info_panel`, which works the same way.
     """
+    # No tooltip during a drag-select, which draws its own outline. A tooltip render started by a pause mid-drag would
+    # also compete with the drag for the CPU; `dragselect.end` asks for one once the drag is over.
+    if dragselect.is_dragging():
+        clear_mouse_hover()
+        return
+
     # For a more responsive GUI, always update the plotter highlight right now.
     ds = app_state.dataset  # capture once; a concurrent `open_file` may atomically swap `app_state.dataset` — keep one consistent view for the two reads below
     m = dpg.get_mouse_pos(local=False)
@@ -282,7 +289,8 @@ def _render_worker(*, task_env, env=None):
     # Under some conditions no annotation should be shown
     #  - Modal window open (so the rest of the GUI should be inactive)
     #  - The mouse moved outside the plot area while the update was waiting in the queue
-    if app_state.is_any_modal_window_visible() or not app_state.mouse_inside_plot_widget():
+    #  - A drag-select began while it was waiting: an update asked for by the last move before the press
+    if app_state.is_any_modal_window_visible() or not app_state.mouse_inside_plot_widget() or dragselect.is_dragging():
         dpg.hide_item("annotation_tooltip_window")  # tag
         with content_lock:
             data_idxs.clear()  # nothing is listed once the tooltip is down, and `app.py`'s right-click handler reads this

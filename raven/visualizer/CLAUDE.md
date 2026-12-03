@@ -12,12 +12,14 @@ info_panel.py     (~1.9k) — the info panel: its header and navigation bar, con
                             navigation, anchors
 app.py            (~2.2k) — GUI app: window layout, event wiring, the main render loop
 annotation.py     (~580)  — datapoint annotations and their tooltips
-config.py         (~450)  — Configuration-as-code (import settings, models, GUI settings). The
+config.py         (~480)  — Configuration-as-code (import settings, models, GUI settings). The
                             stopword lists are `raven.common.text.stopwords`.
                             Compute devices live in `raven.client.config.devices` — one map for the
                             constellation, since these stages are `mayberemote` services
-plotter.py        (~560)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
-                            refilling the series when the display state changes
+plotter.py        (~600)  — the scatter plot: dataset loading, plotter-space queries, the select brush,
+                            zoom, refilling the series when the display state changes
+dragselect.py     (~350)  — drag to select in the plot, by rectangle, lasso or painting: the mode buttons, the
+                            geometry, and the drag, sampled per frame and followable past the plot's edge
 colorscale.py     (~430)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
                             records shown per value, with a tooltip, a click that selects, and a glow over the
                             selection and the search results
