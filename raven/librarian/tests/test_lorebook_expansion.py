@@ -343,9 +343,11 @@ class TestExpander:
         book, expander, reported = self._start_reporting(llm_settings, folder)
         try:
             assert _wait_until(lambda: len(garbled.prompts) == 1 + lorebook_expansion._RETRIES)
+            # The progress clears once the last attempt has been handled, which takes a moment after its prompt: poll
+            # for it, as for the prompts. The sleep is then the window in which no further attempt must come.
+            assert _wait_until(lambda: expander.progress is None), "nothing is being asked any more"
             time.sleep(0.3)
             assert len(garbled.prompts) == 1 + lorebook_expansion._RETRIES and reported == []
-            assert expander.progress is None, "nothing is being asked any more"
         finally:
             expander.shutdown()
             book.shutdown()
