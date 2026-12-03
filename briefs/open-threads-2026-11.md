@@ -147,7 +147,11 @@ call the current changes complete:
 6. Swap the info panel's arrow and wand buttons.
 7. Hotkeys for the new controls, last, so that they cover everything.
 8. Re-import every dataset with the final importer.
-9. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
+9. Document `raven-mcp`, new in 0.2.11 (the maintainer, 2026-12-03): today it is three bullets in the main README's
+   tools list. A section of its own, in the server README or a README of its own as a second server app, linked
+   from the main and server READMEs: its tools, its two transports (streamable HTTP on port 8130, and `--stdio` for
+   a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
+10. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
 
 **Previously planned for 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
 sorted by size, each cluster's purity; sorted by purity, its size), then the agglomeration cut sweep for the AOKK
