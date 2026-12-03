@@ -277,9 +277,9 @@ server-side logging sweep, `raven-fixbib`, and the BibTeX brace recovery in the 
 Not ordered, and the ordering is a real question rather than a formality — they are wanted for three
 different reasons:
 
-- **04 — MCP client** (`04_librarian-mcp-client-brief.md`). The most practical going forward: it is how
+- **04 — MCP client** (`done/04_librarian-mcp-client-brief.md`). The most practical going forward: it is how
   external tools arrive, which is what an agentic per-document pass wants, and it is tool *supply* rather
-  than a plugin system (see the scriptable-scaffold item in `TODO.md`).
+  than a plugin system (see the scriptable-scaffold item in `TODO.md`). **Done 2026-11-10**, closed 2026-12-03.
 - **05 — lorebook** (`done/05_librarian-lorebook-brief.md`). A UX improvement. **Done 2026-11-23.**
 - **06 — memory / Hindsight standup** (`06_hindsight-standup-brief.md`). The most interesting from a
   research standpoint, and the one closest to the co-researcher line in the ECCOMAS talk — memory is what

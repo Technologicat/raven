@@ -1,5 +1,11 @@
 # Brief: client-side MCP tool client in Librarian
 
+**Closed 2026-12-03.** The client landed on 2026-11-10 (`raven.librarian.mcpclient`) and meets the acceptance
+criteria below but the last, tested live and by tests against real servers over stdio and HTTP. What is left lives
+elsewhere: Hindsight as a target in its own brief (`06_hindsight-standup-brief.md`); per-call approval, agent skills'
+scripts and the `@tool` registry in `TODO_DEFERRED.md`; ComfyUI as a target under the MCP item in `TODO.md`; tool
+results that carry images in `briefs/roadmap.md`.
+
 **Relationship to the LM Studio compat brief:** independent. That one ships before the autumn
 demo regardless. This one is the "interesting path," not the deadline path.
 

@@ -189,7 +189,7 @@ So the likely shape is a llama-server flavor (detected by `/props`), which would
 
 ## Per-call approval for MCP tools
 
-*Cluster: librarian-mcp · Cost: M, and the UX is the work · Gate: UX design; wanted soon after the MCP client · Filed: 2026-11-10 · See also: `briefs/librarian-extension/04_librarian-mcp-client-brief.md`*
+*Cluster: librarian-mcp · Cost: M, and the UX is the work · Gate: UX design; wanted soon after the MCP client · Filed: 2026-11-10 · See also: `briefs/librarian-extension/done/04_librarian-mcp-client-brief.md`*
 
 **The MCP feature is not complete without this** (maintainer, 2026-11-10). A server is third-party code that
 acts on the model's say-so, and the text a model reads can come from a page it fetched, so with the Internet
@@ -207,7 +207,7 @@ shell and Playwright servers stay out of the configuration; the December lab dem
 
 ## A `@tool` registry for the built-in tools
 
-*Cluster: librarian-mcp · Cost: M · Gate: none, after the MCP client · Filed: 2026-11-10 · See also: `briefs/librarian-extension/04_librarian-mcp-client-brief.md` §0*
+*Cluster: librarian-mcp · Cost: M · Gate: none, after the MCP client · Filed: 2026-11-10 · See also: `briefs/librarian-extension/done/04_librarian-mcp-client-brief.md` §0*
 
 §0 of the MCP brief: declare a built-in tool's schema once, on the function, with `Annotated[T, Param(...)]`,
 and generate the spec and the entrypoint table from that. Deferred from the MCP build (maintainer,
@@ -1789,7 +1789,7 @@ Discovered while adding keyboard access to the audio input panel (Juha, 2026-08-
 
 ## `fetch_document` inlines up to eleven times what `webfetch` would move out of the log
 
-*Cluster: librarian-context · Cost: M — the design is the work · Gate: none · Filed: 2026-08-25 · See also: `briefs/librarian-extension/04_librarian-mcp-client-brief.md` → "A second test target: ComfyUI", which needs the same addressing for images sent to a tool*
+*Cluster: librarian-context · Cost: M — the design is the work · Gate: none · Filed: 2026-08-25 · See also: `briefs/librarian-extension/done/04_librarian-mcp-client-brief.md` → "A second test target: ComfyUI", which needs the same addressing for images sent to a tool*
 
 `scaffold` moves a long tool result into a content-addressed attachment when the tool declares
 `fetched_document` in its metadata and the text passes `config.tool_result_attachment_threshold` (4000

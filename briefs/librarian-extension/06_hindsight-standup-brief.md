@@ -393,8 +393,9 @@ Hindsight ships a **local MCP server** (`sdks/integrations/local-mcp`,
   latency from lookup turns, the "I need to remember to ask it to remember" friction). When
   autosearch lands later, the contrast against this baseline is informative for whether the
   hybrid actually pays off.
-- **Later (product):** the client-side MCP client (phase 4 brief) consumes the same Hindsight
-  MCP server for the agentic recall path; Librarian's context assembler also calls Hindsight
+- **Later (product):** the client-side MCP client (`raven.librarian.mcpclient`, built 2026-11; brief 04, now in
+  `done/`) consumes the same Hindsight MCP server for the agentic recall path, configured as an entry in Raven's
+  `mcp.json` with the server's `url`, as for any HTTP server; Librarian's context assembler also calls Hindsight
   directly for autosearch (this brief, §2). Both paths share the backend; different roles.
 
 ### Aria-relevant aside

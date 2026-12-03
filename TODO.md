@@ -577,8 +577,15 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 
 - **[Medium]** Source attribution for RAG: clickable snippets in GUI based on `document_id`, `offset`, length; clickable link to open full document (spawn external viewer based on file type). Same feature as `TODO_DEFERRED.md`, "Expose the docs-DB source files behind a reply's RAG citations" — that entry carries the current design questions (where the affordance lives, snippet vs. whole document) and notes the `open_file` / `open_in_file_manager` machinery it can reuse.
 
-- **[High]** MCP support: the client landed 2026-11-10 (`raven.librarian.mcpclient`; brief `briefs/librarian-extension/04_librarian-mcp-client-brief.md`). Left of it: per-call approval (`TODO_DEFERRED.md`), and verifying against the lab's server. No longer gated on the Hindsight playground (2026-10-09; `briefs/roadmap.md`). Main line for the "digital colleague" track: this is how Librarian reaches the lab's systems. Built together with agent skills (`TODO_DEFERRED.md`, "Agent skills for Librarian"), which tell Librarian how to use the tools MCP supplies (2026-10-19). Computer use and shell access ("anime maid form factor" — plugging into interfaces designed for human use) remain a superior alternative capability-wise but more dangerous for the user's computing environment; still under consideration as a separate path.
+- **[High]** MCP support: the client landed 2026-11-10 (`raven.librarian.mcpclient`; brief `briefs/librarian-extension/done/04_librarian-mcp-client-brief.md`). Left of it: per-call approval (`TODO_DEFERRED.md`), and verifying against the lab's server. No longer gated on the Hindsight playground (2026-10-09; `briefs/roadmap.md`). Main line for the "digital colleague" track: this is how Librarian reaches the lab's systems. Built together with agent skills (`TODO_DEFERRED.md`, "Agent skills for Librarian"), which tell Librarian how to use the tools MCP supplies (2026-10-19). Computer use and shell access ("anime maid form factor" — plugging into interfaces designed for human use) remain a superior alternative capability-wise but more dangerous for the user's computing environment; still under consideration as a separate path.
   - **Scheduled: after the per-document pass and 0.2.12** (maintainer, 2026-10-09, moved on a release 2026-12-03; `briefs/roadmap.md`), the lab demo being due by the end of 2026.
+  - **ComfyUI as a test target, so that Aria can draw pictures** (maintainer, 2026-10-01). ComfyUI now has a native
+    MCP server (https://comfy.org/mcp/, the maintainer's pointer, 2026-12-03, not yet looked at). Three modes:
+    txt2img, img2img, and edit (several images and a prompt saying what to do with them). It needs two things
+    Librarian lacks: **tool results that carry images** (`briefs/roadmap.md`, its own entry), for the chat log to
+    show the picture and a VLM to see it; and **tools that take images**, as an argument naming an attachment in the
+    current chat or an item in the document DB, which wants one addressing scheme with `fetch_document`'s
+    (`TODO_DEFERRED.md`, "`fetch_document` inlines up to eleven times…").
 
 - **[Low]** IBM Granite OCR / vision OCR: low priority. Since writing this item, DeepSeek-OCR and Qwen3.5 native vision have appeared. Evaluate accuracy/speed/model size tradeoff when relevant.
 
