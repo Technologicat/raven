@@ -196,6 +196,23 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 
 ### Visualization and display
 
+- **[Medium]** **Remap the colours to the clusters still shown, when Misc is grayed or hidden.** With strict cutoffs
+  (purity 50%, size 20, say) a handful of clusters survive, and their colours sit close together on the colormap
+  while the rest of it goes unused on gray; spread over the whole colormap, they are easy to tell apart (maintainer,
+  2026-12-03). **Only while Misc is grayed or hidden**: shown in colour, the remap would change a cluster's colour while
+  a cutoff slider is dragged, and colour would stop identifying a cluster across cutoff changes (the trade, agreed
+  2026-12-03). Moderate: the map's per-cluster series colours are fixed at load and would be recoloured on each
+  refresh, and the colour bar, the histogram and the table export compute colours each on their own, so all of them
+  go through one function that knows which clusters are shown. **Scheduled: 0.2.12** (maintainer, 2026-12-03).
+
+- **[Medium]** **The histogram's hover glow**: hovering a cluster's bar makes the bar and its point in the plot below
+  (*Dataset analysis*) glow together, and hovering the point does the same (maintainer, 2026-12-03). A cluster with no
+  selected records has no bar, so the glow stands in for one at **the whole cluster's size**, which is what clicking
+  that bar selects, clamped to a bar's least height and the room there is (the maintainer's rule, 2026-12-03). Moderate
+  to large: a DPG overlay over the histogram's image, animated by the colour bar's glow pulse; the bars' and the
+  points' pixel positions exist already (`histogram._bar_extents`, `_point_extents`). Hovering a point to name it, and
+  clicking it to select, landed 2026-12-03. **Scheduled: 0.2.12** (maintainer, 2026-12-03).
+
 - **[Low]** A trends window: the terms most characteristic of each year, as a heatmap over the years, each cell the
   share of that year's records using the term (maintainer, 2026-11-30). Medium to large: a window of its own,
   rendered with matplotlib as the histogram is, with a click on a term selecting its records and a hover giving the
@@ -207,6 +224,11 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
     (authors, the share with one paper, the Gini coefficient; `raven.visualizer.authors.concentration`), so a field
     becoming more or less concentrated over time shows. Each year is a smaller dataset, so the size caveat in the
     README applies doubly.
+  - **Perhaps a year's focus too** (raised 2026-12-03, a maybe): how concentrated a year's papers are on the map, by
+    the measure `raven.visualizer.authors.focus` uses for an author (mean pairwise cosine similarity of the papers'
+    embeddings; for unit vectors it follows from the length of their sum, so a year of thousands costs nothing),
+    asking whether the field narrows or broadens. Open how it would follow the selection; "not an obvious win"
+    (maintainer, 2026-12-03), so after the window exists.
 
 - **[Medium]** Configurable coloring modes: by cluster (current default), by year (newer = brighter), by input BibTeX filename (to see new data at a glance). Store import-source metadata in the dataset. Handle Misc/outlier items for year-coloring (toggle show/hide?).
 

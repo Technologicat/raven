@@ -27,6 +27,16 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## A citation network: from a paper, how the field grew around it
+
+*Cluster: ? · Cost: L · Gate: a design session · Filed: 2026-12-03*
+
+Raised in a meeting on 2026-12-03, for later: a citation network built from the records' reference-list metadata, or
+from citations extracted from their fulltexts, to browse and search. Two questions it was wanted for: pick a famous
+paper and watch the network expand from it; or trace a given paper's lineage back in time. Neither source exists in
+a dataset today: Raven's records carry no reference lists, and fulltext citation extraction is a project of its own.
+Tentative, so not priced past its size.
+
 ## The xdot viewer's search could highlight the matched text in a label
 
 *Cluster: search highlighting · Cost: M · Gate: none · Filed: 2026-12-01 · See also: `raven.common.utils.search_highlight_spans`*

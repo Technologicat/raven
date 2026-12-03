@@ -144,7 +144,7 @@ call the current changes complete:
 2. **Done 2026-12-03:** the plot below the histogram's bars (*Dataset analysis*): the clusters' purity against their
    size, with the cutoffs as lines; by author, a box plot of focus by paper count, each author a point. Hovering a
    point names it. The bars' axis says "Selected records" and the lower plot "All clusters" / "All prolific authors".
-   Still open from it, in the maintainer's words (2026-12-03): the hover glow (a bar and its point glow together;
+   Still open from it, in the maintainer's words (2026-12-03; the glow and the remap filed in `TODO.md` for 0.2.12): the hover glow (a bar and its point glow together;
    a missing bar's glow shows the whole cluster's size, as clicking it selects the whole cluster, clamped to a bar's
    least and the room there is); the colour remap to the shown clusters when Misc is grayed or hidden (decided, not
    built; not when shown, as a cluster's colour would change while a cutoff is dragged); clicking an author's point
@@ -174,7 +174,7 @@ call the current changes complete:
   the bars only (a point on the map has one colour), and then the bars no longer sum to the selection nor match what a
   click selects, so the axis says so. Decided: a switch, as counting each paper once is as defensible a reading.
 - **For later: a citation network**, from reference-list metadata or citations extracted from fulltexts: from a famous
-  paper, see how the network expands; or trace a paper's lineage back in time.
+  paper, see how the network expands; or trace a paper's lineage back in time. Filed in `TODO_DEFERRED.md`.
 - **Open, from the same afternoon:** the histogram selects on a click while the info panel's links search; part of the
   open question on Ctrl and Shift across clickable fields, below.
 
