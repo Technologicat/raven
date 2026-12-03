@@ -1638,14 +1638,14 @@ def test_a_modal_dialog_says_what_went_wrong_on_its_target_line(dialog):
     is the widest the dialog has, and the other is where the eye already is when clicking OK.
     """
     dialog.modal = True
-    dialog.message_box("File dialog - access denied", "Cannot open that folder.\n\nMore info:\nErrno 13")
+    dialog.report("File dialog - access denied", "Cannot open that folder.\n\nMore info:\nErrno 13")
     assert dpg.get_value(dialog.text_target) == "Cannot open that folder."
 
 
 def test_the_exception_text_stays_out_of_the_line(dialog):
     """A status line has room for the sentence; the traceback material is the log's business."""
     dialog.modal = True
-    dialog.message_box("File dialog - listing failed", "Something failed.\n\nMore info:\n[Errno 13] denied")
+    dialog.report("File dialog - listing failed", "Something failed.\n\nMore info:\n[Errno 13] denied")
     assert "Errno" not in dpg.get_value(dialog.text_target)
 
 
@@ -1685,7 +1685,7 @@ def test_a_report_keeps_the_line_and_hands_back_where_you_actually_are(make_dial
     dialog.modal = True
 
     dialog.chdir(str(tmp_path / "music"))
-    dialog.message_box("File dialog - access denied", "Cannot open /boot/efi — access denied.\n\nMore info:\nErrno 13")
+    dialog.report("File dialog - access denied", "Cannot open /boot/efi — access denied.\n\nMore info:\nErrno 13")
     dialog.chdir(str(tmp_path / "pictures"))
 
     assert dpg.get_value(dialog.text_target) == "Cannot open /boot/efi — access denied."

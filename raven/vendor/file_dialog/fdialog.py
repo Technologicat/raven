@@ -1486,37 +1486,22 @@ class FileDialog:
             return None
         return str(directory_path)
 
-    def message_box(self, title: str, message: str) -> None:
-        if not self.modal:
-            with dpg.mutex():
-                viewport_width = dpg.get_viewport_client_width()
-                viewport_height = dpg.get_viewport_client_height()
-                with dpg.window(label=title, no_close=True, modal=True) as modal_id:
-                    dpg.add_text(message)
-                    with dpg.group(horizontal=True):
-                        dpg.add_button(label="Ok", width=-1, user_data=(modal_id, True), callback=lambda: dpg.delete_item(modal_id))
+    def report(self, title: str, message: str) -> None:
+        """Report a problem to the user: the first line of `message` on the dialog's widest line, in red for a while,
+        and `title` with the whole of `message` in the log.
 
-            # Waited for so the box can be centered on geometry that exists. Not required: an
-            # off-center message box beats a hang with no traceback, which is what a bare
-            # `dpg.split_frame` gives when there is no render loop to wait for.
-            guiutils.split_frame(operation="file dialog: centering a message box", required=False)
-            width = dpg.get_item_width(modal_id)
-            height = dpg.get_item_height(modal_id)
-            dpg.set_item_pos(modal_id, [viewport_width // 2 - width // 2, viewport_height // 2 - height // 2])
-        else:
-            # DPG stacks no modal over a modal, so no box can be drawn while this dialog is up — which is
-            # every dialog Raven opens. The notification line above the buttons says it instead: it is in
-            # the window the user is already looking at, and needs nothing stacked over anything.
-            #
-            # Only the first line of `message` goes there. These messages are written as a sentence
-            # followed by the exception text, and a status line has room for the sentence; the whole of it
-            # still reaches the log, which is where an exception is of use anyway.
-            logger.warning(f"message_box: shown on the target line, this dialog being modal:\n{title}:\t{message}\n")
-            gui_animation.animator.add(gui_animation.WidgetFlash(target=self.text_target,
-                                                                 duration=_REPORT_FLASH_SECONDS,
-                                                                 message=message.split("\n", maxsplit=1)[0],
-                                                                 message_duration=_REPORT_TEXT_SECONDS,
-                                                                 text_color=_ALARM_RED))
+        `message`: a sentence, optionally followed by more lines, such as an exception's text, which go to the log
+                   only.
+        """
+        # In the window the user is already looking at, rather than in a box of its own: DPG stacks no modal over a
+        # modal, and every dialog Raven opens is one; and an error in a box has to be dismissed before anything else
+        # can be done, which a line does not ask.
+        logger.warning(f"report: {title}:\t{message}")
+        gui_animation.animator.add(gui_animation.WidgetFlash(target=self.text_target,
+                                                             duration=_REPORT_FLASH_SECONDS,
+                                                             message=message.split("\n", maxsplit=1)[0],
+                                                             message_duration=_REPORT_TEXT_SECONDS,
+                                                             text_color=_ALARM_RED))
 
     def _grid_current_changed(self, entry: filelisting.FileEntry) -> None:
         """Single click in the grid: select, exactly as clicking a row does.
@@ -1818,7 +1803,7 @@ class FileDialog:
         try:
             self.chdir(typed)
         except FileNotFoundError:
-            self.message_box("Invalid path", f"No such file or directory: {typed}")
+            self.report("Invalid path", f"No such file or directory: {typed}")
 
     def open_place(self, sender: int | str, app_data: Any, user_data: Any) -> None:
         """DPG GUI event handler: list the place this row stands for.
@@ -2319,9 +2304,9 @@ class FileDialog:
         # seconds, and the next thing the user does usually succeeds — so a message saying only "that
         # folder" ends up sitting over a listing of somewhere else entirely, describing nothing on screen.
         except PermissionError as e:
-            self.message_box("File dialog - access denied", f"Cannot open {path} — access denied.\n\nMore info:\n{e}")
+            self.report("File dialog - access denied", f"Cannot open {path} — access denied.\n\nMore info:\n{e}")
         except NotADirectoryError as e:
-            self.message_box("File dialog - not a directory", f"{path} is a file, not a folder.\n\nMore info:\n{e}")
+            self.report("File dialog - not a directory", f"{path} is a file, not a folder.\n\nMore info:\n{e}")
 
     def _get_current_directory(self) -> str:
         """The folder the dialog is in, as an absolute path."""
@@ -2464,7 +2449,7 @@ class FileDialog:
             # locate it. Cost a CI round on a Windows-only failure that said "negative dimensions are
             # not allowed" and nothing about where.
             logger.exception(f"reset_dir: instance '{self.tag}' ({self.instance_tag}), failed to list '{listed_dir}'")
-            self.message_box("File dialog - listing failed", f"Could not list {listed_dir}.\n\nMore info:\n{exc}")
+            self.report("File dialog - listing failed", f"Could not list {listed_dir}.\n\nMore info:\n{exc}")
 
         # Every path into here changes something the promised target depends on — which directory is
         # shown, and what survives the find field — so this is the one place that has to refresh it.
@@ -3366,7 +3351,7 @@ class FileDialog:
         if self.user_style in (0, 1):
             self._build_places_panel()
         if maybe_lost is not None:  # after the listing, which would otherwise overwrite the message line
-            self.message_box("File dialog - folder gone",
+            self.report("File dialog - folder gone",
                              f"{maybe_lost} no longer exists; showing {cwd}.")
         # Raven: Acknowledge the action in the GUI.
         gui_animation.flash_button(button=self.button_refresh,
@@ -3493,12 +3478,15 @@ class FileDialog:
             if maybe_reason is not None:
                 logger.debug(f"ok: instance '{self.tag}' ({self.instance_tag}), cannot write '{self.selected_files[0]}' ({maybe_reason}); rejecting the ok.")
                 self.selected_files.clear()
+                # A headline on the line above the buttons, which has room for a few words, and the reason on the
+                # dialog's widest line, where it reports what has to be read.
                 gui_animation.animator.add(gui_animation.WidgetFlash(target=self.btn_ok,
-                                                                     duration=3.0,
-                                                                     message=maybe_reason,
+                                                                     duration=2.0,
+                                                                     message="Cannot save here",
                                                                      message_target=self.text_notification,
                                                                      flash_color=_ALARM_RED,
                                                                      text_color=(255, 255, 255)))
+                self.report("File dialog - cannot save", maybe_reason)
                 return
 
         # Save mode: Require another click of OK (within a short time) (or a triple-click, or two double-clicks, of the filename in the list) to confirm overwrite.

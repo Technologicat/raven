@@ -465,7 +465,8 @@ be checked against the list rather than against memory:
 - **Consistency and standards.** One meaning per key across the scopes on screen together, Ctrl+S for save, F1 for
   help, and shared widgets from `raven.common.gui` rather than a copy per app (`CLAUDE.md`, *Hotkeys*).
 - **Error prevention.** A control that cannot act is disabled rather than hidden, so nothing jumps; the file dialog
-  asks for a second click before overwriting.
+  asks for a second click before overwriting, and refuses a place it cannot write to while the user can still choose
+  another.
 - **Recognition rather than recall.** Hotkeys named in tooltips, the F1 card, the keyboard mark showing where the
   keys go. **Never make the user remember a state to restore it**: undoing one filter must not mean clearing all
   of them and redoing the rest from memory.
@@ -474,7 +475,11 @@ be checked against the list rather than against memory:
 - **Aesthetic and minimalist design.** Colour only when something has something to say; **nothing jumps**, so a row
   that may appear reserves its height; acknowledgment by a flash rather than a dialog.
 - **Help users recognize, diagnose and recover from errors.** Uneven. The command-line tools say what was expected
-  and what to do; the GUIs mostly log, which a user never reads.
+  and what to do; the GUIs mostly log, which a user never reads. **An error is reported where the user is looking,
+  not in a modal box**: a red flash on the control that failed, a line in the window saying why, and the log for the
+  details. A box has to be dismissed before anything else can be done, and DPG cannot stack one over a modal dialog
+  anyway. **An acknowledgment comes after the fact**: a save flashes green once the file is written, red if it could
+  not be, never "Saved" before the write.
 - **Help and documentation.** The F1 card for the keys, and the manual for the rest (*User-facing text*, above).
 - **Universal usability** (Shneiderman). Expert shortcuts and a path for the newcomer, as above; colour choices that
   read for colour-blind viewers and on light and dark backgrounds are part of it, and open (`TODO.md`, the light
