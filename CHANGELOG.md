@@ -105,6 +105,7 @@
     - The clusters the selection reaches are ringed, and those the cutoffs move to Misc are shown as the Misc filter shows Misc.
     - Colouring by author, it shows each prolific author's focus against their papers instead, for datasets that keep the records' embeddings.
     - Hovering a point names it, with its size and purity, or its papers and focus, and how many of its records are selected.
+    - Clicking a point selects the records of each point the tooltip names: a cluster's, or every record an author is on. Shift, Ctrl and Ctrl+Shift combine as elsewhere.
     - The *Dataset analysis* switch in the window turns it off.
   - Its background is the word cloud's, `figure_background_color` in `raven.visualizer.config`, with its text and axes in black or white, whichever stands out more.
   - Both use the part of the colormap that shows against that background, set in `colormap_ranges`, as the plot does for its own: on white, the light end is left out, as the dark end is on black.

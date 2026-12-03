@@ -179,17 +179,30 @@ class TestTheScatter:
         assert fig.axes[1].get_title() == "All clusters"
 
     def test_the_mouse_over_a_drawn_point_names_it(self, monkeypatch):
-        points = scatter([5, 500], [20.0, 90.0], descriptions=["#0 small", "#1 large"])
+        points = scatter([5, 500], [20.0, 90.0], descriptions=["#0 small", "#1 large"], records=[[0, 1], [2, 3, 4]])
         fig = figure([3, 5], scatter=points)
         rgba = histogram._render_rgba(fig)
         extents = histogram._point_extents(fig, rgba.shape[0], points)
         monkeypatch.setattr(histogram, "_points", extents)
         (x0, y0), (x1, y1) = extents.xy
         assert histogram.points_at(x1 + 2, y1 - 2) == ["#1 large"]
+        assert histogram.records_at(x1 + 2, y1 - 2) == [2, 3, 4], "a click there selects that point's records"
+        assert histogram.records_at((x0 + x1) / 2, (y0 + y1) / 2) is None
         assert histogram.points_at((x0 + x1) / 2, (y0 + y1) / 2) == [], "midway between the two is near neither"
         left, top, right, bottom = extents.box
         assert histogram.in_lower_plot((left + right) / 2, (top + bottom) / 2)
         assert not histogram.in_lower_plot((left + right) / 2, top / 2), "above it is the bars' plot"
+
+    def test_a_click_on_overlapping_points_selects_them_all(self, monkeypatch):
+        # Two points at the same place: the tooltip names both, so a click there selects both.
+        points = scatter([50, 50, 500], [40.0, 40.0, 90.0], descriptions=["a", "b", "c"], records=[[0], [1, 2], [3]])
+        fig = figure([3, 5], scatter=points)
+        rgba = histogram._render_rgba(fig)
+        extents = histogram._point_extents(fig, rgba.shape[0], points)
+        monkeypatch.setattr(histogram, "_points", extents)
+        x, y = extents.xy[0]
+        assert sorted(histogram.points_at(x, y)) == ["a", "b"]
+        assert histogram.records_at(x, y) == [0, 1, 2], "the far point's record 3 is not among them"
 
     def test_without_one_the_figure_has_the_bars_alone(self):
         assert len(figure([3, 5]).axes) == 1

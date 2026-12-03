@@ -1860,6 +1860,16 @@ def mouse_release_callback(sender, app_data):
             select_groups(*maybe_dragged)
             return
 
+    # A click on a point of the histogram's lower plot selects its records: a cluster's, or every record an author is
+    # on, which is more than their author group holds.
+    maybe_records = histogram.records_at_mouse()
+    if app_data == dpg.mvMouseButton_Left and maybe_records is not None and not drag_was_in_plot:
+        ds = app_state.dataset
+        if ds is not None:
+            selection.update(displaystate.interactable(ds.sorted_entries, maybe_records, grayed_selectable=app_state.grayed_selectable),
+                             selection.keyboard_state_to_mode(), wait=False)
+        return
+
     # A click on the colour bar, or on a bar of the histogram, selects the cluster or the year under it, unless it ends
     # a drag begun in the plot.
     maybe_hovered = colorscale.hovered() or histogram.bar_at_mouse()

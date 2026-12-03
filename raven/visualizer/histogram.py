@@ -12,7 +12,7 @@ background render, and saving.
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
            "paper_count_categories",
-           "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "records_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "records_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -577,6 +577,9 @@ def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
     selected_counts = collections.Counter(ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box))
     selected = set(selected_counts)
     purities = [maybe_purities[cid] if cid < len(maybe_purities) else None for cid in cluster_ids]
+    members = collections.defaultdict(list)  # each cluster's records, the importer's cluster, as a click on its point selects
+    for data_idx, entry in enumerate(ds.sorted_entries):
+        members[entry.cluster_id].append(data_idx)
     min_purity = _slider_value("purity_cutoff_slider") / 100  # tag
     min_size = _slider_value("size_cutoff_slider")  # tag
     return envcls(xs=[sizes[cid] for cid in cluster_ids],
@@ -584,6 +587,7 @@ def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   colors=[_color_of(shown[cid], colormap_range) if cid in shown else misc_color for cid in cluster_ids],
                   selected=[cid in selected for cid in cluster_ids],
                   descriptions=[_describe_cluster(ds, cid, sizes[cid], selected_counts[cid]) for cid in cluster_ids],
+                  records=[members[cid] for cid in cluster_ids],
                   title="All clusters", xlabel="Cluster size (records)", ylabel="Purity", ylim=(0.0, 100.0), percent=True,
                   hlines=[100 * min_purity] if min_purity > 0 else [], vlines=[min_size] if min_size > 1 else [])
 
@@ -607,6 +611,7 @@ def _author_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   selected=[g in selected for g in groups],
                   jitter=[_jitter(g) for g in groups],
                   descriptions=[colorscale.describe_group(ds, grouping, g, selected_counts[g], "selected") for g in groups],
+                  records=[list(prolific.papers[g]) for g in groups],  # every record they are on, as a click selects
                   title="All prolific authors", xlabel="Author's papers", ylabel="Focus", ylim=(min(0.0, lowest), 1.0), percent=False,
                   hlines=[], vlines=[])
 
@@ -765,9 +770,9 @@ def _bar_extents(fig: Figure, image_height: int, grouping: str, groups: list[int
 
 
 def _point_extents(fig: Figure, image_height: int, maybe_scatter: envcls | None):
-    """Where the plot below `fig`'s bars, and its points, are in its rendered image, for `points_at` and
-    `in_lower_plot`: `env(xy, descriptions, box)`, `xy` an array of `[x, y]` and `box` the plot's `(left, top, right,
-    bottom)`, in pixels from the image's top left; or `None` if it has no such plot. `fig` must have been drawn, at the
+    """Where the plot below `fig`'s bars, and its points, are in its rendered image, for `points_at`, `records_at` and
+    `in_lower_plot`: `env(xy, descriptions, records, box)`, `xy` an array of `[x, y]` and `box` the plot's `(left,
+    top, right, bottom)`, in pixels from the image's top left; or `None` if it has no such plot. `fig` must have been drawn, at the
     resolution of the image."""
     if maybe_scatter is None or len(fig.axes) < 2:
         return None
@@ -777,6 +782,7 @@ def _point_extents(fig: Figure, image_height: int, maybe_scatter: envcls | None)
     display[:, 1] = image_height - display[:, 1]
     extent = ax.get_window_extent()
     return envcls(xy=display, descriptions=[maybe_scatter.descriptions[k] for _x, _y, k in points],
+                  records=[maybe_scatter.records[k] for _x, _y, k in points],
                   box=(extent.x0, image_height - extent.y1, extent.x1, image_height - extent.y0))
 
 
@@ -800,6 +806,20 @@ def points_at(x: float, y: float) -> list[str]:
     distances = np.hypot(points.xy[:, 0] - x, points.xy[:, 1] - y)
     near = np.flatnonzero(distances <= _POINT_HOVER_RADIUS)
     return [points.descriptions[k] for k in near[np.argsort(distances[near])]]
+
+
+def records_at(x: float, y: float) -> list[int] | None:
+    """The records of the points of the plot below the bars within reach of `(x, y)` in the histogram's image, in
+    pixels from its top left, the points `points_at` names: each a cluster's records, or every record an author is
+    on, together, as sorted indices into `sorted_xxx`; or `None` if no point is within reach."""
+    points = _points
+    if points is None or not len(points.xy):
+        return None
+    distances = np.hypot(points.xy[:, 0] - x, points.xy[:, 1] - y)
+    near = np.flatnonzero(distances <= _POINT_HOVER_RADIUS)
+    if not len(near):
+        return None
+    return sorted(set().union(*(points.records[k] for k in near)))
 
 
 def bar_at(x: float, y: float) -> tuple[str, int] | None:
@@ -839,7 +859,7 @@ def update_hover() -> bool:
         text = "\n".join(shown) + (f"\n+{more} more {'point' if more == 1 else 'points'}" if more else "")  # plural
         dpg.set_value("histogram_tooltip_text", text)  # tag
         dpg.show_item("histogram_tooltip_text")  # tag
-        dpg.hide_item("histogram_tooltip_hint")  # tag  # a point is not clicked to select
+        dpg.hide_item("histogram_tooltip_hint")  # tag  # the bars' hint; a click on a point selects its records
         return True
     # Over the plot below the bars, with no point to name, there is nothing to say: clicking there selects nothing.
     if maybe_bar is None and _mouse_in_lower_plot():
@@ -888,6 +908,16 @@ def points_at_mouse() -> list[str]:
     return points_at(mouse_x - image_x, mouse_y - image_y)
 
 
+def records_at_mouse() -> list[int] | None:
+    """The records of the point under the mouse, as `records_at` gives them; `None` also while the window is closed."""
+    if not (dpg.does_item_exist("histogram_image") and dpg.is_item_visible("histogram_image")  # tag
+            and guiutils.is_mouse_on_widget("histogram_image")):  # tag
+        return None
+    mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
+    image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return records_at(mouse_x - image_x, mouse_y - image_y)
+
+
 def bar_at_mouse() -> tuple[str, int] | None:
     """The bar under the mouse, as `bar_at` gives it, or `None`; also `None` while the window is closed."""
     if not (dpg.does_item_exist("histogram_image") and dpg.is_item_visible("histogram_image")  # tag
@@ -926,7 +956,7 @@ def begin_drag() -> None:
     """Start a drag across the bars, at the mouse. Click handler of the window's image."""
     global _drag
     end_drag()
-    if _bars is None:
+    if _bars is None or _mouse_in_lower_plot():  # a drag across the bars starts on them, not on the plot below
         return
     x = _mouse_image_x()
     _drag = envcls(start_x=x, x=x, drawlist=None)
