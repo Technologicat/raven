@@ -419,7 +419,7 @@ gui_config = env(  # ----------------------------------------
                  # ----------------------------------------
                  # Histogram (records per cluster or per year, for print)
                  #
-                 histogram_figure_size=(8.0, 3.5),  # inches, as saved; the window shows the same figure
+                 histogram_figure_size=(8.0, 5.0),  # inches, as saved; the window shows the same figure
                  histogram_display_dpi=120,  # the window's image: 8 x 3.5 inches at this is 960 x 420 pixels
                  histogram_save_dpi=300,  # for a saved PNG; PDF and SVG are vector
                  histogram_tallest_labelled=2,  # with "Tallest" on, label this many of the tallest bars with their counts

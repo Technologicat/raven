@@ -12,7 +12,7 @@ background render, and saving.
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
            "paper_count_categories",
-           "update", "on_mouse_released", "on_window_resized", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "on_mouse_released", "on_window_resized", "points_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -21,6 +21,7 @@ __all__ = ["SCALES", "build_figure",
 import logging
 logger = logging.getLogger(__name__)
 
+import collections
 import math
 import pathlib
 
@@ -66,10 +67,12 @@ _LINE = 1.25  # a label's height, in font sizes, the least distance between two 
 _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
 _SHORTEST_BAR = 8.0  # points: the height of the smallest positive count, on the adaptive and log scales
 _GRID_ALPHA = 0.18  # the gridlines' opacity, in the text colour: there to read by, not to be seen first
-_SCATTER_HEIGHT_RATIOS = (2, 1)  # the bars' plot against the purity-size scatter's, when there is one
+_SCATTER_HEIGHT_RATIOS = (1, 1)  # the bars' plot against the one below them, when there is one
 _SCATTER_POINT_SIZE = 12.0  # points squared, as matplotlib's `scatter` takes it
 _SCATTER_RING_SIZE = 40.0  # points squared: the ring around a cluster the selection reaches
 _BOX_JITTER = 0.4  # how far a point may sit from its box's centre line, sideways, as a share of the space between boxes
+_POINT_HOVER_RADIUS = 6.0  # pixels: how near the mouse a point of the plot below the bars must be to be named
+_POINT_HOVER_MAX = 5  # how many points under the mouse the tooltip names
 _GRAYED_POINT_COLOR = (0.5, 0.5, 0.5, 70 / 255)  # a grayed-out cluster's point, as the map grays out a record
 
 
@@ -219,6 +222,32 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     return fig
 
 
+def _plotted_points(scatter: envcls) -> list[tuple[float, float, int]]:
+    """The points the plot below the bars draws, as `(x, y, index)` in its data coordinates, `index` into the
+    scatter's per-point lists: on a box plot each nudged sideways by its jitter. A point whose value is `None` is not
+    drawn, nor, on the logarithmic axis, one at a count of zero."""
+    if getattr(scatter, "kind", "scatter") == "boxes":
+        return [(x + _BOX_JITTER * jitter, y, k) for k, (x, y, jitter) in enumerate(zip(scatter.xs, scatter.ys, scatter.jitter))
+                if y is not None]
+    return [(x, y, k) for k, (x, y) in enumerate(zip(scatter.xs, scatter.ys)) if y is not None and x > 0]
+
+
+def _draw_points(ax, scatter: envcls, foreground) -> list[float]:
+    """Draw the points of the plot below the bars on `ax`, ringing the selected ones. Returns their horizontal
+    coordinates."""
+    points = _plotted_points(scatter)
+    if not points:
+        return []
+    xs = [x for x, _y, _k in points]
+    ys = [y for _x, y, _k in points]
+    ax.scatter(xs, ys, s=_SCATTER_POINT_SIZE, c=[scatter.colors[k] for _x, _y, k in points], edgecolors="none", zorder=3)
+    ringed = [(x, y) for x, y, k in points if scatter.selected[k]]
+    if ringed:
+        ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
+                   linewidths=0.75, zorder=3)
+    return xs
+
+
 def _draw_scatter(ax, scatter: envcls, foreground) -> None:
     """The scatter below the bars, on `ax`: a point per group, ringed where the selection reaches it, with any cutoffs
     as dashed lines. See `build_figure`.
@@ -229,16 +258,8 @@ def _draw_scatter(ax, scatter: envcls, foreground) -> None:
     if getattr(scatter, "kind", "scatter") == "boxes":
         _draw_boxes(ax, scatter, foreground)
         return
-    points = [(x, y, color, selected)
-              for x, y, color, selected in zip(scatter.xs, scatter.ys, scatter.colors, scatter.selected)
-              if y is not None and x > 0]
-    if points:
-        xs, ys, colors, selected = zip(*points)
-        ax.scatter(xs, ys, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none")
-        ringed = [(x, y) for x, y, s in zip(xs, ys, selected) if s]
-        if ringed:
-            ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
-                       linewidths=0.75)
+    xs = _draw_points(ax, scatter, foreground)
+    if xs:
         ax.set_xscale("log")
         _label_log_axis(ax.xaxis, min(xs), max(xs))
     ax.set_ylim(*scatter.ylim)
@@ -272,16 +293,7 @@ def _draw_boxes(ax, scatter: envcls, foreground) -> None:
         line = dict(color=foreground, linewidth=0.75)
         ax.boxplot([by_category[k] for k in positions], positions=positions, widths=0.6, showfliers=False,
                    boxprops=line, whiskerprops=line, capprops=line, medianprops=dict(color=foreground, linewidth=1.25))
-    points = [(x + _BOX_JITTER * jitter, y, color, selected)
-              for x, y, color, selected, jitter in zip(scatter.xs, scatter.ys, scatter.colors, scatter.selected, scatter.jitter)
-              if y is not None]
-    if points:
-        xs, ys, colors, selected = zip(*points)
-        ax.scatter(xs, ys, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none", zorder=3)
-        ringed = [(x, y) for x, y, s in zip(xs, ys, selected) if s]
-        if ringed:
-            ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
-                       linewidths=0.75, zorder=3)
+    _draw_points(ax, scatter, foreground)
     ax.set_xticks(range(len(scatter.categories)), scatter.categories)
     ax.set_xlim(-0.6, len(scatter.categories) - 0.4)
     ax.set_ylim(*scatter.ylim)
@@ -428,7 +440,7 @@ def add_controls() -> None:
                      callback=lambda sender, app_data: set_labels(unreadable=app_data))
     dpg.add_checkbox(label="Themes", default_value=_themes, tag="histogram_themes_checkbox",
                      callback=lambda sender, app_data: set_labels(themes=app_data))
-    dpg.add_checkbox(label="Scatter", default_value=_scatter, tag="histogram_scatter_checkbox",
+    dpg.add_checkbox(label="Dataset analysis", default_value=_scatter, tag="histogram_scatter_checkbox",
                      callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
             ("histogram_scale_radio",  # tag
@@ -501,14 +513,15 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                    else 0.0
                    for cluster_id, count in zip(maybe_values.groups, maybe_values.counts)]
         scale, quantity, unit, ymax = "linear", "Purity", "%", 100.0
+    maybe_scatter = _scatter_for(ds, grouping, colormap_range)
     fig = build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
-                       scatter=_scatter_for(ds, grouping, colormap_range),
+                       scatter=maybe_scatter,
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=figsize, dpi=dpi)
     return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
-                  file_content=ds.file_content, ds=ds)
+                  file_content=ds.file_content, ds=ds, scatter=maybe_scatter)
 
 
 def _scatter_for(ds, grouping: str, colormap_range) -> envcls | None:
@@ -537,9 +550,13 @@ def _shown_positions(ds, grouping: str) -> dict[int, float]:
             if count}
 
 
-def _selected_groups(ds, grouping: str) -> set[int]:
-    """The groups under `grouping` that the selection reaches."""
-    return {displaystate.group_of(ds.sorted_entries[i], grouping) for i in unbox(app_state.selection_data_idxs_box)}
+def _describe_cluster(ds, cluster_id: int, size: int, selected_count: int) -> str:
+    """One line naming cluster `cluster_id` of `ds`, for the plot below the bars: its leading theme, its size and purity,
+    and how many of its records are selected."""
+    name = f"#{cluster_id} {_cluster_caption(ds.file_content, cluster_id)}".strip()
+    maybe_purity = entry_renderer.format_cluster_purity(ds.file_content, cluster_id)
+    return (f"{name}: {size} record{'s' if size != 1 else ''}" + (f", {maybe_purity}" if maybe_purity else "")
+            + f"; {selected_count} selected")
 
 
 def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
@@ -557,7 +574,8 @@ def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
         misc_color = _GRAYED_POINT_COLOR
     cluster_ids = [cid for cid in sorted(sizes) if cid in shown or misc_mode != displaystate.HIDDEN]
     # The ring goes by the importer's cluster, as the size does: a selected record in a cluster moved to Misc is still in it.
-    selected = {ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box)}
+    selected_counts = collections.Counter(ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box))
+    selected = set(selected_counts)
     purities = [maybe_purities[cid] if cid < len(maybe_purities) else None for cid in cluster_ids]
     min_purity = _slider_value("purity_cutoff_slider") / 100  # tag
     min_size = _slider_value("size_cutoff_slider")  # tag
@@ -565,6 +583,7 @@ def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   ys=[100 * purity if purity is not None else None for purity in purities],
                   colors=[_color_of(shown[cid], colormap_range) if cid in shown else misc_color for cid in cluster_ids],
                   selected=[cid in selected for cid in cluster_ids],
+                  descriptions=[_describe_cluster(ds, cid, sizes[cid], selected_counts[cid]) for cid in cluster_ids],
                   title="All clusters", xlabel="Cluster size (records)", ylabel="Purity", ylim=(0.0, 100.0), percent=True,
                   hlines=[100 * min_purity] if min_purity > 0 else [], vlines=[min_size] if min_size > 1 else [])
 
@@ -576,7 +595,9 @@ def _author_scatter(ds, grouping: str, colormap_range) -> envcls | None:
         return None
     shown = _shown_positions(ds, grouping)  # each author in the colour they have on the map
     groups = sorted(shown)
-    selected = _selected_groups(ds, grouping)
+    selected_counts = collections.Counter(displaystate.group_of(ds.sorted_entries[i], grouping)
+                                          for i in unbox(app_state.selection_data_idxs_box))
+    selected = set(selected_counts)
     ys = [maybe_focus[g] for g in groups]
     lowest = min((y for y in ys if y is not None), default=0.0)
     papers = [prolific.counts[g] for g in groups]
@@ -585,6 +606,7 @@ def _author_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   colors=[_color_of(shown[g], colormap_range) for g in groups],
                   selected=[g in selected for g in groups],
                   jitter=[_jitter(g) for g in groups],
+                  descriptions=[colorscale.describe_group(ds, grouping, g, selected_counts[g], "selected") for g in groups],
                   title="All prolific authors", xlabel="Author's papers", ylabel="Focus", ylim=(min(0.0, lowest), 1.0), percent=False,
                   hlines=[], vlines=[])
 
@@ -699,7 +721,7 @@ def _render_worker(*, task_env) -> None:
                     if ds is not None else None)
     if task_env.cancelled:
         return
-    bars = None
+    bars = points = None
     if maybe_figure is not None:
         fig = maybe_figure.fig
         # A figure grown taller for its captions is drawn smaller, to fit the window's image, whose size is fixed.
@@ -711,9 +733,11 @@ def _render_worker(*, task_env) -> None:
         bars = _bar_extents(fig, rgba.shape[0], maybe_figure.grouping, maybe_figure.groups)
         if bars is not None:
             bars.counts, bars.file_content, bars.ds = maybe_figure.counts, maybe_figure.file_content, maybe_figure.ds
-    global _bars, _hovered
+        points = _point_extents(fig, rgba.shape[0], maybe_figure.scatter)
+    global _bars, _points, _hovered
     _get_image().show(image)
     _bars = bars
+    _points = points
     # The counts under the mouse may have changed, the selection being what is counted: name the bar afresh.
     _hovered = None
     update_hover()
@@ -740,6 +764,31 @@ def _bar_extents(fig: Figure, image_height: int, grouping: str, groups: list[int
                   top=image_height - axes_box.y1, bottom=image_height - axes_box.y0)
 
 
+def _point_extents(fig: Figure, image_height: int, maybe_scatter: envcls | None):
+    """Where the points of `fig`'s plot below the bars are in its rendered image, for `points_at`: `env(xy,
+    descriptions)`, `xy` an array of `[x, y]` in pixels from the image's top left; or `None` if it has no such plot.
+    `fig` must have been drawn, at the resolution of the image."""
+    if maybe_scatter is None or len(fig.axes) < 2:
+        return None
+    points = _plotted_points(maybe_scatter)
+    if not points:
+        return None
+    display = fig.axes[1].transData.transform([(x, y) for x, y, _k in points])  # in display pixels, from the bottom
+    display[:, 1] = image_height - display[:, 1]
+    return envcls(xy=display, descriptions=[maybe_scatter.descriptions[k] for _x, _y, k in points])
+
+
+def points_at(x: float, y: float) -> list[str]:
+    """The descriptions of the points of the plot below the bars within reach of `(x, y)` in the histogram's image, in
+    pixels from its top left, nearest first; empty if there are none, or no such plot."""
+    points = _points  # captured once: a redraw replaces it
+    if points is None:
+        return []
+    distances = np.hypot(points.xy[:, 0] - x, points.xy[:, 1] - y)
+    near = np.flatnonzero(distances <= _POINT_HOVER_RADIUS)
+    return [points.descriptions[k] for k in near[np.argsort(distances[near])]]
+
+
 def bar_at(x: float, y: float) -> tuple[str, int] | None:
     """The bar whose column holds the point `(x, y)` of the histogram's image, in pixels from its top left, as
     `(grouping, value)`, the value a cluster's number or a year; or `None`."""
@@ -752,20 +801,33 @@ def bar_at(x: float, y: float) -> tuple[str, int] | None:
     return None
 
 
-_hovered = None  # the bar under the mouse, as `(grouping, value)`, or `None`
+_hovered = None  # the bar under the mouse, as `(grouping, value)`; the points under it, as `("points", (description, ...))`; or `None`
+_points = None  # where the shown figure's lower plot has its points, as `_point_extents` gives it, or `None`
 
 
 def update_hover() -> bool:
-    """Name the bar under the mouse in a tooltip, as the colour bar does its columns, or hide it. Mouse-move handler.
+    """Name the bar under the mouse in a tooltip, as the colour bar does its columns, or the points of the plot below
+    the bars, or hide it. Mouse-move handler.
 
-    Returns whether the mouse is on a bar.
+    Returns whether the mouse is on a bar or a point.
     """
     global _hovered
     maybe_bar = bar_at_mouse() if not is_dragging() else None
-    if maybe_bar == _hovered:
-        return maybe_bar is not None
-    _hovered = maybe_bar
+    maybe_points = points_at_mouse() if maybe_bar is None and not is_dragging() else []
+    hovered = maybe_bar if maybe_bar is not None else (("points", tuple(maybe_points)) if maybe_points else None)
+    if hovered == _hovered:
+        return hovered is not None
+    _hovered = hovered
     bars = _bars
+    if maybe_points:
+        shown = maybe_points[:_POINT_HOVER_MAX]
+        more = len(maybe_points) - len(shown)
+        text = "\n".join(shown) + (f"\n+{more} more {'point' if more == 1 else 'points'}" if more else "")  # plural
+        dpg.set_value("histogram_tooltip_text", text)  # tag
+        dpg.show_item("histogram_tooltip_text")  # tag
+        dpg.hide_item("histogram_tooltip_hint")  # tag  # a point is not clicked to select
+        return True
+    dpg.show_item("histogram_tooltip_hint")  # tag
     if maybe_bar is None or bars is None:
         dpg.hide_item("histogram_tooltip_text")  # tag  # off the bars, the tooltip says only how to select
         return False
@@ -785,7 +847,18 @@ def add_tooltip() -> None:
     tooltip = dpg.add_tooltip("histogram_image", tag="histogram_bar_tooltip")  # tag
     dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip)
     dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
-                 "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip)
+                 "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip,
+                 tag="histogram_tooltip_hint")
+
+
+def points_at_mouse() -> list[str]:
+    """The points under the mouse, as `points_at` gives them; empty also while the window is closed."""
+    if not (dpg.does_item_exist("histogram_image") and dpg.is_item_visible("histogram_image")  # tag
+            and guiutils.is_mouse_on_widget("histogram_image")):  # tag
+        return []
+    mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
+    image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return points_at(mouse_x - image_x, mouse_y - image_y)
 
 
 def bar_at_mouse() -> tuple[str, int] | None:
