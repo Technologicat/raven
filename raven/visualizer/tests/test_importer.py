@@ -974,10 +974,11 @@ class TestABackendFailure:
                                    wait_for_backend=lambda settings, **kw: (llmclient.backend_unreachable, False))
 
 
-def run_keyword_extraction(monkeypatch, fake_turn, caplog, *, wait_for_backend=None):
+def run_keyword_extraction(monkeypatch, fake_turn, caplog, *, wait_for_backend=None, level="WARNING", **kwargs):
     """Drive `_collect_cluster_keywords`'s LLM branch over one two-record cluster.
 
     `wait_for_backend`: stands in for `llmclient.wait_for_backend`, for a test that makes the backend fail.
+    `level`: the least log level `caplog` captures. `kwargs` go to `_collect_cluster_keywords`.
     """
     import numpy as np
     from unpythonic.env import env
@@ -1001,9 +1002,27 @@ def run_keyword_extraction(monkeypatch, fake_turn, caplog, *, wait_for_backend=N
     monkeypatch.setattr(importer, "llm_settings", env(backend_url="http://fake:8080"), raising=False)
     monkeypatch.setattr(importer, "_canonicalize_cluster_keywords", lambda keywords, *_args: keywords)
 
-    with caplog.at_level("WARNING"):
-        vis_keywords_by_cluster, _maybe_lists, _maybe_llm = importer._collect_cluster_keywords(vis_data, 1, all_vectors)
+    with caplog.at_level(level):
+        vis_keywords_by_cluster, _maybe_lists, _maybe_llm = importer._collect_cluster_keywords(vis_data, 1, all_vectors,
+                                                                                                **kwargs)
         return vis_keywords_by_cluster
+
+
+class TestKeywordLogNamesTheGroup:
+    """The LLM keyword stage's log names what it is keywording: a cluster by number, a year by its year."""
+
+    def _prompt_lines(self, monkeypatch, caplog, **kwargs):
+        run_keyword_extraction(monkeypatch, lambda settings, prompt, **kw: FakeRecord("Topic Modeling, Embeddings"),
+                               caplog, level="INFO", **kwargs)
+        return [r.message.splitlines()[0].strip() for r in caplog.records if "LLM prompt for" in r.message]
+
+    def test_a_year_is_named_by_its_year(self, monkeypatch, caplog):
+        lines = self._prompt_lines(monkeypatch, caplog, group_ids=[0, 0], group_noun="year", group_names=["2015"])
+        assert lines == ["LLM prompt for year 2015:"]
+
+    def test_a_cluster_is_named_by_its_number(self, monkeypatch, caplog):
+        # Control for the test above: without names, a group is named by its index, as a cluster is.
+        assert self._prompt_lines(monkeypatch, caplog) == ["LLM prompt for cluster #0:"]
 
 
 class TestLLMAnswersAreKept:

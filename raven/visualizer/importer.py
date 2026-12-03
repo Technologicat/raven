@@ -1543,20 +1543,20 @@ def _parse_keywords_section(reply):
     return None
 
 
-def _parse_keyword_reply(reply, cluster_id):
+def _parse_keyword_reply(reply, what: str):
     """`_parse_keyword_list`, falling back to `_parse_bulleted_keyword_list` and then to `_parse_keywords_section`,
-    which it logs."""
+    which it logs. `what` names the group the reply is about, for the log: "cluster #4", "year 2015"."""
     parsed = _parse_keyword_list(reply)
     if parsed is not None:
         return parsed
     parsed = _parse_bulleted_keyword_list(reply)
     if parsed is not None:
-        logger.warning(f"_parse_keyword_reply: the LLM's reply for cluster #{cluster_id} is a bulleted list, "
+        logger.warning(f"_parse_keyword_reply: the LLM's reply for {what} is a bulleted list, "
                        f"not the comma-separated one asked for; read it as a list.")
         return parsed
     parsed = _parse_keywords_section(reply)
     if parsed is not None:
-        logger.warning(f"_parse_keyword_reply: the LLM's reply for cluster #{cluster_id} states its theme before "
+        logger.warning(f"_parse_keyword_reply: the LLM's reply for {what} states its theme before "
                        f"listing the keywords under a heading; read the list under the heading.")
     return parsed
 
@@ -1720,14 +1720,16 @@ def _phrase_keyword_lists(vis_data, n_vis_clusters, all_vectors, keyphrase_terms
 def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, keyphrase_terms=None, keyphrase_display=None,
                               casing=None, maybe_answer_directory=None,
                               max_vis_kw=6, max_prompt_entries=60, max_keyword_attempts=3,
-                              group_ids=None, group_noun="cluster", umbrella_fraction=None,
+                              group_ids=None, group_noun="cluster", group_names=None, umbrella_fraction=None,
                               extraction_prompt=None, evidence_prompt=None):
     """Collect a set of keywords for each visualization cluster (2D), by `config.clusters_keyword_method`.
 
-    `group_ids`, `group_noun`, `umbrella_fraction`, `extraction_prompt`, `evidence_prompt`: to keyword another
+    `group_ids`, `group_noun`, `group_names`, `umbrella_fraction`, `extraction_prompt`, `evidence_prompt`: to keyword another
     grouping of the records than the clusters, such as their years (`_collect_year_keywords`). `group_ids` is each
     record's group, in the order of `vis_data`, numbered from 0, or -1 for none; `n_vis_clusters` is then the number
-    of groups. `group_noun` names a group in the log. The other three replace their `config.clusters_...` settings.
+    of groups. `group_noun` names a group in the log, and `group_names`, if given, each group by its number: a year
+    rather than its index, so that the log says "year 2015" where it says "cluster #7". The other three replace their
+    `config.clusters_...` settings.
 
     `vis_data`: output of `_cluster_vis_data`, which see.
     `n_vis_clusters`: output of `_cluster_vis_data`, which see.
@@ -1784,7 +1786,11 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
     out those it gives too many clusters (`keyphrases.without_umbrella_terms`), then its phrases that add
     something new (`keyphrases.lead_with`); a cluster the LLM found no theme in gets its phrase keywords alone.
     """
-    _update_status_and_log("Extracting keywords for each cluster...", log_indent=1)
+    _update_status_and_log(f"Extracting keywords for each {group_noun}...", log_indent=1)
+
+    def label(group: int) -> str:
+        """How the log names `group`: "cluster #7", or "year 2015" given `group_names`."""
+        return f"{group_noun} {group_names[group]}" if group_names is not None else f"{group_noun} #{group}"
 
     # The *effective* method throughout, so that a run whose backend did not answer takes the phrase
     # branch here rather than the LLM one it was configured for. Under `llm_required` the two agree, the
@@ -1832,7 +1838,7 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
         vis_keywords_by_cluster = []
         llm_cluster_ids = []  # which cluster each item of `vis_keywords_by_cluster` belongs to
         for cluster_id, indexed_entries in sorted(entries_by_cluster.items()):  # default sort is fine, since the key is the cluster ID
-            logger.info(f"        Extracting keywords for {group_noun} #{cluster_id} (number of {group_noun}s: {len(entries_by_cluster.items())}); {eta_estimator.formatted_eta}")
+            logger.info(f"        Extracting keywords for {label(cluster_id)} (number of {group_noun}s: {len(entries_by_cluster.items())}); {eta_estimator.formatted_eta}")
 
             # A big cluster does not fit in a prompt. Every entry used to go in, which holds while the
             # clusters are small and does not in general: on a corpus whose search aimed at one topic, the
@@ -1860,7 +1866,7 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
                 by_centrality = np.argsort(-(member_vectors @ center))
                 picks = np.linspace(0, len(by_centrality) - 1, max_prompt_entries).round().astype(int)
                 entries = [indexed_entries[by_centrality[k]][1] for k in picks]
-                logger.info(f"            Cluster #{cluster_id} has {len(indexed_entries)} entries; keywording from "
+                logger.info(f"            {label(cluster_id).capitalize()} has {len(indexed_entries)} entries; keywording from "
                             f"{max_prompt_entries} of them, spread from its center outwards.")
             else:
                 entries = [entry for _idx, entry in indexed_entries]
@@ -1875,7 +1881,7 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
                 prompt = f"{prompt}\n\n-----\n\n{evidence_intro}\n\n{evidence}"
             prompt = f"{prompt}\n\n-----\n\n{visualizer_config.clusters_llm_keyword_format_prompt}"
 
-            logger.info(f"        LLM prompt for cluster #{cluster_id}:\n{prompt}")
+            logger.info(f"        LLM prompt for {label(cluster_id)}:\n{prompt}")
 
             # Ask the LLM to provide keywords.
             #
@@ -1887,20 +1893,20 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
             cluster_keywords = None
             maybe_saved = answer_cache.get(prompt)
             if maybe_saved is not None:  # only answers that parsed are saved, so this one does
-                parsed = _parse_keyword_reply(maybe_saved["reply"], cluster_id)
+                parsed = _parse_keyword_reply(maybe_saved["reply"], label(cluster_id))
                 cluster_keywords = ["<unknown topic>"] if parsed == [] else parsed
-                logger.info(f"        Keywords for cluster #{cluster_id}, saved by an earlier run: {maybe_saved['reply']}")
+                logger.info(f"        Keywords for {label(cluster_id)}, saved by an earlier run: {maybe_saved['reply']}")
             for attempt in (range(1, max_keyword_attempts + 1) if cluster_keywords is None else ()):
-                record = _llm_turn(prompt, f"keywords for cluster #{cluster_id}")
+                record = _llm_turn(prompt, f"keywords for {label(cluster_id)}")
                 scrubbed_output_text = record.reply
 
                 for reasoning in record.reasoning:
-                    logger.info(f"        LLM thoughts for cluster #{cluster_id}:\n{reasoning}")
-                logger.info(f"        LLM output (final answer) for cluster #{cluster_id}:\n{scrubbed_output_text}")
+                    logger.info(f"        LLM thoughts for {label(cluster_id)}:\n{reasoning}")
+                logger.info(f"        LLM output (final answer) for {label(cluster_id)}:\n{scrubbed_output_text}")
 
-                parsed = _parse_keyword_reply(scrubbed_output_text, cluster_id)
+                parsed = _parse_keyword_reply(scrubbed_output_text, label(cluster_id))
                 if parsed == []:
-                    logger.warning(f"        The LLM could not identify a common theme for cluster #{cluster_id}.")
+                    logger.warning(f"        The LLM could not identify a common theme for {label(cluster_id)}.")
                     cluster_keywords = ["<unknown topic>"]
                     answer_cache.put(prompt, record)
                     break
@@ -1908,13 +1914,13 @@ def _collect_cluster_keywords(vis_data, n_vis_clusters, all_vectors=None, *, key
                     cluster_keywords = parsed
                     answer_cache.put(prompt, record)
                     break
-                logger.warning(f"        The LLM's reply for cluster #{cluster_id} is not a keyword list "
+                logger.warning(f"        The LLM's reply for {label(cluster_id)} is not a keyword list "
                                f"(attempt {attempt} of {max_keyword_attempts}).")
 
             if cluster_keywords is None:
                 # Out of attempts. An error rather than a warning: every other cluster got a real label,
                 # so this one is a hole in the map that somebody should see in the log.
-                logger.error(f"        Giving up on keywords for cluster #{cluster_id} after "
+                logger.error(f"        Giving up on keywords for {label(cluster_id)} after "
                              f"{max_keyword_attempts} attempts; the LLM never answered with a keyword list.")
                 cluster_keywords = ["<unknown topic>"]
             vis_keywords_by_cluster.append(cluster_keywords)
@@ -1971,7 +1977,7 @@ def _collect_year_keywords(vis_data, all_vectors, **kwargs):
     index = {year: k for k, year in enumerate(years)}
     group_ids = [index[year] if year is not None else -1 for year in record_years]
     keywords, lists, llm_keywords = _collect_cluster_keywords(
-        vis_data, len(years), all_vectors, group_ids=group_ids, group_noun="year",
+        vis_data, len(years), all_vectors, group_ids=group_ids, group_noun="year", group_names=[str(year) for year in years],
         umbrella_fraction=visualizer_config.years_keyword_umbrella_fraction,
         extraction_prompt=visualizer_config.years_llm_keyword_extraction_prompt,
         evidence_prompt=visualizer_config.years_llm_keyword_evidence_prompt, **kwargs)
