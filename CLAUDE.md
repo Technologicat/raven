@@ -724,7 +724,7 @@ That is also why the *closing* recipe is here while the rest went to the skill: 
 **The coordinate rule is here on a different test: how often it is forgotten.** It costs an afternoon rather than anyone's data, so by the rule above it belongs in the skill — where it has been documented the whole time, and where it keeps being read too late. The trigger fires when the arithmetic is written, which is *after* the decision to launch, and a task that presents as "take a screenshot to check this rendered" never reads as driving a GUI at all. Juha, 2026-09-07, after watching it happen again: *"the trigger for the skill isn't obvious enough — we keep running into that offset double-counting every time."* Frequency is its own argument for the always-loaded file.
 
 **Launch with something to look at, given on the command line, so no file dialog has to be driven first.**
-`raven-visualizer investigations/cluster-keywords/data/hydrogen-evidence.pickle` is the standard test dataset, about
+`raven-visualizer investigations/cluster-keywords/data/hydrogen-evidence-2026-12-03.pickle` is the standard test dataset, about
 12k records (gitignored, so it exists only on the maintainer's machines; it is to be replaced once the dataset
 format is upgraded). `raven-xdot-viewer raven/xdot_viewer/testdata/test_callgraph.dot` for the XDot viewer, whose
 `testdata/` holds the rest of its test graphs.
@@ -733,18 +733,22 @@ format is upgraded). `raven-xdot-viewer raven/xdot_viewer/testdata/test_callgrap
 keyworder, a clustering change. Update the list when a newer version of one arrives, and replace the old
 path rather than adding beside it. All gitignored, so on the maintainer's machines only.
 
-The first six are the imports of 2026-11-23 from `investigations/cluster-keywords/run_llm_evidence_imports.sh`,
-which also names each one's BibTeX sources: agglomerative clustering, LLM cluster keywords given the phrase
-evidence, and the 30 phrases per cluster stored beside them, so the word cloud's phrase mode works.
+All but the last are the imports of 2026-12-03 from `investigations/cluster-keywords/run_final_imports.sh`,
+which also names each one's BibTeX sources, made with the importer of 0.2.11: agglomerative clustering, LLM
+cluster keywords given the phrase evidence and the 30 phrases per cluster stored beside them (so the word
+cloud's phrase mode works), the year keywords, the records' embeddings (so *author (focus)* and the table
+export's example titles work), and each record's DOI or URL where its BibTeX has one.
 
 | corpus | path | size |
 |---|---|---|
-| hydrogen production | `investigations/cluster-keywords/data/hydrogen-evidence.pickle` | ~12k records, 87 clusters |
-| AOKK, latest | `investigations/cluster-keywords/data/aokk-evidence.pickle` | ~2k, 74 |
-| ECCOMAS 2024 | `investigations/cluster-keywords/data/eccomas-evidence.pickle` | ~2.5k, 84 |
-| arXiv, AI papers | `investigations/cluster-keywords/data/arxiv-evidence.pickle` | ~1.3k, 68 |
-| biology education, final | `investigations/cluster-keywords/data/biology-evidence.pickle` | ~160, 10 |
-| geography education, final | `investigations/cluster-keywords/data/geography-evidence.pickle` | ~130, 8 |
+| hydrogen production | `investigations/cluster-keywords/data/hydrogen-evidence-2026-12-03.pickle` | ~12k records, 87 clusters |
+| AOKK, the full scope run | `investigations/cluster-keywords/data/aokk-evidence-2026-12-03.pickle` | ~2k, 74 |
+| AOKK v3, kept and held (the study set) | `investigations/cluster-keywords/data/aokk-v3-kept-and-held-evidence-2026-12-03.pickle` | ~1.2k, 60 |
+| AOKK v3, kept | `investigations/cluster-keywords/data/aokk-v3-kept-evidence-2026-12-03.pickle` | ~680, 38 |
+| ECCOMAS 2024 | `investigations/cluster-keywords/data/eccomas-evidence-2026-12-03.pickle` | ~2.5k, 84 |
+| arXiv, AI papers | `investigations/cluster-keywords/data/arxiv-evidence-2026-12-03.pickle` | ~1.3k, 67 |
+| biology education, final | `investigations/cluster-keywords/data/biology-evidence-2026-12-03.pickle` | ~160, 10 |
+| geography education, final | `investigations/cluster-keywords/data/geography-evidence-2026-12-03.pickle` | ~130, 9 |
 | health education, as in the manuscript | `00_stuff/rawdata/biology_geography_health_education/202610/scopebib-2026-10-29e/visualizer-llm-topic.pickle` | 40, 7 LLM themes |
 
 **A per-message hotkey needs the blue dot on the right message first — press End.** In Librarian the

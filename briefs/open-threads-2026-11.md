@@ -156,7 +156,10 @@ call the current changes complete:
 5. The constellation-wide save sweep: acknowledge after the write (below).
 6. Swap the info panel's arrow and wand buttons.
 7. Hotkeys for the new controls, last, so that they cover everything.
-8. Re-import every dataset with the final importer.
+8. **Done 2026-12-03 evening:** every dataset re-imported with the importer of 0.2.11
+   (`investigations/cluster-keywords/run_final_imports.sh`, outputs `data/CORPUS-evidence-2026-12-03.pickle`,
+   aebf4511; 15:42–21:34, all eight with status 0); Raven's `CLAUDE.md` dataset table points at them. **To look at:**
+   the AOKK v3 sets came out at 60 clusters (kept and held) and 38 (kept), where the 2026-11-30 imports had 61 and 39.
 9. Document `raven-mcp`, new in 0.2.11 (the maintainer, 2026-12-03): today it is three bullets in the main README's
    tools list. A section of its own, in the server README or a README of its own as a second server app, linked
    from the main and server READMEs: its tools, its two transports (streamable HTTP on port 8130, and `--stdio` for
