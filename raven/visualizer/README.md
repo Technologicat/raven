@@ -721,6 +721,12 @@ If the word cloud window is open, it updates automatically whenever the selectio
 
 When the word cloud window is opened, Raven checks whether the selection has changed since the last word cloud was rendered. If there are no changes, the latest already rendered word cloud is re-shown.
 
+**Resize the window** by dragging its edge or corner, and the cloud is drawn again to fill it, as the largest square
+that fits. The cloud is laid out once per selection, and drawn from that layout at whatever size is wanted, so a resize
+is quick and every size shows the same cloud, crisp at each. **Save at** chooses a saved PNG's size, 512 to 2048
+pixels square, kept between sessions. How many words fit is set by the size the cloud is laid out at,
+`word_cloud_layout_size` in `raven.visualizer.config`: larger fits more, and takes longer to lay out.
+
 The rendering algorithm allocates regions and colors randomly, so even re-rendering with the same data (e.g. in another session later), you will get a different-looking result each time.
 
 The word cloud renderer is Python-based, so it can be rather slow for large selections containing very many data points. The render runs in the background, so you can continue working (as long as you don't change the selection) while the word cloud is being rendered.
@@ -731,7 +737,8 @@ Click the "hard disk" button, or press Ctrl+S while the *word cloud window* is o
 
 This dialog works similarly to the dataset save-as dialog in the *BibTeX import window*.
 
-The file extension (`.png`) is added automatically to the filename you specify.
+The file extension (`.png`) is added automatically to the filename you specify. The image has the size chosen in
+*Save at*, whatever the window's size.
 
 ## Draw a histogram for print
 

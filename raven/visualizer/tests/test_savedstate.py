@@ -55,7 +55,7 @@ class TestLoad:
 
 class TestSave:
     def test_a_save_round_trips_through_load(self, state_path):
-        state = {"panel_side": "right", "word_cloud_mode": "themes", "word_cloud_shared_themes": True,
+        state = {"panel_side": "right", "word_cloud_mode": "themes", "word_cloud_shared_themes": True, "word_cloud_export_size": 2048,
                  "histogram_scale": "log", "histogram_tallest": False, "histogram_unreadable": False,
                  "histogram_themes": True}
         assert state.keys() == savedstate.DEFAULTS.keys(), "this fixture must cover every entry"

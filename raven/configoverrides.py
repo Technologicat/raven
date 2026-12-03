@@ -18,7 +18,7 @@ The file is `~/.config/raven/overrides.json`, and its top-level keys are config 
         },
         "raven.visualizer.config": {
             "clusters_keyword_method": "llm",
-            "gui_config.word_cloud_w": 1024,
+            "gui_config.histogram_save_dpi": 600,
             "gui_config.figure_background_color": "white"
         },
         "raven.config": {
@@ -32,7 +32,7 @@ joined into one key.
 A setting named with dots reaches inside whatever the first component holds, to any depth, and needs no
 declaration of what that is:
 
-  - **An object's attribute** — `gui_config.word_cloud_w`, `gui_config` in the Visualizer's and
+  - **An object's attribute** — `gui_config.histogram_save_dpi`, `gui_config` in the Visualizer's and
     Librarian's configs being an `unpythonic` `env`. A `NamedTuple`'s field or a frozen dataclass's is
     named the same way.
   - **A mapping's entry**, by its key — `devices.tts.device_string`. JSON spells every key as a string,
@@ -58,8 +58,8 @@ switch to occasionally, not only the answer they are using today, and losing tha
 worse than what it replaces. It works at either level::
 
     "raven.visualizer.config": {
-        "gui_config.word_cloud_w": 768,
-        "// gui_config.word_cloud_w": 1024
+        "gui_config.histogram_save_dpi": 300,
+        "// gui_config.histogram_save_dpi": 600
     },
     "// raven.server.config": {"...": "a whole component, switched off"}
 

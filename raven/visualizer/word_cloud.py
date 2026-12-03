@@ -1,5 +1,9 @@
 """Word cloud rendering, display, and PNG save for the Visualizer.
 
+A cloud is laid out once per selection, as a square of `gui_config.word_cloud_layout_size` pixels, and drawn from
+that layout at the size wanted: the largest square the window has room for, drawn again when it is resized, and a
+saved PNG at one of `EXPORT_SIZES`, chosen in the window. Every size shows the same cloud.
+
 Three modes: phrases (the default), summing the noun phrases each record carries; words, summing its
 single-word counts; and themes, the LLM's keywords for each cluster, weighted by how many of the selected records
 are in the clusters that have them. A dataset imported before records carried phrases has no phrases, and one
@@ -14,8 +18,9 @@ dataset id, the last-rendered selection, the texture array, the last
 generated `WordCloud` object — stays module-local.
 """
 
-__all__ = ["MODES", "themes_keep_corpus_wide",
+__all__ = ["MODES", "themes_keep_corpus_wide", "EXPORT_SIZES", "DEFAULT_SIZE",
            "get_mode", "set_mode", "set_themes_keep_corpus_wide", "cycle_mode", "available_modes", "add_mode_control",
+           "get_export_size", "set_export_size", "add_export_size_control", "on_window_resized", "on_mouse_released",
            "update",
            "toggle_window",
            "handle_key",
@@ -25,8 +30,8 @@ __all__ = ["MODES", "themes_keep_corpus_wide",
            "is_save_dialog_visible",
            "clear_tasks"]
 
-import array
 import collections
+import copy
 import logging
 logger = logging.getLogger(__name__)
 
@@ -45,6 +50,8 @@ from wordcloud import WordCloud
 from ..common import bgtask
 from ..common import keyphrases
 from ..common.gui import animation as gui_animation
+from ..common.gui import resizableimage
+from ..common.gui import utils as guiutils
 from ..common.gui import tooltip as gui_tooltip
 
 from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
@@ -62,9 +69,9 @@ _task_manager = None  # bgtask.TaskManager, lazily created on first `update` cal
 
 _last_dataset_addr = None  # `id()` of the last dataset the word cloud was generated for (detect user opening a different file)
 _last_data_idxs = set()  # last selection, to detect selection changes
-_image_box = box(np.ones([gui_config.word_cloud_h, gui_config.word_cloud_w, 4],  # texture data; array is mutated in place
-                         dtype=np.float64))
-_data_box = box(None)  # the last generated `WordCloud` object, for `save_to_file`
+_data_box = box(None)  # the last laid-out `WordCloud`, drawn from at any size; `None` where there is nothing to draw
+_drawn_side = None  # the side the window's image was last drawn at, in pixels
+_snap_pending = False  # a resize has happened, and the window is to be made square around the cloud when it ends
 
 MODES = ("phrases", "words", "themes")
 _mode_box = box("phrases")  # what the user chose; the app sets it from the saved state at startup
@@ -77,6 +84,13 @@ themes_keep_corpus_wide = False
 
 _MODE_TOOLTIP = ("Build the word cloud from noun phrases, from single words, or from the clusters' themes [Shift+F10]\n"
                  "Themes are weighted by how many of the selected items are in the clusters that have them.")
+EXPORT_SIZES = (512, 768, 1024, 1536, 2048)  # a saved PNG's side, in pixels
+DEFAULT_SIZE = (768, 768)  # pixels: the window's image when it first opens
+_MIN_SIZE = (256, 256)  # pixels; a smaller window shows a handful of words
+_export_size_box = box(1024)  # what the user chose; the app sets it from the saved state at startup
+_image = None  # the window's `ResizableImage`, made on first use, as the window is built after this module loads
+_EXPORT_SIZE_TOOLTIP = "The side of a saved word cloud, in pixels. Every size shows the same cloud as the window."
+
 _MODE_TOOLTIP_MISSING = {"phrases": "This dataset has no phrases. Import it again to get them.",
                          "themes": "This dataset has no themes. Import it with LLM keywords to get them."}
 
@@ -140,7 +154,8 @@ def _effective_mode(ds) -> str:
 
 
 def _render_key(ds) -> tuple:
-    """What a cloud of `ds` is rendered with, beside the selection: the effective mode, and in themes mode the switch."""
+    """What a cloud of `ds` is laid out with, beside the selection: the effective mode, and in themes mode the
+    switch."""
     mode = _effective_mode(ds)
     return (mode, themes_keep_corpus_wide if mode == "themes" else None)
 
@@ -176,6 +191,91 @@ def add_mode_control() -> None:
                         "Left out, the cloud shows what tells the selected clusters apart, as the cluster labels do.")
     # Self-sizing, as its text changes with what the loaded dataset can do.
     app_state.word_cloud_mode_tooltip = gui_tooltip.Tooltip("word_cloud_mode_radio", _MODE_TOOLTIP)  # tag
+
+
+def _get_image() -> resizableimage.ResizableImage:
+    global _image
+    if _image is None:
+        _image = resizableimage.ResizableImage(window="word_cloud_window", image="word_cloud_image",  # tag
+                                               texture="word_cloud_texture", texture_registry="app_textures",  # tag
+                                               default_size=DEFAULT_SIZE, min_size=_MIN_SIZE)
+    return _image
+
+
+def get_export_size() -> int:
+    """The side of a saved word cloud, in pixels, one of `EXPORT_SIZES`."""
+    return unbox(_export_size_box)
+
+
+def set_export_size(size: int) -> None:
+    """Choose the side of a saved word cloud, in pixels, one of `EXPORT_SIZES`."""
+    if size not in EXPORT_SIZES:
+        raise ValueError(f"set_export_size: unknown size {size!r}; expected one of {EXPORT_SIZES}")
+    _export_size_box << size
+    if dpg.does_item_exist("word_cloud_export_size_combo"):  # tag  # not built yet, at startup
+        dpg.set_value("word_cloud_export_size_combo", str(size))  # tag
+
+
+def add_export_size_control() -> None:
+    """Add the export size control to the current DPG container, with its tooltip. Call once, when building the
+    window."""
+    dpg.add_text("Save at", color=guiutils.DIM_TEXT_COLOR)
+    dpg.add_combo(items=[str(size) for size in EXPORT_SIZES], default_value=str(get_export_size()),
+                  tag="word_cloud_export_size_combo", width=70,
+                  callback=lambda sender, app_data: set_export_size(int(app_data)))
+    dpg.add_text("px", color=guiutils.DIM_TEXT_COLOR)
+    gui_tooltip.Tooltip("word_cloud_export_size_combo", _EXPORT_SIZE_TOOLTIP)  # tag
+
+
+def _shown_side() -> int:
+    """The side of the cloud as the window shows it, in pixels: the largest square the window leaves room for."""
+    return min(_get_image().available_size())
+
+
+def _draw(wc, side: int) -> np.ndarray:
+    """The cloud `wc` laid out, drawn as a `side` × `side` RGBA image in [0, 1]; black where there is no cloud."""
+    image = np.ones([side, side, 4], dtype=np.float32)
+    if wc is None:
+        image[:, :, :3] = 0.0
+        return image
+    scaled = copy.copy(wc)  # its own scale, so a save and a redraw at once each draw at theirs
+    scaled.scale = side / gui_config.word_cloud_layout_size
+    rgb = scaled.to_array()
+    h, w = min(side, rgb.shape[0]), min(side, rgb.shape[1])  # rounding at a fractional scale can miss by a pixel
+    image[:, :, :3] = 0.0
+    image[:h, :w, :3] = rgb[:h, :w] / 255
+    return image
+
+
+def on_window_resized() -> None:
+    """When the window is resized: stretch the cloud shown to the new size at once, then draw it at that size.
+    Callback of the window's resize handler."""
+    global _snap_pending
+    image = _get_image()
+    if not image.margins_known:
+        return
+    _snap_pending = True
+    side = _shown_side()
+    if (side, side) != image.display_size:
+        image.set_display_size((side, side))
+        update(unbox(app_state.selection_data_idxs_box), only_if_visible=True)
+
+
+def on_mouse_released() -> None:
+    """When a mouse button is released: if that ended a resize of the window, trim the window to the cloud, the largest
+    square it has room for, so that no strip of background is left beside it. After the drag rather than during it,
+    which would fight it. Callback of the app's mouse release handler."""
+    global _snap_pending
+    image = _get_image()
+    if not (_snap_pending and image.margins_known and dpg.does_item_exist("word_cloud_window")):  # tag
+        return
+    _snap_pending = False
+    margin_w, margin_h = image.margins
+    side = _shown_side()
+    toolbar_w = guiutils.get_widget_size("word_cloud_toolbar")[0]  # tag  # a cloud narrower than the toolbar leaves it the width
+    size = (int(max(side, toolbar_w) + margin_w), int(side + margin_h))
+    if size != tuple(guiutils.get_widget_size("word_cloud_window")):  # tag
+        dpg.configure_item("word_cloud_window", width=size[0], height=size[1])  # tag
 
 
 def _theme_weights(cluster_llm_keywords, cluster_sizes, *, keep_corpus_wide: bool = False) -> dict[str, int]:
@@ -259,6 +359,7 @@ def _render_worker(*, task_env):
     global _last_dataset_addr
     global _last_data_idxs
     global _last_render_key
+    global _drawn_side
 
     logger.debug(f"_render_worker: {task_env.task_name}: Word cloud update task running.")
     try:
@@ -269,24 +370,27 @@ def _render_worker(*, task_env):
 
         data_idxs = task_env.data_idxs
         ds = app_state.dataset  # capture once; a concurrent `open_file` may atomically swap `app_state.dataset` mid-run — keep one consistent view
+        side = _shown_side()
+        image = _get_image()
 
         if ds is None:
             logger.debug(f"_render_worker: {task_env.task_name}: No dataset loaded. Clearing texture.")
-            arr = unbox(_image_box)
-            arr[:, :, :3] = 0.0
+            _data_box << None
         else:
             mode = _effective_mode(ds)
             _sync_mode_control(ds)
-            # No need to recompute -> just show the window.
+            # The same cloud as last time: draw it again only if the window's size changed, without laying it out.
             if id(ds) == _last_dataset_addr and set(data_idxs) == _last_data_idxs and _render_key(ds) == _last_render_key:
-                logger.debug(f"_render_worker: {task_env.task_name}: Same dataset and same selection as last time. Showing word cloud window. Task completed.")
+                if side != _drawn_side:
+                    logger.debug(f"_render_worker: {task_env.task_name}: Same cloud, drawn again at {side} px.")
+                    image.show(_draw(unbox(_data_box), side))
+                    _drawn_side = side
                 dpg.show_item("word_cloud_window")
                 return
 
-            arr = unbox(_image_box)
             if not len(data_idxs):  # no selected data points?
                 logger.debug(f"_render_worker: {task_env.task_name}: No data points selected. Clearing texture.")
-                arr[:, :, :3] = 0.0
+                _data_box << None
             else:
                 dpg.set_item_label("word_cloud_window", "Word cloud [updating]")
                 dpg.set_item_label("word_cloud_button", fa.ICON_CLOUD_BOLT)
@@ -323,24 +427,23 @@ def _render_worker(*, task_env):
 
                 if not keywords:  # `generate_from_frequencies` raises on nothing; a selection can hold no words at all
                     logger.debug(f"_render_worker: {task_env.task_name}: Nothing to draw for this selection. Clearing texture.")
-                    arr[:, :, :3] = 0.0
+                    _data_box << None
                 else:
-                    logger.debug(f"_render_worker: {task_env.task_name}: Invoking word cloud generator.")
-                    wc = WordCloud(width=gui_config.word_cloud_w,
-                                   height=gui_config.word_cloud_h,
+                    logger.debug(f"_render_worker: {task_env.task_name}: Laying out the word cloud.")
+                    layout_size = gui_config.word_cloud_layout_size
+                    wc = WordCloud(width=layout_size,
+                                   height=layout_size,
                                    background_color=gui_config.figure_background_color,
                                    colormap=_colormap_for_background(),
                                    max_words=1000)
-                    wc.generate_from_frequencies(keywords)  # -> RGB tensor of shape [h, w, 3]
+                    wc.generate_from_frequencies(keywords)
                     _data_box << wc
 
-                    logger.debug(f"_render_worker: {task_env.task_name}: Updating texture.")
-                    arr[:, :, :3] = wc.to_array() / 255  # RGB, range [0, 255] -> RGBA, range [0, 1]
-
-        logger.debug(f"_render_worker: {task_env.task_name}: Sending updated texture to GUI. Showing word cloud window.")
-        raw_data = array.array('f', arr.ravel())  # shape [h, w, c] -> linearly indexed
-        dpg.set_value("word_cloud_texture", raw_data)
+        logger.debug(f"_render_worker: {task_env.task_name}: Drawing at {side} px. Showing word cloud window.")
+        image.show(_draw(unbox(_data_box), side))
+        _drawn_side = side
         dpg.show_item("word_cloud_window")
+        image.measure_margins()
 
         _last_dataset_addr = id(ds)  # Conserve RAM by not storing the actual dataset object, but only its memory address. If this changes, it means that the dataset has changed.
         _last_data_idxs = set(data_idxs)
@@ -414,23 +517,36 @@ def save_callback(selected_files):
 
 
 def save_to_file(filename):
-    """Dispatch a background task to save the word cloud image to a file, and acknowledge the action in the GUI.
+    """Save the word cloud image to a file in the background, and say in the GUI whether it worked: the save button
+    flashes green once the file is written, red if it could not be.
 
     This is called *after* the "save word cloud" dialog closes.
     """
-    logger.debug(f"save_to_file: Dispatching a save to '{filename}', and acknowledging in GUI.")
+    logger.debug(f"save_to_file: Dispatching a save to '{filename}'.")
+    size = get_export_size()
 
-    # The animation can run while we're saving.
-    gui_animation.flash_button(button="word_cloud_save_button",  # tag
-                               message=f"Saved to '{filename}'!",
-                               duration=gui_config.acknowledgment_duration,
-                               tooltip=app_state.word_cloud_save_tooltip)
+    def acknowledge(message: str, *, ok: bool) -> None:
+        gui_animation.flash_button(button="word_cloud_save_button", message=message,  # tag
+                                   duration=gui_config.acknowledgment_duration,
+                                   tooltip=app_state.word_cloud_save_tooltip, ok=ok)
 
     def write_task():
-        logger.debug(f"save_to_file.write_task: Saving word cloud image to '{filename}'.")
-        wc = unbox(_data_box)
-        wc.to_file(filename)
+        maybe_wc = unbox(_data_box)
+        if maybe_wc is None:
+            logger.warning(f"save_to_file.write_task: no word cloud to save, so nothing saved to '{filename}'.")
+            acknowledge("Nothing to save", ok=False)
+            return
+        logger.debug(f"save_to_file.write_task: Saving word cloud image to '{filename}', at {size} px.")
+        scaled = copy.copy(maybe_wc)  # its own scale, as for drawing in the window
+        scaled.scale = size / gui_config.word_cloud_layout_size
+        try:  # the executor keeps a task's exception to itself, so a failed save would go unreported
+            scaled.to_file(filename)
+        except Exception as exc:
+            logger.error(f"save_to_file.write_task: could not save to '{filename}': {type(exc)}: {exc}")
+            acknowledge(f"Could not write '{filename}'", ok=False)
+            return
         logger.debug("save_to_file.write_task: Done.")
+        acknowledge(f"Saved to '{filename}'!", ok=True)
     app_state.bg.submit(write_task)  # just add it manually to the thread pool executor; we don't need any fancy management here.
 
 

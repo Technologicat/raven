@@ -278,9 +278,10 @@ with timer() as tim:
 
     # Initialize textures.
     with dpg.texture_registry(tag="app_textures"):
-        dpg.add_raw_texture(width=gui_config.word_cloud_w,  # TODO: once we add a settings dialog, we may need to change the texture size while the app is running.
-                            height=gui_config.word_cloud_h,
-                            default_value=np.ones([gui_config.word_cloud_h, gui_config.word_cloud_w, 4], dtype=np.float64),
+        # The word cloud's and the histogram's first textures; each window replaces its own when its size changes.
+        word_cloud_w, word_cloud_h = word_cloud.DEFAULT_SIZE
+        dpg.add_raw_texture(width=word_cloud_w, height=word_cloud_h,
+                            default_value=np.ones([word_cloud_h, word_cloud_w, 4], dtype=np.float32),
                             format=dpg.mvFormat_Float_rgba,
                             tag="word_cloud_texture")
         histogram_w, histogram_h = histogram.texture_size()
@@ -1311,6 +1312,7 @@ with timer() as tim:
     panel_side = opts.panel_side if opts.panel_side is not None else saved_state["panel_side"]
     word_cloud.set_mode(saved_state["word_cloud_mode"])
     word_cloud.set_themes_keep_corpus_wide(saved_state["word_cloud_shared_themes"])
+    word_cloud.set_export_size(saved_state["word_cloud_export_size"])
     histogram.set_scale(saved_state["histogram_scale"])
     histogram.set_labels(tallest=saved_state["histogram_tallest"], unreadable=saved_state["histogram_unreadable"],
                          themes=saved_state["histogram_themes"])
@@ -1328,7 +1330,7 @@ with timer() as tim:
                 dpg.add_theme_style(dpg.mvStyleVar_Alpha, 0.0, category=dpg.mvThemeCat_Core)
         dpg.bind_item_theme("main_window", "startup_invisible_theme")  # tag
 
-    # Word cloud display.
+    # Word cloud display. It sizes itself to the default image when first shown; after that, the user sizes it.
     with dpg.window(show=False, modal=False, no_title_bar=False, tag="word_cloud_window",
                     label="Word cloud",
                     no_scrollbar=True, autosize=True):
@@ -1344,6 +1346,7 @@ with timer() as tim:
             app_state.word_cloud_save_tooltip = gui_tooltip.Tooltip("word_cloud_save_button",  # tag
                                                                      "Save word cloud as PNG [Ctrl+S]")
             word_cloud.add_mode_control()
+            word_cloud.add_export_size_control()
 
     # Histogram display: the colour bar's counts, large enough to print.
     # It sizes itself to the default image when first shown; after that, the user sizes it, and the figure follows.
@@ -1824,6 +1827,7 @@ def mouse_release_callback(sender, app_data):
     global lmb_pressed_inside_plot
     drag_was_in_plot = lmb_pressed_inside_plot
     lmb_pressed_inside_plot = False  # finalize the drag
+    word_cloud.on_mouse_released()  # a resize of its window, ending here, makes the window square around the cloud
 
     # A drag across the histogram's bars selects their clusters or years.
     if histogram.is_dragging():
@@ -2096,6 +2100,9 @@ dpg.bind_item_handler_registry("plot", registry)  # tag
 with dpg.item_handler_registry(tag="histogram_handler_registry") as registry:
     dpg.add_item_clicked_handler(button=dpg.mvMouseButton_Left, callback=lambda sender, app_data: histogram.begin_drag())
 dpg.bind_item_handler_registry("histogram_image", registry)  # tag
+with dpg.item_handler_registry(tag="word_cloud_window_handler_registry") as registry:
+    dpg.add_item_resize_handler(callback=lambda sender, app_data: word_cloud.on_window_resized())
+dpg.bind_item_handler_registry("word_cloud_window", registry)  # tag
 with dpg.item_handler_registry(tag="histogram_window_handler_registry") as registry:
     dpg.add_item_resize_handler(callback=lambda sender, app_data: histogram.on_window_resized())
 dpg.bind_item_handler_registry("histogram_window", registry)  # tag
@@ -2262,6 +2269,7 @@ finally:
         savedstate.save(visualizer_config.state_file, {"panel_side": panel_side,
                                                        "word_cloud_mode": word_cloud.get_mode(),
                                                        "word_cloud_shared_themes": word_cloud.themes_keep_corpus_wide,
+                                                       "word_cloud_export_size": word_cloud.get_export_size(),
                                                        "histogram_scale": histogram.get_scale(),
                                                        **{f"histogram_{key}": value
                                                           for key, value in histogram.get_labels().items()}})

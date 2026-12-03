@@ -32,7 +32,25 @@ from raven.visualizer.app_state import app_state  # noqa: E402 -- ditto
 gui_config = visualizer_config.gui_config
 
 WINDOW = "word_cloud_window"  # tag
-TEXTURE = "word_cloud_texture"  # tag
+class FakeImage:
+    """Stands in for the window's `ResizableImage`, recording the images it was asked to show."""
+
+    def __init__(self):
+        self.shown = []  # (image, display_size), in call order
+        self.margins_known = False
+        self.display_size = word_cloud.DEFAULT_SIZE
+
+    def available_size(self):
+        return word_cloud.DEFAULT_SIZE
+
+    def show(self, image, *, display_size=None):
+        self.shown.append((np.array(image), display_size))
+
+    def set_display_size(self, display_size):
+        self.display_size = display_size
+
+    def measure_margins(self):
+        pass
 BUTTON = "word_cloud_button"  # tag
 
 
@@ -95,10 +113,12 @@ class FakeWordCloud:
     def to_array(self):
         # The shape the worker expects: [h, w, 3], 0..255. A flat mid-grey, so an assertion can tell a
         # rendered texture from a cleared one.
-        return np.full([gui_config.word_cloud_h, gui_config.word_cloud_w, 3], 128, dtype=np.uint8)
+        side = round(self.kwargs["width"] * getattr(self, "scale", 1))
+        return np.full([side, side, 3], 128, dtype=np.uint8)
 
     def to_file(self, filename):
         self.saved_to = filename
+        self.saved_at_scale = getattr(self, "scale", 1)
 
 
 def make_entry(**keywords):
@@ -118,8 +138,10 @@ def gui(monkeypatch):
     # The render cache is module-local and outlives a test, so every test starts with it cold.
     monkeypatch.setattr(word_cloud, "_last_dataset_addr", None)
     monkeypatch.setattr(word_cloud, "_last_data_idxs", set())
-    monkeypatch.setattr(word_cloud, "_image_box",
-                        box(np.ones([gui_config.word_cloud_h, gui_config.word_cloud_w, 4], dtype=np.float64)))
+    image = FakeImage()
+    monkeypatch.setattr(word_cloud, "_image", image)
+    monkeypatch.setattr(word_cloud, "_export_size_box", box(1024))
+    monkeypatch.setattr(word_cloud, "_drawn_side", None)
     monkeypatch.setattr(word_cloud, "_data_box", box(None))
     monkeypatch.setattr(word_cloud, "_mode_box", box("phrases"))
     monkeypatch.setattr(word_cloud, "_last_render_key", None)
@@ -132,7 +154,7 @@ def gui(monkeypatch):
     monkeypatch.setattr(app_state, "word_cloud_tooltip", env(text=""), raising=False)
     monkeypatch.setattr(app_state, "word_cloud_save_tooltip", env(text=""), raising=False)
 
-    return env(dpg=fake_dpg, dataset=dataset)
+    return env(dpg=fake_dpg, dataset=dataset, image=image)
 
 
 def render(data_idxs, *, cancelled=False, cancel_after=None):
@@ -163,8 +185,8 @@ def render(data_idxs, *, cancelled=False, cancel_after=None):
 
 
 def texture_is_blank(gui):
-    """Whether the last texture upload was the cleared (black) one."""
-    uploaded = np.array(gui.dpg.values[TEXTURE])
+    """Whether the last image shown was the cleared (black) one."""
+    uploaded = gui.image.shown[-1][0]
     return bool(np.all(uploaded.reshape([-1, 4])[:, :3] == 0.0))
 
 
@@ -293,7 +315,7 @@ class TestWhenTheRenderDoesNotFinish:
     def test_a_task_cancelled_before_starting_touches_nothing(self, gui):
         render([0, 1], cancelled=True)
         assert FakeWordCloud.instances == []
-        assert TEXTURE not in gui.dpg.values
+        assert not gui.image.shown
         assert WINDOW not in gui.dpg.shown
 
     def test_a_task_cancelled_partway_leaves_the_cache_cold(self, gui):
@@ -389,8 +411,13 @@ class TestSaving:
         render([0, 1])
         written = []
         monkeypatch.setattr(app_state, "bg", env(submit=lambda task: written.append(task())), raising=False)
+        saved = []
+        monkeypatch.setattr(FakeWordCloud, "to_file", lambda self, filename: saved.append((self, filename)))
         word_cloud.save_to_file("/tmp/cloud.png")
-        assert FakeWordCloud.instances[0].saved_to == "/tmp/cloud.png"
+        (copy, filename), = saved
+        assert filename == "/tmp/cloud.png"
+        assert copy.kwargs is FakeWordCloud.instances[0].kwargs, "drawn from the layout last rendered"
+        assert copy is not FakeWordCloud.instances[0], "a copy, so its scale cannot disturb a redraw"
 
 
 # --------------------------------------------------------------------------------
@@ -624,3 +651,74 @@ def test_the_colormap_is_cut_to_what_shows_against_the_background(monkeypatch, b
     full = matplotlib.colormaps[word_cloud.gui_config.word_cloud_colormap]
     cut = word_cloud._colormap_for_background()
     assert np.allclose(cut(0.0), full(ends[0]), atol=0.01) and np.allclose(cut(1.0), full(ends[1]), atol=0.01)
+
+
+# --------------------------------------------------------------------------------
+# The size
+
+class TestTheSize:
+    def test_the_cloud_is_laid_out_once_at_the_configured_size_and_drawn_at_the_window_s(self, gui):
+        render([0, 1])
+        wc = FakeWordCloud.instances[-1]
+        layout = word_cloud.gui_config.word_cloud_layout_size
+        assert (wc.kwargs["width"], wc.kwargs["height"]) == (layout, layout)
+        shown = gui.image.shown[-1][0]
+        assert shown.shape[:2] == (768, 768), "the largest square the window has room for"
+        assert not texture_is_blank(gui)
+
+    def test_a_new_window_size_draws_the_same_layout_again(self, gui, monkeypatch):
+        render([0, 1])
+        monkeypatch.setattr(gui.image, "available_size", lambda: (900, 500))
+        render([0, 1])
+        assert len(FakeWordCloud.instances) == 1, "not laid out again"
+        assert gui.image.shown[-1][0].shape[:2] == (500, 500)
+        render([0, 1])
+        assert len(gui.image.shown) == 2, "control: the same size again draws nothing"
+
+    def test_a_save_draws_the_layout_at_the_export_size(self, gui, monkeypatch):
+        render([0, 1])
+        word_cloud.set_export_size(2048)
+        monkeypatch.setattr(word_cloud.app_state, "bg", env(submit=lambda f: f()), raising=False)
+        drawn = []
+        monkeypatch.setattr(FakeWordCloud, "to_file", lambda self, filename: drawn.append(self.scale))
+        word_cloud.save_to_file("cloud.png")
+        assert drawn == [2048 / word_cloud.gui_config.word_cloud_layout_size]
+
+    def test_set_export_size_rejects_an_unknown_size(self, gui):
+        with pytest.raises(ValueError):
+            word_cloud.set_export_size(777)
+
+
+class TestTheSaveAcknowledgment:
+    """The save button says what happened, after it happened: green once the file is written, red if it was not."""
+
+    @pytest.fixture
+    def flashes(self, gui, monkeypatch):
+        recorded = []
+        def record(**kwargs):
+            if kwargs["button"] == "word_cloud_save_button":  # tag  # rendering flashes the toolbar's button too
+                recorded.append(kwargs)
+        monkeypatch.setattr(word_cloud.gui_animation, "flash_button", record)
+        monkeypatch.setattr(app_state, "bg", env(submit=lambda task: task()), raising=False)
+        return recorded
+
+    def test_a_written_file_flashes_green(self, gui, flashes):
+        render([0, 1])
+        word_cloud.save_to_file("/tmp/cloud.png")
+        assert [f["ok"] for f in flashes] == [True]
+        assert "Saved" in flashes[0]["message"]
+
+    def test_a_failed_write_flashes_red_and_not_green(self, gui, flashes, monkeypatch):
+        render([0, 1])
+
+        def refuse(self, filename):
+            raise PermissionError(13, "Permission denied", filename)
+        monkeypatch.setattr(FakeWordCloud, "to_file", refuse)
+        word_cloud.save_to_file("/root/cloud.png")
+        assert [f["ok"] for f in flashes] == [False]
+        assert "Could not write" in flashes[0]["message"]
+
+    def test_with_nothing_to_save_it_says_so_in_red(self, gui, flashes, monkeypatch):
+        monkeypatch.setattr(word_cloud, "_data_box", box(None))
+        word_cloud.save_to_file("/tmp/cloud.png")
+        assert [f["ok"] for f in flashes] == [False]

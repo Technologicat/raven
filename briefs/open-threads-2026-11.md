@@ -140,6 +140,15 @@ article. Also for this week (the maintainer, 2026-12-02): the plotter's selectio
   longer render as "�" and a search typed with "-" finds them; a dataset shows it once imported again, which the
   end-of-week re-import covers.
 
+- **Hotkeys for the past week's new controls** (the maintainer, 2026-12-03, to be reminded of once the word cloud is
+  done): the table export button, and nearly all the selectors in the word cloud and histogram windows, the word
+  cloud's new "Save at … px" combo among them.
+- **Saves should acknowledge alike across the constellation** (the maintainer, 2026-12-03): the shape the
+  Visualizer's three saves now share, the button flashing green once the file is written and red, with the reason
+  logged, if it could not be, rather than "Saved" before the write. A sweep of the other apps' saves is still to do.
+- **Histogram size presets** (the maintainer, 2026-12-03, to return to after the word cloud): physical sizes, since
+  its text is in points, e.g. a column width (~8.5 cm) and a page width (~17.5 cm), with an aspect or a height to
+  choose; the sizes are the maintainer's call.
 - **The cut sweep has its objective now** (agreed 2026-12-02): one merge tree per corpus, cut at many cluster counts,
   each cut scored by the clusters that clear purity ≥ 50% and size ≥ 20 (how many, and how many records they hold),
   on the high-dimensional embeddings before any language analysis. An investigation first, across all six corpora,

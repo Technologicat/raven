@@ -17,7 +17,6 @@ __all__ = ["SCALES", "build_figure",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
            "clear_tasks"]
 
-import array
 import logging
 logger = logging.getLogger(__name__)
 
@@ -39,6 +38,7 @@ from unpythonic.env import env as envcls
 from ..common import bgtask
 from ..common import numutils
 from ..common.gui import animation as gui_animation
+from ..common.gui import resizableimage
 from ..common.gui import utils as guiutils
 
 from . import colorscale
@@ -386,71 +386,31 @@ def update(*, only_if_visible: bool = False) -> None:
     _get_task_manager().submit(task, envcls(wait=False))
 
 
-# The window's image follows the window's size. Its texture is replaced when the size changes, as a texture's size is
-# fixed when it is made; `_texture` is the one shown, and `_margins` what the window takes around the image (title
-# bar, padding, the toolbar below), measured once while the window still sized itself to the default image.
-_texture = "histogram_texture"
-_texture_size = None  # (w, h) of `_texture`; `texture_size()` until the first replacement
-_margins = None
 _MIN_IMAGE_SIZE = (320, 160)  # pixels; a smaller figure has no room for its axes
+_image = None  # the window's `ResizableImage`, made on first use, as the window is built after this module loads
 
 
-def _image_size() -> tuple[int, int]:
-    """The size the window's image should have now, in pixels: what the window leaves for it, once its margins are
-    known; the default size (`texture_size`) until then."""
-    if _margins is None or not dpg.does_item_exist("histogram_window"):  # tag
-        return texture_size()
-    window_w, window_h = guiutils.get_widget_size("histogram_window")  # tag
-    return (max(_MIN_IMAGE_SIZE[0], int(window_w - _margins[0])),
-            max(_MIN_IMAGE_SIZE[1], int(window_h - _margins[1])))
+def _get_image() -> resizableimage.ResizableImage:
+    global _image
+    if _image is None:
+        _image = resizableimage.ResizableImage(window="histogram_window", image="histogram_image",  # tag
+                                               texture="histogram_texture", texture_registry="app_textures",  # tag
+                                               default_size=texture_size(), min_size=_MIN_IMAGE_SIZE)
+    return _image
 
 
 def _shown_figsize() -> tuple[float, float]:
     """The figure's size in inches as the window shows it: its image at the display resolution."""
-    w, h = _image_size()
+    w, h = _get_image().available_size()
     return w / gui_config.histogram_display_dpi, h / gui_config.histogram_display_dpi
 
 
-def _show_image(image: np.ndarray) -> None:
-    """Show `image`, an `[h, w, 4]` float32 RGBA array, in the window: in the texture shown if its size is the same,
-    else in a new texture made from it, replacing that one. Background thread only: an old texture is deleted after
-    a frame, once nothing draws it."""
-    global _texture, _texture_size
-    h, w = image.shape[:2]
-    if (w, h) == (_texture_size or texture_size()):
-        dpg.set_value(_texture, array.array("f", image.ravel()))
-        return
-    old = _texture
-    _texture_size = (w, h)
-    # Made from the image itself, so the window never shows a texture without the figure in it. A buffer of exactly
-    # the texture's size: a short one is read past its end.
-    _texture = dpg.add_raw_texture(width=w, height=h, default_value=image, format=dpg.mvFormat_Float_rgba,
-                                   parent="app_textures")  # tag
-    dpg.configure_item("histogram_image", texture_tag=_texture, width=w, height=h)  # tag
-    guiutils.split_frame(operation="histogram._show_image", required=False)
-    with guiutils.nonexistent_ok():
-        dpg.delete_item(old)
-
-
-def _measure_margins() -> None:
-    """Measure what the window takes around its image, and from then on let the user size it. Once, when the window
-    first shows, still sizing itself to its default image. Background thread only."""
-    global _margins
-    if _margins is not None:
-        return
-    for _ in range(2):  # the window's size follows its content a frame late
-        guiutils.split_frame(operation="histogram._measure_margins", required=False)
-    window_w, window_h = guiutils.get_widget_size("histogram_window")  # tag
-    image_w, image_h = guiutils.get_widget_size("histogram_image")  # tag
-    if not (window_w and image_w):  # not laid out yet; try again at the next draw
-        return
-    _margins = (window_w - image_w, window_h - image_h)
-    dpg.configure_item("histogram_window", autosize=False, width=window_w, height=window_h)  # tag
-
-
 def on_window_resized() -> None:
-    """When the window is resized: draw the figure at the new size, if it changed. Callback of its resize handler."""
-    if _margins is not None and _image_size() != tuple(dpg.get_item_rect_size("histogram_image")):  # tag
+    """When the window is resized: stretch the figure shown to the new size at once, then draw it again at that size,
+    if it changed. Callback of its resize handler."""
+    image = _get_image()
+    if image.margins_known and image.available_size() != image.display_size:
+        image.set_display_size(image.available_size())  # stretched at once, then drawn again at that size
         update(only_if_visible=True)
 
 
@@ -458,7 +418,7 @@ def _render_worker(*, task_env) -> None:
     if task_env.cancelled:
         return
     ds = app_state.dataset  # captured once: a dataset opened meanwhile swaps it
-    w, h = _image_size()
+    w, h = _get_image().available_size()
     # The figure's own background where the figure does not reach: a figure grown taller for its captions is drawn
     # smaller, leaving a margin, and a dataset with nothing to draw leaves the whole image.
     image = np.empty([h, w, 4], dtype=np.float32)
@@ -481,13 +441,13 @@ def _render_worker(*, task_env) -> None:
         if bars is not None:
             bars.counts, bars.file_content, bars.ds = maybe_figure.counts, maybe_figure.file_content, maybe_figure.ds
     global _bars, _hovered
-    _show_image(image)
+    _get_image().show(image)
     _bars = bars
     # The counts under the mouse may have changed, the selection being what is counted: name the bar afresh.
     _hovered = None
     update_hover()
     dpg.show_item("histogram_window")  # tag
-    _measure_margins()
+    _get_image().measure_margins()
     logger.debug(f"_render_worker: {task_env.task_name}: histogram drawn ({_scale}, {w} × {h}).")
 
 
@@ -682,22 +642,31 @@ def save_to_file(filename) -> None:
     """Save the histogram as the app shows it now to `filename`, in the background: PNG, PDF or SVG, by the suffix.
 
     The figure has the size the window shows it at, in inches at the display resolution. A PNG is written at
-    `gui_config.histogram_save_dpi`; PDF and SVG are vector.
+    `gui_config.histogram_save_dpi`; PDF and SVG are vector. The save button flashes green once the file is written,
+    red if it could not be.
     """
-    gui_animation.flash_button(button="histogram_save_button",  # tag
-                               message=f"Saved to '{filename}'!",
-                               duration=gui_config.acknowledgment_duration,
-                               tooltip=app_state.histogram_save_tooltip)
     ds = app_state.dataset
     figsize = _shown_figsize()
+
+    def acknowledge(message: str, *, ok: bool) -> None:
+        gui_animation.flash_button(button="histogram_save_button", message=message,  # tag
+                                   duration=gui_config.acknowledgment_duration,
+                                   tooltip=app_state.histogram_save_tooltip, ok=ok)
 
     def write_task():
         maybe_figure = _figure_for(ds, dpi=gui_config.histogram_save_dpi, figsize=figsize) if ds is not None else None
         if maybe_figure is None:
             logger.warning(f"save_to_file.write_task: nothing to draw, so nothing saved to '{filename}'.")
+            acknowledge("Nothing to save", ok=False)
             return
-        maybe_figure.fig.savefig(filename, dpi=gui_config.histogram_save_dpi)
+        try:  # the executor keeps a task's exception to itself, so a failed save would go unreported
+            maybe_figure.fig.savefig(filename, dpi=gui_config.histogram_save_dpi)
+        except Exception as exc:
+            logger.error(f"save_to_file.write_task: could not save to '{filename}': {type(exc)}: {exc}")
+            acknowledge(f"Could not write '{filename}'", ok=False)
+            return
         logger.info(f"save_to_file.write_task: histogram saved to '{filename}'.")
+        acknowledge(f"Saved to '{filename}'!", ok=True)
     app_state.bg.submit(write_task)
 
 

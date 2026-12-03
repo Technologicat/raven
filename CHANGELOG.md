@@ -259,6 +259,9 @@
 
 - **The plot's tooltip lists the search matches first, then the selected items**, when more items are under the mouse than it lists.
   - How many it lists follows the window's height, at most `max_titles_in_tooltip`, in `raven.visualizer.config`.
+- **The word cloud window can be resized, and the cloud is drawn to fill it**: laid out once per selection, it is drawn from that layout at any size, so a resize is quick and every size shows the same cloud.
+  - **Save at** in the window chooses a saved PNG's size, 512 to 2048 pixels square.
+  - `word_cloud_layout_size`, in `raven.visualizer.config`, sets the size it is laid out at, which decides how many words fit. It replaces `word_cloud_w` and `word_cloud_h`; an override of those is reported in the log as naming nothing.
 - **The word cloud's background setting is renamed `figure_background_color`**, in `raven.visualizer.config`, as the histogram shares it; it was `word_cloud_background_color`. An override of the old name is reported in the log as naming nothing.
 - **The help card has a Windows page**: the word cloud, the histogram and the importer, each with the keys that work inside it. The keyboard page keeps the keys that open them.
 - **An abbreviation most of the papers define is shown after its long form**, as in *fast weight programmer (FWP)*, where the long form showed alone; the papers may write either. For datasets imported from now on.
@@ -354,6 +357,8 @@
 
 #### Raven-visualizer
 
+- **Saving the word cloud no longer reports success before the file is written.** A save that failed, to a folder without write permission say, was announced as saved and went unreported.
+  - The save button now flashes green once the file is written, and red if it could not be, with the reason in the log.
 - **A typographic hyphen in a title or an abstract no longer shows as a replacement glyph**, as in "co�occurrence".
   - It is now written as an ordinary hyphen, so a search typed with "-" also finds those records.
   - In a dataset imported from now on; an older one needs importing again.

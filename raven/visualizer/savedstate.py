@@ -3,7 +3,7 @@
 A small JSON file. `load` reads it at startup, filling in a default for anything missing or unusable, and
 `save` writes it at shutdown. The entries: `panel_side`, which side of the window the info panel is on;
 `word_cloud_mode`, whether the word cloud is built from phrases, words or themes; `word_cloud_shared_themes`,
-whether the themes cloud keeps the themes most clusters share; and the histogram's `histogram_scale` and what it
+whether the themes cloud keeps the themes most clusters share; `word_cloud_export_size`, the side of a saved word cloud; and the histogram's `histogram_scale` and what it
 labels, `histogram_tallest`, `histogram_unreadable` and `histogram_themes`.
 
 Adding an entry means adding it to `DEFAULTS` and `ALLOWED`; `load`, `save` and the tests derive from those.
@@ -23,6 +23,7 @@ from ..common import utils as common_utils
 DEFAULTS = {"panel_side": "left",  # which side of the window the info panel is on
             "word_cloud_mode": "phrases",  # what the word cloud is built from
             "word_cloud_shared_themes": False,  # whether the themes cloud keeps the themes most clusters share
+            "word_cloud_export_size": 1024,  # the side of a saved word cloud, in pixels
             "histogram_scale": "adaptive",  # the histogram's height scale
             "histogram_tallest": True,  # whether the histogram labels its tallest bars
             "histogram_unreadable": True,  # ...and the bars that cannot be read off its axis
@@ -32,6 +33,7 @@ DEFAULTS = {"panel_side": "left",  # which side of the window the info panel is 
 ALLOWED = {"panel_side": ("left", "right"),
            "word_cloud_mode": ("phrases", "words", "themes"),  # `word_cloud.MODES`, which this module cannot import
            "word_cloud_shared_themes": (False, True),
+           "word_cloud_export_size": (512, 768, 1024, 1536, 2048),  # `word_cloud.EXPORT_SIZES`, which this module cannot import
            "histogram_scale": ("adaptive", "log", "linear"),  # `histogram.SCALES`, which this module cannot import
            "histogram_tallest": (False, True),
            "histogram_unreadable": (False, True),

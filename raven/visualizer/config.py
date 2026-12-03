@@ -410,8 +410,11 @@ gui_config = env(  # ----------------------------------------
                  # ----------------------------------------
                  # Word cloud
                  #
-                 word_cloud_w=768, word_cloud_h=768,
                  word_cloud_colormap="viridis",  # Matplotlib colormap (name as string)
+                 # The side of the square a cloud is laid out in, in pixels; it is then drawn at any size from that layout.
+                 # Larger fits more words, up to the 1000 the cloud draws at most, on a large selection; the layout's time
+                 # grows faster than its area, a few seconds at 1024 on a large selection.
+                 word_cloud_layout_size=1024,
                  word_cloud_max_phrases=300,  # phrase mode: at most this many phrases (words mode draws up to 1000 words)
                  # ----------------------------------------
                  # Histogram (records per cluster or per year, for print)
