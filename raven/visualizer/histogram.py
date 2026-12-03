@@ -11,6 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
+           "paper_count_categories",
            "update", "on_mouse_released", "on_window_resized", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
@@ -20,6 +21,7 @@ __all__ = ["SCALES", "build_figure",
 import logging
 logger = logging.getLogger(__name__)
 
+import math
 import pathlib
 
 import numpy as np
@@ -67,6 +69,7 @@ _GRID_ALPHA = 0.18  # the gridlines' opacity, in the text colour: there to read 
 _SCATTER_HEIGHT_RATIOS = (2, 1)  # the bars' plot against the purity-size scatter's, when there is one
 _SCATTER_POINT_SIZE = 12.0  # points squared, as matplotlib's `scatter` takes it
 _SCATTER_RING_SIZE = 40.0  # points squared: the ring around a cluster the selection reaches
+_BOX_JITTER = 0.4  # how far a point may sit from its box's centre line, sideways, as a share of the space between boxes
 _GRAYED_POINT_COLOR = (0.5, 0.5, 0.5, 70 / 255)  # a grayed-out cluster's point, as the map grays out a record
 
 
@@ -97,10 +100,11 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         colour `colorscale.foreground_for` gives for it.
     `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
     `ymax`: the top of the vertical axis, such as 100 for a percentage; the tallest bar if not given.
-    `scatter`: if given, a second plot below the bars, of the clusters' purity against their size, with the cutoffs:
-        `env(sizes, purities, colors, selected, min_purity, min_size)`, the first four per cluster (a purity in [0, 1],
-        `selected` whether the selection reaches it), and the cutoffs as the sliders set them (a purity in [0, 1], a
-        size in records). See `_draw_scatter`.
+    `scatter`: if given, a second plot below the bars, such as the clusters' purity against their size:
+        `env(xs, ys, colors, selected, xlabel, ylabel, ylim, percent, hlines, vlines)`. The first four are per point,
+        `selected` saying whether the selection reaches it; `percent` writes the vertical axis in percent; `hlines` and
+        `vlines` are dashed lines across, at those values, such as cutoffs. With `kind="boxes"` it is a box plot over
+        categories instead, with the points over the boxes (`_draw_boxes`).
     `figsize`, `dpi`: the figure's size in inches, and its pixels per inch on screen or in a PNG.
 
     Labels that crowd each other move off their ticks, with a leader line back (`numutils.spread_labels`).
@@ -216,31 +220,36 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
 
 
 def _draw_scatter(ax, scatter: envcls, foreground) -> None:
-    """Each cluster as a point, its purity against its size, on `ax`, ringed where the selection reaches it; with the
-    cutoffs as lines.
+    """The scatter below the bars, on `ax`: a point per group, ringed where the selection reaches it, with any cutoffs
+    as dashed lines. See `build_figure`.
 
-    A cluster with no purity (a cluster of one) has no point. The size axis is logarithmic, sizes running from a few
-    records to thousands.
+    A group whose value is `None` (a cluster of one has no purity) has no point. The horizontal axis is logarithmic,
+    counts running from a few to thousands.
     """
-    points = [(size, 100 * purity, color, selected)
-              for size, purity, color, selected in zip(scatter.sizes, scatter.purities, scatter.colors, scatter.selected)
-              if purity is not None and size > 0]
+    if getattr(scatter, "kind", "scatter") == "boxes":
+        _draw_boxes(ax, scatter, foreground)
+        return
+    points = [(x, y, color, selected)
+              for x, y, color, selected in zip(scatter.xs, scatter.ys, scatter.colors, scatter.selected)
+              if y is not None and x > 0]
     if points:
-        sizes, purities, colors, selected = zip(*points)
-        ax.scatter(sizes, purities, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none")
-        ringed = [(x, y) for x, y, s in zip(sizes, purities, selected) if s]
+        xs, ys, colors, selected = zip(*points)
+        ax.scatter(xs, ys, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none")
+        ringed = [(x, y) for x, y, s in zip(xs, ys, selected) if s]
         if ringed:
             ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
                        linewidths=0.75)
         ax.set_xscale("log")
-    ax.set_ylim(0, 100)
-    if scatter.min_purity > 0:
-        ax.axhline(100 * scatter.min_purity, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
-    if scatter.min_size > 1:
-        ax.axvline(scatter.min_size, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
-    ax.set_xlabel("Cluster size (records)", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
-    ax.set_ylabel("Purity", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
-    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+        _label_log_axis(ax.xaxis, min(xs), max(xs))
+    ax.set_ylim(*scatter.ylim)
+    for y in scatter.hlines:
+        ax.axhline(y, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
+    for x in scatter.vlines:
+        ax.axvline(x, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
+    ax.set_xlabel(scatter.xlabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_ylabel(scatter.ylabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    if scatter.percent:
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
     ax.tick_params(colors=foreground, which="both", labelsize=_TICK_FONT_SIZE)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -248,6 +257,65 @@ def _draw_scatter(ax, scatter: envcls, foreground) -> None:
         ax.spines[side].set_color(foreground)
     ax.set_axisbelow(True)
     ax.grid(True, which="major", color=foreground, alpha=_GRID_ALPHA, linewidth=0.5)
+
+
+def _draw_boxes(ax, scatter: envcls, foreground) -> None:
+    """A box per category on `ax`, of the values in it, with each point drawn over its box, jittered sideways. See
+    `build_figure`, whose `scatter` this draws when its `kind` is "boxes": then its `xs` are category indices into its
+    `categories`, the labels, and its `jitter` each point's sideways offset in [-0.5, 0.5).
+    """
+    by_category = [[] for _ in scatter.categories]
+    for x, y in zip(scatter.xs, scatter.ys):
+        if y is not None:
+            by_category[x].append(y)
+    positions = [k for k, values in enumerate(by_category) if values]
+    if positions:
+        line = dict(color=foreground, linewidth=0.75)
+        ax.boxplot([by_category[k] for k in positions], positions=positions, widths=0.6, showfliers=False,
+                   boxprops=line, whiskerprops=line, capprops=line, medianprops=dict(color=foreground, linewidth=1.25))
+    points = [(x + _BOX_JITTER * jitter, y, color, selected)
+              for x, y, color, selected, jitter in zip(scatter.xs, scatter.ys, scatter.colors, scatter.selected, scatter.jitter)
+              if y is not None]
+    if points:
+        xs, ys, colors, selected = zip(*points)
+        ax.scatter(xs, ys, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none", zorder=3)
+        ringed = [(x, y) for x, y, s in zip(xs, ys, selected) if s]
+        if ringed:
+            ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
+                       linewidths=0.75, zorder=3)
+    ax.set_xticks(range(len(scatter.categories)), scatter.categories)
+    ax.set_xlim(-0.6, len(scatter.categories) - 0.4)
+    ax.set_ylim(*scatter.ylim)
+    ax.set_xlabel(scatter.xlabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_ylabel(scatter.ylabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.tick_params(colors=foreground, which="both", labelsize=_TICK_FONT_SIZE)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(foreground)
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(True, which="major", color=foreground, alpha=_GRID_ALPHA, linewidth=0.5)
+
+
+def _label_log_axis(axis, lo: float, hi: float) -> None:
+    """Label the logarithmic `axis`, whose data run from `lo` to `hi`: in powers of ten where they span two decades or
+    more, matplotlib's default; in plain numbers otherwise, where powers of ten would read as 3×10⁰.
+
+    Under one decade every tick is labelled; under two, those at 1, 2 and 5 times a power of ten, so that they do not
+    crowd.
+    """
+    if hi / lo >= 100:
+        return
+    keep = None if hi / lo < 10 else {1, 2, 5}
+
+    def label(value, _position):
+        if value <= 0:
+            return ""
+        mantissa = round(value / 10 ** math.floor(math.log10(value)))
+        return f"{value:g}" if keep is None or mantissa in keep else ""
+    formatter = matplotlib.ticker.FuncFormatter(label)
+    axis.set_major_formatter(formatter)
+    axis.set_minor_formatter(formatter)
 
 
 def _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, *, marked, unit: str = "") -> bool:
@@ -368,8 +436,8 @@ def add_controls() -> None:
             ("histogram_themes_checkbox",  # tag
              "Write each cluster's leading theme under its bar, when colouring by cluster"),
             ("histogram_scatter_checkbox",  # tag
-             "Plot each cluster's purity against its size below the bars, with the cutoffs, when colouring by\n"
-             "cluster, size or purity")):
+             "Below the bars, plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
+             "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
         dpg.add_text(caption, parent=dpg.add_tooltip(widget))
 
 
@@ -437,34 +505,118 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
 
 
 def _scatter_for(ds, grouping: str, colormap_range) -> envcls | None:
-    """The purity-size scatter's data for `ds` under `grouping`, for `build_figure`; or `None` where there is none to
-    draw: a grouping whose groups are not the clusters, or a dataset that records no purities."""
+    """The scatter below the bars for `ds` under `grouping`, for `build_figure`: the clusters' purity against their
+    size, or the prolific authors' focus against their papers; or `None` where there is none to draw (by year, or a
+    dataset that records no purities, or no focus)."""
+    if not _scatter:
+        return None
+    if displaystate.groups_are_clusters(grouping):
+        return _cluster_scatter(ds, grouping, colormap_range)
+    if displaystate.groups_are_authors(grouping):
+        return _author_scatter(ds, grouping, colormap_range)
+    return None
+
+
+def _color_of(position: float, colormap_range) -> list[float]:
+    return [c / 255 for c in colorscale.series_color(position, colormap_range=colormap_range)[:3]]
+
+
+def _shown_positions(ds, grouping: str) -> dict[int, float]:
+    """Each group shown in colour under `grouping`, and its place on the colormap."""
+    maybe_shown = colorscale.bar_values(ds, grouping)
+    if maybe_shown is None:
+        return {}
+    return {group: position for group, position, count in zip(maybe_shown.groups, maybe_shown.positions, maybe_shown.counts)
+            if count}
+
+
+def _selected_groups(ds, grouping: str) -> set[int]:
+    """The groups under `grouping` that the selection reaches."""
+    return {displaystate.group_of(ds.sorted_entries[i], grouping) for i in unbox(app_state.selection_data_idxs_box)}
+
+
+def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
     maybe_purities = getattr(ds.file_content, "cluster_purities", None)
-    if not _scatter or not displaystate.groups_are_clusters(grouping) or not maybe_purities:
+    if not maybe_purities:
         return None
     sizes = displaystate.cluster_sizes(ds.sorted_entries)
     # Each cluster in the colour it has on the map. One the cutoffs have moved to Misc goes as the Misc filter shows
     # Misc: in Misc's colour, grayed out, or not at all.
-    maybe_shown = colorscale.bar_values(ds, grouping)
-    shown = ({group: position for group, position, count in zip(maybe_shown.groups, maybe_shown.positions, maybe_shown.counts)
-              if count}
-             if maybe_shown is not None else {})
+    shown = _shown_positions(ds, grouping)
     misc_mode = dpg.get_value("misc_mode_combo") if dpg.does_item_exist("misc_mode_combo") else displaystate.SHOWN  # tag
     if misc_mode == displaystate.SHOWN:
-        misc_color = [c / 255 for c in colorscale.series_color(colorscale.colormap_position(-1, int(ds.sorted_labels[-1])),
-                                                                 colormap_range=colormap_range)[:3]]
+        misc_color = _color_of(colorscale.colormap_position(-1, int(ds.sorted_labels[-1])), colormap_range)
     else:
         misc_color = _GRAYED_POINT_COLOR
     cluster_ids = [cid for cid in sorted(sizes) if cid in shown or misc_mode != displaystate.HIDDEN]
-    colors = [[c / 255 for c in colorscale.series_color(shown[cid], colormap_range=colormap_range)[:3]]
-              if cid in shown else misc_color
-              for cid in cluster_ids]
-    selected_clusters = {ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box)}
-    return envcls(sizes=[sizes[cid] for cid in cluster_ids],
-                  purities=[maybe_purities[cid] if cid < len(maybe_purities) else None for cid in cluster_ids],
-                  colors=colors,
-                  selected=[cid in selected_clusters for cid in cluster_ids],
-                  min_purity=_slider_value("purity_cutoff_slider") / 100, min_size=_slider_value("size_cutoff_slider"))  # tag
+    # The ring goes by the importer's cluster, as the size does: a selected record in a cluster moved to Misc is still in it.
+    selected = {ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box)}
+    purities = [maybe_purities[cid] if cid < len(maybe_purities) else None for cid in cluster_ids]
+    min_purity = _slider_value("purity_cutoff_slider") / 100  # tag
+    min_size = _slider_value("size_cutoff_slider")  # tag
+    return envcls(xs=[sizes[cid] for cid in cluster_ids],
+                  ys=[100 * purity if purity is not None else None for purity in purities],
+                  colors=[_color_of(shown[cid], colormap_range) if cid in shown else misc_color for cid in cluster_ids],
+                  selected=[cid in selected for cid in cluster_ids],
+                  xlabel="Cluster size (records)", ylabel="Purity", ylim=(0.0, 100.0), percent=True,
+                  hlines=[100 * min_purity] if min_purity > 0 else [], vlines=[min_size] if min_size > 1 else [])
+
+
+def _author_scatter(ds, grouping: str, colormap_range) -> envcls | None:
+    maybe_focus = getattr(ds, "author_focus", None)
+    prolific = getattr(ds, "prolific_authors", None)
+    if maybe_focus is None or prolific is None:
+        return None
+    shown = _shown_positions(ds, grouping)  # each author in the colour they have on the map
+    groups = sorted(shown)
+    selected = _selected_groups(ds, grouping)
+    ys = [maybe_focus[g] for g in groups]
+    lowest = min((y for y in ys if y is not None), default=0.0)
+    papers = [prolific.counts[g] for g in groups]
+    categories, category_of = paper_count_categories(papers)
+    return envcls(kind="boxes", categories=categories, xs=[category_of(n) for n in papers], ys=ys,
+                  colors=[_color_of(shown[g], colormap_range) for g in groups],
+                  selected=[g in selected for g in groups],
+                  jitter=[_jitter(g) for g in groups],
+                  xlabel="Author's papers", ylabel="Focus", ylim=(min(0.0, lowest), 1.0), percent=False,
+                  hlines=[], vlines=[])
+
+
+def paper_count_categories(counts, *, max_categories: int = 10):
+    """The categories a box plot over paper `counts` goes by, as `(labels, category_of)`, `category_of` taking a count
+    to its category's index.
+
+    A category per distinct count where there are at most `max_categories` of them. Otherwise bins between 1, 2 and 5
+    times the powers of ten, each labelled with the counts it holds, "5–9", where one per count would leave most of
+    the categories with a single author in them.
+    """
+    distinct = sorted(set(counts))
+    if len(distinct) <= max_categories:
+        index = {n: k for k, n in enumerate(distinct)}
+        return [str(n) for n in distinct], index.__getitem__
+    lo, hi = distinct[0], distinct[-1]
+    edges = []  # each bin's first count; the bin runs to just below the next edge
+    magnitude = 1
+    while magnitude <= hi:
+        for mantissa in (1, 2, 5):
+            edge = mantissa * magnitude
+            if edge <= hi:
+                edges.append(edge)
+        magnitude *= 10
+    edges = [lo] + [edge for edge in edges if edge > lo]  # the first bin starts at the smallest count
+    occupied = sorted({max(k for k, edge in enumerate(edges) if edge <= n) for n in counts})
+    labels = []
+    for k in occupied:
+        first = edges[k]
+        last = min(edges[k + 1] - 1, hi) if k + 1 < len(edges) else hi
+        labels.append(f"{first}–{last}" if last > first else str(first))
+    index = {k: j for j, k in enumerate(occupied)}
+    return labels, lambda n: index[max(k for k, edge in enumerate(edges) if edge <= n)]
+
+
+def _jitter(group: int) -> float:
+    """A point's sideways offset in its box, in [-0.5, 0.5): fixed per author, so it stays put across redraws."""
+    return ((group * 2654435761) % 1000) / 1000 - 0.5
 
 
 def _slider_value(slider: str) -> int:

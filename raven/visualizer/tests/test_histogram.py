@@ -148,6 +148,76 @@ class TestTheFigure:
             assert (tmp_path / f"h.{suffix}").stat().st_size > 0
 
 
+def scatter(xs, ys, **kwargs):
+    """A scatter for `build_figure`, every point in one colour, none selected, in percent with no lines unless told."""
+    fields = dict(xs=xs, ys=ys, colors=["C0"] * len(xs), selected=[False] * len(xs), xlabel="x", ylabel="y",
+                  ylim=(0.0, 100.0), percent=True, hlines=[], vlines=[])
+    fields.update(kwargs)
+    return env(**fields)
+
+
+def scatter_tick_labels(xs):
+    """The labels drawn along the scatter's horizontal axis, inside its limits."""
+    fig = figure([3, 5], scatter=scatter(xs, [50.0] * len(xs)))
+    fig.canvas.draw()
+    ax = fig.axes[1]
+    lo, hi = ax.get_xlim()
+    return [t.get_text() for t in ax.get_xticklabels(minor=False) + ax.get_xticklabels(minor=True)
+            if t.get_text() and lo <= t.get_position()[0] <= hi]
+
+
+class TestTheScatter:
+    def test_it_is_a_second_axes_below_the_bars(self):
+        fig = figure([3, 5], scatter=scatter([5, 50, 500], [20.0, 50.0, 90.0], hlines=[50.0], vlines=[20]))
+        bars, points = fig.axes
+        assert bars.patches, "the bars stay on the first axes, where the hover code looks for them"
+        assert points.get_position().y1 < bars.get_position().y0
+        assert len(points.lines) == 2, "one dashed line per cutoff"
+
+    def test_without_one_the_figure_has_the_bars_alone(self):
+        assert len(figure([3, 5]).axes) == 1
+
+    def test_counts_within_a_decade_are_labelled_in_plain_numbers(self):
+        labels = scatter_tick_labels([3, 4, 5, 6, 7, 8])
+        assert "3" in labels and "8" in labels
+        assert not any("10^" in label for label in labels), labels
+
+    def test_counts_within_two_decades_are_labelled_at_one_two_and_five(self):
+        labels = scatter_tick_labels([5, 90])
+        assert {"10", "20", "50"} <= set(labels) and "30" not in labels, labels
+
+    def test_counts_spanning_two_decades_are_labelled_in_powers_of_ten(self):
+        labels = scatter_tick_labels([2, 2000])
+        assert labels and all("10^" in label for label in labels), labels
+
+
+class TestTheBoxes:
+    def test_a_box_per_count_when_there_are_few(self):
+        labels, category_of = histogram.paper_count_categories([3, 3, 4, 8])
+        assert labels == ["3", "4", "8"]
+        assert [category_of(n) for n in (3, 4, 8)] == [0, 1, 2]
+
+    def test_bins_at_one_two_and_five_when_there_are_many(self):
+        counts = [3, 4, 5, 6, 7, 8, 9, 12, 15, 30, 60, 228]
+        labels, category_of = histogram.paper_count_categories(counts)
+        assert labels == ["3–4", "5–9", "10–19", "20–49", "50–99", "200–228"], "an empty bin, 100–199, is left out"
+        assert category_of(4) == 0 and category_of(5) == 1 and category_of(228) == 5
+
+    def test_the_bins_start_at_the_threshold_count(self):
+        # Negative control for the test above: the same spread of counts, under the threshold, gets no bins.
+        labels, _ = histogram.paper_count_categories([3, 4, 5, 6, 7, 8, 9, 12, 15, 30, 60, 228], max_categories=12)
+        assert len(labels) == 12
+
+    def test_the_points_go_over_their_boxes(self):
+        boxes = scatter([0, 0, 1], [0.5, 0.7, 0.6], kind="boxes", categories=["3", "4"], jitter=[-0.5, 0.25, 0.0],
+                        ylim=(0.0, 1.0), percent=False)
+        fig = figure([3, 5], scatter=boxes)
+        ax = fig.axes[1]
+        assert [t.get_text() for t in ax.get_xticklabels()] == ["3", "4"]
+        offsets = ax.collections[0].get_offsets()
+        assert all(abs(x - round(x)) <= histogram._BOX_JITTER / 2 for x, _y in offsets), "each point stays inside its box's column"
+
+
 class TestClusterCaptions:
     def test_the_leading_theme_or_else_the_leading_quote(self):
         file_content = env(cluster_llm_keywords=[["chatbots", "tutoring"], []],

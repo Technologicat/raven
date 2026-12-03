@@ -27,8 +27,9 @@ importer_gui.py   (~580)  — the importer's window, its two file dialogs, and i
 selection.py      (~280)  — selection state, its combine modes and undo history, and the display filters applied to it
 word_cloud.py     (~570)  — word cloud rendering, from phrases, words or the clusters' themes, laid out once
                             and drawn at the window's size or a saved PNG's
-histogram.py      (~790)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
-                            linear, log or adaptive scale, with the clusters' purity against their size below it,
+histogram.py      (~950)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
+                            linear, log or adaptive scale, with the clusters' purity against their size below it
+                            (the authors' focus by paper count, as boxes, when colouring by author),
                             shown in a resizable window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
 tables.py         (~290)  — the table of the clusters or the years, with each one's size, keywords and example
