@@ -27,8 +27,9 @@ importer_gui.py   (~580)  — the importer's window, its two file dialogs, and i
 selection.py      (~280)  — selection state, its combine modes and undo history, and the display filters applied to it
 word_cloud.py     (~570)  — word cloud rendering, from phrases, words or the clusters' themes, laid out once
                             and drawn at the window's size or a saved PNG's
-histogram.py      (~670)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
-                            linear, log or adaptive scale, shown in a resizable window, where hovering names a bar and a click or a drag selects, and
+histogram.py      (~790)  — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
+                            linear, log or adaptive scale, with the clusters' purity against their size below it,
+                            shown in a resizable window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
 tables.py         (~290)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
@@ -47,7 +48,7 @@ displaystate.py   (~320)  — what each record is shown as: its label (`current_
                             the importer's `cluster_id`, and its visibility; the purity cutoff, the
                             Misc mode, the year filter and how filters combine, which records can be
                             interacted with, and the groupings, the clusters ranked by size or purity among them. No DPG
-savedstate.py      (~82)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
+savedstate.py      (~87)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
                             the histogram's scale), as JSON
 app_state.py       (~62)  — top-level app state containers
 ```

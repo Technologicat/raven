@@ -4,7 +4,8 @@ A small JSON file. `load` reads it at startup, filling in a default for anything
 `save` writes it at shutdown. The entries: `panel_side`, which side of the window the info panel is on;
 `word_cloud_mode`, whether the word cloud is built from phrases, words or themes; `word_cloud_shared_themes`,
 whether the themes cloud keeps the themes most clusters share; `word_cloud_export_size`, the side of a saved word cloud; and the histogram's `histogram_scale` and what it
-labels, `histogram_tallest`, `histogram_unreadable` and `histogram_themes`.
+labels, `histogram_tallest`, `histogram_unreadable` and `histogram_themes`, and `histogram_scatter`, whether it plots
+the clusters' purity against their size below the bars.
 
 Adding an entry means adding it to `DEFAULTS` and `ALLOWED`; `load`, `save` and the tests derive from those.
 """
@@ -27,7 +28,8 @@ DEFAULTS = {"panel_side": "left",  # which side of the window the info panel is 
             "histogram_scale": "adaptive",  # the histogram's height scale
             "histogram_tallest": True,  # whether the histogram labels its tallest bars
             "histogram_unreadable": True,  # ...and the bars that cannot be read off its axis
-            "histogram_themes": False}  # ...and writes each cluster's leading theme under its bar
+            "histogram_themes": False,  # ...and writes each cluster's leading theme under its bar
+            "histogram_scatter": True}  # whether the histogram plots the clusters' purity against their size
 
 #: The values each entry may take. A saved value outside these is replaced by the default.
 ALLOWED = {"panel_side": ("left", "right"),
@@ -37,7 +39,8 @@ ALLOWED = {"panel_side": ("left", "right"),
            "histogram_scale": ("adaptive", "log", "linear"),  # `histogram.SCALES`, which this module cannot import
            "histogram_tallest": (False, True),
            "histogram_unreadable": (False, True),
-           "histogram_themes": (False, True)}
+           "histogram_themes": (False, True),
+           "histogram_scatter": (False, True)}
 
 
 def load(path: str | pathlib.Path) -> dict:

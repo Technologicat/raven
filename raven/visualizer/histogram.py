@@ -27,6 +27,7 @@ import numpy as np
 import dearpygui.dearpygui as dpg
 
 import matplotlib.colors
+import matplotlib.ticker
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.scale import FuncScale
@@ -63,6 +64,10 @@ _LINE = 1.25  # a label's height, in font sizes, the least distance between two 
 _MIN_CAPTION_FONT_SIZE = 4.0  # points; still legible in a printed vector figure
 _SHORTEST_BAR = 8.0  # points: the height of the smallest positive count, on the adaptive and log scales
 _GRID_ALPHA = 0.18  # the gridlines' opacity, in the text colour: there to read by, not to be seen first
+_SCATTER_HEIGHT_RATIOS = (2, 1)  # the bars' plot against the purity-size scatter's, when there is one
+_SCATTER_POINT_SIZE = 12.0  # points squared, as matplotlib's `scatter` takes it
+_SCATTER_RING_SIZE = 40.0  # points squared: the ring around a cluster the selection reaches
+_GRAYED_POINT_COLOR = (0.5, 0.5, 0.5, 70 / 255)  # a grayed-out cluster's point, as the map grays out a record
 
 
 # --------------------------------------------------------------------------------
@@ -72,6 +77,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
                  title: str = "", background="white", empty_message: str = "Nothing to show",
                  quantity: str = "Records", unit: str = "", ymax: float | None = None,
+                 scatter: envcls | None = None,
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
     """A bar chart of `counts`, one bar per year or cluster in `values`, for display or for saving.
 
@@ -91,6 +97,10 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         colour `colorscale.foreground_for` gives for it.
     `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
     `ymax`: the top of the vertical axis, such as 100 for a percentage; the tallest bar if not given.
+    `scatter`: if given, a second plot below the bars, of the clusters' purity against their size, with the cutoffs:
+        `env(sizes, purities, colors, selected, min_purity, min_size)`, the first four per cluster (a purity in [0, 1],
+        `selected` whether the selection reaches it), and the cutoffs as the sliders set them (a purity in [0, 1], a
+        size in records). See `_draw_scatter`.
     `figsize`, `dpi`: the figure's size in inches, and its pixels per inch on screen or in a PNG.
 
     Labels that crowd each other move off their ticks, with a leader line back (`numutils.spread_labels`).
@@ -114,7 +124,12 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     foreground = colorscale.foreground_for(background)
     fig = Figure(figsize=figsize, dpi=dpi, facecolor=background)
     FigureCanvasAgg(fig)
-    ax = fig.add_subplot(1, 1, 1, facecolor=background)
+    if scatter is not None:
+        grid = fig.add_gridspec(2, 1, height_ratios=_SCATTER_HEIGHT_RATIOS)
+        ax = fig.add_subplot(grid[0], facecolor=background)  # first, so that `fig.axes[0]` is the bars'
+        _draw_scatter(fig.add_subplot(grid[1], facecolor=background), scatter, foreground)
+    else:
+        ax = fig.add_subplot(1, 1, 1, facecolor=background)
     ax.bar(xs, counts, width=0.8, color=colors)
     ax.set_xlim(xs[0] - 0.6, xs[-1] + 0.6)
     if captions is not None:
@@ -200,6 +215,41 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     return fig
 
 
+def _draw_scatter(ax, scatter: envcls, foreground) -> None:
+    """Each cluster as a point, its purity against its size, on `ax`, ringed where the selection reaches it; with the
+    cutoffs as lines.
+
+    A cluster with no purity (a cluster of one) has no point. The size axis is logarithmic, sizes running from a few
+    records to thousands.
+    """
+    points = [(size, 100 * purity, color, selected)
+              for size, purity, color, selected in zip(scatter.sizes, scatter.purities, scatter.colors, scatter.selected)
+              if purity is not None and size > 0]
+    if points:
+        sizes, purities, colors, selected = zip(*points)
+        ax.scatter(sizes, purities, s=_SCATTER_POINT_SIZE, c=list(colors), edgecolors="none")
+        ringed = [(x, y) for x, y, s in zip(sizes, purities, selected) if s]
+        if ringed:
+            ax.scatter(*zip(*ringed), s=_SCATTER_RING_SIZE, facecolors="none", edgecolors=[foreground],
+                       linewidths=0.75)
+        ax.set_xscale("log")
+    ax.set_ylim(0, 100)
+    if scatter.min_purity > 0:
+        ax.axhline(100 * scatter.min_purity, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
+    if scatter.min_size > 1:
+        ax.axvline(scatter.min_size, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
+    ax.set_xlabel("Cluster size (records)", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_ylabel("Purity", color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+    ax.tick_params(colors=foreground, which="both", labelsize=_TICK_FONT_SIZE)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(foreground)
+    ax.set_axisbelow(True)
+    ax.grid(True, which="major", color=foreground, alpha=_GRID_ALPHA, linewidth=0.5)
+
+
 def _draw_tick_labels(ax, ticks, position, spacing, axes_height_pt, *, marked, unit: str = "") -> bool:
     """Tick marks at `ticks`, and their labels spread so that none crowds another, with a leader to a moved one.
 
@@ -240,6 +290,7 @@ _scale = "adaptive"
 _tallest = True  # label the tallest bars, `gui_config.histogram_tallest_labelled` of them
 _unreadable = True  # label the bars that cannot be read off the axis
 _themes = False  # write each cluster's leading theme under its bar
+_scatter = True  # plot the clusters' purity against their size, below the bars
 
 
 def get_scale() -> str:
@@ -263,21 +314,26 @@ def cycle_scale() -> None:
     set_scale(SCALES[(SCALES.index(_scale) + 1) % len(SCALES)])
 
 
-def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, themes: bool | None = None) -> None:
-    """Choose what gets labelled, and redraw if the window is open. An argument left out keeps its setting.
+def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, themes: bool | None = None,
+               scatter: bool | None = None) -> None:
+    """Choose what gets labelled, and what is drawn besides the bars, and redraw if the window is open. An argument
+    left out keeps its setting.
 
     `tallest`: the tallest bars' counts. `unreadable`: the counts that cannot be read off the axis. `themes`: each
-    cluster's leading theme under its bar, beside its number, when grouping by cluster.
+    cluster's leading theme under its bar, beside its number, when grouping by cluster. `scatter`: the clusters' purity
+    against their size, below the bars, when the groups are the clusters.
     """
-    global _tallest, _unreadable, _themes
+    global _tallest, _unreadable, _themes, _scatter
     if tallest is not None:
         _tallest = tallest
     if unreadable is not None:
         _unreadable = unreadable
     if themes is not None:
         _themes = themes
+    if scatter is not None:
+        _scatter = scatter
     for tag, value in (("histogram_tallest_checkbox", _tallest), ("histogram_unreadable_checkbox", _unreadable),  # tag
-                       ("histogram_themes_checkbox", _themes)):  # tag
+                       ("histogram_themes_checkbox", _themes), ("histogram_scatter_checkbox", _scatter)):  # tag
         if dpg.does_item_exist(tag):  # not built yet, or in a test without the window
             dpg.set_value(tag, value)
     update(only_if_visible=True)
@@ -285,7 +341,7 @@ def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, t
 
 def get_labels() -> dict[str, bool]:
     """What gets labelled, as `set_labels` takes it."""
-    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes}
+    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes, "scatter": _scatter}
 
 
 def add_controls() -> None:
@@ -298,6 +354,8 @@ def add_controls() -> None:
                      callback=lambda sender, app_data: set_labels(unreadable=app_data))
     dpg.add_checkbox(label="Themes", default_value=_themes, tag="histogram_themes_checkbox",
                      callback=lambda sender, app_data: set_labels(themes=app_data))
+    dpg.add_checkbox(label="Scatter", default_value=_scatter, tag="histogram_scatter_checkbox",
+                     callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
             ("histogram_scale_radio",  # tag
              "The height scale [Shift+F12]\n"
@@ -308,7 +366,10 @@ def add_controls() -> None:
             ("histogram_unreadable_checkbox",  # tag
              "Write the counts that cannot be read off the axis, as many as fit"),
             ("histogram_themes_checkbox",  # tag
-             "Write each cluster's leading theme under its bar, when colouring by cluster")):
+             "Write each cluster's leading theme under its bar, when colouring by cluster"),
+            ("histogram_scatter_checkbox",  # tag
+             "Plot each cluster's purity against its size below the bars, with the cutoffs, when colouring by\n"
+             "cluster, size or purity")):
         dpg.add_text(caption, parent=dpg.add_tooltip(widget))
 
 
@@ -366,12 +427,49 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                    for cluster_id, count in zip(maybe_values.groups, maybe_values.counts)]
         scale, quantity, unit, ymax = "linear", "Purity", "%", 100.0
     fig = build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
+                       scatter=_scatter_for(ds, grouping, colormap_range),
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=figsize, dpi=dpi)
     return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
                   file_content=ds.file_content, ds=ds)
+
+
+def _scatter_for(ds, grouping: str, colormap_range) -> envcls | None:
+    """The purity-size scatter's data for `ds` under `grouping`, for `build_figure`; or `None` where there is none to
+    draw: a grouping whose groups are not the clusters, or a dataset that records no purities."""
+    maybe_purities = getattr(ds.file_content, "cluster_purities", None)
+    if not _scatter or not displaystate.groups_are_clusters(grouping) or not maybe_purities:
+        return None
+    sizes = displaystate.cluster_sizes(ds.sorted_entries)
+    # Each cluster in the colour it has on the map. One the cutoffs have moved to Misc goes as the Misc filter shows
+    # Misc: in Misc's colour, grayed out, or not at all.
+    maybe_shown = colorscale.bar_values(ds, grouping)
+    shown = ({group: position for group, position, count in zip(maybe_shown.groups, maybe_shown.positions, maybe_shown.counts)
+              if count}
+             if maybe_shown is not None else {})
+    misc_mode = dpg.get_value("misc_mode_combo") if dpg.does_item_exist("misc_mode_combo") else displaystate.SHOWN  # tag
+    if misc_mode == displaystate.SHOWN:
+        misc_color = [c / 255 for c in colorscale.series_color(colorscale.colormap_position(-1, int(ds.sorted_labels[-1])),
+                                                                 colormap_range=colormap_range)[:3]]
+    else:
+        misc_color = _GRAYED_POINT_COLOR
+    cluster_ids = [cid for cid in sorted(sizes) if cid in shown or misc_mode != displaystate.HIDDEN]
+    colors = [[c / 255 for c in colorscale.series_color(shown[cid], colormap_range=colormap_range)[:3]]
+              if cid in shown else misc_color
+              for cid in cluster_ids]
+    selected_clusters = {ds.sorted_entries[i].cluster_id for i in unbox(app_state.selection_data_idxs_box)}
+    return envcls(sizes=[sizes[cid] for cid in cluster_ids],
+                  purities=[maybe_purities[cid] if cid < len(maybe_purities) else None for cid in cluster_ids],
+                  colors=colors,
+                  selected=[cid in selected_clusters for cid in cluster_ids],
+                  min_purity=_slider_value("purity_cutoff_slider") / 100, min_size=_slider_value("size_cutoff_slider"))  # tag
+
+
+def _slider_value(slider: str) -> int:
+    """The value of the app's cutoff `slider` (a DPG tag), or 0 where it does not exist, as in a test."""
+    return dpg.get_value(slider) if dpg.does_item_exist(slider) else 0
 
 
 def update(*, only_if_visible: bool = False) -> None:

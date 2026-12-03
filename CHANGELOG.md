@@ -101,6 +101,9 @@
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.
   - Clicking a bar selects that cluster or year, a bar with nothing selected in it included, and dragging across bars selects all of them; Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as on the colour bar.
   - Hovering a bar names it in a tooltip, as the colour bar does: its cluster or year, how many of its records are selected, and a cluster's purity.
+  - Colouring by cluster, size or purity, a second plot below the bars shows every cluster's purity against its size, with the purity and size cutoffs as dashed lines that follow the sliders.
+    - The clusters the selection reaches are ringed, and those the cutoffs move to Misc are shown as the Misc filter shows Misc.
+    - The *Scatter* switch in the window turns it off.
   - Its background is the word cloud's, `figure_background_color` in `raven.visualizer.config`, with its text and axes in black or white, whichever stands out more.
   - Both use the part of the colormap that shows against that background, set in `colormap_ranges`, as the plot does for its own: on white, the light end is left out, as the dark end is on black.
 - **The word cloud has a Themes mode**, beside phrases and words: the themes the LLM named for the clusters, each sized by how many of the selected studies are in the clusters having it.
