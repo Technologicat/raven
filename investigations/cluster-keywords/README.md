@@ -52,6 +52,10 @@ thousands of records, where the LLM keyworder's prompt does not.
 - **`run_aokk_years.sh`**: the two AOKK v3 variants with LLM keywords and evidence, with the year keywords and the
   embeddings (2026-11-30), from a worktree frozen at the current commit so the main tree can be pulled meanwhile;
   outputs `data/aokk-v3-{kept-and-held,kept}-evidence-years.pickle`, skipping one that exists. The first argument names the output's suffix: `years`, the default, for that run; `links` for 2026-12-02's, which keeps each record's DOI and URL.
+- **`run_final_imports.sh [SUFFIX]`**: every corpus above, both AOKK v3 variants included, with the importer as it
+  stands for a release: LLM keywords given the evidence, agglomerative clustering, years, embeddings, DOIs and URLs.
+  From a frozen worktree, as `run_aokk_years.sh` is, smallest corpora first, resumable; outputs
+  `data/CORPUS-evidence-SUFFIX.pickle`, the suffix defaulting to the date. First run 2026-12-03, for 0.2.11.
 
 - **`run_new_imports.sh`**: each corpus again after the changes of 2026-11-24, with LLM keywords given the
   evidence and with hybrid keywords; resumable one import at a time, smallest corpora first. Before the first
