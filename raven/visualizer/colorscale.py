@@ -115,13 +115,14 @@ def group_color(ds, grouping: str, group: int) -> list[int] | None:
 
 def maybe_ranking(ds, grouping: str, *, shown_counts: dict[int, int] | None = None) -> list[int] | None:
     """The groups of `ds` in their ranked order when `grouping` ranks them (size, purity, the authors), for the info
-    panel and the tooltip to list them in; `None` when it does not, the groups then going in number order.
+    panel and the tooltip to list them in; `None` when it does not, or when `ds` is `None`, the groups then going in
+    number order.
 
     `shown_counts`: how many of the records shown each group has. Given, the authors by paper count go by these, the
     global count breaking ties, so that the author of most of what is shown comes first; their colours stay global.
     """
     ranked = displaystate.groups_are_authors(grouping) or grouping in (displaystate.SIZE, displaystate.PURITY)
-    if not ranked:
+    if not ranked or ds is None:  # no dataset, as while one is being opened: nothing to rank
         return None
     order = ranked_groups(ds, grouping)
     if grouping == displaystate.AUTHORS_BY_PAPERS and shown_counts is not None:
