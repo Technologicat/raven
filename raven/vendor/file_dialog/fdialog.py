@@ -352,6 +352,21 @@ def fdialog_key_release_callback(sender: int | str, app_data: Any) -> None:
     visible_dialog_instance._handle_key_release(app_data)
 
 
+def _unwritable_reason(path: str) -> str | None:
+    """Why `path` cannot be saved to, as a sentence for the status line; `None` where it looks writable.
+
+    An existing file must itself be writable; a new one needs a folder that exists and can be written into.
+    """
+    if os.path.isdir(path):
+        return None if os.access(path, os.W_OK | os.X_OK) else "Cannot save here: no permission to write in this folder"
+    if os.path.exists(path):
+        return None if os.access(path, os.W_OK) else "Cannot save: the file is read-only"
+    folder = os.path.dirname(path) or "."
+    if not os.path.isdir(folder):
+        return "Cannot save: the folder does not exist"
+    return None if os.access(folder, os.W_OK | os.X_OK) else "Cannot save here: no permission to write in this folder"
+
+
 class FileDialog:
     _class_init_lock = threading.Lock()  # thread-safe asset loading
     _class_initialized = False
@@ -3467,6 +3482,24 @@ class FileDialog:
             new_selected_files = [ensure_ext(path) for path in self.selected_files]
             self.selected_files.clear()
             self.selected_files.extend(new_selected_files)
+
+        # Save mode: refuse a destination that cannot be written, saying why, and stay open, rather than closing on a
+        # save that is bound to fail. Before the overwrite question: there is no point asking whether to overwrite a
+        # file that cannot be written. The check can be out of date by the time the app writes, and on Windows it
+        # says little about folders, so a saving app still has to report a failed write; this catches the common case
+        # while the user can still choose another place.
+        if self.save_mode:
+            maybe_reason = _unwritable_reason(self.selected_files[0])
+            if maybe_reason is not None:
+                logger.debug(f"ok: instance '{self.tag}' ({self.instance_tag}), cannot write '{self.selected_files[0]}' ({maybe_reason}); rejecting the ok.")
+                self.selected_files.clear()
+                gui_animation.animator.add(gui_animation.WidgetFlash(target=self.btn_ok,
+                                                                     duration=3.0,
+                                                                     message=maybe_reason,
+                                                                     message_target=self.text_notification,
+                                                                     flash_color=_ALARM_RED,
+                                                                     text_color=(255, 255, 255)))
+                return
 
         # Save mode: Require another click of OK (within a short time) (or a triple-click, or two double-clicks, of the filename in the list) to confirm overwrite.
         # This is a non-intrusive UI that doesn't need another modal dialog.

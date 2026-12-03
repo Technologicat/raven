@@ -504,6 +504,44 @@ def test_pressing_ok_again_answers_it(make_dialog, tmp_path):
     assert saved_name(accepted) == "portrait.png"
 
 
+needs_permissions = pytest.mark.skipif(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+                                       reason="POSIX permissions, which root and Windows do not enforce on folders")
+
+
+@needs_permissions
+def test_a_folder_that_cannot_be_written_refuses_the_save(make_dialog, tmp_path):
+    """The dialog stays open on a save that is bound to fail, rather than closing on it."""
+    dialog, accepted = accepting_dialog(make_dialog, filter_list=[".png"])
+    type_into_find_field(dialog, "portrait")
+    tmp_path.chmod(0o555)
+    try:
+        dialog.ok()
+    finally:
+        tmp_path.chmod(0o755)
+    assert accepted == [], "refused"
+    assert not dialog.selected_files, "a refused OK leaves nothing selected for the next one"
+    dialog.ok()
+    assert saved_name(accepted) == "portrait.png", "control: writable again, the same OK goes through"
+
+
+@needs_permissions
+def test_a_read_only_file_refuses_the_overwrite(make_dialog, tmp_path):
+    """Refused before the overwrite question, which would ask about a file that cannot be written."""
+    existing = pathlib.Path(tmp_path, "portrait.png")
+    existing.touch()
+    existing.chmod(0o444)
+    dialog, accepted = accepting_dialog(make_dialog, filter_list=[".png"])
+    type_into_find_field(dialog, "portrait")
+    dialog.ok()
+    dialog.ok()
+    assert accepted == [], "two OKs would answer the overwrite question; a read-only file is refused before it"
+
+
+def test_the_reason_names_the_case(tmp_path):
+    assert fdialog._unwritable_reason(str(tmp_path / "missing" / "x.png")) == "Cannot save: the folder does not exist"
+    assert fdialog._unwritable_reason(str(tmp_path / "x.png")) is None, "control: a writable folder"
+
+
 # --------------------------------------------------------------------------------
 # Closing the dialog
 

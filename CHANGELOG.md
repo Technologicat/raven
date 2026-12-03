@@ -319,6 +319,7 @@
 
 #### Constellation-wide
 
+- **A save dialog refuses a place it cannot write to**, saying why on its status line, and stays open for another choice: a folder without write permission, a folder that does not exist, or a read-only file.
 - **The apps and tools that talk to Raven-server take much less memory while the server is up.** `raven-dehyphenate`, `raven-pdf2bib` and `raven-indexer` take a fraction of what they did; `raven-minichat` and Raven-librarian most of a gigabyte less.
   - They no longer load the AI libraries for a local fallback they are not using. One that does fall back, the server being unreachable, loads them as before.
   - After an upgrade, restart Raven-server too: the document search in `raven-indexer`, `raven-minichat` and Raven-librarian needs a server of the same version, and says so if it is older.
