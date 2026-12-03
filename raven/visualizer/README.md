@@ -741,6 +741,9 @@ histogram window counts the *selected* studies the same way, in the same colours
 open it redraws itself when the selection changes, and when what is shown does: the colouring, the years, the Misc
 cutoff. Colouring by year, its bars span the years the year filter shows. With nothing selected it shows empty axes.
 
+**Resize the window** by dragging its edge or corner, and the figure is drawn again at the new size: wider for many
+bars and their captions, taller for the small differences between counts.
+
 Clicking a bar selects that cluster or year, as clicking the colour bar does: **Shift** adds it to the selection,
 **Ctrl** subtracts it, and **Ctrl+Shift** intersects. A bar is clicked anywhere in its column, so a short bar, or one
 with nothing selected in it, is as easy to hit as a tall one. **Dragging across the bars** selects all the clusters or
@@ -772,6 +775,8 @@ choices are remembered between sessions.
 
 Click the "hard disk" button, or press Ctrl+S while the *histogram window* is open. The save-as dialog offers PNG, PDF
 and SVG: a PNG is written at 300 dpi (`histogram_save_dpi`), and PDF and SVG are vector, for a figure in a paper.
+The figure has the shape the window shows, at the size the window shows it at 120 dpi (`histogram_display_dpi`), so
+size the window to the shape you want in print.
 
 ## Export a table of the clusters or the years
 

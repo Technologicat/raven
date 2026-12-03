@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "on_window_resized", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -337,9 +337,9 @@ def _cluster_caption(file_content, cluster_id: int) -> str:
     return keywords[0] if len(keywords) else ""
 
 
-def _figure_for(ds, *, dpi: float):
-    """The figure for `ds` as the app shows it now, as `env(fig, grouping, groups)`, the groups being the bars' cluster
-    numbers or years; or `None` where there is nothing to draw."""
+def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
+    """The figure for `ds` as the app shows it now, `figsize` inches, as `env(fig, grouping, groups)`, the groups being
+    the bars' cluster numbers or years; or `None` where there is nothing to draw."""
     grouping = app_state.grouping
     maybe_year_range = app_state.chosen_year_range() if grouping == displaystate.YEAR else None
     maybe_values = colorscale.bar_values(ds, grouping, data_idxs=unbox(app_state.selection_data_idxs_box),
@@ -369,7 +369,7 @@ def _figure_for(ds, *, dpi: float):
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
-                       figsize=gui_config.histogram_figure_size, dpi=dpi)
+                       figsize=figsize, dpi=dpi)
     return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
                   file_content=ds.file_content, ds=ds)
 
@@ -386,16 +386,86 @@ def update(*, only_if_visible: bool = False) -> None:
     _get_task_manager().submit(task, envcls(wait=False))
 
 
+# The window's image follows the window's size. Its texture is replaced when the size changes, as a texture's size is
+# fixed when it is made; `_texture` is the one shown, and `_margins` what the window takes around the image (title
+# bar, padding, the toolbar below), measured once while the window still sized itself to the default image.
+_texture = "histogram_texture"
+_texture_size = None  # (w, h) of `_texture`; `texture_size()` until the first replacement
+_margins = None
+_MIN_IMAGE_SIZE = (320, 160)  # pixels; a smaller figure has no room for its axes
+
+
+def _image_size() -> tuple[int, int]:
+    """The size the window's image should have now, in pixels: what the window leaves for it, once its margins are
+    known; the default size (`texture_size`) until then."""
+    if _margins is None or not dpg.does_item_exist("histogram_window"):  # tag
+        return texture_size()
+    window_w, window_h = guiutils.get_widget_size("histogram_window")  # tag
+    return (max(_MIN_IMAGE_SIZE[0], int(window_w - _margins[0])),
+            max(_MIN_IMAGE_SIZE[1], int(window_h - _margins[1])))
+
+
+def _shown_figsize() -> tuple[float, float]:
+    """The figure's size in inches as the window shows it: its image at the display resolution."""
+    w, h = _image_size()
+    return w / gui_config.histogram_display_dpi, h / gui_config.histogram_display_dpi
+
+
+def _show_image(image: np.ndarray) -> None:
+    """Show `image`, an `[h, w, 4]` float32 RGBA array, in the window: in the texture shown if its size is the same,
+    else in a new texture made from it, replacing that one. Background thread only: an old texture is deleted after
+    a frame, once nothing draws it."""
+    global _texture, _texture_size
+    h, w = image.shape[:2]
+    if (w, h) == (_texture_size or texture_size()):
+        dpg.set_value(_texture, array.array("f", image.ravel()))
+        return
+    old = _texture
+    _texture_size = (w, h)
+    # Made from the image itself, so the window never shows a texture without the figure in it. A buffer of exactly
+    # the texture's size: a short one is read past its end.
+    _texture = dpg.add_raw_texture(width=w, height=h, default_value=image, format=dpg.mvFormat_Float_rgba,
+                                   parent="app_textures")  # tag
+    dpg.configure_item("histogram_image", texture_tag=_texture, width=w, height=h)  # tag
+    guiutils.split_frame(operation="histogram._show_image", required=False)
+    with guiutils.nonexistent_ok():
+        dpg.delete_item(old)
+
+
+def _measure_margins() -> None:
+    """Measure what the window takes around its image, and from then on let the user size it. Once, when the window
+    first shows, still sizing itself to its default image. Background thread only."""
+    global _margins
+    if _margins is not None:
+        return
+    for _ in range(2):  # the window's size follows its content a frame late
+        guiutils.split_frame(operation="histogram._measure_margins", required=False)
+    window_w, window_h = guiutils.get_widget_size("histogram_window")  # tag
+    image_w, image_h = guiutils.get_widget_size("histogram_image")  # tag
+    if not (window_w and image_w):  # not laid out yet; try again at the next draw
+        return
+    _margins = (window_w - image_w, window_h - image_h)
+    dpg.configure_item("histogram_window", autosize=False, width=window_w, height=window_h)  # tag
+
+
+def on_window_resized() -> None:
+    """When the window is resized: draw the figure at the new size, if it changed. Callback of its resize handler."""
+    if _margins is not None and _image_size() != tuple(dpg.get_item_rect_size("histogram_image")):  # tag
+        update(only_if_visible=True)
+
+
 def _render_worker(*, task_env) -> None:
     if task_env.cancelled:
         return
     ds = app_state.dataset  # captured once: a dataset opened meanwhile swaps it
-    w, h = texture_size()
+    w, h = _image_size()
     # The figure's own background where the figure does not reach: a figure grown taller for its captions is drawn
     # smaller, leaving a margin, and a dataset with nothing to draw leaves the whole image.
     image = np.empty([h, w, 4], dtype=np.float32)
     image[:, :] = (*matplotlib.colors.to_rgb(gui_config.figure_background_color), 1.0)
-    maybe_figure = _figure_for(ds, dpi=gui_config.histogram_display_dpi) if ds is not None else None
+    maybe_figure = (_figure_for(ds, dpi=gui_config.histogram_display_dpi,
+                                figsize=(w / gui_config.histogram_display_dpi, h / gui_config.histogram_display_dpi))
+                    if ds is not None else None)
     if task_env.cancelled:
         return
     bars = None
@@ -411,13 +481,14 @@ def _render_worker(*, task_env) -> None:
         if bars is not None:
             bars.counts, bars.file_content, bars.ds = maybe_figure.counts, maybe_figure.file_content, maybe_figure.ds
     global _bars, _hovered
+    _show_image(image)
     _bars = bars
-    dpg.set_value("histogram_texture", array.array("f", image.ravel()))  # tag
     # The counts under the mouse may have changed, the selection being what is counted: name the bar afresh.
     _hovered = None
     update_hover()
     dpg.show_item("histogram_window")  # tag
-    logger.debug(f"_render_worker: {task_env.task_name}: histogram drawn ({_scale}).")
+    _measure_margins()
+    logger.debug(f"_render_worker: {task_env.task_name}: histogram drawn ({_scale}, {w} × {h}).")
 
 
 def _bar_extents(fig: Figure, image_height: int, grouping: str, groups: list[int]):
@@ -570,7 +641,7 @@ def end_drag():
 
 
 def texture_size() -> tuple[int, int]:
-    """The window's image, in pixels: the figure at the display resolution."""
+    """The window's image when it first opens, in pixels: the configured figure size at the display resolution."""
     fw, fh = gui_config.histogram_figure_size
     return round(fw * gui_config.histogram_display_dpi), round(fh * gui_config.histogram_display_dpi)
 
@@ -610,16 +681,18 @@ def save_callback(selected_files) -> None:
 def save_to_file(filename) -> None:
     """Save the histogram as the app shows it now to `filename`, in the background: PNG, PDF or SVG, by the suffix.
 
-    A PNG is written at `gui_config.histogram_save_dpi`; PDF and SVG are vector.
+    The figure has the size the window shows it at, in inches at the display resolution. A PNG is written at
+    `gui_config.histogram_save_dpi`; PDF and SVG are vector.
     """
     gui_animation.flash_button(button="histogram_save_button",  # tag
                                message=f"Saved to '{filename}'!",
                                duration=gui_config.acknowledgment_duration,
                                tooltip=app_state.histogram_save_tooltip)
     ds = app_state.dataset
+    figsize = _shown_figsize()
 
     def write_task():
-        maybe_figure = _figure_for(ds, dpi=gui_config.histogram_save_dpi) if ds is not None else None
+        maybe_figure = _figure_for(ds, dpi=gui_config.histogram_save_dpi, figsize=figsize) if ds is not None else None
         if maybe_figure is None:
             logger.warning(f"save_to_file.write_task: nothing to draw, so nothing saved to '{filename}'.")
             return

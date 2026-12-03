@@ -1346,6 +1346,7 @@ with timer() as tim:
             word_cloud.add_mode_control()
 
     # Histogram display: the colour bar's counts, large enough to print.
+    # It sizes itself to the default image when first shown; after that, the user sizes it, and the figure follows.
     with dpg.window(show=False, modal=False, no_title_bar=False, tag="histogram_window",
                     label="Histogram",
                     no_scrollbar=True, autosize=True):
@@ -2095,6 +2096,9 @@ dpg.bind_item_handler_registry("plot", registry)  # tag
 with dpg.item_handler_registry(tag="histogram_handler_registry") as registry:
     dpg.add_item_clicked_handler(button=dpg.mvMouseButton_Left, callback=lambda sender, app_data: histogram.begin_drag())
 dpg.bind_item_handler_registry("histogram_image", registry)  # tag
+with dpg.item_handler_registry(tag="histogram_window_handler_registry") as registry:
+    dpg.add_item_resize_handler(callback=lambda sender, app_data: histogram.on_window_resized())
+dpg.bind_item_handler_registry("histogram_window", registry)  # tag
 
 # --------------------------------------------------------------------------------
 # App exit, in two phases, both called from the render loop's `finally`
