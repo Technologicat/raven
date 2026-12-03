@@ -174,6 +174,10 @@ class TestTheScatter:
         assert points.get_position().y1 < bars.get_position().y0
         assert len(points.lines) == 2, "one dashed line per cutoff"
 
+    def test_its_title_says_what_it_covers(self):
+        fig = figure([3, 5], scatter=scatter([5, 50], [20.0, 90.0], title="All clusters"))
+        assert fig.axes[1].get_title() == "All clusters"
+
     def test_without_one_the_figure_has_the_bars_alone(self):
         assert len(figure([3, 5]).axes) == 1
 

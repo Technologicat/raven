@@ -101,7 +101,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
     `ymax`: the top of the vertical axis, such as 100 for a percentage; the tallest bar if not given.
     `scatter`: if given, a second plot below the bars, such as the clusters' purity against their size:
-        `env(xs, ys, colors, selected, xlabel, ylabel, ylim, percent, hlines, vlines)`. The first four are per point,
+        `env(xs, ys, colors, selected, title, xlabel, ylabel, ylim, percent, hlines, vlines)`. The first four are per point,
         `selected` saying whether the selection reaches it; `percent` writes the vertical axis in percent; `hlines` and
         `vlines` are dashed lines across, at those values, such as cutoffs. With `kind="boxes"` it is a box plot over
         categories instead, with the points over the boxes (`_draw_boxes`).
@@ -246,8 +246,7 @@ def _draw_scatter(ax, scatter: envcls, foreground) -> None:
         ax.axhline(y, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
     for x in scatter.vlines:
         ax.axvline(x, color=foreground, alpha=0.6, linewidth=0.75, linestyle="--")
-    ax.set_xlabel(scatter.xlabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
-    ax.set_ylabel(scatter.ylabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    _label_scatter(ax, scatter, foreground)
     if scatter.percent:
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
     ax.tick_params(colors=foreground, which="both", labelsize=_TICK_FONT_SIZE)
@@ -286,8 +285,7 @@ def _draw_boxes(ax, scatter: envcls, foreground) -> None:
     ax.set_xticks(range(len(scatter.categories)), scatter.categories)
     ax.set_xlim(-0.6, len(scatter.categories) - 0.4)
     ax.set_ylim(*scatter.ylim)
-    ax.set_xlabel(scatter.xlabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
-    ax.set_ylabel(scatter.ylabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    _label_scatter(ax, scatter, foreground)
     ax.tick_params(colors=foreground, which="both", labelsize=_TICK_FONT_SIZE)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
@@ -295,6 +293,14 @@ def _draw_boxes(ax, scatter: envcls, foreground) -> None:
         ax.spines[side].set_color(foreground)
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, which="major", color=foreground, alpha=_GRID_ALPHA, linewidth=0.5)
+
+
+def _label_scatter(ax, scatter: envcls, foreground) -> None:
+    """The plot below the bars' title, which says what it covers, and its axis labels."""
+    if getattr(scatter, "title", ""):
+        ax.set_title(scatter.title, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_xlabel(scatter.xlabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_ylabel(scatter.ylabel, color=foreground, fontsize=_TICK_FONT_SIZE + 1)
 
 
 def _label_log_axis(axis, lo: float, hi: float) -> None:
@@ -485,7 +491,8 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
     elif displaystate.groups_are_authors(grouping):  # an author's group number means nothing to a reader; the name does
         captions = [ds.prolific_authors.names[value] for value in maybe_values.groups]
     title = pathlib.Path(ds.filename).stem if getattr(ds, "filename", None) else ""
-    heights, scale, quantity, unit, ymax = maybe_values.counts, _scale, "Records", "", None
+    # Each plot says what it covers: the bars count the selection, and the plot below them shows the whole dataset.
+    heights, scale, quantity, unit, ymax = maybe_values.counts, _scale, "Selected records", "", None
     if grouping == displaystate.PURITY:
         # Each cluster the selection reaches, at its purity, in percent, on a linear axis: the other scales compress a
         # wide range of counts, which a percentage does not have.
@@ -498,7 +505,7 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                        scatter=_scatter_for(ds, grouping, colormap_range),
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
-                       empty_message="Nothing selected", quantity=quantity, unit=unit, ymax=ymax,
+                       empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=figsize, dpi=dpi)
     return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
                   file_content=ds.file_content, ds=ds)
@@ -558,7 +565,7 @@ def _cluster_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   ys=[100 * purity if purity is not None else None for purity in purities],
                   colors=[_color_of(shown[cid], colormap_range) if cid in shown else misc_color for cid in cluster_ids],
                   selected=[cid in selected for cid in cluster_ids],
-                  xlabel="Cluster size (records)", ylabel="Purity", ylim=(0.0, 100.0), percent=True,
+                  title="All clusters", xlabel="Cluster size (records)", ylabel="Purity", ylim=(0.0, 100.0), percent=True,
                   hlines=[100 * min_purity] if min_purity > 0 else [], vlines=[min_size] if min_size > 1 else [])
 
 
@@ -578,7 +585,7 @@ def _author_scatter(ds, grouping: str, colormap_range) -> envcls | None:
                   colors=[_color_of(shown[g], colormap_range) for g in groups],
                   selected=[g in selected for g in groups],
                   jitter=[_jitter(g) for g in groups],
-                  xlabel="Author's papers", ylabel="Focus", ylim=(min(0.0, lowest), 1.0), percent=False,
+                  title="All prolific authors", xlabel="Author's papers", ylabel="Focus", ylim=(min(0.0, lowest), 1.0), percent=False,
                   hlines=[], vlines=[])
 
 
