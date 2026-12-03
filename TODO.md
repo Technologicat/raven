@@ -102,15 +102,8 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
     from the same export.
   - **Two views**: show the purest clusters, and show the largest ones.
 
-- **[High]** Author search: show full author list, in the info panel too, where it is already loaded but not displayed. GUI must be search-aware — when search is active, highlight where the match appears in a long author list (e.g. a 200-name list starting with "Aaltonen" and ending with "Virtanen"; user searching for "Smith" needs to see where it is, not just that it matched).
-  - **Wanted for 0.2.11** (maintainer, 2026-11-25, and again 2026-11-30), with all-fields search; it had been scheduled after 0.2.11 (2026-10-09, `briefs/roadmap.md`). Wanted for about a year.
-  - **Its search syntax is decided** (maintainer, 2026-11-26): `@smith`, and `author:smith` for the same. The scheme
-    is a short sigil to type and a field prefix to read, both meaning one thing: `#7` is cluster 7, and `~2022` and
-    `year:2022` are the year, built the same day. A field the all-fields search adds (`title:`, `abstract:`) takes a
-    prefix in the same shape.
-
 - **[High]** DOI: record DOI in BibTeX importer; show DOI per item in info panel; per-item button to open official webpage (`https://dx.doi.org/...`); export list of DOIs/URLs for fulltext automation.
-  - **Scheduled: the Visualizer block, after 0.2.11 and before the drydock** (maintainer, 2026-10-09; `briefs/roadmap.md`). Also wanted soon.
+  - **Done in 0.2.11**: the importer records each record's DOI and URL, and the table export lists them. **Left, for 0.2.12** (2026-12-03): the DOI per item in the info panel, and a button opening the paper's page.
 
 - **[High]** Keyword search, which finds a keyword by its abbreviation too. Searching *RSI* should find the
   cluster labelled *recursive self-improvement*, though the arXiv corpus never writes "RSI" (2026-11-24, the
@@ -387,7 +380,7 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 ### Chat UI
 
 - **[High]** Show the raw prompt (the prompt viewer). A window displaying exactly what went on the wire for the current turn, with a copy button (Raven's usual green flash and tooltip acknowledgment). Slated for 2026-08-25; recorded because the decisions below were taken on 2026-08-24 and produced no diff. Postponed from the MCP build (2026-11-10, `briefs/roadmap.md`), being orthogonal to it.
-  - **Scheduled: 0.2.11 if it comes out M at most; wanted for debugging soon** (maintainer, 2026-10-09). **Images included**, since they go into the prompt too: the window shows each message as a block, text parts as text and image parts as thumbnails (`chattextures.AttachmentTextures.inline_image`), while **Copy** puts a text report on the clipboard with each image replaced by a placeholder line — name, sidecar path, size, token cost. Attached documents need nothing extra, their text being folded into the message on the wire. A mixed text-and-image layout is about M rather than S.
+  - **Scheduled: 0.2.12 if it comes out M at most; wanted for debugging soon** (maintainer, 2026-10-09; moved on a release 2026-12-03). **Images included**, since they go into the prompt too: the window shows each message as a block, text parts as text and image parts as thumbnails (`chattextures.AttachmentTextures.inline_image`), while **Copy** puts a text report on the clipboard with each image replaced by a placeholder line — name, sidecar path, size, token cost. Attached documents need nothing extra, their text being folded into the message on the wire. A mixed text-and-image layout is about M rather than S.
   - **Raw text is the default, with a toggle to render it.** The chatlog is already the rendered view, so the point of this window is to be the unrendered one — and Markdown rendering hides the whitespace and delimiters a prompt is opened to inspect. Rendering is still worth offering, since messages typically contain formatting.
   - **With a breakdown, as SillyTavern's has**: system prompt, character card, user profile, RAG results, per-turn injects. This is the part with real work in it — the segments exist only as concatenated text by the time anyone can see them, so `scaffold.build_turn_prompt` has to hand back labelled pieces rather than a string. Sized as one focused session, which is why it is here and not a brief.
     - **Half of that is already labelled, checked 2026-08-25**, which is what keeps the sizing honest. `build_turn_prompt` returns a `List[Dict]`, so the *data* injects are separate messages by construction (`_synthetic_tool_exchange`). Only the *instruction* injects are joined into one string — and `build_system_injects` hands `_add_to_system_message` a **list of texts** to join, so the work is carrying a label alongside pieces that are already separate rather than decomposing a blob. One production caller, `scaffold.py:1116`.
@@ -533,7 +526,7 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
   - **Installing ooba to widen the second tier is explicitly not the answer** (Juha, 2026-09-08).
 
 - **[High]** **Support Anthropic-style backends**, alongside the OpenAI-compatible ones. Raised 2026-08-07 (Juha). Two reasons, and the second is the one that outlives the first:
-  - **Scheduled: 0.2.11 if it fits reasonably, otherwise a 0.2.12 holding nothing else** (maintainer, 2026-10-09), so that Raven can start advertising itself as brand-neutral. Guessed at a few days.
+  - **Scheduled: 0.2.12 if it fits reasonably, otherwise a 0.2.13 holding nothing else** (maintainer, 2026-10-09; moved on a release 2026-12-03), so that Raven can start advertising itself as brand-neutral. Guessed at a few days.
 
   - **Reach.** A significant fraction of scientific users are on Claude, and today Raven cannot talk to them at all.
   - **Brand neutrality, as a stated position.** *Bring your own backend* — the same stance Raven takes on NVIDIA versus AMD, where development happens on NVIDIA but nothing in the stack is supposed to *require* it. A local-first research tool that works with exactly one vendor's API shape has made a choice it did not mean to make, and the longer only one shape is supported the more the code quietly assumes it.
@@ -585,7 +578,7 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 - **[Medium]** Source attribution for RAG: clickable snippets in GUI based on `document_id`, `offset`, length; clickable link to open full document (spawn external viewer based on file type). Same feature as `TODO_DEFERRED.md`, "Expose the docs-DB source files behind a reply's RAG citations" — that entry carries the current design questions (where the affordance lives, snippet vs. whole document) and notes the `open_file` / `open_in_file_manager` machinery it can reuse.
 
 - **[High]** MCP support: the client landed 2026-11-10 (`raven.librarian.mcpclient`; brief `briefs/librarian-extension/04_librarian-mcp-client-brief.md`). Left of it: per-call approval (`TODO_DEFERRED.md`), and verifying against the lab's server. No longer gated on the Hindsight playground (2026-10-09; `briefs/roadmap.md`). Main line for the "digital colleague" track: this is how Librarian reaches the lab's systems. Built together with agent skills (`TODO_DEFERRED.md`, "Agent skills for Librarian"), which tell Librarian how to use the tools MCP supplies (2026-10-19). Computer use and shell access ("anime maid form factor" — plugging into interfaces designed for human use) remain a superior alternative capability-wise but more dangerous for the user's computing environment; still under consideration as a separate path.
-  - **Scheduled: after the per-document pass and 0.2.11** (maintainer, 2026-10-09; `briefs/roadmap.md`), the lab demo being due by the end of 2026.
+  - **Scheduled: after the per-document pass and 0.2.12** (maintainer, 2026-10-09, moved on a release 2026-12-03; `briefs/roadmap.md`), the lab demo being due by the end of 2026.
 
 - **[Low]** IBM Granite OCR / vision OCR: low priority. Since writing this item, DeepSeek-OCR and Qwen3.5 native vision have appeared. Evaluate accuracy/speed/model size tradeoff when relevant.
 
@@ -744,7 +737,7 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
     - **The technique survives; only the library was the problem.** torchaudio supplied two things: a wav2vec2 CTC acoustic model, and `forced_align`, which is Viterbi over CTC log-probabilities against known text. The model is available from `transformers`, already present transitively via `sentence_transformers`. The alignment step is a dynamic program over a lattice — small, well-specified, and squarely in-house territory for a codebase that already carries a custom xdot renderer and a GPU Lanczos scaler for similar reasons. So the escape route to re-scope is **CTC forced alignment, with the alignment step buildable in-house if it has to be**. Look for a maintained library first — that is a quick search, and if one exists it is the cheaper answer. What has changed is that a null result is no longer a dead end: the acoustic model is already available, the alignment is a dynamic program, and building it is a normal afternoon rather than a blocker. Worth a probe before it is needed rather than after.
     - **Record the trigger, not only the date.** October 2028 is the *latest* the cap can bite, not the earliest. Any dependency that comes to require 3.13+ brings it forward, and **torch is the likeliest candidate** — at which point Raven is wedged between torch and Kokoro with no room to move. A date invites forgetting; a trigger keeps the check cheap. Concretely: whenever a dependency bump is blocked by `requires-python`, that is this decision coming due, and the forced-alignment route is what to reach for.
 
-- **[Medium]** A figure and screenshot sweep. **Scheduled: 0.2.12 or 0.2.13** (maintainer, 2026-11-12). The documentation's
+- **[Medium]** A figure and screenshot sweep. **Scheduled: 0.2.13 or 0.2.14** (maintainer, 2026-11-12; moved on a release 2026-12-03). The documentation's
   images lag the apps, and nothing flags it: a screenshot keeps rendering however far the window it shows has moved on.
   - Known stale: `img/raven-data-processing-pipeline-ai.png`, whose step (b), the initial clustering in the embedding
     space, now feeds only UMAP (the t-SNE map is fitted to the whole dataset; the caption in `raven/visualizer/README.md`

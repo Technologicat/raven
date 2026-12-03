@@ -1081,7 +1081,7 @@ The pass of 2026-09-24 refreshed Librarian, the Visualizer, Raven-cherrypick and
   wants rewording with its picture: `raven/librarian/README.md`, the chat graph standing in for a sleeping
   avatar, which places INTERNET "at the top left" of the panel.
 - **And again on 2026-10-05**: the toggle row changed (Auto-search took Chat graph's slot) and the Chat graph
-  checkbox moved to the right end of the row above the panel. Retake for 0.2.11, including at least one of
+  checkbox moved to the right end of the row above the panel. Retake for 0.2.12, including at least one of
   the animated ones (maintainer).
 
 ## An override cannot set a setting to `None` unless it ships as `None`
@@ -2144,7 +2144,7 @@ so it needs the reason written at the site.
 
 ## Rename the distribution to `raven-lab` — before the first PyPI upload, not after
 
-*Cluster: ? · Cost: S · Gate: 0.2.11, and hard-blocking the first PyPI upload · Filed: 2026-08-14*
+*Cluster: ? · Cost: S · Gate: 0.2.12, and hard-blocking the first PyPI upload · Filed: 2026-08-14*
 
 `pyproject.toml` still says `name = "raven-visualizer"`. The name was **settled on 2026-08-12** — the
 distribution is `raven-lab`, the import package stays `raven` — but that decision was recorded in
@@ -2194,7 +2194,7 @@ Do at the same time, since they are the same decision: the sibling item recordin
 
 *Cluster: markdown-renderer · Cost: M · Gate: ? · Filed: 2026-08-14 · See also: `briefs/reference/font-glyph-coverage.md`*
 
-**Aimed at 0.2.12** (decided 2026-12-01). Candidates to run through the two checks below, none of them checked yet:
+**Aimed at 0.2.13** (decided 2026-12-01; moved on a release 2026-12-03). Candidates to run through the two checks below, none of them checked yet:
 Noto Sans (OFL; covering every script is that project's stated goal), DejaVu Sans (Bitstream Vera license, very broad
 coverage), Source Sans 3 and IBM Plex Sans (both OFL). The hydrogen corpus shows the cost of waiting: chemistry
 writes subscript `x` (U+2093) often, and every one renders as a missing-glyph box.
@@ -2408,7 +2408,7 @@ shape: move the side-effecting import behind the seam that already exists.
 
 ## Audit what the built wheel actually contains
 
-*Cluster: ? · Cost: S · Gate: 0.2.11, with the first PyPI upload · Filed: 2026-08-12*
+*Cluster: ? · Cost: S · Gate: 0.2.12, with the first PyPI upload · Filed: 2026-08-12*
 
 **The 83% case is fixed** (2026-08-12): `**/00_workfiles` is excluded, taking the wheel from **107 MB to
 14.4 MB**, 7.5× smaller. Those were editing masters — GIMP `.xcf`, source SVG, camera originals — which
@@ -2757,7 +2757,7 @@ records (2026-10-01), `investigations/tokenizer-migration/`. So first-time index
 
 M rather than the migration's few lines, because `commit` handles cancellation, progress reporting and
 errors per document, and takes `datastore_lock` per document so that queries can interleave. Batching across
-documents has to keep all four. Scheduled for 0.2.11 (maintainer, 2026-10-01).
+documents has to keep all four. Scheduled for 0.2.12 (maintainer, 2026-10-01; moved on a release 2026-12-03).
 
 ## The ingest pool's concurrency is nominal: pypdf is pure Python
 
@@ -2790,7 +2790,7 @@ Raised by Juha (2026-08-06), asking why the indexer was still on its first docum
 
 ## System prompt templating: the user should choose where the per-turn facts go
 
-*Cluster: ? · Cost: M · Gate: after the MCP client; the rest of the trio is in 0.2.11 (2026-10-09) · Filed: 2026-08-12 · See also: "Make the canned AI greeting optional", "Modernize the Librarian system prompt / character card"*
+*Cluster: ? · Cost: M · Gate: after the MCP client; the rest of the trio is in 0.2.12 (2026-10-09) · Filed: 2026-08-12 · See also: "Make the canned AI greeting optional", "Modernize the Librarian system prompt / character card"*
 
 Filed 2026-08-12 to make good on a condition set when the multi-root work landed: today's advice — **do not
 use `{model}` or `{context_length}` in a card** — is documented at the `# TODO:` block in
@@ -2826,7 +2826,7 @@ them separately risks three answers to one question.
 
 ## The vendored Markdown renderer has no way to say it has finished
 
-*Cluster: markdown-renderer · Cost: S · Gate: 0.2.11, ahead of the renderer overhaul (2026-10-09) · Filed: 2026-08-12*
+*Cluster: markdown-renderer · Cost: S · Gate: 0.2.12, ahead of the renderer overhaul (2026-10-09) · Filed: 2026-08-12*
 
 `raven/vendor/DearPyGui_Markdown` lays a message out in pieces from its own worker thread
 (`CallInNextFrame._worker`), and nothing tells a caller when the last piece has landed. Anything that needs
@@ -3463,7 +3463,7 @@ Raised by Juha (2026-07-29), right after the cleanup dialog landed.
 
 ## Move the avatar backdrop onto `image.utils.fit_cover`
 
-*Cluster: ? · Cost: S for the port · Gate: 0.2.11 (re-gated 2026-10-05: rendering paths, not in the week of the demo) for the port; the speedup later · Filed: 2026-07-29 · See also: "Consolidate remaining numpy/tensor/DPG image conversions"*
+*Cluster: ? · Cost: S for the port · Gate: 0.2.12 (re-gated 2026-10-05: rendering paths, not in the week of the demo) for the port; the speedup later · Filed: 2026-07-29 · See also: "Consolidate remaining numpy/tensor/DPG image conversions"*
 
 **Decided 2026-10-01: do the port, for 0.2.10** (maintainer). One resampler fewer is a maintainability gain
 in its own right, whatever the speed. The speedup half below stays open, for later.
@@ -3542,7 +3542,7 @@ Discovered while closing brief 10 and finding a stale item next to an accurate o
 
 ## Make the canned AI greeting optional
 
-*Cluster: system-prompt-and-greeting · Cost: S–M, the largest blocker gone 2026-08-12 · Gate: 0.2.11 (2026-10-09) · Filed: 2026-07-28 · See also: "System prompt templating: the user should choose where the per-turn facts go", "Modernize the Librarian system prompt / character card"*
+*Cluster: system-prompt-and-greeting · Cost: S–M, the largest blocker gone 2026-08-12 · Gate: 0.2.12 (2026-10-09) · Filed: 2026-07-28 · See also: "System prompt templating: the user should choose where the per-turn facts go", "Modernize the Librarian system prompt / character card"*
 
 A new chat opens with a canned greeting from the AI (`raven.librarian.config`, "Names, AI's greeting"). That is a
 2024-ism: as of mid-2026 the first message after the system prompt can just as well be the user's, and an opening
@@ -3618,7 +3618,7 @@ Discovered while fixing the zero-segment TTS crash (2026-07-28, reported by Juha
 
 ## Modernize the Librarian system prompt / character card
 
-*Cluster: ? · Cost: S · Gate: 0.2.11 (2026-10-09) · Filed: 2026-07-30 · See also: "Make the canned AI greeting optional", "System prompt templating: the user should choose where the per-turn facts go", `briefs/done/researchers-night/done/15_headless-agent-driver-brief.md` (final section)*
+*Cluster: ? · Cost: S · Gate: 0.2.12 (2026-10-09) · Filed: 2026-07-30 · See also: "Make the canned AI greeting optional", "System prompt templating: the user should choose where the per-turn facts go", `briefs/done/researchers-night/done/15_headless-agent-driver-brief.md` (final section)*
 
 **Keep the Aria persona** (maintainer, 2026-10-01), and test how the model responds to the new card. **Her voice too**: the dry, candid register Qwen shows under the current configuration. What produces it, and how to keep it on purpose, is planned as `investigations/aria-register/` (2026-10-20).
 
@@ -3832,7 +3832,7 @@ marker, which `raven/visualizer/CLAUDE.md` records as deliberate.
    importer's coverage is fine as it is (maintainer, 2026-10-01).
 6. **`chat_controller.py`**: a slice of about +100 through the existing stand-ins — `find_tool_call_origin`,
    `get_chatlog_as_markdown`, `refresh_system_injects_if_stale`, `delete_revision`, the prefill bail-outs.
-   Local only until its import chain is cleared (its own item, 0.2.11). The rest is widget building, and
+   Local only until its import chain is cleared (its own item, 0.2.12). The rest is widget building, and
    `ai_turn`'s event dispatch is interleaved line by line with widget calls: L, and not worth it.
 
 Skip: splitting `nlptools` (L, and its code is already tested), `ai_turn`, imageview's rendering.
@@ -4441,7 +4441,7 @@ Discovered during brief-03 Half-2 error-message work (2026-07-17, flagged by Juh
 
 ## The Markdown renderer drops text — one character, or most of a section
 
-*Cluster: markdown-renderer · Cost: M (probe), then S (the DPG fix) · Gate: 0.2.11 (2026-10-09) · Filed: 2026-07-19 · Updated: 2026-10-05*
+*Cluster: markdown-renderer · Cost: M (probe), then S (the DPG fix) · Gate: 0.2.12 (2026-10-09) · Filed: 2026-07-19 · Updated: 2026-10-05*
 
 **Not scheduled before the exhibit, though not ruled out either** (Juha, 2026-09-09): two and a half weeks
 left and a queue ahead of it, so it goes if there is time and not otherwise. The atlas hypothesis below predicts the outcome
@@ -5794,7 +5794,7 @@ Raised during the 0.2.8 format work (2026-07-29, Juha).
 
 ## Version the chat datastore file, so migrations can be skipped once applied
 
-*Cluster: ? · Cost: ? · Gate: 0.2.11, early; moved off 0.2.10 as a format change to the file the demo runs on (2026-10-01) · Filed: 2026-07-29 · See also: "Datastore scaling: a single `chat.json` …"*
+*Cluster: ? · Cost: ? · Gate: 0.2.12, early; moved off 0.2.10 as a format change to the file the demo runs on (2026-10-01) · Filed: 2026-07-29 · See also: "Datastore scaling: a single `chat.json` …"*
 
 Raised 2026-07-29 (Juha), from noticing that `appstate.backfill_sidecar_metadata` walks every revision of every
 node at every load. Nothing today tells a loaded datastore apart from one that has already been through each
@@ -5970,7 +5970,7 @@ about, since a mode that merely hides the avatar panel saves nothing that matter
 
 ## The thumbnail grid's textures are dynamic, and probably need not be
 
-*Cluster: performance · Cost: S · Gate: 0.2.11 (re-gated 2026-10-05: rendering paths, not in the week of the demo) if it investigates as S and breaks nothing; else later · Filed: 2026-08-14*
+*Cluster: performance · Cost: S · Gate: 0.2.12 (re-gated 2026-10-05: rendering paths, not in the week of the demo) if it investigates as S and breaks nothing; else later · Filed: 2026-08-14*
 
 `ThumbnailGrid.set_thumbnail` creates a **dynamic** DPG texture per thumbnail, so a Cherrypick folder of a
 few hundred images registers a few hundred of them. `raven.cherrypick.preload`'s own docstring records the
@@ -7037,7 +7037,7 @@ Raised while adding the max-concurrency warning (2026-10-05).
 
 ## Librarian: a `gui` subpackage, separating the DearPyGui modules from the data model
 
-*Cluster: librarian-structure · Cost: M (mechanical move; the review surface is the cost) · Gate: 0.2.11 · Filed: 2026-10-05*
+*Cluster: librarian-structure · Cost: M (mechanical move; the review surface is the cost) · Gate: 0.2.12 · Filed: 2026-10-05*
 
 `raven/librarian/` holds its DearPyGui modules beside the data model and the backend: `chatmessage` next to
 `chatutil`, `chatgraph_panel` next to `chatgraph`. The rest of Raven splits on GUI against non-GUI, so the

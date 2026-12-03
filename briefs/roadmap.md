@@ -15,9 +15,9 @@ flowchart TD
     CF["Corpus filter"]
     MCP["MCP client"]
     SKL["Agent skills"]
-    T11["0.2.11: dehydration pass"]
-    ANT["Anthropic-style backends<br/>(in 0.2.11, or 0.2.12 alone)"]
-    VIS["Visualizer block"]
+    T11["0.2.12: dehydration pass"]
+    ANT["Anthropic-style backends<br/>(in 0.2.12, or 0.2.13 alone)"]
+    VIS["Visualizer block<br/>(0.2.11)"]
     LABMCP["The lab's MCP server, v1 demo<br/>(by the end of 2026)"]
     LABINST["Lab installation"]
     HS["Hindsight"]
@@ -26,7 +26,7 @@ flowchart TD
     USE["Usable by non-technical users"]
     SUB["Subagents"]
     MCPS["MCP server side in Librarian"]
-    LIBF["Librarian features deferred from 0.2.11"]
+    LIBF["Librarian features deferred from the dehydration pass"]
     JSAV["JavaScript avatar client"]
     DBSRV["Document database behind Raven-server"]
     IMGTOOL["Tool results that carry images"]
@@ -61,7 +61,7 @@ frontend.
 
 **Near term, as listed 2026-11-26 (maintainer)**, not yet ordered among themselves: the document database behind
 Raven-server; the official JavaScript avatar client; tool results that carry images; and what is open for 0.2.11
-(the Visualizer's colouring by year, and the extended search). **Then, early in 2027, the database unification**
+(the Visualizer's colouring by year, and the extended search; both done since). **Then, early in 2027, the database unification**
 (the drydock, below).
 
 **The rest of 2026, as decided 2026-10-19 (maintainer):** the *per-document pass → corpus filter* chain
@@ -78,7 +78,8 @@ accepted.
   does not unblock the team: the chain is *corpus filter → AOKK numbers*. The study re-run is a day or two of unattended GPU time.
   The tool that drops the records the AOKK team's manual check rejected, possibly a `raven-siftbib`
   criterion (`briefs/done/yrityspaiva/README.md`), is in the same queue, waiting on the team's marked sheet.
-- **0.2.11, the dehydration pass.** After the MCP client since 2026-10-19; until then it came first, as a
+- **0.2.12, the dehydration pass.** Planned as 0.2.11 until 2026-12-03, when 0.2.11 became the Visualizer block's
+  release and everything gated on it moved on one release (maintainer). After the MCP client since 2026-10-19; until then it came first, as a
   clean starting state for the builds after it. Small items are welcome
   here on their own merit: closing many of them shortens the list quickly, and that is attention rent
   removed. Decided 2026-10-09 (maintainer):
@@ -88,23 +89,23 @@ accepted.
     done-signal; modernizing the system prompt (small); **the optional greeting**, whose PR impact is large
     — a canned greeting reads as 2023 — and whose cost is S–M now that its largest blocker went on
     2026-08-12. (The prompt viewer was here too; it moved to the start of the MCP build on 2026-10-19.)
-  - **Deferred**: `chat_controller` without the ML stack; most of the Librarian features gated on 0.2.11
+  - **Deferred**: `chat_controller` without the ML stack; most of the Librarian features gated on the pass
     (attach from URL, sibling memory, batch indexing, prompt templating, the chat search on attachment
     filenames, context compaction, inline citations); the Markdown renderer's block rendering and LaTeX, an
     overhaul of days. **All of these come after the MCP client** (maintainer, 2026-10-09), and are unplaced
     beyond that. Later still: datastore browsing, colourblind-safe flashes, the streaming scrollbar,
     image-conversion consolidation, datastore scaling.
 - **Anthropic-style backends.** Brand neutrality on the backend axis too. Guessed at a few days: L, where the
-  drydock is XL. In 0.2.11 if it fits reasonably, otherwise a 0.2.12 holding nothing else.
-- **Visualizer block.** Author search, time ranges for trend visualization, clustering improvements (brief
-  11 item 5), DOI per item. Some of it has waited about a year. **Before the drydock**, so that users have a
+  drydock is XL. In 0.2.12 if it fits reasonably, otherwise a 0.2.13 holding nothing else.
+- **Visualizer block, released as 0.2.11** (maintainer, 2026-12-03). Author search, time ranges for trend
+  visualization, clustering improvements (brief 11 item 5), DOI per item. Some of it has waited about a year. **Before the drydock**, so that users have a
   useful version while the insides are overhauled.
   - **Not the Nomic switch**, which goes in during the drydock: image support is a new feature rather than an
     improvement to an existing one. It needs GUI design first — how image matches show in the annotation
     tooltip and in the info panel (brief 11 item 1).
 - **MCP client** (`briefs/librarian-extension/04_librarian-mcp-client-brief.md`). **High value for its size**:
   it lets tools for the AI be installed as plugins (maintainer, 2026-10-09), which is why it goes ahead of
-  the Librarian features deferred from 0.2.11. Both transports, stdio (CLI) and HTTP, working before the
+  the Librarian features deferred from the dehydration pass. Both transports, stdio (CLI) and HTTP, working before the
   lab's server specifically is worth worrying about.
   - **Test targets**: the MCP servers already configured for LM Studio, which Qwen has been tested with —
     open-meteo first, being fully nondestructive, then filesystem, shell and playwright. Configuration is in
@@ -134,7 +135,7 @@ accepted.
 - **Hindsight** (`briefs/librarian-extension/06_hindsight-standup-brief.md`). Wanted soon for testing and
   evaluation, and for the virtual-colleague track. Unplaced.
 - **Drydock** (`briefs/13_corpus-scopes-and-unified-db-brief.md`), 0.3.0. Weeks at least. **Started once it
-  blocks meaningful progress**, after 0.2.11 and the Visualizer block. Whether it or Hindsight comes first
+  blocks meaningful progress**, after the Visualizer block (0.2.11) and the dehydration pass (0.2.12). Whether it or Hindsight comes first
   is open; both have value.
 - **Visualizer ↔ Librarian integration.** "Let's discuss these studies", "highlight in the Visualizer what
   you found". Needs the unified DB, hence the drydock.
