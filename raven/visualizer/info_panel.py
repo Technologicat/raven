@@ -1512,6 +1512,7 @@ def _update_info_panel(*, task_env=None, env=None):
     info_panel_content_target = dpg.add_group(horizontal=False, show=False, parent="item_information_panel", before="info_panel_content_end_spacer")  # tag
 
     # After this point the content target exists; cleanup is needed on failure.
+    total_entries_shown_in_info_panel = 0  # before the `try`: its `finally` reports it, also for a build that failed early
     try:
         entry_title_widgets_new = {}
         widget_to_data_idx_new = {}
@@ -1581,7 +1582,6 @@ def _update_info_panel(*, task_env=None, env=None):
             return select_this_cluster
 
         # Build info panel content and write report.
-        total_entries_shown_in_info_panel = 0
         for display_idx, cluster_id in enumerate(cluster_ids_in_selection_new):
             dpg.set_value("item_information_total_count", f"[updating {display_idx + 1}/{len(cluster_ids_in_selection_new)}]")  # tag
 
