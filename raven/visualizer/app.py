@@ -1174,7 +1174,7 @@ with timer() as tim:
                                 _add_filter_reset_button("reset_misc_cutoff_button", callback=lambda: reset_misc_cutoff())
                                 dpg.add_text("Misc", color=guiutils.DIM_TEXT_COLOR, tag="misc_mode_label_text")
                                 dpg.add_combo(items=list(displaystate.MISC_MODES),
-                                              default_value=displaystate.SHOWN,
+                                              default_value=displaystate.GRAYED,
                                               tag="misc_mode_combo",
                                               width=80,
                                               callback=lambda: apply_display_filters())

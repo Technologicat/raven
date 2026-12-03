@@ -575,7 +575,7 @@ HDBSCAN finds its clusters on the map itself, so with that method each cluster i
 
 ## Gray out or hide Misc
 
-The **Misc** selector, in the row above the plot, chooses how the records in *Misc* are shown: **shown** in colour, **grayed** out beneath everything else, or **hidden**. **F4** steps to the next choice, and **Shift+F4** back; or **Ctrl+M** puts the keyboard on the selector, where the arrow keys, **Home** and **End** choose, and **Esc** leaves. Clusters that the cutoffs show as *Misc* go with it, so the two together let you set aside whatever you take to be noise.
+The **Misc** selector, in the row above the plot, chooses how the records in *Misc* are shown: **shown** in colour, **grayed** out beneath everything else (the default), or **hidden**. **F4** steps to the next choice, and **Shift+F4** back; or **Ctrl+M** puts the keyboard on the selector, where the arrow keys, **Home** and **End** choose, and **Esc** leaves. Clusters that the cutoffs show as *Misc* go with it, so the two together let you set aside whatever you take to be noise.
 
 Graying out keeps the shape of the whole collection in view, while hiding leaves only the rest.
 

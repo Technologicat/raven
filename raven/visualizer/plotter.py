@@ -478,7 +478,7 @@ def load_dataset(ds):
         cluster_sizes = collections.Counter(entry.cluster_id for entry in ds.sorted_entries if entry.cluster_id >= 0)
         dpg.configure_item("size_cutoff_slider", max_value=max(cluster_sizes.values(), default=1))  # tag
         dpg.set_value("size_cutoff_slider", 0)  # tag
-        dpg.set_value("misc_mode_combo", displaystate.SHOWN)  # tag
+        dpg.set_value("misc_mode_combo", displaystate.GRAYED)  # tag  # the default: Misc beneath the clusters
         # The year filter starts at the dataset's whole span, which is what switching it off means. A dataset with no
         # years at all has nothing to filter by, so its controls are not shown.
         if ds.year_bounds is not None:
