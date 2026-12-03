@@ -1828,6 +1828,7 @@ def mouse_release_callback(sender, app_data):
     drag_was_in_plot = lmb_pressed_inside_plot
     lmb_pressed_inside_plot = False  # finalize the drag
     word_cloud.on_mouse_released()  # a resize of its window, ending here, makes the window square around the cloud
+    histogram.on_mouse_released()  # ...and keeps the histogram's window inside the viewport
 
     # A drag across the histogram's bars selects their clusters or years.
     if histogram.is_dragging():

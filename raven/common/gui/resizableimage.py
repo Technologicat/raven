@@ -117,6 +117,22 @@ class ResizableImage:
             dpg.configure_item(self.image, width=display_size[0], height=display_size[1])
             self._display_size = display_size
 
+    def keep_window_in_viewport(self) -> None:
+        """Move the window inside the viewport, and shrink it where it is larger, so that its edges stay within reach.
+        A window resized past the viewport's edge has its grip outside, where it cannot be taken again. Call when a
+        resize ends."""
+        if not dpg.does_item_exist(self.window):
+            return
+        viewport_w, viewport_h = dpg.get_viewport_client_width(), dpg.get_viewport_client_height()
+        window_w, window_h = guiutils.get_widget_size(self.window)
+        x, y = dpg.get_item_pos(self.window)
+        w, h = min(window_w, viewport_w), min(window_h, viewport_h)
+        x, y = max(0, min(x, viewport_w - w)), max(0, min(y, viewport_h - h))
+        if (w, h) != (window_w, window_h):
+            dpg.configure_item(self.window, width=int(w), height=int(h))
+        if [x, y] != list(dpg.get_item_pos(self.window)):
+            dpg.set_item_pos(self.window, [int(x), int(y)])
+
     def measure_margins(self) -> None:
         """Measure what the window takes around the image, and from then on let the user size the window. Call after
         showing the window, the first time; later calls do nothing. Background thread only."""

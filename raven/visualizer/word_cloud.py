@@ -271,11 +271,13 @@ def on_mouse_released() -> None:
         return
     _snap_pending = False
     margin_w, margin_h = image.margins
-    side = _shown_side()
+    viewport_w, viewport_h = dpg.get_viewport_client_width(), dpg.get_viewport_client_height()
+    side = min(_shown_side(), viewport_w - margin_w, viewport_h - margin_h)  # a window dragged past the viewport comes back
     toolbar_w = guiutils.get_widget_size("word_cloud_toolbar")[0]  # tag  # a cloud narrower than the toolbar leaves it the width
     size = (int(max(side, toolbar_w) + margin_w), int(side + margin_h))
     if size != tuple(guiutils.get_widget_size("word_cloud_window")):  # tag
         dpg.configure_item("word_cloud_window", width=size[0], height=size[1])  # tag
+    image.keep_window_in_viewport()
 
 
 def _theme_weights(cluster_llm_keywords, cluster_sizes, *, keep_corpus_wide: bool = False) -> dict[str, int]:

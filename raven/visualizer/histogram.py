@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "update", "on_window_resized", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "on_mouse_released", "on_window_resized", "bar_at", "update_hover", "add_tooltip", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -405,10 +405,24 @@ def _shown_figsize() -> tuple[float, float]:
     return w / gui_config.histogram_display_dpi, h / gui_config.histogram_display_dpi
 
 
+_resized = False  # the window has been resized since the mouse was last released
+
+
+def on_mouse_released() -> None:
+    """When a mouse button is released: if that ended a resize of the window, keep the window inside the viewport.
+    Callback of the app's mouse release handler."""
+    global _resized
+    if _resized:
+        _resized = False
+        _get_image().keep_window_in_viewport()
+
+
 def on_window_resized() -> None:
     """When the window is resized: stretch the figure shown to the new size at once, then draw it again at that size,
     if it changed. Callback of its resize handler."""
+    global _resized
     image = _get_image()
+    _resized = True
     if image.margins_known and image.available_size() != image.display_size:
         image.set_display_size(image.available_size())  # stretched at once, then drawn again at that size
         update(only_if_visible=True)
