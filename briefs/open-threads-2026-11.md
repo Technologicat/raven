@@ -131,7 +131,25 @@ load-time fix (`unicodize_basic_markup`), the size cutoff beside the purity cuto
 *Cutoff*), and the authorship concentration readout (authors, share with one paper, Gini) in the row and the table
 export. The two AOKK v3 sets re-imported with DOIs as `-links`.
 
-**Next, 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
+**Done 2026-12-03**: the resizable histogram and word cloud (`raven.common.gui.resizableimage`; the cloud laid out
+once at `word_cloud_layout_size` and drawn at any size, "Save at" 512–2048, the window snapped to the cloud and kept
+in the viewport); saves acknowledged after the write, red on failure; save dialogs refusing an unwritable place, with
+problems reported on the dialog's widest line and never in a modal box (style guide, *Interface design*); the cut
+sweep (above); brief 04 closed; everything tabled for 0.2.11 re-gated to 0.2.12.
+
+**Next, 2026-12-04: make 0.2.11 releasable by the end of the day** (maintainer, 2026-12-03). All of these are needed to
+call the current changes complete:
+1. The plotter's selection modes, rectangle (default), lasso and paint (decided below).
+2. The purity-against-size scatter in the histogram window.
+3. Histogram size presets: physical sizes; the maintainer to name them.
+4. "Open save destination in file manager", wherever the constellation saves (the maintainer, 2026-12-03).
+5. The constellation-wide save sweep: acknowledge after the write (below).
+6. Swap the info panel's arrow and wand buttons.
+7. Hotkeys for the new controls, last, so that they cover everything.
+8. Re-import every dataset with the final importer.
+9. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
+
+**Previously planned for 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
 sorted by size, each cluster's purity; sorted by purity, its size), then the agglomeration cut sweep for the AOKK
 article. Also for this week (the maintainer, 2026-12-02): the plotter's selection modes, rectangle, lasso and paint
 (decided below). Smaller items queued: swapping the arrow and wand buttons.
