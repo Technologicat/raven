@@ -12,7 +12,7 @@ background render, and saving.
 __all__ = ["SCALES", "build_figure",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
            "paper_count_categories",
-           "update", "on_mouse_released", "on_window_resized", "points_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
+           "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
@@ -765,17 +765,28 @@ def _bar_extents(fig: Figure, image_height: int, grouping: str, groups: list[int
 
 
 def _point_extents(fig: Figure, image_height: int, maybe_scatter: envcls | None):
-    """Where the points of `fig`'s plot below the bars are in its rendered image, for `points_at`: `env(xy,
-    descriptions)`, `xy` an array of `[x, y]` in pixels from the image's top left; or `None` if it has no such plot.
-    `fig` must have been drawn, at the resolution of the image."""
+    """Where the plot below `fig`'s bars, and its points, are in its rendered image, for `points_at` and
+    `in_lower_plot`: `env(xy, descriptions, box)`, `xy` an array of `[x, y]` and `box` the plot's `(left, top, right,
+    bottom)`, in pixels from the image's top left; or `None` if it has no such plot. `fig` must have been drawn, at the
+    resolution of the image."""
     if maybe_scatter is None or len(fig.axes) < 2:
         return None
+    ax = fig.axes[1]
     points = _plotted_points(maybe_scatter)
-    if not points:
-        return None
-    display = fig.axes[1].transData.transform([(x, y) for x, y, _k in points])  # in display pixels, from the bottom
+    display = ax.transData.transform([(x, y) for x, y, _k in points]) if points else np.zeros((0, 2))  # from the bottom
     display[:, 1] = image_height - display[:, 1]
-    return envcls(xy=display, descriptions=[maybe_scatter.descriptions[k] for _x, _y, k in points])
+    extent = ax.get_window_extent()
+    return envcls(xy=display, descriptions=[maybe_scatter.descriptions[k] for _x, _y, k in points],
+                  box=(extent.x0, image_height - extent.y1, extent.x1, image_height - extent.y0))
+
+
+def in_lower_plot(x: float, y: float) -> bool:
+    """Whether `(x, y)` of the histogram's image, in pixels from its top left, is on the plot below the bars."""
+    points = _points
+    if points is None:
+        return False
+    left, top, right, bottom = points.box
+    return left <= x <= right and top <= y <= bottom
 
 
 def points_at(x: float, y: float) -> list[str]:
@@ -783,6 +794,8 @@ def points_at(x: float, y: float) -> list[str]:
     pixels from its top left, nearest first; empty if there are none, or no such plot."""
     points = _points  # captured once: a redraw replaces it
     if points is None:
+        return []
+    if not len(points.xy):
         return []
     distances = np.hypot(points.xy[:, 0] - x, points.xy[:, 1] - y)
     near = np.flatnonzero(distances <= _POINT_HOVER_RADIUS)
@@ -820,6 +833,7 @@ def update_hover() -> bool:
     _hovered = hovered
     bars = _bars
     if maybe_points:
+        dpg.show_item("histogram_bar_tooltip")  # tag
         shown = maybe_points[:_POINT_HOVER_MAX]
         more = len(maybe_points) - len(shown)
         text = "\n".join(shown) + (f"\n+{more} more {'point' if more == 1 else 'points'}" if more else "")  # plural
@@ -827,6 +841,11 @@ def update_hover() -> bool:
         dpg.show_item("histogram_tooltip_text")  # tag
         dpg.hide_item("histogram_tooltip_hint")  # tag  # a point is not clicked to select
         return True
+    # Over the plot below the bars, with no point to name, there is nothing to say: clicking there selects nothing.
+    if maybe_bar is None and _mouse_in_lower_plot():
+        dpg.hide_item("histogram_bar_tooltip")  # tag
+        return False
+    dpg.show_item("histogram_bar_tooltip")  # tag
     dpg.show_item("histogram_tooltip_hint")  # tag
     if maybe_bar is None or bars is None:
         dpg.hide_item("histogram_tooltip_text")  # tag  # off the bars, the tooltip says only how to select
@@ -849,6 +868,14 @@ def add_tooltip() -> None:
     dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
                  "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip,
                  tag="histogram_tooltip_hint")
+
+
+def _mouse_in_lower_plot() -> bool:
+    if not (dpg.does_item_exist("histogram_image") and guiutils.is_mouse_on_widget("histogram_image")):  # tag
+        return False
+    mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
+    image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return in_lower_plot(mouse_x - image_x, mouse_y - image_y)
 
 
 def points_at_mouse() -> list[str]:

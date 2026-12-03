@@ -187,6 +187,9 @@ class TestTheScatter:
         (x0, y0), (x1, y1) = extents.xy
         assert histogram.points_at(x1 + 2, y1 - 2) == ["#1 large"]
         assert histogram.points_at((x0 + x1) / 2, (y0 + y1) / 2) == [], "midway between the two is near neither"
+        left, top, right, bottom = extents.box
+        assert histogram.in_lower_plot((left + right) / 2, (top + bottom) / 2)
+        assert not histogram.in_lower_plot((left + right) / 2, top / 2), "above it is the bars' plot"
 
     def test_without_one_the_figure_has_the_bars_alone(self):
         assert len(figure([3, 5]).axes) == 1

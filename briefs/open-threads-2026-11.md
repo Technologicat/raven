@@ -139,9 +139,19 @@ sweep (above); brief 04 closed; everything tabled for 0.2.11 re-gated to 0.2.12.
 
 **Next, 2026-12-04: make 0.2.11 releasable by the end of the day** (maintainer, 2026-12-03). All of these are needed to
 call the current changes complete:
-1. The plotter's selection modes, rectangle (default), lasso and paint (decided below).
-2. The purity-against-size scatter in the histogram window.
-3. Histogram size presets: physical sizes; the maintainer to name them.
+1. **Done 2026-12-03:** the plotter's selection modes, rectangle (default), lasso and paint, in the plotter panel
+   (now *Plotter controls*) with zoom in, zoom out and reset; a drag follows the mouse past the plot's edge.
+2. **Done 2026-12-03:** the plot below the histogram's bars (*Dataset analysis*): the clusters' purity against their
+   size, with the cutoffs as lines; by author, a box plot of focus by paper count, each author a point. Hovering a
+   point names it. The bars' axis says "Selected records" and the lower plot "All clusters" / "All prolific authors".
+   Still open from it, in the maintainer's words (2026-12-03): the hover glow (a bar and its point glow together;
+   a missing bar's glow shows the whole cluster's size, as clicking it selects the whole cluster, clamped to a bar's
+   least and the room there is); the colour remap to the shown clusters when Misc is grayed or hidden (decided, not
+   built; not when shown, as a cluster's colour would change while a cutoff is dragged); clicking an author's point
+   selects every record they are on, with the usual modifiers (decided 2026-12-03). The hint is hidden over the
+   lower plot's empty space (done 2026-12-03).
+3. Histogram size presets: heights 512, 768, 1024 px at 300 dpi; the default's aspect or 16:9, both to be built and
+   compared (the maintainer, 2026-12-03).
 4. "Open save destination in file manager", wherever the constellation saves (the maintainer, 2026-12-03).
 5. The constellation-wide save sweep: acknowledge after the write (below).
 6. Swap the info panel's arrow and wand buttons.
@@ -152,6 +162,21 @@ call the current changes complete:
    from the main and server READMEs: its tools, its two transports (streamable HTTP on port 8130, and `--stdio` for
    a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
 10. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
+
+**Raised in a meeting, 2026-12-03 afternoon** (the maintainer's notes). **Decided the same day: the first three go into
+0.2.11, to be cut tomorrow only if time runs out.**
+- **With a year filter on and colouring by size, sort the histogram by the selected (visible) counts.** Decided: the
+  bars' order only, each cluster keeping its colour, as *author (papers)* already orders the info panel. Small.
+- **A trend helper in the histogram window**, for reading a linear trend (linear view) or an exponential one (log
+  view) without a ruler on the screen, which does not carry over a video meeting. Decided: a fitted trend line as a
+  toggle, its statistics (records per year, or a doubling time) in a matplotlib annotation.
+- **Count a paper once for each of its coauthors in the author modes**, as publishing metrics often do. Possible for
+  the bars only (a point on the map has one colour), and then the bars no longer sum to the selection nor match what a
+  click selects, so the axis says so. Decided: a switch, as counting each paper once is as defensible a reading.
+- **For later: a citation network**, from reference-list metadata or citations extracted from fulltexts: from a famous
+  paper, see how the network expands; or trace a paper's lineage back in time.
+- **Open, from the same afternoon:** the histogram selects on a click while the info panel's links search; part of the
+  open question on Ctrl and Shift across clickable fields, below.
 
 **Previously planned for 2026-12-03**: the resizable histogram with an auxiliary strip below it (a second matplotlib axes sharing x:
 sorted by size, each cluster's purity; sorted by purity, its size), then the agglomeration cut sweep for the AOKK
