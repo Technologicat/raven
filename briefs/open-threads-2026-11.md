@@ -180,6 +180,14 @@ call the current changes complete:
    a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
 10. **Done 2026-12-04**: 0.2.11 "Magellanic Clouds", tagged `v0.2.11` on 77b116a6, CI green on the commit and on the tag; the default suite (`ml` included), `--run-gui` and `--run-llm` (gufo) all passed locally first. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
 
+**Next, Monday 2026-12-07** (the maintainer, 2026-12-04), alongside the writing:
+- **Track down the AOKK v3 cluster counts**, 60 / 38 against 61 / 39 (item 8 above); the AOKK article needs it.
+- **Read the clustering hyperparameter sweep's results**, which the maintainer has not looked at yet:
+  `investigations/highdim-clustering/`, `cut_sweep.py` and its `cut_sweep_*.tsv`, one per corpus, the three AOKK sets
+  included (fbb9722e). Likely bears on the item above.
+- **If a palate cleanser is wanted: the Aria register work**, `investigations/aria-register/`, steps 1 and 2 run and
+  provisional.
+
 **Raised in a meeting, 2026-12-03 afternoon** (the maintainer's notes). **Decided the same day: the first three go into
 0.2.11, to be cut tomorrow only if time runs out.**
 - **With a year filter on and colouring by size, sort the histogram by the selected (visible) counts.** Decided: the
