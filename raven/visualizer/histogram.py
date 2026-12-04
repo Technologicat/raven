@@ -273,7 +273,13 @@ def _draw_trend(ax, xs, counts, *, kind: str, log: bool, foreground) -> None:
     if maybe_fit is None:
         return
     curve_xs = np.linspace(xs[0], xs[-1], 200)
-    ax.plot(curve_xs, maybe_fit.model(curve_xs), color=foreground, alpha=0.75, linewidth=1.0, linestyle="--", zorder=3)
+    curve_ys = maybe_fit.model(curve_xs)
+    if log:
+        # The log and adaptive scales are logarithmic only from the smallest bar up; below it they run linearly to zero
+        # in a stub a few points tall, where the curve would flatten into a shape that is the scale's, not the fit's.
+        positive = np.asarray(counts, dtype=float)
+        curve_ys = np.where(curve_ys >= positive[positive > 0].min(), curve_ys, np.nan)
+    ax.plot(curve_xs, curve_ys, color=foreground, alpha=0.75, linewidth=1.0, linestyle="--", zorder=3)
     left = kind == "time"
     ax.text(0.01 if left else 0.99, 0.97, maybe_fit.label, transform=ax.transAxes, ha="left" if left else "right",
             va="top", color=foreground, fontsize=_TICK_FONT_SIZE)

@@ -279,6 +279,17 @@ class TestTheTrend:
     def test_fewer_than_two_bars_give_no_trend(self):
         assert histogram.fit_trend(self.YEARS[:3], [0, 7, 0], kind="time", log=True) is None
 
+    def test_on_a_log_scale_the_curve_stops_at_the_smallest_bar(self):
+        # Below the smallest bar the scale runs linearly to zero, so the curve is not drawn there.
+        counts = [1, 3, 9, 27, 81, 243]  # an exact exponential, fitted through all six, starting at the smallest bar
+        fig = figure(counts, values=range(2000, 2006), grouping=displaystate.YEAR, scale="log", trend="time")
+        ys = fig.axes[0].lines[-1].get_ydata()
+        assert np.nanmin(ys) >= 1.0 - 1e-9 and np.isnan(ys).sum() < len(ys) // 4, "the curve runs from the smallest bar up"
+        lifted = [2, 3, 9, 27, 81, 243]  # the first bar raised: the fit now starts below the smallest bar
+        ys = figure(lifted, values=range(2000, 2006), grouping=displaystate.YEAR, scale="log",
+                    trend="time").axes[0].lines[-1].get_ydata()
+        assert np.isnan(ys[0]) and np.nanmin(ys) >= 2.0, "the part below the smallest bar is left out"
+
     def test_the_figure_draws_it(self):
         fig = figure([10, 12, 14, 17, 20], values=range(2000, 2005), grouping=displaystate.YEAR, scale="linear",
                      trend="time")
