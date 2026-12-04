@@ -558,21 +558,26 @@ def add_label_controls() -> None:
             ("histogram_themes_checkbox",  # tag
              "Write each cluster's leading theme under its bar, when colouring by cluster [Ctrl+3]"),
             ("histogram_trend_checkbox",  # tag
-             "Fit a trend through the bars, with its statistics [Ctrl+4]: a straight line on the linear scale; on the log\n"
-             "scale an exponential by year, or a power law by rank (Zipf's law is one). On the adaptive scale, the\n"
-             "log scale's fit, drawn through it. When colouring by year, size or author (papers).\n"
+             "Fit a trend through the bars, with its statistics [Ctrl+4]\n"
+             "\n"
+             "A straight line on the linear scale; on the log scale an exponential by year, or a power law by rank\n"
+             "(Zipf's law is one). On the adaptive scale, the log scale's fit, drawn through it. When colouring by\n"
+             "year, size or author (papers).\n"
              "\n"
              "By year, the fit covers the years shown: narrow the year filter to leave out an incomplete last year."),
             ("histogram_coauthors_checkbox",  # tag
-             "When colouring by author [Ctrl+5]: count each selected paper for every prolific author on it, as publication\n"
-             "metrics often do. The bars then add up to more than the selection, and clicking a bar selects every\n"
-             "paper of that author.\n"
+             "Count each selected paper for every prolific author on it [Ctrl+5]\n"
+             "\n"
+             "When colouring by author, as publication metrics often do. The bars then add up to more than the\n"
+             "selection, and clicking a bar selects every paper of that author.\n"
              "\n"
              "Off, each paper counts once, for its author group: the most prolific author among its authors. The\n"
              "bars then add up to the selection, and clicking a bar selects that author's group."),
             ("histogram_scatter_checkbox",  # tag
-             "Below the bars [Ctrl+6], plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
-             "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
+             "Plot a dataset analysis below the bars [Ctrl+6]\n"
+             "\n"
+             "Each cluster's purity against its size, with the cutoffs, when colouring by cluster, size or purity;\n"
+             "or each author's focus against their papers, when colouring by author.")):
         dpg.add_text(caption, parent=dpg.add_tooltip(widget))
 
 
