@@ -821,3 +821,28 @@ class TestPlotScreenMap:
         fake_plot.rect = ([10, 100], [900, 620])  # the plot widget resized
         mapper.observe()
         assert not mapper.is_calibrated(), "a resized plot has moved its plotting area, so the samples no longer apply"
+
+
+class TestToolbarSeparator:
+    """Where `add_toolbar_separator` draws its line: across the whole toolbar by default, or centred when shorter."""
+
+    @staticmethod
+    def line_ends(dl):
+        line, = dpg.get_item_children(dl, slot=2)
+        config = dpg.get_item_configuration(line)
+        return tuple(config["p1"][:2]), tuple(config["p2"][:2])
+
+    def test_by_default_the_line_spans_the_toolbar(self, dpg_context):
+        with dpg.window():
+            dl = guiutils.add_toolbar_separator(horizontal=True, toolbar_extent=26, size=12)
+        assert self.line_ends(dl) == ((6, 0), (6, 26))
+
+    def test_a_shorter_line_is_centred_across_a_horizontal_toolbar(self, dpg_context):
+        with dpg.window():
+            dl = guiutils.add_toolbar_separator(horizontal=True, toolbar_extent=26, size=12, line_length=16)
+        assert self.line_ends(dl) == ((6, 5), (6, 21))
+
+    def test_a_shorter_line_is_centred_across_a_vertical_toolbar(self, dpg_context):
+        with dpg.window():
+            dl = guiutils.add_toolbar_separator(horizontal=False, toolbar_extent=36, size=12, line_length=20)
+        assert self.line_ends(dl) == ((8, 6), (28, 6))

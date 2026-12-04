@@ -1445,6 +1445,7 @@ def add_toolbar_separator(*,
                           size: int,
                           line: bool = True,
                           line_offset: int | None = None,
+                          line_length: int | None = None,
                           color: tuple[int, int, int, int] = (140, 140, 140, 255),
                           parent: int | str | None = None) -> int | str:
     """Add a visual separator between sections in a DPG toolbar.
@@ -1459,6 +1460,8 @@ def add_toolbar_separator(*,
     `line`: if ``True``, draw a visible divider line; if ``False``, just add a spacer.
     `line_offset`: pixel offset of the line within the separator. Defaults to center,
                    which is `size // 2`. x offset for horizontal; y offset for vertical.
+    `line_length`: the line's length across the toolbar, in pixels, centred in `toolbar_extent`;
+                   ``None`` (default) draws it the whole of `toolbar_extent`.
     `color`: RGBA tuple for the line.
     `parent`: explicit DPG parent. ``None`` uses the implicit container stack
               (fine during initial GUI build in ``main()``).
@@ -1467,15 +1470,19 @@ def add_toolbar_separator(*,
     """
     if line_offset is None:
         line_offset = size // 2
+    if line_length is None:
+        line_length = toolbar_extent
+    start = (toolbar_extent - line_length) / 2  # across the toolbar
+    end = start + line_length
     kwargs = {} if parent is None else {"parent": parent}
     if line:
         if horizontal:
             dl = dpg.add_drawlist(width=size, height=toolbar_extent, **kwargs)
-            dpg.draw_line((line_offset, 0), (line_offset, toolbar_extent),
+            dpg.draw_line((line_offset, start), (line_offset, end),
                           color=color, thickness=1, parent=dl)
         else:
             dl = dpg.add_drawlist(width=toolbar_extent, height=size, **kwargs)
-            dpg.draw_line((0, line_offset), (toolbar_extent, line_offset),
+            dpg.draw_line((start, line_offset), (end, line_offset),
                           color=color, thickness=1, parent=dl)
         return dl
     else:
