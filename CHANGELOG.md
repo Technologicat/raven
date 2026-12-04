@@ -96,6 +96,7 @@
 - **The colour bar glows where the selection and the search results are**: a column holding selected records pulses in the selection's colour, and one holding search results in theirs, in the opposite phase as on the map. The larger the share of a column they are, the stronger the glow.
 - **A histogram for print**: the selected records per cluster or per year, in the colour bar's colours, in a window of its own, saved as a PNG, a PDF or an SVG.
   - Colouring by year, it spans the years the year filter shows.
+  - Colouring by size with some years filtered out, the bars go by their records in the years shown, largest first; each cluster keeps its colour.
   - The window can be resized, and the figure is drawn at its size, so many bars get the width their captions need. A saved figure has the shape the window shows.
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.

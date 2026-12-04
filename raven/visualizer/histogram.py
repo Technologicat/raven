@@ -83,7 +83,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
                  title: str = "", background="white", empty_message: str = "Nothing to show",
                  quantity: str = "Records", unit: str = "", ymax: float | None = None,
-                 scatter: envcls | None = None,
+                 scatter: envcls | None = None, xlabel: str | None = None,
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
     """A bar chart of `counts`, one bar per year or cluster in `values`, for display or for saving.
 
@@ -92,13 +92,14 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     `colors`: each bar's colour, as matplotlib takes one (RGB in [0, 1], say).
     `values`: the year or the cluster of each bar, in order. Consecutive numbers, as years and clusters by number
         are, make a numeric axis; any other order, a ranking, gets each bar labelled with its value.
-    `grouping`: one of `displaystate.GROUPINGS`, which names the horizontal axis.
+    `grouping`: one of `displaystate.GROUPINGS`, which names the horizontal axis unless `xlabel` does.
     `scale`: one of `SCALES`.
     `tallest`: label this many of the tallest bars with their counts.
     `unreadable`: label the bars whose counts cannot be read off the axis, as many as fit (`numutils.data_labels`).
     `captions`: per bar, a caption to write under it in place of its number, such as a cluster's leading theme.
         The figure grows taller by the longest caption, so that they fit under the axes.
     `title`: written above the axes.
+    `xlabel`: the horizontal axis's title, in place of the one `grouping` gives.
     `background`: the figure's background, as matplotlib takes a colour. The text, the axes and the ticks take the
         colour `colorscale.foreground_for` gives for it.
     `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
@@ -152,7 +153,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     else:
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.tick_params(axis="x", labelsize=_TICK_FONT_SIZE)
-    ax.set_xlabel(_AXIS_TITLES.get(grouping, "Cluster"), fontsize=_TICK_FONT_SIZE + 1)
+    ax.set_xlabel(xlabel if xlabel is not None else _AXIS_TITLES.get(grouping, "Cluster"), fontsize=_TICK_FONT_SIZE + 1)
     if title:
         ax.set_title(title, fontsize=_TICK_FONT_SIZE + 1)
     for side in ("top", "right"):
@@ -493,6 +494,15 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                                          year_range=maybe_year_range)
     if maybe_values is None:
         return None
+    maybe_xlabel = None
+    if grouping == displaystate.SIZE and app_state.chosen_year_range() is not None:
+        # With some years filtered out, the clusters' sizes are not what the reader sees: the bars go by their own
+        # counts, the records in the years shown, largest first, ties in the global order. Each keeps its colour.
+        order = sorted(range(len(maybe_values.groups)), key=lambda k: -maybe_values.counts[k])  # stable: ties keep their rank
+        maybe_values = envcls(groups=[maybe_values.groups[k] for k in order],
+                              positions=[maybe_values.positions[k] for k in order],
+                              counts=[maybe_values.counts[k] for k in order])
+        maybe_xlabel = "Cluster, by records in the years shown"
     # The figure's own part of the colormap, for its background, which for a figure to print is likely light.
     colormap_range = colorscale.colormap_range_for(gui_config.figure_background_color)
     colors = [[c / 255 for c in colorscale.series_color(p, colormap_range=colormap_range)[:3]]
@@ -515,7 +525,7 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
         scale, quantity, unit, ymax = "linear", "Purity", "%", 100.0
     maybe_scatter = _scatter_for(ds, grouping, colormap_range)
     fig = build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
-                       scatter=maybe_scatter,
+                       scatter=maybe_scatter, xlabel=maybe_xlabel,
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,

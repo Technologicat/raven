@@ -55,6 +55,8 @@ class TestTheFigure:
     def test_the_horizontal_axis_names_the_grouping(self):
         assert figure([3, 5], grouping=displaystate.YEAR).axes[0].get_xlabel() == "Year"
         assert figure([3, 5]).axes[0].get_xlabel() == "Cluster"
+        assert figure([3, 5], xlabel="Cluster, by records in the years shown").axes[0].get_xlabel() == \
+            "Cluster, by records in the years shown"
 
     def test_nothing_to_count_gives_empty_axes_saying_so(self):
         fig = figure([0, 0, 0], empty_message="Nothing selected")
