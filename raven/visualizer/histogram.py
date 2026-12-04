@@ -1030,7 +1030,8 @@ def update_hover() -> bool:
         text = "\n".join(shown) + (f"\n+{more} more {'point' if more == 1 else 'points'}" if more else "")  # plural
         dpg.set_value("histogram_tooltip_text", text)  # tag
         dpg.show_item("histogram_tooltip_text")  # tag
-        dpg.hide_item("histogram_tooltip_hint")  # tag  # a point's tooltip names it, and a click selects its records
+        dpg.set_value("histogram_tooltip_hint", _HINT_CLICK)  # tag  # as under a bar, how to select, but not by dragging
+        dpg.show_item("histogram_tooltip_hint")  # tag
         return True
     if hovered is _BELOW_BARS:
         # Below the bars, how to select the points, if there is a plot of them; dragging across bars is no business of

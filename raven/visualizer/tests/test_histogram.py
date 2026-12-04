@@ -532,6 +532,13 @@ class TestHoverTooltip:
         assert shown["histogram_bar_tooltip"] and shown["histogram_tooltip_hint"]
         assert values["histogram_tooltip_hint"] == histogram._HINT_CLICK, "the bars' hint stayed up below them"
 
+    def test_a_point_is_named_above_the_click_hint(self, mouse):
+        where, shown, values = mouse
+        where.lower, where.points = True, ["#3: 40 records, purity 75%"]
+        histogram.update_hover()
+        assert shown["histogram_tooltip_text"] and shown["histogram_tooltip_hint"], "the hint went missing under a point"
+        assert values["histogram_tooltip_hint"] == histogram._HINT_CLICK
+
     def test_moving_back_up_brings_the_whole_hint_back(self, mouse):
         where, shown, values = mouse
         where.lower = True
