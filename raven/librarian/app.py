@@ -87,6 +87,7 @@ with timer() as tim:
     from ..common import utils as common_utils
 
     from ..common.gui import animation as gui_animation
+    from ..common.gui import folderbutton
     from ..common.gui import helpcard
     from ..common.gui import keyboardmark
     from ..common.gui import messagebox
@@ -2360,59 +2361,19 @@ with timer() as tim:
 
                     add_separator(line=False)
 
-                    def _make_open_folder_callback(*, get_dir, button_tag, tooltip, ok_message, ensure_exists=False):
-                        """Build a click callback that opens a directory in the file manager, flashing the button on success/failure.
-
-                        `get_dir` is called at click time (so a value like the active datastore path is read fresh, not
-                        captured at GUI-build time). `ensure_exists` creates the directory first — for the documents drop
-                        folder, which may not exist yet on a fresh install."""
-                        def callback() -> None:
-                            # The `try` covers opening the folder and nothing else, so that a fault in
-                            # the acknowledgment is not caught here and reported as the folder having
-                            # failed to open. One flash, outside it, for the same reason: a broken
-                            # acknowledgment reported through a second acknowledgment breaks twice and
-                            # says so once. Same shape as `chat_controller`'s action buttons.
-                            try:
-                                directory = get_dir()
-                                if ensure_exists:
-                                    common_utils.create_directory(directory)
-                                common_utils.open_in_file_manager(directory)
-                                ok, message = True, ok_message
-                            except Exception as exc:  # noqa: BLE001 -- opening a folder must never crash the GUI
-                                logger.error(f"open-folder utility ({button_tag}): {type(exc)}: {exc}")
-                                ok, message = False, "Couldn't open folder"
-                            gui_animation.flash_button(button=button_tag, tooltip=tooltip,
-                                                       ok=ok, message=message, duration=gui_config.acknowledgment_duration)
-                        return callback
-
-                    # The callback is bound after the button rather than at creation, because it flashes
-                    # a tooltip that does not exist until the button it belongs to does.
-                    dpg.add_button(label=fa.ICON_FOLDER_TREE,
-                                   width=gui_config.toolbutton_w,
-                                   tag="util_open_docs_dir_button")  # tag
-                    dpg.bind_item_font("util_open_docs_dir_button", themes_and_fonts.icon_font_solid)  # tag
-                    dpg.bind_item_theme("util_open_docs_dir_button", "disablable_widget_theme")  # tag
-                    util_open_docs_dir_tooltip = gui_tooltip.Tooltip("util_open_docs_dir_button",  # tag
-                                                                      "Open the documents folder\n(drop files in this folder for the AI to search)")
-                    dpg.set_item_callback("util_open_docs_dir_button",  # tag
-                                          _make_open_folder_callback(get_dir=lambda: librarian_config.llm_docs_dir,
-                                                                     button_tag="util_open_docs_dir_button",
-                                                                     tooltip=util_open_docs_dir_tooltip,
-                                                                     ok_message="Opened documents folder",
-                                                                     ensure_exists=True))
-
-                    dpg.add_button(label=fa.ICON_DATABASE,
-                                   width=gui_config.toolbutton_w,
-                                   tag="util_open_datastore_dir_button")  # tag
-                    dpg.bind_item_font("util_open_datastore_dir_button", themes_and_fonts.icon_font_solid)  # tag
-                    dpg.bind_item_theme("util_open_datastore_dir_button", "disablable_widget_theme")  # tag
-                    util_open_datastore_dir_tooltip = gui_tooltip.Tooltip("util_open_datastore_dir_button",  # tag
-                                                                           "Open the chat data folder\n(chat history + attached files)")
-                    dpg.set_item_callback("util_open_datastore_dir_button",  # tag
-                                          _make_open_folder_callback(get_dir=lambda: pathlib.Path(chat_controller.datastore.datastore_file).expanduser().resolve().parent,
-                                                                     button_tag="util_open_datastore_dir_button",
-                                                                     tooltip=util_open_datastore_dir_tooltip,
-                                                                     ok_message="Opened chat data folder"))
+                    folderbutton.FolderButton(tag="util_open_docs_dir_button",
+                                              caption="Open the documents folder\n(drop files in this folder for the AI to search)",
+                                              icon=fa.ICON_FOLDER_TREE, icon_font=themes_and_fonts.icon_font_solid,
+                                              get_folder=lambda: librarian_config.llm_docs_dir, ensure_exists=True,
+                                              ok_message="Opened documents folder",
+                                              duration=gui_config.acknowledgment_duration, width=gui_config.toolbutton_w)
+                    # The chat datastore's folder, read at click time, as the datastore can change.
+                    folderbutton.FolderButton(tag="util_open_datastore_dir_button",
+                                              caption="Open the chat data folder\n(chat history + attached files)",
+                                              icon=fa.ICON_DATABASE, icon_font=themes_and_fonts.icon_font_solid,
+                                              get_folder=lambda: pathlib.Path(chat_controller.datastore.datastore_file).expanduser().resolve().parent,
+                                              ok_message="Opened chat data folder",
+                                              duration=gui_config.acknowledgment_duration, width=gui_config.toolbutton_w)
 
                     add_separator(line=False)
 
