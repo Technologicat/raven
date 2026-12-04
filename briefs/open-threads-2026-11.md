@@ -107,6 +107,19 @@ Visualizer); the light-background plot on its own is `img/visualizer-plot-light.
 Decided by the maintainer on 2026-12-02: two studies are waiting for a writeup with deadlines near, so the feature work
 is finished this week, and from Monday the work is writing, the health-education methods and the AOKK article.
 
+**The plan to the holidays** (the maintainer, 2026-12-04): the build is finished on Friday 2026-12-04, the AOKK
+cluster-count difference being the one item allowed to slip to the next week. The two weeks after it, to the holidays
+(2026-12-19 to 2027-01-08), go to three papers:
+
+- **Health education**: the maintainer writes the methodology section.
+- **AOKK**: the methodology section, plus screenshots and examples of what the Visualizer can do, to set the stage for
+  discussing what a review article's role is now and how AI tools can help there. The concrete examples come from the
+  transcript of this week's meeting, where the maintainer, demoing Raven to the team, came up with them on the spot:
+  what can be read off the data with the tools built in the past two weeks.
+- **A paper on Raven**, by invitation, connected with the Jyväskylä conference of spring 2026 (the one
+  `raven-conference-timer` was built for), drafted by the maintainer together with Claude. Material: a preliminary
+  draft a coworker wrote with Codex from the team's meetings about Raven, which the maintainer reads first.
+
 - **The AOKK article is not a classical systematic review**: a discussion, with examples, of what AI tools such as
   Raven can give a reviewer. Several observations about the dataset were made in the meeting of 2026-12-02, with the
   maintainer working in Raven; the details come from the meeting's transcript (Copilot), which the maintainer is
