@@ -75,7 +75,7 @@
 - **A heading's keywords are links**: in the info panel, clicking a theme or a quoted phrase searches for it, as a phrase in quotes, so the search bar says what was clicked.
   - With Shift, the keyword is added to the search, narrowing it.
 - **Export a table of the clusters, or of the years**, for a spreadsheet or an article: each with its size, its purity, its keywords and five example titles, from a toolbar button.
-  - As a spreadsheet (`.xlsx`, `.ods`, `.tsv`) or a document with a section per cluster or year (`.docx`, `.odt`, `.md`).
+  - As a document with a section per cluster or year (`.docx`, the default, `.odt`, `.md`) or a spreadsheet (`.xlsx`, `.ods`, `.tsv`).
   - It follows the colouring: by size or purity, the clusters are ranked, the largest or the purest first.
   - The example titles are picked from the cluster's core outwards, in meaning, from the records' embeddings, which a dataset now keeps.
   - **Every paper instead**, from the "Every paper" types in the save-as dialog: a document lists every title per group, the rest last; a spreadsheet becomes a row per paper, with its group, title, authors, year and link.

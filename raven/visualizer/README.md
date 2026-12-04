@@ -857,7 +857,7 @@ its size, its keywords and five example titles. It follows the colouring:
 
 The save-as dialog offers spreadsheets, `.xlsx` and `.ods`, which open as they are, and `.tsv`, plain text with tabs;
 and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, for reading or for pasting into an
-article. The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone
+article. It opens on `.docx`. The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone
 has no themes; its label goes in the Quoted column.
 
 **The export opens with a line on the dataset as a whole**: its records, its cluster purity, and how concentrated its

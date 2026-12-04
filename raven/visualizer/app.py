@@ -630,6 +630,7 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                    callback=_export_table_callback,
                                                    filter_list=[*_TABLE_FORMATS,
                                                                 *((f"{_EVERY_PAPER}, {ext}", [ext]) for ext in _TABLE_FORMATS)],
+                                                   file_filter=".docx",  # a document reads more easily than a spreadsheet
                                                    save_mode=True,
                                                    default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)
@@ -1033,6 +1034,7 @@ with timer() as tim:
                     dpg.add_text("Select items currently on-screen in the plotter [F9]\n    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect",
                                  tag="select_visible_all_tooltip_text")
 
+                add_separator(height=gui_config.toolbar_separator_h // 2, line=False)  # selecting, then showing what is selected
                 dpg.add_button(label=fa.ICON_CLOUD,
                                tag="word_cloud_button",
                                callback=word_cloud.toggle_window,
@@ -1053,6 +1055,7 @@ with timer() as tim:
                 dpg.add_text("Toggle histogram window: records per cluster or per year, for print [F12]",
                              parent="histogram_tooltip")  # tag
 
+                add_separator(height=gui_config.toolbar_separator_h // 2, line=False)  # showing, then exporting
                 dpg.add_button(label=fa.ICON_TABLE,
                                tag="export_table_button",
                                callback=lambda: show_export_table_dialog(),
