@@ -1265,6 +1265,7 @@ def save_to_file(filename) -> None:
             acknowledge(f"Could not write '{filename}'", ok=False)
             return
         logger.info(f"save_to_file.write_task: histogram saved to '{filename}'.")
+        app_state.histogram_folder_button.set_file(filename)  # the folder button beside the save opens this one's folder
         acknowledge(f"Saved to '{filename}'!", ok=True)
     app_state.bg.submit(write_task)
 

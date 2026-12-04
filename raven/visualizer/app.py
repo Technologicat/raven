@@ -111,6 +111,7 @@ with timer() as tim:
     from ..common import utils as common_utils
 
     from ..common.gui import animation as gui_animation
+    from ..common.gui import folderbutton
     from ..common.gui import helpcard
     from ..common.gui import keyboardmark
     from ..common.gui import messagebox
@@ -664,6 +665,7 @@ def _export_table_callback(selected_files):
                                        tooltip=app_state.export_table_tooltip, ok=False)
             return
         logger.info(f"_export_table_callback.write_task: table saved to '{filename}'.")
+        app_state.export_table_folder_button.set_file(filename)  # the folder button below opens this one's folder
         gui_animation.flash_button(button="export_table_button", message=f"Saved to '{filename}'!",  # tag
                                    duration=gui_config.acknowledgment_duration, tooltip=app_state.export_table_tooltip)
     app_state.bg.submit(write_task)
@@ -1061,6 +1063,10 @@ with timer() as tim:
                                                                      "as the map is coloured,\nwith each one's size, "
                                                                      "keywords and example titles:\na spreadsheet "
                                                                      "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md)")
+                app_state.export_table_folder_button = folderbutton.FolderButton(
+                    tag="export_table_folder_button", caption="Open the folder of the last exported table",
+                    icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
+                    indent=gui_config.toolbutton_indent, width=gui_config.toolbutton_w)
 
                 # Miscellaneous controls
 
@@ -1387,6 +1393,10 @@ with timer() as tim:
             # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
             app_state.word_cloud_save_tooltip = gui_tooltip.Tooltip("word_cloud_save_button",  # tag
                                                                      "Save word cloud as PNG [Ctrl+S]")
+            app_state.word_cloud_folder_button = folderbutton.FolderButton(
+                tag="word_cloud_folder_button", caption="Open the folder of the last saved word cloud",
+                icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
+                width=gui_config.toolbutton_w)
             word_cloud.add_mode_control()
             word_cloud.add_export_size_control()
 
@@ -1408,6 +1418,10 @@ with timer() as tim:
                 # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
                 app_state.histogram_save_tooltip = gui_tooltip.Tooltip("histogram_save_button",  # tag
                                                                         "Save histogram as PNG, PDF or SVG [Ctrl+S]")
+                app_state.histogram_folder_button = folderbutton.FolderButton(
+                    tag="histogram_folder_button", caption="Open the folder of the last saved histogram",
+                    icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
+                    width=gui_config.toolbutton_w)
                 histogram.add_save_size_control()
                 dpg.add_spacer(width=12)
                 histogram.add_scale_control()

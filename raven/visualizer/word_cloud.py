@@ -548,6 +548,7 @@ def save_to_file(filename):
             acknowledge(f"Could not write '{filename}'", ok=False)
             return
         logger.debug("save_to_file.write_task: Done.")
+        app_state.word_cloud_folder_button.set_file(filename)  # the folder button beside the save opens this one's folder
         acknowledge(f"Saved to '{filename}'!", ok=True)
     app_state.bg.submit(write_task)  # just add it manually to the thread pool executor; we don't need any fancy management here.
 

@@ -153,8 +153,10 @@ def gui(monkeypatch):
     monkeypatch.setattr(app_state, "dataset", dataset, raising=False)
     monkeypatch.setattr(app_state, "word_cloud_tooltip", env(text=""), raising=False)
     monkeypatch.setattr(app_state, "word_cloud_save_tooltip", env(text=""), raising=False)
+    saved_files = []  # what the folder button beside the save was told
+    monkeypatch.setattr(app_state, "word_cloud_folder_button", env(set_file=saved_files.append), raising=False)
 
-    return env(dpg=fake_dpg, dataset=dataset, image=image)
+    return env(dpg=fake_dpg, dataset=dataset, image=image, saved_files=saved_files)
 
 
 def render(data_idxs, *, cancelled=False, cancel_after=None):
@@ -707,6 +709,7 @@ class TestTheSaveAcknowledgment:
         word_cloud.save_to_file("/tmp/cloud.png")
         assert [f["ok"] for f in flashes] == [True]
         assert "Saved" in flashes[0]["message"]
+        assert gui.saved_files == ["/tmp/cloud.png"], "the folder button opens where it was written"
 
     def test_a_failed_write_flashes_red_and_not_green(self, gui, flashes, monkeypatch):
         render([0, 1])
@@ -717,6 +720,7 @@ class TestTheSaveAcknowledgment:
         word_cloud.save_to_file("/root/cloud.png")
         assert [f["ok"] for f in flashes] == [False]
         assert "Could not write" in flashes[0]["message"]
+        assert gui.saved_files == [], "nothing was written there, so the folder button is not pointed at it"
 
     def test_with_nothing_to_save_it_says_so_in_red(self, gui, flashes, monkeypatch):
         monkeypatch.setattr(word_cloud, "_data_box", box(None))
