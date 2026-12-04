@@ -25,6 +25,11 @@
         - [Overhauled command-line options](#overhauled-command-line-options)
         - [Removed modules](#removed-modules)
     - [Raven-server TTS for SillyTavern](#raven-server-tts-for-sillytavern)
+- [Raven's tools over MCP (raven-mcp)](#ravens-tools-over-mcp-raven-mcp)
+    - [The tools](#the-tools)
+    - [Connecting a frontend](#connecting-a-frontend)
+    - [The Raven-server behind it](#the-raven-server-behind-it)
+    - [Options](#options)
 - [Python bindings (easy client API)](#python-bindings-easy-client-api)
     - [General](#general)
     - [Raven-avatar client](#raven-avatar-client)
@@ -112,6 +117,8 @@
 Although the default is to run both the server and the client apps on localhost, the server can run anywhere on the local network. This allows a separate machine with a powerful GPU to host the server for one or more clients on the local network.
 
 Most of the server functions are stateless; the only exception is *Raven-avatar*, which gives you a session ID.
+
+Its web search and page fetch can also be offered to other LLM frontends, such as Open WebUI and Claude Code, through `raven-mcp`: see [Raven's tools over MCP](#ravens-tools-over-mcp-raven-mcp).
 
 For the speech synthesizer, we provide two web API endpoints: an OpenAI compatible one, and a custom one. The custom endpoint provides word timestamps and per-word phoneme data, which is needed for lipsyncing the avatar. The actual lipsync driver lives on the client side, in the [Python bindings](#python-bindings-easy-client-api), because the speech audio playback is done on the client side, too.
 
@@ -412,6 +419,63 @@ Kokoro's single-letter language codes are (from [its README](https://github.com/
 For example, if you use `ff_siwis` as the voice, you'll get a French accent. (_Editor's note: Raven-avatar provides a maid character for testing._)
 
 Similarly, `jf_alpha` yields a Japanese accent.
+
+
+# Raven's tools over MCP (raven-mcp)
+
+`raven-mcp` offers Raven's tools to other LLM frontends over MCP, the [Model Context Protocol](https://modelcontextprotocol.io/): web search and page fetch through *Raven-server*, and the lookup in *Raven-librarian*'s lorebook. Any frontend that speaks MCP can use them — Open WebUI, Claude Code, LM Studio and so on.
+
+The tools are *Librarian*'s own: the frontend's LLM is shown the same descriptions *Librarian*'s is, and the same functions answer. So they behave as they do in *Librarian*, its settings included.
+
+## The tools
+
+- **`websearch`** (`query`) searches the web through *Raven-server*, and answers with the results.
+- **`webfetch`** (`url`, and optionally `format`, `offset`, `length`) retrieves a page through *Raven-server*.
+  - `format` is `markdown` (the default) for the page's main content without its navigation, `text` for the same as plain text, or `raw` for the source as the site sent it.
+  - Some addresses are fetched in a more readable form, and the answer names the address actually fetched: an arXiv paper as its HTML full text, a YouTube video as its transcript.
+  - One call returns at most `--max-chars` characters, 100 000 by default, ending with a note saying where to read on from. The model reads a longer page in parts, with `offset` and `length`.
+  - `webfetch_allowlist` in `raven.librarian.config` applies, as in *Librarian*: a host it refuses is answered with a sentence saying so.
+- **`lorebook_lookup`** (`term`) looks up a term in *Librarian*'s lorebook: the definitions of your own terms, from the files in `lorebook_dir` in `raven.librarian.config`.
+  - The files are read afresh at each call, so an edit is seen at the next one.
+  - It is listed only while the lorebook has entries, and `--no-lorebook` leaves it out: for a frontend that has the lookup already, from [grimoire](https://github.com/Technologicat/grimoire), so that the LLM is not handed the tool twice.
+
+## Connecting a frontend
+
+`raven-mcp` speaks two transports:
+
+- **Streamable HTTP**, the default, at `http://127.0.0.1:8130/mcp`. Start `raven-mcp`, and give that address to the frontend.
+  - **For Open WebUI**, add it as an MCP server, of the Streamable HTTP type.
+  - `--port` serves on another port.
+  - **For a frontend on another machine**, start it with `--listen`, which serves on all interfaces. Anyone who can reach the port can then search and fetch through your *Raven-server*, so do this on a trusted network only.
+- **stdio**, with `--stdio`: for a frontend that starts the server itself, as a command line, and talks to it over its standard input and output.
+  - **For Claude Code**: `claude mcp add raven -- raven-mcp --stdio`.
+
+## The Raven-server behind it
+
+The web tools need a running *Raven-server* with its `websearch` and `webfetch` modules. The lorebook lookup needs no server, as it reads the files directly.
+
+`raven-mcp` talks to the server configured in `raven.client.config`, or to the one `--server-url` names.
+
+A server that only backs `raven-mcp` needs no AI models. The config `raven.server.config_web_only` loads web search and page fetch and nothing else, in a small fraction of the memory a full server takes:
+
+```bash
+raven-server --config raven.server.config_web_only
+```
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--stdio` | Serve over standard input and output instead of HTTP, for a frontend that starts the server itself |
+| `--port N` | The port to serve HTTP on; 8130 by default |
+| `--listen` | Serve HTTP on all interfaces, not only this machine; on a trusted network only |
+| `--no-lorebook` | Do not offer the lorebook lookup |
+| `--max-chars N` | The most of a fetched page one call returns, in characters; 100 000 by default |
+| `--server-url URL` | The *Raven-server* to talk to, overriding the configured one |
+| `--log PATH` | Mirror the log to this file, overwritten each run |
+| `--log-level LEVEL` | `DEBUG`, `INFO` (the default), `WARNING`, `ERROR` or `CRITICAL` |
+
+`raven-mcp --help` lists the same.
 
 
 # Python bindings (easy client API)

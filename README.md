@@ -376,6 +376,7 @@ Each of these is documented in the [paper tools manual](raven/papers/README.md);
   - **For Claude Code**, which starts the server itself: `claude mcp add raven -- raven-mcp --stdio`.
   - **`--max-chars`** limits how much of a fetched page one call returns (100 000 characters by default); the model reads a longer page in parts, each saying where the next one starts.
   - **`--no-lorebook`** leaves the lorebook out, for a frontend that has it already from [grimoire](https://github.com/Technologicat/grimoire), so that the LLM is not handed the tool twice.
+  - The tools, the transports and every option are described in the server's manual, under [Raven's tools over MCP](raven/server/README.md#ravens-tools-over-mcp-raven-mcp).
 - **`raven-check-cuda`** and **`raven-check-audio-devices`** report what the machine offers, which is usually the fastest way to settle an installation question.
 - **`raven-bench-devices`** times the speech models on the GPU and on the CPU, and prints the settings that run each on the faster one. See [Choose which GPU to use](#choose-which-gpu-to-use-optional).
 
