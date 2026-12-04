@@ -126,7 +126,7 @@ def main() -> None:
                         help="Port to serve HTTP on.")
     parser.add_argument("--listen", action="store_true",
                         help="Serve HTTP on all interfaces, not just this machine. Anyone who can reach the port can then search and fetch through Raven-server, so use this on a trusted network only.")
-    parser.add_argument("--no-lorebook", dest="lorebook", action="store_false",
+    parser.add_argument("--no-lorebook", action="store_true",
                         help="Do not offer the lorebook's lookup: for a frontend that has it already, from grimoire, so that the LLM is not handed the tool twice.")
     parser.add_argument("--max-chars", type=int, default=DEFAULT_MAX_CHARS, metavar="N",
                         help="The most of a fetched page one call returns, in characters. A model reads a longer page in parts.")
@@ -154,7 +154,7 @@ def main() -> None:
                                maybe_network_retry=client_config.network_retry_interactive,
                                raven_api_key_file=client_config.raven_api_key_file)
 
-    server = _make_server(lorebook=opts.lorebook, max_chars=opts.max_chars)
+    server = _make_server(lorebook=not opts.no_lorebook, max_chars=opts.max_chars)
     if opts.stdio:
         import anyio
         from mcp.server.stdio import stdio_server
