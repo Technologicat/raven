@@ -558,8 +558,11 @@ def add_controls() -> None:
              "By year, the fit covers the years shown: narrow the year filter to leave out an incomplete last year."),
             ("histogram_coauthors_checkbox",  # tag
              "When colouring by author: count each selected paper for every prolific author on it, as publication\n"
-             "metrics often do, rather than once, for its author group. The bars then add up to more than the\n"
-             "selection, and clicking a bar selects every paper of that author."),
+             "metrics often do. The bars then add up to more than the selection, and clicking a bar selects every\n"
+             "paper of that author.\n"
+             "\n"
+             "Off, each paper counts once, for its author group: the most prolific author among its authors. The\n"
+             "bars then add up to the selection, and clicking a bar selects that author's group."),
             ("histogram_scatter_checkbox",  # tag
              "Below the bars, plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
              "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
