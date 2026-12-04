@@ -37,7 +37,7 @@ from matplotlib.figure import Figure
 from matplotlib.scale import FuncScale
 from matplotlib.ticker import FixedLocator, MaxNLocator, NullFormatter
 
-from unpythonic import unbox
+from unpythonic import sym, unbox
 from unpythonic.env import env as envcls
 
 from ..common import bgtask
@@ -902,7 +902,7 @@ def _render_worker(*, task_env) -> None:
     _bars = bars
     _points = points
     # The counts under the mouse may have changed, the selection being what is counted: name the bar afresh.
-    _hovered = None
+    _hovered = _NOT_SET_UP
     update_hover()
     dpg.show_item("histogram_window")  # tag
     _get_image().measure_margins()
@@ -992,7 +992,13 @@ def bar_at(x: float, y: float) -> tuple[str, int] | None:
     return None
 
 
-_hovered = None  # the bar under the mouse, as `(grouping, value)`; the points under it, as `("points", (description, ...))`; or `None`
+# What the tooltip was last set up for: the bar under the mouse, as `(grouping, value)`; the points under it, as
+# `("points", (description, ...))`; `_IN_LOWER_PLOT` for the plot below the bars with no point under the mouse; `None` for
+# anywhere else. `_NOT_SET_UP`, at startup and after a redraw, makes the next mouse move set the tooltip up whatever is
+# under the mouse: being none of the others, it cannot be mistaken for no change.
+_IN_LOWER_PLOT = sym("in_lower_plot")
+_NOT_SET_UP = sym("not_set_up")
+_hovered = _NOT_SET_UP
 _points = None  # where the shown figure's lower plot has its points, as `_point_extents` gives it, or `None`
 
 
@@ -1005,9 +1011,16 @@ def update_hover() -> bool:
     global _hovered
     maybe_bar = bar_at_mouse() if not is_dragging() else None
     maybe_points = points_at_mouse() if maybe_bar is None and not is_dragging() else []
-    hovered = maybe_bar if maybe_bar is not None else (("points", tuple(maybe_points)) if maybe_points else None)
+    if maybe_bar is not None:
+        hovered = maybe_bar
+    elif maybe_points:
+        hovered = ("points", tuple(maybe_points))
+    elif _mouse_in_lower_plot():
+        hovered = _IN_LOWER_PLOT
+    else:
+        hovered = None
     if hovered == _hovered:
-        return hovered is not None
+        return hovered is not None and hovered is not _IN_LOWER_PLOT
     _hovered = hovered
     bars = _bars
     if maybe_points:
@@ -1020,7 +1033,7 @@ def update_hover() -> bool:
         dpg.hide_item("histogram_tooltip_hint")  # tag  # the bars' hint; a click on a point selects its records
         return True
     # Over the plot below the bars, with no point to name, there is nothing to say: clicking there selects nothing.
-    if maybe_bar is None and _mouse_in_lower_plot():
+    if hovered is _IN_LOWER_PLOT:
         dpg.hide_item("histogram_bar_tooltip")  # tag
         return False
     dpg.show_item("histogram_bar_tooltip")  # tag
@@ -1042,7 +1055,7 @@ def add_tooltip() -> None:
     every window, and takes no input, so a click still reaches the bar."""
     # Explicit parents rather than `with`: DPG's container stack is one process-wide global.
     tooltip = dpg.add_tooltip("histogram_image", tag="histogram_bar_tooltip")  # tag
-    dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip)
+    dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip, show=False)  # shown once there is a bar to name
     dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
                  "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip,
                  tag="histogram_tooltip_hint")

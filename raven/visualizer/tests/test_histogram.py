@@ -494,3 +494,47 @@ class TestHandleKey:
         assert histogram.handle_key(histogram.dpg.mvKey_1, ctrl_pressed=False, shift_pressed=False) is False
         assert histogram.handle_key(histogram.dpg.mvKey_7, ctrl_pressed=True, shift_pressed=False) is False
         assert calls == []
+
+
+class TestHoverTooltip:
+    """What the figure's tooltip shows as the mouse moves, which depends on where it has been as well as where it is:
+    `update_hover` sets the tooltip up only when what is under the mouse changes."""
+
+    @pytest.fixture
+    def mouse(self, monkeypatch):
+        """Where the mouse is, set by the test, and what the tooltip's three items were last told: shown or not."""
+        where = env(bar=None, points=[], lower=False)
+        shown = {}
+        monkeypatch.setattr(histogram, "bar_at_mouse", lambda: where.bar)
+        monkeypatch.setattr(histogram, "points_at_mouse", lambda: where.points)
+        monkeypatch.setattr(histogram, "_mouse_in_lower_plot", lambda: where.lower)
+        monkeypatch.setattr(histogram, "is_dragging", lambda: False)
+        monkeypatch.setattr(histogram, "_bars", None)
+        monkeypatch.setattr(histogram, "_hovered", histogram._NOT_SET_UP)
+        monkeypatch.setattr(histogram.dpg, "show_item", lambda tag: shown.__setitem__(tag, True))
+        monkeypatch.setattr(histogram.dpg, "hide_item", lambda tag: shown.__setitem__(tag, False))
+        monkeypatch.setattr(histogram.dpg, "set_value", lambda tag, value: None)
+        return where, shown
+
+    def test_the_first_move_sets_the_tooltip_up_even_with_nothing_under_the_mouse(self, mouse):
+        where, shown = mouse
+        histogram.update_hover()
+        assert shown == {"histogram_bar_tooltip": True, "histogram_tooltip_hint": True,
+                         "histogram_tooltip_text": False}, "the empty line above the hint would show"
+
+    def test_moving_into_the_empty_lower_plot_from_an_empty_spot_hides_the_tooltip(self, mouse):
+        where, shown = mouse
+        histogram.update_hover()  # an empty spot above the bars: the hint alone
+        assert shown["histogram_bar_tooltip"], "nothing was shown, so this fixture cannot tell a hide from no change"
+        where.lower = True
+        histogram.update_hover()
+        assert shown["histogram_bar_tooltip"] is False, "the bars' hint stayed up over the plot below them"
+
+    def test_moving_out_of_the_empty_lower_plot_brings_the_hint_back(self, mouse):
+        where, shown = mouse
+        where.lower = True
+        histogram.update_hover()
+        assert shown["histogram_bar_tooltip"] is False
+        where.lower = False
+        histogram.update_hover()
+        assert shown["histogram_bar_tooltip"] and shown["histogram_tooltip_hint"]
