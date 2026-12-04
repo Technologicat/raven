@@ -49,7 +49,7 @@ displaystate.py   (~320)  — what each record is shown as: its label (`current_
                             the importer's `cluster_id`, and its visibility; the purity cutoff, the
                             Misc mode, the year filter and how filters combine, which records can be
                             interacted with, and the groupings, the clusters ranked by size or purity among them. No DPG
-savedstate.py      (~87)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
+savedstate.py      (~92)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
                             the histogram's scale), as JSON
 app_state.py       (~62)  — top-level app state containers
 ```

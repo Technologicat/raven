@@ -100,6 +100,7 @@
   - A *Trend* checkbox fits a trend through the bars, with its statistics, when colouring by year, size or author (papers): a straight line on the linear scale; on the log scale an exponential by year, with the growth per year and the doubling time, or a power law by rank, with its exponent. The adaptive scale shows the log scale's fit, drawn through it.
     - By year, the fit covers the years shown, which it names: narrow the year filter to leave out an incomplete last year.
     - Each fit reports its R² where it was fitted, and its RMS error in records, which is what compares a straight line with a log fit.
+  - Colouring by author, **Each coauthor** counts a selected paper for every prolific author on it, as publication metrics often do, rather than once, for its author group; clicking a bar then selects every paper of that author.
   - The window can be resized, and the figure is drawn at its size, so many bars get the width their captions need. A saved figure has the shape the window shows.
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.

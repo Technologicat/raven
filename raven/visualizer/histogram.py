@@ -11,7 +11,7 @@ background render, and saving.
 
 __all__ = ["SCALES", "build_figure", "fit_trend",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
-           "paper_count_categories",
+           "paper_count_categories", "bar_records",
            "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "records_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "records_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
@@ -456,6 +456,7 @@ _unreadable = True  # label the bars that cannot be read off the axis
 _themes = False  # write each cluster's leading theme under its bar
 _scatter = True  # plot the clusters' purity against their size, below the bars
 _trend = False  # fit a trend through the bars, where their order means something (`_TREND_KINDS`)
+_coauthors = False  # by author, count a selected paper for each prolific author on it, not only for its author group
 
 #: The groupings whose bars a trend can be fitted through, and what their order is: the years in time, or a ranking.
 _TREND_KINDS = {displaystate.YEAR: "time", displaystate.SIZE: "rank", displaystate.AUTHORS_BY_PAPERS: "rank"}
@@ -483,16 +484,17 @@ def cycle_scale() -> None:
 
 
 def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, themes: bool | None = None,
-               scatter: bool | None = None, trend: bool | None = None) -> None:
+               scatter: bool | None = None, trend: bool | None = None, coauthors: bool | None = None) -> None:
     """Choose what gets labelled, and what is drawn besides the bars, and redraw if the window is open. An argument
     left out keeps its setting.
 
     `tallest`: the tallest bars' counts. `unreadable`: the counts that cannot be read off the axis. `themes`: each
     cluster's leading theme under its bar, beside its number, when grouping by cluster. `scatter`: the clusters' purity
     against their size, below the bars, when the groups are the clusters. `trend`: a fitted trend through the bars,
-    when colouring by year, size or author (papers).
+    when colouring by year, size or author (papers). `coauthors`: colouring by author, each bar counts every selected
+    paper the author is on, rather than the papers of their author group.
     """
-    global _tallest, _unreadable, _themes, _scatter, _trend
+    global _tallest, _unreadable, _themes, _scatter, _trend, _coauthors
     if tallest is not None:
         _tallest = tallest
     if unreadable is not None:
@@ -503,9 +505,11 @@ def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, t
         _scatter = scatter
     if trend is not None:
         _trend = trend
+    if coauthors is not None:
+        _coauthors = coauthors
     for tag, value in (("histogram_tallest_checkbox", _tallest), ("histogram_unreadable_checkbox", _unreadable),  # tag
                        ("histogram_themes_checkbox", _themes), ("histogram_scatter_checkbox", _scatter),  # tag
-                       ("histogram_trend_checkbox", _trend)):  # tag
+                       ("histogram_trend_checkbox", _trend), ("histogram_coauthors_checkbox", _coauthors)):  # tag
         if dpg.does_item_exist(tag):  # not built yet, or in a test without the window
             dpg.set_value(tag, value)
     update(only_if_visible=True)
@@ -513,7 +517,8 @@ def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, t
 
 def get_labels() -> dict[str, bool]:
     """What gets labelled, as `set_labels` takes it."""
-    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes, "scatter": _scatter, "trend": _trend}
+    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes, "scatter": _scatter, "trend": _trend,
+            "coauthors": _coauthors}
 
 
 def add_controls() -> None:
@@ -529,6 +534,9 @@ def add_controls() -> None:
     dpg.add_checkbox(label="Trend", default_value=_trend, tag="histogram_trend_checkbox",
                      callback=lambda sender, app_data: set_labels(trend=app_data))
     dpg.bind_item_theme("histogram_trend_checkbox", "disablable_widget_theme")  # tag
+    dpg.add_checkbox(label="Each coauthor", default_value=_coauthors, tag="histogram_coauthors_checkbox",
+                     callback=lambda sender, app_data: set_labels(coauthors=app_data))
+    dpg.bind_item_theme("histogram_coauthors_checkbox", "disablable_widget_theme")  # tag
     dpg.add_checkbox(label="Dataset analysis", default_value=_scatter, tag="histogram_scatter_checkbox",
                      callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
@@ -548,6 +556,10 @@ def add_controls() -> None:
              "log scale's fit, drawn through it. When colouring by year, size or author (papers).\n"
              "\n"
              "By year, the fit covers the years shown: narrow the year filter to leave out an incomplete last year."),
+            ("histogram_coauthors_checkbox",  # tag
+             "When colouring by author: count each selected paper for every prolific author on it, as publication\n"
+             "metrics often do, rather than once, for its author group. The bars then add up to more than the\n"
+             "selection, and clicking a bar selects every paper of that author."),
             ("histogram_scatter_checkbox",  # tag
              "Below the bars, plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
              "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
@@ -609,6 +621,9 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
     title = pathlib.Path(ds.filename).stem if getattr(ds, "filename", None) else ""
     # Each plot says what it covers: the bars count the selection, and the plot below them shows the whole dataset.
     heights, scale, quantity, unit, ymax = maybe_values.counts, _scale, "Selected records", "", None
+    if _coauthors and displaystate.groups_are_authors(grouping):
+        heights = [len(records) for records in _coauthor_records(ds, maybe_values.groups)]
+        quantity = "Selected, per coauthor"
     if grouping == displaystate.PURITY:
         # Each cluster the selection reaches, at its purity, in percent, on a linear axis: the other scales compress a
         # wide range of counts, which a percentage does not have.
@@ -625,7 +640,9 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=figsize, dpi=dpi)
-    return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(maybe_values.counts),
+    # What a bar's tooltip says is selected: the coauthor counts when they are what the bars show.
+    shown_counts = heights if _coauthors and displaystate.groups_are_authors(grouping) else maybe_values.counts
+    return envcls(fig=fig, grouping=grouping, groups=list(maybe_values.groups), counts=list(shown_counts),
                   file_content=ds.file_content, ds=ds, scatter=maybe_scatter)
 
 
@@ -763,6 +780,22 @@ def _slider_value(slider: str) -> int:
     return dpg.get_value(slider) if dpg.does_item_exist(slider) else 0
 
 
+def _coauthor_records(ds, groups) -> list[list[int]]:
+    """For each prolific author in `groups`, the selected records they are on, as indices into `sorted_xxx`."""
+    selected = set(int(i) for i in unbox(app_state.selection_data_idxs_box))
+    return [sorted(selected.intersection(ds.prolific_authors.papers[g])) for g in groups]
+
+
+def bar_records(grouping: str, groups) -> list[int] | None:
+    """The records the bars of `groups` count, when they count other than their groups' members: by author, with each
+    coauthor counted, every record those authors are on. `None` otherwise, a bar then standing for its group, which is
+    what a click on it selects."""
+    ds = app_state.dataset
+    if ds is None or not (_coauthors and displaystate.groups_are_authors(grouping)):
+        return None
+    return sorted({idx for g in groups for idx in ds.prolific_authors.papers[g]})
+
+
 def update(*, only_if_visible: bool = False) -> None:
     """Draw the histogram for what the app shows now, and show the window. Task submitter.
 
@@ -772,6 +805,9 @@ def update(*, only_if_visible: bool = False) -> None:
         return
     if dpg.does_item_exist("histogram_trend_checkbox"):  # tag  # a trend is offered where the bars' order means something
         (dpg.enable_item if app_state.grouping in _TREND_KINDS else dpg.disable_item)("histogram_trend_checkbox")  # tag
+    if dpg.does_item_exist("histogram_coauthors_checkbox"):  # tag
+        (dpg.enable_item if displaystate.groups_are_authors(app_state.grouping)
+         else dpg.disable_item)("histogram_coauthors_checkbox")  # tag
     task = bgtask.ManagedTask(category="raven_visualizer_histogram_render", entrypoint=_render_worker,
                               running_poll_interval=0.1, pending_wait_duration=0.1)
     _get_task_manager().submit(task, envcls(wait=False))

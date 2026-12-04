@@ -772,6 +772,11 @@ with nothing selected in it, is as easy to hit as a tall one. **Dragging across 
 years it covers, the same keys combining them; a band over the bars shows what the drag reaches. **Hovering a bar**
 names it: its cluster or year, how many of its records are selected out of all of them, and a cluster's purity.
 
+**Each coauthor**, when colouring by author, counts a selected paper for every prolific author on it, as publication
+metrics often do. Without it, each paper counts once, for its author group (see *Colour the map by year, size, purity
+or author*), so that the bars add up to the selection; with it they add up to more, and clicking or dragging across a
+bar selects every paper of that author, which is what the bar then counts.
+
 Three height scales, chosen by the radio buttons at the bottom of the window, or stepped through with **Shift+F12**:
 
 - **Adaptive** (the default): the small bars get room without the large ones being flattened. A bar's height is where

@@ -496,6 +496,15 @@ def select_group(grouping: str, group: int) -> None:
     select_groups(grouping, [group])
 
 
+def select_records(data_idxs) -> None:
+    """Select those of `data_idxs` that can be interacted with, in the combine mode the keyboard says."""
+    ds = app_state.dataset
+    if ds is None:
+        return
+    selection.update(displaystate.interactable(ds.sorted_entries, data_idxs, grayed_selectable=app_state.grayed_selectable),
+                     selection.keyboard_state_to_mode(), wait=False)
+
+
 def select_groups(grouping: str, groups) -> None:
     """Like `select_group`, for the records of any of `groups` at once."""
     ds = app_state.dataset
@@ -1347,7 +1356,7 @@ with timer() as tim:
     histogram.set_scale(saved_state["histogram_scale"])
     histogram.set_labels(tallest=saved_state["histogram_tallest"], unreadable=saved_state["histogram_unreadable"],
                          themes=saved_state["histogram_themes"], scatter=saved_state["histogram_scatter"],
-                         trend=saved_state["histogram_trend"])
+                         trend=saved_state["histogram_trend"], coauthors=saved_state["histogram_coauthors"])
     # The plot column is drawn first in the first frame whatever the side, and a left panel is moved into
     # place a few frames later (below). DPG refuses `focus_item` into a child window moved in front of a
     # sibling that the first frame drew before it: with the plot column drawn second, every swap that brought
@@ -1854,29 +1863,37 @@ def mouse_release_callback(sender, app_data):
     word_cloud.on_mouse_released()  # a resize of its window, ending here, makes the window square around the cloud
     histogram.on_mouse_released()  # ...and keeps the histogram's window inside the viewport
 
-    # A drag across the histogram's bars selects their clusters or years.
+    # A drag across the histogram's bars selects what they count: their clusters, years or authors' groups, or with
+    # each coauthor counted, every record of those authors.
     if histogram.is_dragging():
         maybe_dragged = histogram.end_drag()
         if app_data == dpg.mvMouseButton_Left and maybe_dragged is not None:
-            select_groups(*maybe_dragged)
+            maybe_records = histogram.bar_records(*maybe_dragged)
+            if maybe_records is not None:
+                select_records(maybe_records)
+            else:
+                select_groups(*maybe_dragged)
             return
 
     # A click on a point of the histogram's lower plot selects its records: a cluster's, or every record an author is
     # on, which is more than their author group holds.
     maybe_records = histogram.records_at_mouse()
     if app_data == dpg.mvMouseButton_Left and maybe_records is not None and not drag_was_in_plot:
-        ds = app_state.dataset
-        if ds is not None:
-            selection.update(displaystate.interactable(ds.sorted_entries, maybe_records, grayed_selectable=app_state.grayed_selectable),
-                             selection.keyboard_state_to_mode(), wait=False)
+        select_records(maybe_records)
         return
 
     # A click on the colour bar, or on a bar of the histogram, selects the cluster or the year under it, unless it ends
-    # a drag begun in the plot.
-    maybe_hovered = colorscale.hovered() or histogram.bar_at_mouse()
-    if app_data == dpg.mvMouseButton_Left and maybe_hovered is not None and not drag_was_in_plot:
-        select_group(*maybe_hovered)
-        return
+    # a drag begun in the plot; a histogram bar counting each coauthor selects the records it counts.
+    maybe_hovered = colorscale.hovered()
+    maybe_bar = histogram.bar_at_mouse() if maybe_hovered is None else None
+    if app_data == dpg.mvMouseButton_Left and not drag_was_in_plot:
+        maybe_records = histogram.bar_records(*maybe_bar) if maybe_bar is not None else None
+        if maybe_records is not None:
+            select_records(maybe_records)
+            return
+        if (maybe_hovered or maybe_bar) is not None:
+            select_group(*(maybe_hovered or maybe_bar))
+            return
 
     if not mouse_inside_plot_widget():
         return

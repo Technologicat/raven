@@ -321,6 +321,28 @@ class TestTheTrend:
                                        scale="linear").axes[0].texts), "only when asked for"
 
 
+class TestBarRecords:
+    """With each coauthor counted, an author's bar stands for every record they are on, which a click selects."""
+
+    @pytest.fixture
+    def authors(self, monkeypatch):
+        from raven.visualizer.app_state import app_state
+        prolific = env(papers=[[0, 1, 2], [2, 3]])  # record 2 has both authors
+        monkeypatch.setattr(app_state, "dataset", env(prolific_authors=prolific), raising=False)
+        monkeypatch.setattr(histogram, "_coauthors", True)
+
+    def test_an_author_bar_stands_for_every_record_of_theirs(self, authors):
+        assert histogram.bar_records(displaystate.AUTHORS_BY_PAPERS, [1]) == [2, 3]
+        assert histogram.bar_records(displaystate.AUTHORS_BY_PAPERS, [0, 1]) == [0, 1, 2, 3], "a shared paper once"
+
+    def test_without_coauthors_a_bar_stands_for_its_group(self, authors, monkeypatch):
+        monkeypatch.setattr(histogram, "_coauthors", False)
+        assert histogram.bar_records(displaystate.AUTHORS_BY_PAPERS, [1]) is None
+
+    def test_other_groupings_are_their_groups_either_way(self, authors):
+        assert histogram.bar_records(displaystate.YEAR, [2020]) is None
+
+
 class TestClusterCaptions:
     def test_the_leading_theme_or_else_the_leading_quote(self):
         file_content = env(cluster_llm_keywords=[["chatbots", "tutoring"], []],
