@@ -1403,8 +1403,11 @@ with timer() as tim:
                 tag="word_cloud_folder_button", caption="Open the folder of the last saved word cloud [Ctrl+Shift+O]",
                 icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
                 width=gui_config.toolbutton_w, plain_tooltip=True)
-            word_cloud.add_mode_control()
+            # The save controls first, as in the histogram's toolbar, and a line between them and the rest.
             word_cloud.add_export_size_control()
+            guiutils.add_toolbar_separator(horizontal=True, toolbar_extent=gui_config.window_toolbar_row_h,
+                                           size=gui_config.window_toolbar_separator_w)
+            word_cloud.add_mode_control()
 
     # Histogram display: the colour bar's counts, large enough to print.
     # It sizes itself to the default image when first shown; after that, the user sizes it, and the figure follows.
@@ -1430,7 +1433,8 @@ with timer() as tim:
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
                     width=gui_config.toolbutton_w, plain_tooltip=True)
                 histogram.add_save_size_control()
-                dpg.add_spacer(width=12)
+                guiutils.add_toolbar_separator(horizontal=True, toolbar_extent=gui_config.window_toolbar_row_h,
+                                               size=gui_config.window_toolbar_separator_w)
                 histogram.add_scale_control()
             with dpg.group(horizontal=True):  # what is labelled and drawn
                 histogram.add_label_controls()
