@@ -1181,9 +1181,7 @@ def handle_key(key, ctrl_pressed: bool, shift_pressed: bool) -> bool:
 
 #: A saved figure's size: as the window shows it, or a height in pixels at `gui_config.histogram_save_dpi` and an aspect
 #: ratio, its text staying in points, so that the height decides how large the text is against the figure.
-SAVE_SIZES = ("As shown",
-              "512 px, 16:9", "768 px, 16:9", "1024 px, 16:9",
-              "512 px, 2.3:1", "768 px, 2.3:1", "1024 px, 2.3:1")
+SAVE_SIZES = ("As shown", "768 px, 2.3:1", "1024 px, 2.3:1", "1024 px, 16:9")
 _ASPECTS = {"16:9": 16 / 9, "2.3:1": 8.0 / 3.5}  # the second is the window's shape before the plot below the bars
 _save_size = "As shown"
 

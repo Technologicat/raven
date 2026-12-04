@@ -437,7 +437,11 @@ class TestSaveSizes:
     def test_a_preset_is_its_height_at_the_save_resolution_and_its_aspect(self, monkeypatch):
         monkeypatch.setattr(histogram.gui_config, "histogram_save_dpi", 300)
         assert histogram._save_figsize("1024 px, 16:9") == pytest.approx((1024 / 300 * 16 / 9, 1024 / 300))
-        assert histogram._save_figsize("512 px, 2.3:1") == pytest.approx((512 / 300 * 8 / 3.5, 512 / 300))
+        assert histogram._save_figsize("768 px, 2.3:1") == pytest.approx((768 / 300 * 8 / 3.5, 768 / 300))
+
+    def test_the_savedstate_list_matches(self):
+        from raven.visualizer import savedstate
+        assert savedstate.ALLOWED["histogram_save_size"] == histogram.SAVE_SIZES, "the two lists are kept by hand"
 
     def test_as_shown_takes_the_window_size(self):
         assert histogram._save_figsize("As shown") is None

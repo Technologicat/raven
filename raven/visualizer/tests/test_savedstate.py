@@ -59,7 +59,7 @@ class TestSave:
                  "histogram_scale": "log", "histogram_tallest": False, "histogram_unreadable": False,
                  "histogram_themes": True, "histogram_scatter": False,
                  "histogram_trend": True, "histogram_coauthors": True,
-                 "histogram_save_size": "768 px, 16:9"}
+                 "histogram_save_size": "768 px, 2.3:1"}
         assert state.keys() == savedstate.DEFAULTS.keys(), "this fixture must cover every entry"
         assert all(state[key] != savedstate.DEFAULTS[key] for key in state), \
             "every entry must differ from its default, or a lost save of it reads as kept"

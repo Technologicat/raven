@@ -47,8 +47,8 @@ ALLOWED = {"panel_side": ("left", "right"),
            "histogram_scatter": (False, True),
            "histogram_trend": (False, True),
            "histogram_coauthors": (False, True),
-           "histogram_save_size": ("As shown", "512 px, 16:9", "768 px, 16:9", "1024 px, 16:9",  # `histogram.SAVE_SIZES`,
-                                   "512 px, 2.3:1", "768 px, 2.3:1", "1024 px, 2.3:1")}  # which this module cannot import
+           "histogram_save_size": ("As shown", "768 px, 2.3:1", "1024 px, 2.3:1",  # `histogram.SAVE_SIZES`, which this
+                                   "1024 px, 16:9")}  # module cannot import
 
 
 def load(path: str | pathlib.Path) -> dict:
