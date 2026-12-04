@@ -52,7 +52,6 @@ from ..common import keyphrases
 from ..common.gui import animation as gui_animation
 from ..common.gui import resizableimage
 from ..common.gui import utils as guiutils
-from ..common.gui import tooltip as gui_tooltip
 
 from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
 
@@ -169,10 +168,9 @@ def _sync_mode_control(ds) -> None:
     dpg.set_value("word_cloud_mode_radio", _effective_mode(ds).capitalize())  # tag
     if dpg.does_item_exist("word_cloud_shared_themes_checkbox"):  # tag
         dpg.configure_item("word_cloud_shared_themes_checkbox", enabled=_effective_mode(ds) == "themes")  # tag
-    maybe_tooltip = getattr(app_state, "word_cloud_mode_tooltip", None)
-    if maybe_tooltip is not None:
+    if dpg.does_item_exist("word_cloud_mode_tooltip_text"):  # tag
         missing = [_MODE_TOOLTIP_MISSING[mode] for mode in MODES if mode not in modes]
-        maybe_tooltip.text = "\n\n".join([_MODE_TOOLTIP] + missing)
+        dpg.set_value("word_cloud_mode_tooltip_text", "\n\n".join([_MODE_TOOLTIP] + missing))  # tag
 
 
 def add_mode_control() -> None:
@@ -186,11 +184,13 @@ def add_mode_control() -> None:
                      enabled=get_mode() == "themes",
                      callback=lambda sender, app_data: set_themes_keep_corpus_wide(app_data))
     dpg.bind_item_theme("word_cloud_shared_themes_checkbox", "disablable_widget_theme")  # tag
-    gui_tooltip.Tooltip("word_cloud_shared_themes_checkbox",  # tag
-                        "In themes mode, include the themes most clusters share.\n"
-                        "Left out, the cloud shows what tells the selected clusters apart, as the cluster labels do.")
-    # Self-sizing, as its text changes with what the loaded dataset can do.
-    app_state.word_cloud_mode_tooltip = gui_tooltip.Tooltip("word_cloud_mode_radio", _MODE_TOOLTIP)  # tag
+    # The window's tooltips are ImGui's own: a self-sizing `Tooltip` is a window, and would sit beneath this
+    # non-modal window once it has been clicked, ImGui keeping windows in focus order.
+    dpg.add_text("In themes mode, include the themes most clusters share.\n"
+                 "Left out, the cloud shows what tells the selected clusters apart, as the cluster labels do.",
+                 parent=dpg.add_tooltip("word_cloud_shared_themes_checkbox"))  # tag
+    # Its text changes with what the loaded dataset can do, which happens when no one is hovering it.
+    dpg.add_text(_MODE_TOOLTIP, tag="word_cloud_mode_tooltip_text", parent=dpg.add_tooltip("word_cloud_mode_radio"))  # tag
 
 
 def _get_image() -> resizableimage.ResizableImage:
@@ -224,7 +224,7 @@ def add_export_size_control() -> None:
                   tag="word_cloud_export_size_combo", width=70,
                   callback=lambda sender, app_data: set_export_size(int(app_data)))
     dpg.add_text("px", color=guiutils.DIM_TEXT_COLOR)
-    gui_tooltip.Tooltip("word_cloud_export_size_combo", _EXPORT_SIZE_TOOLTIP)  # tag
+    dpg.add_text(_EXPORT_SIZE_TOOLTIP, parent=dpg.add_tooltip("word_cloud_export_size_combo"))  # tag
 
 
 def _shown_side() -> int:
@@ -530,7 +530,7 @@ def save_to_file(filename):
     def acknowledge(message: str, *, ok: bool) -> None:
         gui_animation.flash_button(button="word_cloud_save_button", message=message,  # tag
                                    duration=gui_config.acknowledgment_duration,
-                                   tooltip=app_state.word_cloud_save_tooltip, ok=ok)
+                                   tooltip="word_cloud_save_tooltip", text="word_cloud_save_tooltip_text", ok=ok)  # tag
 
     def write_task():
         maybe_wc = unbox(_data_box)

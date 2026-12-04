@@ -37,10 +37,13 @@ class FolderButton:
     `ok_message`: what the tooltip says during the success flash.
     `duration`: the flash's length, in seconds.
     `width`, `indent`: as for `dpg.add_button`.
+    `plain_tooltip`: an ImGui tooltip in place of the self-sizing `tooltip.Tooltip`, for a button inside a non-modal
+                     window: `Tooltip` is a window of its own, and ImGui keeps windows in focus order, so once the
+                     enclosing window has been clicked the tooltip would sit beneath it.
     """
     def __init__(self, *, tag: str, caption: str, icon_font, get_folder: Callable[[], str | pathlib.Path] | None = None,
                  ensure_exists: bool = False, ok_message: str = "Opened folder", duration: float = 1.0,
-                 width: int = 0, indent: int = -1, icon: str = fa.ICON_FOLDER_OPEN):
+                 width: int = 0, indent: int = -1, icon: str = fa.ICON_FOLDER_OPEN, plain_tooltip: bool = False):
         self.tag = tag
         self._get_folder = get_folder
         self._folder = None
@@ -51,7 +54,12 @@ class FolderButton:
         dpg.bind_item_font(tag, icon_font)
         dpg.bind_item_theme(tag, "disablable_widget_theme")  # tag
         # The callback is bound after the tooltip exists, since a click flashes it.
-        self.tooltip = gui_tooltip.Tooltip(tag, caption)
+        if plain_tooltip:
+            self.tooltip = dpg.add_tooltip(tag)
+            self._tooltip_text = dpg.add_text(caption, parent=self.tooltip)
+        else:
+            self.tooltip = gui_tooltip.Tooltip(tag, caption)
+            self._tooltip_text = None
         dpg.set_item_callback(tag, lambda: self.open())
 
     def set_file(self, path: str | pathlib.Path) -> None:
@@ -86,5 +94,5 @@ class FolderButton:
         except Exception as exc:  # noqa: BLE001 -- opening a folder must never crash the GUI
             logger.error(f"FolderButton.open: instance '{self.tag}': {type(exc)}: {exc}")
             ok, message = False, "Couldn't open folder"
-        gui_animation.flash_button(button=self.tag, tooltip=self.tooltip, ok=ok, message=message,
-                                   duration=self._duration)
+        gui_animation.flash_button(button=self.tag, tooltip=self.tooltip, text=self._tooltip_text, ok=ok,
+                                   message=message, duration=self._duration)

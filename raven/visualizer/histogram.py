@@ -1250,7 +1250,7 @@ def save_to_file(filename) -> None:
     def acknowledge(message: str, *, ok: bool) -> None:
         gui_animation.flash_button(button="histogram_save_button", message=message,  # tag
                                    duration=gui_config.acknowledgment_duration,
-                                   tooltip=app_state.histogram_save_tooltip, ok=ok)
+                                   tooltip="histogram_save_tooltip", text="histogram_save_tooltip_text", ok=ok)  # tag
 
     def write_task():
         maybe_figure = _figure_for(ds, dpi=gui_config.histogram_save_dpi, figsize=figsize) if ds is not None else None

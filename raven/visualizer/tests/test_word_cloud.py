@@ -152,7 +152,6 @@ def gui(monkeypatch):
                                   make_entry(photocatalysis=7)])
     monkeypatch.setattr(app_state, "dataset", dataset, raising=False)
     monkeypatch.setattr(app_state, "word_cloud_tooltip", env(text=""), raising=False)
-    monkeypatch.setattr(app_state, "word_cloud_save_tooltip", env(text=""), raising=False)
     saved_files = []  # what the folder button beside the save was told
     monkeypatch.setattr(app_state, "word_cloud_folder_button", env(set_file=saved_files.append), raising=False)
 

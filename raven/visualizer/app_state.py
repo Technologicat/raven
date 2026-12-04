@@ -31,7 +31,6 @@ empty or missing: it names the code that has to have run first.
 | `selection_data_idxs_box`        | `box(np.ndarray)`           | `app.py` selection-management section | Boxed current selection (indices into `dataset.sorted_*`).     |
 | `filedialog_save`                | `FileDialog` / None         | `app.py` `initialize_filedialogs`     | The save-word-cloud `FileDialog` instance.                     |
 | `word_cloud_tooltip`             | `gui_tooltip.Tooltip`       | `app.py` main toolbar                 | Caption of the word-cloud toggle button; `word_cloud` swaps in a "please wait" while rendering. |
-| `word_cloud_save_tooltip`        | `gui_tooltip.Tooltip`       | `app.py` word-cloud toolbar           | Caption of the save button; the acknowledgment names the saved file. |
 | `enter_modal_mode`               | callable                    | `app.py` modal-window utilities       | Prepare GUI for showing a modal (hide annotation, etc.).       |
 | `exit_modal_mode`                | callable                    | `app.py` modal-window utilities       | Restore GUI after closing a modal.                             |
 | `is_any_modal_window_visible`    | callable → bool             | `app.py` modal-window utilities       | Whether some modal window is currently open.                   |

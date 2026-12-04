@@ -1392,13 +1392,14 @@ with timer() as tim:
                            indent=gui_config.toolbutton_indent,
                            width=gui_config.toolbutton_w)
             dpg.bind_item_font("word_cloud_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
-            # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
-            app_state.word_cloud_save_tooltip = gui_tooltip.Tooltip("word_cloud_save_button",  # tag
-                                                                     "Save word cloud as PNG [Ctrl+S]")
+            # ImGui's own tooltips in this window: a self-sizing `Tooltip` is a window, and would sit beneath this
+            # non-modal one once it has been clicked, ImGui keeping windows in focus order.
+            dpg.add_tooltip("word_cloud_save_button", tag="word_cloud_save_tooltip")  # tag
+            dpg.add_text("Save word cloud as PNG [Ctrl+S]", tag="word_cloud_save_tooltip_text", parent="word_cloud_save_tooltip")  # tag
             app_state.word_cloud_folder_button = folderbutton.FolderButton(
                 tag="word_cloud_folder_button", caption="Open the folder of the last saved word cloud",
                 icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
-                width=gui_config.toolbutton_w)
+                width=gui_config.toolbutton_w, plain_tooltip=True)
             word_cloud.add_mode_control()
             word_cloud.add_export_size_control()
 
@@ -1417,13 +1418,14 @@ with timer() as tim:
                                indent=gui_config.toolbutton_indent,
                                width=gui_config.toolbutton_w)
                 dpg.bind_item_font("histogram_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
-                # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
-                app_state.histogram_save_tooltip = gui_tooltip.Tooltip("histogram_save_button",  # tag
-                                                                        "Save histogram as PNG, PDF or SVG [Ctrl+S]")
+                # ImGui's own tooltips in this window, as in the word cloud's.
+                dpg.add_tooltip("histogram_save_button", tag="histogram_save_tooltip")  # tag
+                dpg.add_text("Save histogram as PNG, PDF or SVG [Ctrl+S]", tag="histogram_save_tooltip_text",
+                             parent="histogram_save_tooltip")  # tag
                 app_state.histogram_folder_button = folderbutton.FolderButton(
                     tag="histogram_folder_button", caption="Open the folder of the last saved histogram",
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
-                    width=gui_config.toolbutton_w)
+                    width=gui_config.toolbutton_w, plain_tooltip=True)
                 histogram.add_save_size_control()
                 dpg.add_spacer(width=12)
                 histogram.add_scale_control()

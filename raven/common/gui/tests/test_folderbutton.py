@@ -80,3 +80,12 @@ class TestAGivenFolder:
             raise OSError("no file manager here")
         monkeypatch.setattr(folderbutton.common_utils, "open_in_file_manager", refuse)
         build(get_folder=lambda: tmp_path).open()  # reported in the log and by a red flash; no exception escapes
+
+
+class TestThePlainTooltip:
+    def test_it_is_an_imgui_tooltip_with_its_caption(self, window, opened, tmp_path):
+        button = build(plain_tooltip=True, get_folder=lambda: tmp_path)
+        assert dpg.get_item_type(button.tooltip) == "mvAppItemType::mvTooltip"
+        assert dpg.get_value(button._tooltip_text) == "Open the folder"
+        button.open()  # flashes the plain tooltip, its text naming what happened
+        assert opened == [tmp_path]
