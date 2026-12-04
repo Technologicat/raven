@@ -178,7 +178,7 @@ call the current changes complete:
    tools list. A section of its own, in the server README or a README of its own as a second server app, linked
    from the main and server READMEs: its tools, its two transports (streamable HTTP on port 8130, and `--stdio` for
    a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
-10. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
+10. **Done 2026-12-04**: 0.2.11 "Magellanic Clouds", tagged `v0.2.11` on 77b116a6, CI green on the commit and on the tag; the default suite (`ml` included), `--run-gui` and `--run-llm` (gufo) all passed locally first. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
 
 **Raised in a meeting, 2026-12-03 afternoon** (the maintainer's notes). **Decided the same day: the first three go into
 0.2.11, to be cut tomorrow only if time runs out.**
