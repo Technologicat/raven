@@ -163,18 +163,18 @@ call the current changes complete:
    built; not when shown, as a cluster's colour would change while a cutoff is dragged); clicking an author's point
    selects every record they are on, with the usual modifiers (decided 2026-12-03). The hint is hidden over the
    lower plot's empty space (done 2026-12-03).
-3. Histogram size presets: heights 512, 768, 1024 px at 300 dpi; the default's aspect or 16:9, both to be built and
+3. **Done 2026-12-04**, as *Save at* (four presets, built and compared on real data). Histogram size presets: heights 512, 768, 1024 px at 300 dpi; the default's aspect or 16:9, both to be built and
    compared (the maintainer, 2026-12-03).
-4. "Open save destination in file manager", wherever the constellation saves (the maintainer, 2026-12-03).
-5. The constellation-wide save sweep: acknowledge after the write (below).
-6. Swap the info panel's arrow and wand buttons.
-7. Hotkeys for the new controls, last, so that they cover everything.
+4. **Done 2026-12-04**, as `raven.common.gui.folderbutton`. "Open save destination in file manager", wherever the constellation saves (the maintainer, 2026-12-03).
+5. **Done 2026-12-04.** The constellation-wide save sweep: acknowledge after the write (below).
+6. **Done 2026-12-04.** Swap the info panel's arrow and wand buttons.
+7. **Done 2026-12-04**, with the help card. Hotkeys for the new controls, last, so that they cover everything.
 8. **Done 2026-12-03 evening:** every dataset re-imported with the importer of 0.2.11
    (`investigations/cluster-keywords/run_final_imports.sh`, outputs `data/CORPUS-evidence-2026-12-03.pickle`,
    aebf4511; 15:42–21:34, all eight with status 0); Raven's `CLAUDE.md` dataset table points at them. **To hunt down,
    for the AOKK article** (maintainer, 2026-12-03): the AOKK v3 sets came out at 60 clusters (kept and held) and 38
    (kept), where the 2026-11-30 imports had 61 and 39; the article's numbers depend on which is right and why.
-9. Document `raven-mcp`, new in 0.2.11 (the maintainer, 2026-12-03): today it is three bullets in the main README's
+9. **Done 2026-12-04**, as a section of the server README. Document `raven-mcp`, new in 0.2.11 (the maintainer, 2026-12-03): today it is three bullets in the main README's
    tools list. A section of its own, in the server README or a README of its own as a second server app, linked
    from the main and server READMEs: its tools, its two transports (streamable HTTP on port 8130, and `--stdio` for
    a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
@@ -302,7 +302,8 @@ manual sweep and a final clustering at the count that suits this study.
 - **Open, not decided (the maintainer, 2026-12-01)**: name variants such as "Nan-Qi Ren" and "Nanqi Ren" are likely
   one person, and the author identity counts them as two. Whether to do anything about it is unsettled.
 - **The trends window**, filed (`TODO.md`), probably one window with the keywords display; after the salient terms
-  are seen in use.
+  are seen in use. **Wanted for 0.2.12, not 0.2.11** (the maintainer, 2026-12-04): 0.2.11 has plenty of new
+  features already, and a new window is a week or two of detail work, not an afternoon's.
 
 ## In progress: cluster keywords (2026-11-24)
 
