@@ -232,11 +232,16 @@ def exit_modal_mode():
 app_state.enter_modal_mode = enter_modal_mode
 app_state.exit_modal_mode = exit_modal_mode
 
-def is_any_modal_window_visible():
-    """Return whether *some* modal window is open.
+def is_any_file_dialog_visible():
+    """Return whether one of the app's file dialogs is open: opening a dataset, saving the word cloud or the histogram,
+    exporting a table, or one of the BibTeX importer's. Each handles its own hotkeys while open."""
+    return (is_open_file_dialog_visible() or word_cloud.is_save_dialog_visible() or histogram.is_save_dialog_visible() or
+            is_export_table_dialog_visible() or importer_gui.is_any_dialog_visible())
 
-    Currently these are the help card, the "open file" dialog, the "save word cloud" dialog, and the
-    BibTeX importer's own two file dialogs.
+
+def is_any_modal_window_visible():
+    """Return whether *some* modal window is open: a file dialog (`is_any_file_dialog_visible`), the help card, or the
+    messagebox.
 
     The messagebox term is here ahead of any caller: this app shows no messagebox today, and the `messagebox`
     import exists for this check alone. It is deliberate rather than speculative — the failure it forecloses
@@ -245,10 +250,7 @@ def is_any_modal_window_visible():
     unguarded hotkey keeps firing behind whatever is on top, and the symptom (Enter both dismissing a dialog
     and doing something else) does not look like a missing line in this function.
     """
-    return (is_open_file_dialog_visible() or word_cloud.is_save_dialog_visible() or
-            histogram.is_save_dialog_visible() or is_export_table_dialog_visible() or importer_gui.is_any_dialog_visible() or
-            help_window.is_visible() or
-            messagebox.is_visible())
+    return is_any_file_dialog_visible() or help_window.is_visible() or messagebox.is_visible()
 
 # Register on `app_state` so submodules (e.g. `annotation`) can call it.
 app_state.is_any_modal_window_visible = is_any_modal_window_visible
@@ -1975,9 +1977,9 @@ def hotkeys_callback(sender, app_data):
     elif help_window.is_visible():
         return
 
-    # Hotkeys while an "open file" or "save as" dialog is shown - fdialog handles its own hotkeys
-    elif (is_open_file_dialog_visible() or word_cloud.is_save_dialog_visible() or
-          histogram.is_save_dialog_visible() or importer_gui.is_any_dialog_visible()):
+    # Hotkeys while a file dialog is shown - fdialog handles its own hotkeys. One list of the dialogs, shared with
+    # `is_any_modal_window_visible`, so that a new dialog cannot be added to one and missed by the other.
+    elif is_any_file_dialog_visible():
         return
 
     # Hotkeys belonging to a non-modal subwindow that is open
