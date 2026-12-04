@@ -303,6 +303,15 @@ class TestTheTrend:
                     trend="time").axes[0].lines[-1].get_ydata()
         assert np.isnan(ys[0]) and np.nanmin(ys) >= 2.0, "the part below the smallest bar is left out"
 
+    def test_the_curve_spans_only_the_bars_fitted(self):
+        # Empty years before the selection's first: a log fit leaves them out, and the curve is not drawn over them.
+        counts = [0, 0, 0, 10, 12, 14, 17, 20]
+        fit = histogram.fit_trend(range(2000, 2008), counts, kind="time", log=True)
+        assert fit.span == (2003.0, 2007.0) and "2003–2007" in fit.label
+        fig = figure(counts, values=range(2000, 2008), grouping=displaystate.YEAR, scale="log", trend="time")
+        xs = fig.axes[0].lines[-1].get_xdata()
+        assert (xs.min(), xs.max()) == (2003.0, 2007.0)
+
     def test_the_figure_draws_it(self):
         fig = figure([10, 12, 14, 17, 20], values=range(2000, 2005), grouping=displaystate.YEAR, scale="linear",
                      trend="time")

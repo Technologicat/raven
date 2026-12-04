@@ -236,7 +236,8 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
     `log`: fit the logarithm of the counts, leaving out the zeros: by time an exponential, growth at a constant rate;
     by rank a power law, the count against the rank on log-log axes, which Zipf's law is. Otherwise a straight line.
 
-    Returns `env(model, label)`: `model` maps an array of `xs` to the fitted counts, and `label` gives the trend, for
+    Returns `env(model, label, span)`: `model` maps an array of `xs` to the fitted counts, `span` is the first and the
+    last `xs` that took part in the fit, and `label` gives the trend, for
     time the years fitted, its R² in the space it was fitted in (the log counts, for a log fit), and its RMS error in
     records over every bar, which is what compares a straight line with a log fit.
     """
@@ -254,7 +255,8 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
     # the variance explained. A log fit judged on the counts has no such reading, so fits are compared by RMS error.
     spread = np.sum((y - y.mean()) ** 2)
     r2 = 1.0 - np.sum((y - (slope * t + intercept)) ** 2) / spread if spread > 0 else 1.0
-    span = f", {int(xs[keep][0])}–{int(xs[keep][-1])}" if kind == "time" else ""
+    fitted = (float(xs[keep][0]), float(xs[keep][-1]))
+    span = f", {int(fitted[0])}–{int(fitted[1])}" if kind == "time" else ""
 
     def rms_error(model) -> str:
         rms = float(np.sqrt(np.mean((counts - model(xs)) ** 2)))
@@ -264,7 +266,8 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
 
         def line(x):
             return slope * np.asarray(x, dtype=float) + intercept
-        return envcls(model=line, label=f"Linear trend: {slope:+.3g} records {unit}{span}, R² = {r2:.2f}, {rms_error(line)}")
+        return envcls(model=line, span=fitted,
+                      label=f"Linear trend: {slope:+.3g} records {unit}{span}, R² = {r2:.2f}, {rms_error(line)}")
     if kind == "rank":
         def model(x):
             return np.exp(intercept) * (np.asarray(x, dtype=float) - xs[0] + 1.0) ** slope
@@ -275,7 +278,7 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
         doubling = (f"doubling in {np.log(2) / slope:.1f} years" if slope > 0 else
                     f"halving in {np.log(2) / -slope:.1f} years" if slope < 0 else "constant")
         trend = f"Exponential trend: {np.expm1(slope):+.1%} per year ({doubling}){span}"
-    return envcls(model=model, label=f"{trend}, R² = {r2:.2f} on log counts, {rms_error(model)}")
+    return envcls(model=model, span=fitted, label=f"{trend}, R² = {r2:.2f} on log counts, {rms_error(model)}")
 
 
 def _draw_trend(ax, xs, counts, *, kind: str, log: bool, foreground) -> None:
@@ -284,7 +287,7 @@ def _draw_trend(ax, xs, counts, *, kind: str, log: bool, foreground) -> None:
     maybe_fit = fit_trend(xs, counts, kind=kind, log=log)
     if maybe_fit is None:
         return
-    curve_xs = np.linspace(xs[0], xs[-1], 200)
+    curve_xs = np.linspace(*maybe_fit.span, 200)  # over the bars the fit was made from, without extrapolating
     curve_ys = maybe_fit.model(curve_xs)
     if log:
         # The log and adaptive scales are logarithmic only from the smallest bar up; below it they run linearly to zero
