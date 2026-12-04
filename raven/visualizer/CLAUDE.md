@@ -153,6 +153,14 @@ See `briefs/done/visualizer-refactoring/visualizer-refactoring.md` (project root
 
 **Selection with undo/redo**: Selection is a boxed `np.array` of indices into `sorted_xxx`. Undo stack is a list of snapshots. Modes: replace, add, subtract, intersect — chosen by keyboard modifier state (none, Shift, Ctrl, Ctrl+Shift). Mouse-draw select defers undo commits until mouse release.
 
+**Setting a selection through `--repl`: filter it first, as the GUI does.** `selection.update` takes its indices as
+given, and the GUI's tools hand it only records that can be interacted with. A REPL session that passes `range(n)`
+selects records the year filter or the Misc filter has set aside, and everything counting the selection — the bars of
+the histogram, the info panel — then counts them too. `plotter.get_visible_datapoints()` is "select all visible";
+otherwise pass the indices through `displaystate.interactable(ds.sorted_entries, idxs,
+grayed_selectable=app_state.grayed_selectable)`. (Found 2026-12-04, when a REPL selection made the histogram count
+records outside the chosen years.)
+
 **Scroll anchoring**: When the info panel rebuilds (ship-of-Theseus problem — completely new content), it records screen-y offsets of visible items before the swap, then finds the corresponding items in the new content and restores the scroll position. Multi-anchor: tries several visible items in case the topmost one isn't present after rebuild.
 
 **Per-item button callbacks via closure factories**: `make_copy_entry_to_clipboard(item)`, `make_search_or_select_entry(entry)`, `make_select_cluster(cluster_id)`, `make_scroll_info_panel_to_cluster(display_idx)` — each returns a closure that captures the specific item.

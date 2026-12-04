@@ -168,7 +168,10 @@ def update(new_selection_data_idxs, mode="replace", *, force=False, wait=False, 
            info_panel_wait_duration=None):
     """Update `app_state.selection_data_idxs_box`, updating also the selection undo stack (optionally) and the GUI.
 
-    `new_selection_data_idxs`: `np.array` (or `list`) of indices to `sorted_xxx`
+    `new_selection_data_idxs`: `np.array` (or `list`) of indices to `sorted_xxx`. Taken as given: the GUI's selection
+                               tools pass only the records that can be interacted with (`displaystate.interactable`),
+                               which is what keeps a selection inside the display filters, and a caller from outside
+                               them, such as a REPL session, should filter likewise.
     `mode`: one of:
         "replace" (current selection with `new_selection_data_idxs`)
         "add" (`new_selection_data_idxs` to current selection)
