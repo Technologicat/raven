@@ -80,6 +80,7 @@
   - The example titles are picked from the cluster's core outwards, in meaning, from the records' embeddings, which a dataset now keeps.
   - **Every paper instead**, from the "Every paper" types in the save-as dialog: a document lists every title per group, the rest last; a spreadsheet becomes a row per paper, with its group, title, authors, year and link.
   - Each paper's DOI, or its URL, goes with it, in a dataset imported now: the importer keeps them.
+  - **Ctrl+T** opens the export, and **Ctrl+Shift+O** opens the folder of the last table exported.
 - **A year has keywords of its own**, shown under its heading in the info panel and the tooltip when colouring by year, in a dataset imported with them.
   - **Themes**, the LLM's keywords for the year's studies, without those most years share.
   - **Quoted**, the phrases the year's studies use more than the other years' do, where significantly so.
@@ -103,6 +104,7 @@
   - Colouring by author, **Each coauthor** counts a selected paper for every prolific author on it, as publication metrics often do, rather than once, for its author group; clicking a bar then selects every paper of that author.
   - The window can be resized, and the figure is drawn at its size, so many bars get the width their captions need. A saved figure has the shape the window shows.
   - **Save at** in the window chooses a saved figure's size: as the window shows it, or a height in pixels at the save resolution and an aspect ratio, the text staying the same size in points.
+  - While the window is open, **Ctrl+1** to **Ctrl+6** turn its checkboxes on and off, left to right, **Ctrl+Shift+S** steps *Save at* to its next size, and **Ctrl+Shift+O** opens the folder of the last save.
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.
   - Clicking a bar selects that cluster or year, a bar with nothing selected in it included, and dragging across bars selects all of them; Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as on the colour bar.
@@ -117,7 +119,7 @@
   - Both use the part of the colormap that shows against that background, set in `colormap_ranges`, as the plot does for its own: on white, the light end is left out, as the dark end is on black.
 - **The word cloud has a Themes mode**, beside phrases and words: the themes the LLM named for the clusters, each sized by how many of the selected studies are in the clusters having it.
   - Offered where the dataset was imported with LLM keywords. **Shift+F10** now steps through the modes the dataset has.
-  - **Shared themes**, a checkbox beside the modes, brings back the themes most clusters share, which are left out by default as in the cluster labels.
+  - **Shared themes**, a checkbox beside the modes, brings back the themes most clusters share, which are left out by default as in the cluster labels. **Ctrl+F10** turns it on and off.
 - **`raven-importer` can import without the LLM**, as the GUI importer already could.
   - `--no-llm` leaves out the stages that need one for this run, and tries no backend.
   - `--llm optional` uses the backend if it answers, and otherwise imports with frequency keywords and no summaries, saying so at the end. The default is still to stop before starting when it does not answer.
@@ -159,6 +161,7 @@
   - Shift, Ctrl and Ctrl+Shift add to the selection, subtract from it and intersect with it, as before.
   - A click without a drag picks the records under the cursor, in every mode.
   - A drag can carry on past the edge of the plot, selecting up to the edge.
+  - **Ctrl+R** steps to the next mode.
   - The info panel waits for the mouse to rest before showing the new selection: `drag_select_info_panel_wait_duration` during a drag, and `info_panel_wait_duration` otherwise, both in `raven.visualizer.config`.
 - **Zoom in and zoom out buttons**, in the *Plotter controls* panel, with *Reset zoom*, which has moved there from the toolbar.
   - Numpad + and − zoom too.
@@ -242,7 +245,7 @@
 
 #### Constellation-wide
 
-- **A folder button beside each save opens the folder the file was last saved to**, in the file manager: the Visualizer's word cloud, histogram and table export, and the avatar pose editor's and settings editor's saves. It is disabled until something has been saved there.
+- **A folder button beside each save opens the folder the file was last saved to**, in the file manager: the Visualizer's word cloud, histogram and table export, and the avatar pose editor's and settings editor's saves. It is disabled until something has been saved there. In the Visualizer, **Ctrl+Shift+O** opens it, from the window the keyboard is in.
 - **`raven-mcp` offers Raven's tools to other LLM frontends over MCP**: web search and page fetch through Raven-server, and the lorebook lookup. For Open WebUI, add `http://127.0.0.1:8130/mcp` as an MCP server; for Claude Code, `claude mcp add raven -- raven-mcp --stdio`. The tools are Raven-librarian's own, so they behave as they do there.
 - **A long web page can be read in parts.** Raven-librarian's `webfetch` takes `offset` and `length` in characters, as its `fetch_document` does, and a part that stops short of the end says where to read on from. `raven-mcp` returns at most `--max-chars` of a page per call (100 000 characters by default), so a model reads a longer one that way.
 - **A web page can be fetched raw**: the response as the site sent it, such as HTML, JSON or wiki markup, with nothing extracted. For an API endpoint or a data file, or where a page's markup is what is wanted. Raven-librarian's `webfetch` lets the LLM choose it, `raven-web fetch` takes `--format raw`, and `raven-mcp` offers it with the rest. A site that refuses a plain request is tried in Raven-server's headless browser, and a type that is not text is refused.
@@ -282,7 +285,7 @@
 - **The plot's tooltip lists the search matches first, then the selected items**, when more items are under the mouse than it lists.
   - How many it lists follows the window's height, at most `max_titles_in_tooltip`, in `raven.visualizer.config`.
 - **The word cloud window can be resized, and the cloud is drawn to fill it**: laid out once per selection, it is drawn from that layout at any size, so a resize is quick and every size shows the same cloud.
-  - **Save at** in the window chooses a saved PNG's size, 512 to 2048 pixels square.
+  - **Save at** in the window chooses a saved PNG's size, 512 to 2048 pixels square; **Ctrl+Shift+S** steps it to the next size.
   - `word_cloud_layout_size`, in `raven.visualizer.config`, sets the size it is laid out at, which decides how many words fit. It replaces `word_cloud_w` and `word_cloud_h`; an override of those is reported in the log as naming nothing.
 - **The word cloud's background setting is renamed `figure_background_color`**, in `raven.visualizer.config`, as the histogram shares it; it was `word_cloud_background_color`. An override of the old name is reported in the log as naming nothing.
 - **The help card has a Windows page**: the word cloud, the histogram and the importer, each with the keys that work inside it. The keyboard page keeps the keys that open them.

@@ -485,6 +485,21 @@ class TestHandleKey:
         assert word_cloud.handle_key(word_cloud.dpg.mvKey_Return, ctrl_pressed=True, shift_pressed=False) is False
         assert opened == [], "it acted on a key it did not claim"
 
+    def test_ctrl_shift_s_steps_the_save_size_and_does_not_save(self, monkeypatch):
+        opened = self.calls(monkeypatch)
+        monkeypatch.setattr(word_cloud, "_export_size_box", word_cloud.box(word_cloud.EXPORT_SIZES[0]))
+        # No DPG context in this class, and a DPG call without one takes the process down rather than raising.
+        monkeypatch.setattr(word_cloud.dpg, "does_item_exist", lambda tag: False)
+        assert word_cloud.handle_key(word_cloud.dpg.mvKey_S, ctrl_pressed=True, shift_pressed=True) is True
+        assert word_cloud.get_export_size() == word_cloud.EXPORT_SIZES[1]
+        assert opened == [], "the shifted chord is its own key, not Ctrl+S"
+
+    def test_ctrl_shift_o_opens_the_save_folder(self, monkeypatch):
+        opened = self.calls(monkeypatch)
+        monkeypatch.setattr(app_state, "word_cloud_folder_button", env(open=lambda: opened.append("folder")), raising=False)
+        assert word_cloud.handle_key(word_cloud.dpg.mvKey_O, ctrl_pressed=True, shift_pressed=True) is True
+        assert opened == ["folder"]
+
     def test_the_bare_key_is_not_enough(self, monkeypatch):
         """S alone belongs to whoever is typing, not to this window."""
         opened = self.calls(monkeypatch)

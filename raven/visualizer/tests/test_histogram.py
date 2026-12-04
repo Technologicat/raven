@@ -449,3 +449,48 @@ class TestSaveSizes:
     def test_an_unknown_size_is_refused(self):
         with pytest.raises(ValueError):
             histogram.set_save_size("2048 px, 1:1")
+
+
+class TestHandleKey:
+    """The histogram window's keys, and that it declines what it does not bind, so the next window can take it."""
+
+    @pytest.fixture
+    def calls(self, monkeypatch):
+        from raven.visualizer.app_state import app_state
+        recorded = []
+        monkeypatch.setattr(histogram, "show_save_dialog", lambda: recorded.append("save"))
+        monkeypatch.setattr(app_state, "histogram_folder_button", env(open=lambda: recorded.append("folder")), raising=False)
+        monkeypatch.setattr(histogram, "_save_size", histogram.SAVE_SIZES[0])
+        monkeypatch.setattr(histogram.dpg, "does_item_exist", lambda tag: True)
+        monkeypatch.setattr(histogram.dpg, "is_item_enabled", lambda tag: tag != "histogram_trend_checkbox")
+        monkeypatch.setattr(histogram.dpg, "set_value", lambda tag, value: None)
+        monkeypatch.setattr(histogram.guiutils, "toggle_checkbox", lambda tag: recorded.append(tag))
+        return recorded
+
+    def test_ctrl_s_saves(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_S, ctrl_pressed=True, shift_pressed=False) is True
+        assert calls == ["save"]
+
+    def test_ctrl_shift_s_steps_the_save_size_and_does_not_save(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_S, ctrl_pressed=True, shift_pressed=True) is True
+        assert histogram.get_save_size() == histogram.SAVE_SIZES[1]
+        assert calls == []
+
+    def test_ctrl_shift_o_opens_the_save_folder(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_O, ctrl_pressed=True, shift_pressed=True) is True
+        assert calls == ["folder"]
+
+    def test_ctrl_digits_toggle_the_checkboxes_in_order(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_1, ctrl_pressed=True, shift_pressed=False) is True
+        assert histogram.handle_key(histogram.dpg.mvKey_6, ctrl_pressed=True, shift_pressed=False) is True
+        assert calls == ["histogram_tallest_checkbox", "histogram_scatter_checkbox"]
+
+    def test_a_greyed_out_checkbox_is_left_alone(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_4, ctrl_pressed=True, shift_pressed=False) is True
+        assert calls == [], "Trend is greyed out in this fixture, so its key changes nothing"
+
+    def test_keys_it_does_not_bind_are_declined_untouched(self, calls):
+        assert histogram.handle_key(histogram.dpg.mvKey_O, ctrl_pressed=True, shift_pressed=False) is False
+        assert histogram.handle_key(histogram.dpg.mvKey_1, ctrl_pressed=False, shift_pressed=False) is False
+        assert histogram.handle_key(histogram.dpg.mvKey_7, ctrl_pressed=True, shift_pressed=False) is False
+        assert calls == []

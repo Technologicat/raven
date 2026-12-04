@@ -20,7 +20,7 @@ generated `WordCloud` object — stays module-local.
 
 __all__ = ["MODES", "themes_keep_corpus_wide", "EXPORT_SIZES", "DEFAULT_SIZE",
            "get_mode", "set_mode", "set_themes_keep_corpus_wide", "cycle_mode", "available_modes", "add_mode_control",
-           "get_export_size", "set_export_size", "add_export_size_control", "on_window_resized", "on_mouse_released",
+           "get_export_size", "set_export_size", "cycle_export_size", "toggle_shared_themes", "add_export_size_control", "on_window_resized", "on_mouse_released",
            "update",
            "toggle_window",
            "handle_key",
@@ -88,7 +88,7 @@ DEFAULT_SIZE = (768, 768)  # pixels: the window's image when it first opens
 _MIN_SIZE = (256, 256)  # pixels; a smaller window shows a handful of words
 _export_size_box = box(1024)  # what the user chose; the app sets it from the saved state at startup
 _image = None  # the window's `ResizableImage`, made on first use, as the window is built after this module loads
-_EXPORT_SIZE_TOOLTIP = "The side of a saved word cloud, in pixels. Every size shows the same cloud as the window."
+_EXPORT_SIZE_TOOLTIP = "The side of a saved word cloud, in pixels [Ctrl+Shift+S: next size]. Every size shows the same cloud as the window."
 
 _MODE_TOOLTIP_MISSING = {"phrases": "This dataset has no phrases. Import it again to get them.",
                          "themes": "This dataset has no themes. Import it with LLM keywords to get them."}
@@ -186,7 +186,7 @@ def add_mode_control() -> None:
     dpg.bind_item_theme("word_cloud_shared_themes_checkbox", "disablable_widget_theme")  # tag
     # The window's tooltips are ImGui's own: a self-sizing `Tooltip` is a window, and would sit beneath this
     # non-modal window once it has been clicked, ImGui keeping windows in focus order.
-    dpg.add_text("In themes mode, include the themes most clusters share.\n"
+    dpg.add_text("In themes mode, include the themes most clusters share [Ctrl+F10].\n"
                  "Left out, the cloud shows what tells the selected clusters apart, as the cluster labels do.",
                  parent=dpg.add_tooltip("word_cloud_shared_themes_checkbox"))  # tag
     # Its text changes with what the loaded dataset can do, which happens when no one is hovering it.
@@ -214,6 +214,18 @@ def set_export_size(size: int) -> None:
     _export_size_box << size
     if dpg.does_item_exist("word_cloud_export_size_combo"):  # tag  # not built yet, at startup
         dpg.set_value("word_cloud_export_size_combo", str(size))  # tag
+
+
+def cycle_export_size(direction: int = 1) -> None:
+    """Choose the next export size (`direction` 1), or the previous one (-1), in `EXPORT_SIZES` order. Hotkey handler."""
+    size = get_export_size()
+    set_export_size(EXPORT_SIZES[(EXPORT_SIZES.index(size) + direction) % len(EXPORT_SIZES)])
+
+
+def toggle_shared_themes() -> None:
+    """Flip the Shared themes checkbox as a click would, while it can be used, which is in themes mode. Hotkey handler."""
+    if dpg.does_item_exist("word_cloud_shared_themes_checkbox") and dpg.is_item_enabled("word_cloud_shared_themes_checkbox"):  # tag
+        guiutils.toggle_checkbox("word_cloud_shared_themes_checkbox")  # tag
 
 
 def add_export_size_control() -> None:
@@ -487,6 +499,12 @@ def handle_key(key, ctrl_pressed: bool, shift_pressed: bool) -> bool:
     in turn. Returning whether the key was taken is what lets a key this window does not bind carry on to
     whoever does — the app itself, or another window that is also open.
     """
+    if ctrl_pressed and shift_pressed and key == dpg.mvKey_S:
+        cycle_export_size()
+        return True
+    if ctrl_pressed and shift_pressed and key == dpg.mvKey_O:
+        app_state.word_cloud_folder_button.open()
+        return True
     if ctrl_pressed and key == dpg.mvKey_S:
         show_save_dialog()
         return True

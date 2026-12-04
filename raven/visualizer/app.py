@@ -1065,11 +1065,11 @@ with timer() as tim:
                 # Self-sizing: the save flashes its acknowledgment into it.
                 app_state.export_table_tooltip = gui_tooltip.Tooltip("export_table_button",  # tag
                                                                      "Export a table of the clusters, or of the years, "
-                                                                     "as the map is coloured,\nwith each one's size, "
+                                                                     "as the map is coloured [Ctrl+T],\nwith each one's size, "
                                                                      "keywords and example titles:\na spreadsheet "
                                                                      "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md)")
                 app_state.export_table_folder_button = folderbutton.FolderButton(
-                    tag="export_table_folder_button", caption="Open the folder of the last exported table",
+                    tag="export_table_folder_button", caption="Open the folder of the last exported table [Ctrl+Shift+O]",
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
                     indent=gui_config.toolbutton_indent, width=gui_config.toolbutton_w)
 
@@ -1400,7 +1400,7 @@ with timer() as tim:
             dpg.add_tooltip("word_cloud_save_button", tag="word_cloud_save_tooltip")  # tag
             dpg.add_text("Save word cloud as PNG [Ctrl+S]", tag="word_cloud_save_tooltip_text", parent="word_cloud_save_tooltip")  # tag
             app_state.word_cloud_folder_button = folderbutton.FolderButton(
-                tag="word_cloud_folder_button", caption="Open the folder of the last saved word cloud",
+                tag="word_cloud_folder_button", caption="Open the folder of the last saved word cloud [Ctrl+Shift+O]",
                 icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
                 width=gui_config.toolbutton_w, plain_tooltip=True)
             word_cloud.add_mode_control()
@@ -1426,7 +1426,7 @@ with timer() as tim:
                 dpg.add_text("Save histogram as PNG, PDF or SVG [Ctrl+S]", tag="histogram_save_tooltip_text",
                              parent="histogram_save_tooltip")  # tag
                 app_state.histogram_folder_button = folderbutton.FolderButton(
-                    tag="histogram_folder_button", caption="Open the folder of the last saved histogram",
+                    tag="histogram_folder_button", caption="Open the folder of the last saved histogram [Ctrl+Shift+O]",
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
                     width=gui_config.toolbutton_w, plain_tooltip=True)
                 histogram.add_save_size_control()
@@ -1468,24 +1468,31 @@ app_state.update_info_panel = info_panel.update  # Published here so cross-modul
 #: key described twice on one card must read the same both times.
 _WINDOW_LEADERS = {
     "word_cloud": (env(key_indent=0, key="F10", action_indent=0, action="Toggle the word cloud window", notes="From the selection"),
-                   env(key_indent=1, key="Shift+F10", action_indent=0, action="Next mode: phrases, words, themes", notes="Kept between sessions")),
+                   env(key_indent=1, key="Shift+F10", action_indent=0, action="Next mode: phrases, words, themes", notes="Kept between sessions"),
+                   env(key_indent=1, key="Ctrl+F10", action_indent=0, action="Shared themes on or off", notes="In themes mode")),
     "histogram": (env(key_indent=0, key="F12", action_indent=0, action="Toggle the histogram window", notes="Records per cluster or year"),
                   env(key_indent=1, key="Shift+F12", action_indent=0, action="Next scale: adaptive, log, linear", notes="Kept between sessions")),
     "importer": (env(key_indent=0, key="Ctrl+I", action_indent=0, action="Toggle the importer window", notes="This is how a dataset is made"),),
 }
 
 #: The Windows page's table: each auxiliary window led by its keys from the main window, and under them the keys that
-#: work while the window is open, which is what their notes say.
+#: work while the window is open, which is what their notes say. In two columns laid out as the prose below them is,
+#: the word cloud and the importer on the left and the histogram on the right.
 window_hotkey_info = (*_WINDOW_LEADERS["word_cloud"],
                       env(key_indent=1, key="Ctrl+S", action_indent=0, action="Save the word cloud as a PNG", notes="Word cloud window"),
-                      helpcard.hotkey_blank_entry,
-                      *_WINDOW_LEADERS["histogram"],
-                      env(key_indent=1, key="Ctrl+S", action_indent=0, action="Save the histogram as PNG, PDF or SVG", notes="Histogram window"),
+                      env(key_indent=1, key="Ctrl+Shift+S", action_indent=0, action="Next size to save at", notes="Word cloud window"),
+                      env(key_indent=1, key="Ctrl+Shift+O", action_indent=0, action="Open the last save's folder", notes="Word cloud window"),
                       helpcard.hotkey_blank_entry,
                       *_WINDOW_LEADERS["importer"],
                       env(key_indent=1, key="Ctrl+O", action_indent=0, action="Choose the BibTeX files to read", notes="Importer window"),
                       env(key_indent=1, key="Ctrl+S", action_indent=0, action="Choose where to save the dataset", notes="Importer window"),
-                      env(key_indent=1, key="Ctrl+Enter", action_indent=0, action="Start the import, or stop it", notes="Importer window"))
+                      env(key_indent=1, key="Ctrl+Enter", action_indent=0, action="Start the import, or stop it", notes="Importer window"),
+                      helpcard.hotkey_new_column,
+                      *_WINDOW_LEADERS["histogram"],
+                      env(key_indent=1, key="Ctrl+S", action_indent=0, action="Save the histogram as PNG, PDF or SVG", notes="Histogram window"),
+                      env(key_indent=1, key="Ctrl+Shift+S", action_indent=0, action="Next size to save at", notes="Histogram window"),
+                      env(key_indent=1, key="Ctrl+Shift+O", action_indent=0, action="Open the last save's folder", notes="Histogram window"),
+                      env(key_indent=1, key="Ctrl+1–6", action_indent=0, action="Toggle the checkboxes, left to right", notes="Histogram window"),)
 
 hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a dataset", notes=""),
                # Alone: loading a dataset is the one thing here that is not about a dataset already loaded.
@@ -1517,6 +1524,12 @@ hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a d
                _WINDOW_LEADERS["word_cloud"][0],
                _WINDOW_LEADERS["histogram"][0],
                _WINDOW_LEADERS["importer"][0],
+               # The window's layout, and the meta keys: about the app rather than about anything in it. One group, as
+               # the card has no row to spare for a second; at the foot of the first column, where there is room for it.
+               helpcard.hotkey_blank_entry,
+               env(key_indent=0, key="Ctrl+Shift+P", action_indent=0, action="Move the info panel to the other side", notes='"panel"'),
+               env(key_indent=0, key="F11", action_indent=0, action="Toggle fullscreen mode", notes=""),
+               env(key_indent=0, key="F1", action_indent=0, action="Open this help card", notes=""),
 
                helpcard.hotkey_new_column,
                env(key_indent=0, key="F6", action_indent=0, action="Search/unsearch the current item", notes="Searching highlights it in the plotter"),
@@ -1534,9 +1547,13 @@ hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a d
                env(key_indent=0, key="F8", action_indent=0, action="Copy the report to the clipboard", notes="As plain text, .txt"),
                env(key_indent=1, key="Shift+F8", action_indent=1, action="Same, but as Markdown", notes=".md"),
                env(key_indent=0, key="Ctrl+Shift+C", action_indent=0, action="Copy the current item to the clipboard", notes="As plain text, for a web search"),
+               env(key_indent=0, key="Ctrl+T", action_indent=0, action="Export a table of the clusters or years", notes="A document or a spreadsheet"),
+               env(key_indent=1, key="Ctrl+Shift+O", action_indent=0, action="Open the last export's folder", notes="In the file manager"),
                # The plotter itself: what it shows, and stepping back through what was selected in it.
                helpcard.hotkey_blank_entry,
                env(key_indent=0, key="Ctrl+Home", action_indent=0, action="Reset the plotter's zoom", notes=""),
+               env(key_indent=1, key="Numpad + / Numpad -", action_indent=0, action="Zoom the plotter in or out", notes="About the centre"),
+               env(key_indent=0, key="Ctrl+R", action_indent=0, action="Next selection mode in the plotter", notes="Rectangle, lasso, paint"),
                env(key_indent=0, key="F2 / Shift+F2", action_indent=0, action="Colour the map the next way", notes="The info panel groups the same way"),
                env(key_indent=1, key="Ctrl+B", action_indent=0, action="Focus the colour selector", notes='"by"; then Up, Down, Home, End'),
                env(key_indent=0, key="F4 / Shift+F4", action_indent=0, action="Show Misc the next or previous way", notes="Shown, grayed, hidden"),
@@ -1547,12 +1564,6 @@ hotkey_info = (env(key_indent=0, key="Ctrl+O", action_indent=0, action="Open a d
                env(key_indent=2, key="Shift+Left / Right", action_indent=1, action="Same, but the first year only", notes=""),
                env(key_indent=2, key="Ctrl+Left / Right", action_indent=1, action="Same, but the last year only", notes=""),
                env(key_indent=0, key="Ctrl+Shift+Z / Y", action_indent=0, action="Undo or redo the last selection change", notes=""),
-               # The window's layout, and the meta keys last, where Raven's cards put them: about the app rather than
-               # about anything in it. One group, as the card has no row to spare for a second.
-               helpcard.hotkey_blank_entry,
-               env(key_indent=0, key="Ctrl+Shift+P", action_indent=0, action="Move the info panel to the other side", notes='"panel"'),
-               env(key_indent=0, key="F11", action_indent=0, action="Toggle fullscreen mode", notes=""),
-               env(key_indent=0, key="F1", action_indent=0, action="Open this help card", notes=""),
                )
 #: What the search field does with a key while it holds the caret, named on the card so the reader does not
 #: have to discover them. All but the first two come from DPG's own text field rather than from anything
@@ -1671,7 +1682,8 @@ def render_windows_help(self: helpcard.HelpWindow,
                 - {c_hig}Log{c_end}: the height is linear in the logarithm of the count.
                 - {c_hig}Linear{c_end}: the height is proportional to the count.
             """).strip(),
-            f"{c_hig}Tallest{c_end} writes the counts of the tallest bars on the axis, {c_hig}Between ticks{c_end} those that cannot be read off it, as many as fit, and {c_hig}Themes{c_end} writes each cluster's leading theme under its bar. A count that would crowd another moves aside, with a line back to its tick.")])
+            f"{c_hig}Tallest{c_end} writes the counts of the tallest bars on the axis, {c_hig}Between ticks{c_end} those that cannot be read off it, as many as fit, and {c_hig}Themes{c_end} writes each cluster's leading theme under its bar. A count that would crowd another moves aside, with a line back to its tick.",
+            f"{c_hig}Trend{c_end} fits a trend through the bars and writes its statistics: a straight line on the linear scale, and on the log scale an exponential by year or a power law by rank. {c_hig}Each coauthor{c_end}, when colouring by author, counts a paper for every prolific author on it, so the bars add up to more than the selection. {c_hig}Dataset analysis{c_end} plots, below the bars, each cluster's purity against its size, or each author's focus against their papers.")])
 
 
 # Pages split by scope rather than to find room — though it does find some, and the keys needed it.
@@ -2076,7 +2088,9 @@ def hotkeys_callback(sender, app_data):
     elif key == dpg.mvKey_F9:  # Use an F-key, because this too needs selection mode modifiers.
         select_visible_all()
     elif key == dpg.mvKey_F10:
-        if shift_pressed:
+        if ctrl_pressed:
+            word_cloud.toggle_shared_themes()
+        elif shift_pressed:
             word_cloud.cycle_mode()
         else:
             word_cloud.toggle_window()
@@ -2097,6 +2111,8 @@ def hotkeys_callback(sender, app_data):
             info_panel.copy_current_entry_to_clipboard()
         elif key == dpg.mvKey_P:
             toggle_panel_side()
+        elif key == dpg.mvKey_O and dpg.is_item_enabled("export_table_folder_button"):  # tag
+            app_state.export_table_folder_button.open()
         # Some hidden debug features. Mnemonic: "Mr. T Lite" (Ctrl + Shift + M, R, T, L)
         elif key == dpg.mvKey_M:
             dpg.show_metrics()
@@ -2122,6 +2138,10 @@ def hotkeys_callback(sender, app_data):
             gui_animation.give_focus("color_by_combo")  # tag
         elif key == dpg.mvKey_Home:
             reset_zoom()
+        elif key == dpg.mvKey_R:
+            dragselect.cycle_mode()
+        elif key == dpg.mvKey_T:
+            show_export_table_dialog()
         elif key == dpg.mvKey_N:
             info_panel.scroll_to_next_cluster()
         elif key == dpg.mvKey_P:

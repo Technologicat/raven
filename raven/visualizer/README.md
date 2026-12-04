@@ -943,6 +943,7 @@ can be read down without leaving the field.
 | `Ctrl+N` / `Ctrl+P` | To the next / previous cluster, or year |
 | `Ctrl+Home` | Reset the plotter's zoom |
 | `Numpad +` / `Numpad -` | Zoom the plotter in / out |
+| `Ctrl+R` | Step the plotter to its next selection mode: rectangle, lasso, paint |
 
 ### The current item, and the selection
 
@@ -956,18 +957,24 @@ can be read down without leaving the field.
 | `Ctrl+Shift+C` | Copy the current item to the clipboard, as plain text for a web search |
 | `Ctrl+Shift+Z` / `Ctrl+Shift+Y` | Undo / redo the last selection change |
 | `F8` | Copy the report to the clipboard as plain text — `Shift+F8` for Markdown |
+| `Ctrl+T` | Export a table of the clusters or the years |
+| `Ctrl+Shift+O` | Open the folder of the last exported table |
 | `F10` | Toggle the word cloud window, built from the phrases or words of the selected items |
 | `Shift+F10` | Step the word cloud to its next mode: phrases, words, themes |
+| `Ctrl+F10` | Turn the word cloud's *Shared themes* on or off, in themes mode |
 | `F12` | Toggle the histogram window: records per cluster or per year, for print |
 | `Shift+F12` | Step the histogram to its next height scale: adaptive, log, linear |
 
 ### Word cloud window
 
-Live only while that window is open, which is what leaves `Ctrl+S` free everywhere else.
+Live only while that window is open, which is what leaves `Ctrl+S` free everywhere else. `Ctrl+Shift+O` opens the
+folder of the last save made from wherever the keyboard is: an open window first, the main window otherwise.
 
 | Key | Action |
 |---|---|
 | `Ctrl+S` | Save the word cloud as a PNG |
+| `Ctrl+Shift+S` | Step *Save at* to its next size |
+| `Ctrl+Shift+O` | Open the folder of the last saved word cloud |
 
 ### Histogram window
 
@@ -976,6 +983,9 @@ Likewise live only while the histogram window is open.
 | Key | Action |
 |---|---|
 | `Ctrl+S` | Save the histogram as a PNG, a PDF or an SVG |
+| `Ctrl+Shift+S` | Step *Save at* to its next size |
+| `Ctrl+Shift+O` | Open the folder of the last saved histogram |
+| `Ctrl+1`–`Ctrl+6` | Toggle the checkboxes, left to right: *Tallest*, *Between ticks*, *Themes*, *Trend*, *Each coauthor*, *Dataset analysis* |
 
 ### BibTeX importer window
 

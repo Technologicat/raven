@@ -16,7 +16,7 @@ The mode buttons live in the plotter panel; `build_mode_buttons` creates them th
 """
 
 __all__ = ["MODES",
-           "get_mode", "set_mode",
+           "get_mode", "set_mode", "cycle_mode",
            "build_mode_buttons",
            "combine",
            "points_in_rectangle", "points_in_polygon",
@@ -56,9 +56,9 @@ _MODE_BUTTONS = {"rectangle": "drag_select_rectangle_button",  # tag
 _MODE_ICONS = {"rectangle": fa.ICON_VECTOR_SQUARE,
                "lasso": fa.ICON_DRAW_POLYGON,
                "paint": fa.ICON_PAINTBRUSH}
-_MODE_TOOLTIPS = {"rectangle": "Select by rectangle: drag a box around the records",
-                  "lasso": "Select by lasso: draw a loop around the records",
-                  "paint": "Select by painting: brush over the records"}
+_MODE_TOOLTIPS = {"rectangle": "Select by rectangle: drag a box around the records [Ctrl+R: next mode]",
+                  "lasso": "Select by lasso: draw a loop around the records [Ctrl+R: next mode]",
+                  "paint": "Select by painting: brush over the records [Ctrl+R: next mode]"}
 
 _mode = "rectangle"
 
@@ -87,6 +87,11 @@ def set_mode(mode: str) -> None:
     for m, button in _MODE_BUTTONS.items():
         if dpg.does_item_exist(button):
             guiutils.set_toggled(button, m == mode)
+
+
+def cycle_mode(direction: int = 1) -> None:
+    """Set the next selection mode (`direction` 1), or the previous one (-1), in `MODES` order. Hotkey handler."""
+    set_mode(MODES[(MODES.index(_mode) + direction) % len(MODES)])
 
 
 def build_mode_buttons(themes_and_fonts: env) -> None:

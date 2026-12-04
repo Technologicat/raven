@@ -15,7 +15,7 @@ __all__ = ["SCALES", "build_figure", "fit_trend",
            "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "records_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "records_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
-           "SAVE_SIZES", "get_save_size", "set_save_size", "add_save_size_control",
+           "SAVE_SIZES", "get_save_size", "set_save_size", "cycle_save_size", "add_save_size_control",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
            "clear_tasks"]
 
@@ -552,26 +552,26 @@ def add_label_controls() -> None:
                      callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
             ("histogram_tallest_checkbox",  # tag
-             f"Write the counts of the {gui_config.histogram_tallest_labelled} tallest bars on the axis"),
+             f"Write the counts of the {gui_config.histogram_tallest_labelled} tallest bars on the axis [Ctrl+1]"),
             ("histogram_unreadable_checkbox",  # tag
-             "Write the counts that cannot be read off the axis, as many as fit"),
+             "Write the counts that cannot be read off the axis, as many as fit [Ctrl+2]"),
             ("histogram_themes_checkbox",  # tag
-             "Write each cluster's leading theme under its bar, when colouring by cluster"),
+             "Write each cluster's leading theme under its bar, when colouring by cluster [Ctrl+3]"),
             ("histogram_trend_checkbox",  # tag
-             "Fit a trend through the bars, with its statistics: a straight line on the linear scale; on the log\n"
+             "Fit a trend through the bars, with its statistics [Ctrl+4]: a straight line on the linear scale; on the log\n"
              "scale an exponential by year, or a power law by rank (Zipf's law is one). On the adaptive scale, the\n"
              "log scale's fit, drawn through it. When colouring by year, size or author (papers).\n"
              "\n"
              "By year, the fit covers the years shown: narrow the year filter to leave out an incomplete last year."),
             ("histogram_coauthors_checkbox",  # tag
-             "When colouring by author: count each selected paper for every prolific author on it, as publication\n"
+             "When colouring by author [Ctrl+5]: count each selected paper for every prolific author on it, as publication\n"
              "metrics often do. The bars then add up to more than the selection, and clicking a bar selects every\n"
              "paper of that author.\n"
              "\n"
              "Off, each paper counts once, for its author group: the most prolific author among its authors. The\n"
              "bars then add up to the selection, and clicking a bar selects that author's group."),
             ("histogram_scatter_checkbox",  # tag
-             "Below the bars, plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
+             "Below the bars [Ctrl+6], plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
              "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
         dpg.add_text(caption, parent=dpg.add_tooltip(widget))
 
@@ -1171,10 +1171,32 @@ def toggle_window() -> None:
 # --------------------------------------------------------------------------------
 # Keys and saving
 
+#: The checkboxes Ctrl+1 to Ctrl+6 toggle, in the order they stand in the window.
+_NUMBERED_CHECKBOXES = ("histogram_tallest_checkbox", "histogram_unreadable_checkbox", "histogram_themes_checkbox",  # tag
+                        "histogram_trend_checkbox", "histogram_coauthors_checkbox", "histogram_scatter_checkbox")  # tag
+_DIGIT_KEYS = (dpg.mvKey_1, dpg.mvKey_2, dpg.mvKey_3, dpg.mvKey_4, dpg.mvKey_5, dpg.mvKey_6)
+
+
 def handle_key(key, ctrl_pressed: bool, shift_pressed: bool) -> bool:
-    """Act on `key` if this window binds it, Ctrl+S to save. Returns whether it did."""
-    if ctrl_pressed and key == dpg.mvKey_S:
+    """Act on `key` if this window binds it: Ctrl+S to save, Ctrl+Shift+S for the next save size, Ctrl+Shift+O to
+    open the last save's folder, Ctrl+1 to Ctrl+6 for the checkboxes in order. Returns whether it did."""
+    if not ctrl_pressed:
+        return False
+    if shift_pressed:
+        if key == dpg.mvKey_S:
+            cycle_save_size()
+            return True
+        if key == dpg.mvKey_O:
+            app_state.histogram_folder_button.open()
+            return True
+        return False
+    if key == dpg.mvKey_S:
         show_save_dialog()
+        return True
+    if key in _DIGIT_KEYS:
+        checkbox = _NUMBERED_CHECKBOXES[_DIGIT_KEYS.index(key)]
+        if dpg.does_item_exist(checkbox) and dpg.is_item_enabled(checkbox):  # tag  # a greyed-out one stays as it is
+            guiutils.toggle_checkbox(checkbox)
         return True
     return False
 
@@ -1201,6 +1223,11 @@ def set_save_size(size: str) -> None:
         dpg.set_value("histogram_save_size_combo", size)  # tag
 
 
+def cycle_save_size(direction: int = 1) -> None:
+    """Choose the next save size (`direction` 1), or the previous one (-1), in `SAVE_SIZES` order. Hotkey handler."""
+    set_save_size(SAVE_SIZES[(SAVE_SIZES.index(_save_size) + direction) % len(SAVE_SIZES)])
+
+
 def _save_figsize(size: str) -> tuple[float, float] | None:
     """The figure size in inches that `size`, one of `SAVE_SIZES`, asks for; `None` for "As shown"."""
     if size == "As shown":
@@ -1216,7 +1243,7 @@ def add_save_size_control() -> None:
     dpg.add_text("Save at", color=guiutils.DIM_TEXT_COLOR)
     dpg.add_combo(items=list(SAVE_SIZES), default_value=_save_size, tag="histogram_save_size_combo", width=120,
                   callback=lambda sender, app_data: set_save_size(app_data))
-    dpg.add_text("The size of a saved figure: the window's, or a height in pixels at "
+    dpg.add_text("The size of a saved figure [Ctrl+Shift+S: next size]: the window's, or a height in pixels at "
                  f"{gui_config.histogram_save_dpi} dpi, as a PNG\n"
                  "is written, and an aspect ratio. The text is set in points, so a smaller figure has larger text\n"
                  "against it, and more room per bar in a larger one. Captions under the bars add to the height.",
