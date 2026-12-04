@@ -993,10 +993,10 @@ def bar_at(x: float, y: float) -> tuple[str, int] | None:
 
 
 # What the tooltip was last set up for: the bar under the mouse, as `(grouping, value)`; the points under it, as
-# `("points", (description, ...))`; `_IN_LOWER_PLOT` for the plot below the bars with no point under the mouse; `None` for
-# anywhere else. `_NOT_SET_UP`, at startup and after a redraw, makes the next mouse move set the tooltip up whatever is
+# `("points", (description, ...))`; `_BELOW_BARS` for below the bars with no point under the mouse; `None` for anywhere
+# else. `_NOT_SET_UP`, at startup and after a redraw, makes the next mouse move set the tooltip up whatever is
 # under the mouse: being none of the others, it cannot be mistaken for no change.
-_IN_LOWER_PLOT = sym("in_lower_plot")
+_BELOW_BARS = sym("below_bars")
 _NOT_SET_UP = sym("not_set_up")
 _hovered = _NOT_SET_UP
 _points = None  # where the shown figure's lower plot has its points, as `_point_extents` gives it, or `None`
@@ -1015,12 +1015,12 @@ def update_hover() -> bool:
         hovered = maybe_bar
     elif maybe_points:
         hovered = ("points", tuple(maybe_points))
-    elif _mouse_in_lower_plot():
-        hovered = _IN_LOWER_PLOT
+    elif _mouse_below_bars():
+        hovered = _BELOW_BARS
     else:
         hovered = None
     if hovered == _hovered:
-        return hovered is not None and hovered is not _IN_LOWER_PLOT
+        return hovered is not None and hovered is not _BELOW_BARS
     _hovered = hovered
     bars = _bars
     if maybe_points:
@@ -1030,12 +1030,20 @@ def update_hover() -> bool:
         text = "\n".join(shown) + (f"\n+{more} more {'point' if more == 1 else 'points'}" if more else "")  # plural
         dpg.set_value("histogram_tooltip_text", text)  # tag
         dpg.show_item("histogram_tooltip_text")  # tag
-        dpg.hide_item("histogram_tooltip_hint")  # tag  # the bars' hint; a click on a point selects its records
+        dpg.hide_item("histogram_tooltip_hint")  # tag  # a point's tooltip names it, and a click selects its records
         return True
-    # Over the plot below the bars, with no point to name, there is nothing to say: clicking there selects nothing.
-    if hovered is _IN_LOWER_PLOT:
-        dpg.hide_item("histogram_bar_tooltip")  # tag
+    if hovered is _BELOW_BARS:
+        # Below the bars, how to select the points, if there is a plot of them; dragging across bars is no business of
+        # this part. With no plot there, there is nothing to click.
+        if _points is None:
+            dpg.hide_item("histogram_bar_tooltip")  # tag
+            return False
+        dpg.set_value("histogram_tooltip_hint", _HINT_CLICK)  # tag
+        dpg.show_item("histogram_bar_tooltip")  # tag
+        dpg.show_item("histogram_tooltip_hint")  # tag
+        dpg.hide_item("histogram_tooltip_text")  # tag
         return False
+    dpg.set_value("histogram_tooltip_hint", _HINT_BARS)  # tag
     dpg.show_item("histogram_bar_tooltip")  # tag
     dpg.show_item("histogram_tooltip_hint")  # tag
     if maybe_bar is None or bars is None:
@@ -1049,6 +1057,10 @@ def update_hover() -> bool:
     return True
 
 
+_HINT_CLICK = "Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects."
+_HINT_BARS = _HINT_CLICK + "\nDrag across bars to select them all."
+
+
 def add_tooltip() -> None:
     """The tooltip naming the bar under the mouse, on the window's image. An ImGui tooltip rather than a window, as the
     colour bar's is: a window falls behind the histogram's window when that is clicked, where a tooltip draws above
@@ -1056,9 +1068,13 @@ def add_tooltip() -> None:
     # Explicit parents rather than `with`: DPG's container stack is one process-wide global.
     tooltip = dpg.add_tooltip("histogram_image", tag="histogram_bar_tooltip")  # tag
     dpg.add_text("", tag="histogram_tooltip_text", parent=tooltip, show=False)  # shown once there is a bar to name
-    dpg.add_text("Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersects.\n"
-                 "Drag across bars to select them all.", color=guiutils.DIM_TEXT_COLOR, parent=tooltip,
+    dpg.add_text(_HINT_BARS, color=guiutils.DIM_TEXT_COLOR, parent=tooltip,
                  tag="histogram_tooltip_hint")
+    # Even margins. `WindowPadding` is the same above and below, while the font's ascender adds space above the first
+    # line and nothing below the last: 11 px above the capitals against 7 below the baseline, measured. An empty item at
+    # the end adds the 4 of `ItemSpacing` below, which evens them. (A theme on the tooltip cutting its `WindowPadding`
+    # was tried, and measured to change nothing.)
+    dpg.add_spacer(height=0, parent=tooltip)
 
 
 def _mouse_in_lower_plot() -> bool:
@@ -1115,6 +1131,16 @@ def bars_between(x0: float, x1: float) -> tuple[str, list[int]] | None:
 # any drawlist inside its window; it exists only for the drag, as a viewport drawlist draws over everything.
 _drag = None
 _DRAG_THRESHOLD = 4  # pixels; a press moving less than this is a click
+
+
+def _mouse_below_bars() -> bool:
+    """Whether the mouse is on the window's image, below the bars' axes."""
+    bars = _bars  # captured once: a redraw replaces it
+    if bars is None or not (dpg.does_item_exist("histogram_image") and guiutils.is_mouse_on_widget("histogram_image")):  # tag
+        return False
+    _mouse_x, mouse_y = dpg.get_mouse_pos(local=False)
+    _image_x, image_y = guiutils.get_widget_pos("histogram_image")  # tag
+    return mouse_y - image_y > bars.bottom
 
 
 def _mouse_image_x() -> float:

@@ -547,6 +547,12 @@ appearance, but the bottom then has zero padding.
 to the content group for bottom padding. Typically N=2 balances well against
 the font's natural ascender space.
 
+**For an ImGui tooltip (`dpg.add_tooltip`) the padding cannot be changed that way**: a theme binding
+`mvStyleVar_WindowPadding` to the tooltip was measured to change nothing (2026-12-04, the Visualizer's histogram
+tooltip). What does work there is the other half alone: end the tooltip with `dpg.add_spacer(height=0,
+parent=tooltip)`, which adds `ItemSpacing.y` (4 px) below the last line. At the default padding that took the gaps
+from 11 px above the capitals and 7 below the baseline to about even.
+
 ## An autosize window is one frame behind its content — and whether that shows depends on the window's age
 
 **If you came here about a tooltip whose text changes after it is built, the answer is
