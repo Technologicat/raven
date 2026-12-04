@@ -1710,8 +1710,9 @@ def _update_info_panel(*, task_env=None, env=None):
                 # Per-item buttons, column 2
                 entry_buttons_column_2_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_header_button_column_2_group_build{env.internal_build_number}", parent=entry_title_container_group)
 
-                # Select this item's cluster: on the byline's row, above the arrow, so that the arrow, which searches
-                # for the title, sits beside the title.
+                # Select this item's cluster. The two columns make a 2×2 that reads by row: the first row acts on the
+                # item's cluster (back to its top, select it), the second on the item itself (copy it, search for it),
+                # the arrow that searches for the title sitting beside the title.
                 b = dpg.add_button(label=fa.ICON_WAND_MAGIC_SPARKLES,  # wand, by analogy with smart select in graphics programs
                                    tag=f"cluster_{cluster_id}_entry_{data_idx}_select_this_cluster_button_build{env.internal_build_number}",
                                    width=gui_config.info_panel_button_w,
