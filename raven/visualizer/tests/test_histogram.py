@@ -257,7 +257,8 @@ class TestTheTrend:
 
     def test_by_time_on_a_log_scale_an_exponential(self):
         fit = histogram.fit_trend(self.YEARS, 10 * 1.2 ** (self.YEARS - 2000), kind="time", log=True)
-        assert "+20.0% per year" in fit.label and "2000–2010" in fit.label and "R² = 1.00" in fit.label
+        assert "+20.0% per year" in fit.label and "2000–2010" in fit.label
+        assert "R² = 1.00 on log counts, RMS error 0 records" in fit.label
         assert fit.model([2012])[0] == pytest.approx(10 * 1.2 ** 12)
 
     def test_by_rank_on_a_log_scale_a_power_law(self):
@@ -268,7 +269,19 @@ class TestTheTrend:
 
     def test_on_the_linear_scale_a_straight_line(self):
         fit = histogram.fit_trend(self.YEARS, 3 * (self.YEARS - 2000) + 5, kind="time", log=False)
-        assert "+3 records per year" in fit.label and "R² = 1.00" in fit.label
+        assert "+3 records per year" in fit.label and "R² = 1.00, RMS error 0 records" in fit.label
+
+    def test_the_rms_error_compares_a_log_fit_with_a_straight_line(self):
+        # Linear data: the straight line follows it exactly, and an exponential, however good its R² on the log counts,
+        # misses on the counts, which the RMS errors say in records.
+        counts = 50.0 + 40.0 * (self.YEARS - 2000)
+
+        def rms(fit):
+            return float(fit.label.split("RMS error ")[1].split()[0])
+        line = histogram.fit_trend(self.YEARS, counts, kind="time", log=False)
+        curve = histogram.fit_trend(self.YEARS, counts, kind="time", log=True)
+        assert rms(line) == 0.0
+        assert rms(curve) > rms(line), "the exponential cannot follow a straight line exactly"
 
     def test_zeros_are_left_out_of_a_log_fit(self):
         counts = 10 * 1.2 ** (self.YEARS - 2000)

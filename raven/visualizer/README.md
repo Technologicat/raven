@@ -47,6 +47,8 @@
     - [Create a word cloud](#create-a-word-cloud)
         - [Save the word cloud as PNG](#save-the-word-cloud-as-png)
     - [Draw a histogram for print](#draw-a-histogram-for-print)
+        - [Fit a trend](#fit-a-trend)
+        - [The plot below the bars](#the-plot-below-the-bars)
         - [Save the histogram](#save-the-histogram)
     - [Export a table of the clusters or the years](#export-a-table-of-the-clusters-or-the-years)
 - [Limitations](#limitations)
@@ -768,7 +770,7 @@ Clicking a bar selects that cluster or year, as clicking the colour bar does: **
 **Ctrl** subtracts it, and **Ctrl+Shift** intersects. A bar is clicked anywhere in its column, so a short bar, or one
 with nothing selected in it, is as easy to hit as a tall one. **Dragging across the bars** selects all the clusters or
 years it covers, the same keys combining them; a band over the bars shows what the drag reaches. **Hovering a bar**
-names it: its cluster or year, how many of its records are selected, and a cluster's purity.
+names it: its cluster or year, how many of its records are selected out of all of them, and a cluster's purity.
 
 Three height scales, chosen by the radio buttons at the bottom of the window, or stepped through with **Shift+F12**:
 
@@ -790,6 +792,45 @@ Which counts are written on the axis, besides its round numbers:
 
 Counts written on the axis are bold, and one that would crowd another moves aside, with a line back to its tick. The
 choices are remembered between sessions.
+
+### Fit a trend
+
+**Trend**, when colouring by year, size or author (papers), fits a trend through the bars and writes its statistics
+in a corner of the plot. The fit depends on the scale:
+
+- **Linear**: a least-squares straight line, with its slope in records per year, or per rank.
+- **Log**: the fit of the logarithm of the counts, a straight line on that scale. By year it is an exponential, with
+  the growth per year and the doubling time. By rank (clusters by size, authors by papers) it is a power law, count
+  against rank on log-log axes, with its exponent; [Zipf's law](https://en.wikipedia.org/wiki/Zipf%27s_law) is one, with
+  an exponent near −1. Years with nothing selected take no part, having no logarithm.
+- **Adaptive**: the log scale's fit, drawn through the adaptive scale, which shows what the scale does to it. Below
+  its smallest bar the scale is not logarithmic, so the curve is not drawn there.
+
+By year, the fit covers the years shown, which the statistics name. A collection made partway through a year leaves
+that year short, and it pulls the trend down: narrow the year filter to leave it out.
+
+**Comparing a straight line with a log fit: go by the RMS error, not the R².** Each R² is measured where its fit
+was made: the straight line's on the counts, the log fit's on the logarithms of the counts. There each means what an
+R² should, the share of the variance the fit explains, but the two are on different scales and say nothing about
+which fit is closer to the bars. The RMS error is measured on the counts for both, in records, over every bar, so it
+compares them: smaller is closer. (An R² computed for the log fit on the counts would compare too, but it no longer
+has the "share explained" reading, and can even be negative, so it is not shown.)
+
+### The plot below the bars
+
+**Dataset analysis**, on by default, adds a second plot below the bars. Unlike the bars, it shows the whole dataset,
+whatever is selected:
+
+- **Colouring by cluster, size or purity**: every cluster as a point, its purity against its size (on a logarithmic
+  axis), with the purity and size cutoffs as dashed lines that move with their sliders. A cluster the cutoffs move to
+  Misc is drawn as the Misc filter shows Misc: in Misc's colour, grayed, or not at all.
+- **Colouring by author**: the prolific authors' focus by how many papers they have, as a box per paper count, or per
+  range of counts where there are many, with each author a point over their box. Datasets imported without the
+  records' embeddings have no focus, and no plot.
+
+The points the selection reaches are ringed. **Hovering a point** names it, with its size and purity, or its papers
+and focus; **clicking it selects its records**, those of every point the tooltip names, with Shift, Ctrl and
+Ctrl+Shift as for the bars. For an author that is every record they are on, which is more than their bar holds.
 
 ### Save the histogram
 
