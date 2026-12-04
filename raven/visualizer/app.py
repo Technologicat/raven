@@ -1354,6 +1354,7 @@ with timer() as tim:
     word_cloud.set_themes_keep_corpus_wide(saved_state["word_cloud_shared_themes"])
     word_cloud.set_export_size(saved_state["word_cloud_export_size"])
     histogram.set_scale(saved_state["histogram_scale"])
+    histogram.set_save_size(saved_state["histogram_save_size"])
     histogram.set_labels(tallest=saved_state["histogram_tallest"], unreadable=saved_state["histogram_unreadable"],
                          themes=saved_state["histogram_themes"], scatter=saved_state["histogram_scatter"],
                          trend=saved_state["histogram_trend"], coauthors=saved_state["histogram_coauthors"])
@@ -1396,17 +1397,22 @@ with timer() as tim:
                     no_scrollbar=True, autosize=True):
         dpg.add_image("histogram_texture", tag="histogram_image")
         histogram.add_tooltip()
-        with dpg.group(horizontal=True, tag="histogram_toolbar"):
-            dpg.add_button(label=fa.ICON_HARD_DRIVE,
-                           tag="histogram_save_button",
-                           callback=histogram.show_save_dialog,
-                           indent=gui_config.toolbutton_indent,
-                           width=gui_config.toolbutton_w)
-            dpg.bind_item_font("histogram_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
-            # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
-            app_state.histogram_save_tooltip = gui_tooltip.Tooltip("histogram_save_button",  # tag
-                                                                    "Save histogram as PNG, PDF or SVG [Ctrl+S]")
-            histogram.add_controls()
+        with dpg.group(horizontal=False, tag="histogram_toolbar"):
+            with dpg.group(horizontal=True):  # saving, and the scale
+                dpg.add_button(label=fa.ICON_HARD_DRIVE,
+                               tag="histogram_save_button",
+                               callback=histogram.show_save_dialog,
+                               indent=gui_config.toolbutton_indent,
+                               width=gui_config.toolbutton_w)
+                dpg.bind_item_font("histogram_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
+                # Self-sizing: the save acknowledgment names the file, which is longer than the caption.
+                app_state.histogram_save_tooltip = gui_tooltip.Tooltip("histogram_save_button",  # tag
+                                                                        "Save histogram as PNG, PDF or SVG [Ctrl+S]")
+                histogram.add_save_size_control()
+                dpg.add_spacer(width=12)
+                histogram.add_scale_control()
+            with dpg.group(horizontal=True):  # what is labelled and drawn
+                histogram.add_label_controls()
 
     # BibTeX importer integration. This allows invoking the BibTeX importer from the Raven-visualizer GUI.
     importer_gui.setup_themes()  # its ambient glow registers with the animator, so once per app, not per window
@@ -2326,6 +2332,7 @@ finally:
                                                        "word_cloud_shared_themes": word_cloud.themes_keep_corpus_wide,
                                                        "word_cloud_export_size": word_cloud.get_export_size(),
                                                        "histogram_scale": histogram.get_scale(),
+                                                       "histogram_save_size": histogram.get_save_size(),
                                                        **{f"histogram_{key}": value
                                                           for key, value in histogram.get_labels().items()}})
     except Exception as exc:

@@ -102,6 +102,7 @@
     - Each fit reports its R² where it was fitted, and its RMS error in records, which is what compares a straight line with a log fit.
   - Colouring by author, **Each coauthor** counts a selected paper for every prolific author on it, as publication metrics often do, rather than once, for its author group; clicking a bar then selects every paper of that author.
   - The window can be resized, and the figure is drawn at its size, so many bars get the width their captions need. A saved figure has the shape the window shows.
+  - **Save at** in the window chooses a saved figure's size: as the window shows it, or a height in pixels at the save resolution and an aspect ratio, the text staying the same size in points.
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.
   - Clicking a bar selects that cluster or year, a bar with nothing selected in it included, and dragging across bars selects all of them; Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as on the colour bar.

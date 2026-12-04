@@ -431,3 +431,17 @@ class TestBarsBetween:
         assert histogram.bars_between(left - 30.0, left - 10.0) is None
         # control: reaching into the first column takes that bar
         assert histogram.bars_between(left - 30.0, left + 1.0) == (displaystate.CLUSTER, [5])
+
+
+class TestSaveSizes:
+    def test_a_preset_is_its_height_at_the_save_resolution_and_its_aspect(self, monkeypatch):
+        monkeypatch.setattr(histogram.gui_config, "histogram_save_dpi", 300)
+        assert histogram._save_figsize("1024 px, 16:9") == pytest.approx((1024 / 300 * 16 / 9, 1024 / 300))
+        assert histogram._save_figsize("512 px, 2.3:1") == pytest.approx((512 / 300 * 8 / 3.5, 512 / 300))
+
+    def test_as_shown_takes_the_window_size(self):
+        assert histogram._save_figsize("As shown") is None
+
+    def test_an_unknown_size_is_refused(self):
+        with pytest.raises(ValueError):
+            histogram.set_save_size("2048 px, 1:1")

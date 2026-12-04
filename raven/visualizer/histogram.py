@@ -10,11 +10,12 @@ background render, and saving.
 """
 
 __all__ = ["SCALES", "build_figure", "fit_trend",
-           "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
+           "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_scale_control", "add_label_controls",
            "paper_count_categories", "bar_records",
            "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "records_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "records_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
            "texture_size", "toggle_window",
            "handle_key",
+           "SAVE_SIZES", "get_save_size", "set_save_size", "add_save_size_control",
            "show_save_dialog", "save_callback", "save_to_file", "is_save_dialog_visible",
            "clear_tasks"]
 
@@ -154,7 +155,8 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         figsize = (figsize[0], figsize[1] + caption_height)
         fig.set_size_inches(*figsize)
     else:
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        # As many ticks as their labels have room for: a year is four digits, and wants about twice that in width.
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=max(2, int(0.85 * figsize[0] * 72.0 / (8 * _TICK_FONT_SIZE)))))
         ax.tick_params(axis="x", labelsize=_TICK_FONT_SIZE)
     ax.set_xlabel(xlabel if xlabel is not None else _AXIS_TITLES.get(grouping, "Cluster"), fontsize=_TICK_FONT_SIZE + 1)
     if title:
@@ -238,7 +240,7 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
 
     Returns `env(model, label, span)`: `model` maps an array of `xs` to the fitted counts, `span` is the first and the
     last `xs` that took part in the fit, and `label` gives the trend, for
-    time the years fitted, its R² in the space it was fitted in (the log counts, for a log fit), and its RMS error in
+    time the years fitted, and on a second line its R² in the space it was fitted in (the log counts, for a log fit), and its RMS error in
     records over every bar, which is what compares a straight line with a log fit.
     """
     xs = np.asarray(xs, dtype=float)
@@ -267,7 +269,7 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
         def line(x):
             return slope * np.asarray(x, dtype=float) + intercept
         return envcls(model=line, span=fitted,
-                      label=f"Linear trend: {slope:+.3g} records {unit}{span}, R² = {r2:.2f}, {rms_error(line)}")
+                      label=f"Linear trend: {slope:+.3g} records {unit}{span}\nR² = {r2:.2f}, {rms_error(line)}")
     if kind == "rank":
         def model(x):
             return np.exp(intercept) * (np.asarray(x, dtype=float) - xs[0] + 1.0) ** slope
@@ -278,7 +280,7 @@ def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
         doubling = (f"doubling in {np.log(2) / slope:.1f} years" if slope > 0 else
                     f"halving in {np.log(2) / -slope:.1f} years" if slope < 0 else "constant")
         trend = f"Exponential trend: {np.expm1(slope):+.1%} per year ({doubling}){span}"
-    return envcls(model=model, span=fitted, label=f"{trend}, R² = {r2:.2f} on log counts, {rms_error(model)}")
+    return envcls(model=model, span=fitted, label=f"{trend}\nR² = {r2:.2f} on log counts, {rms_error(model)}")
 
 
 def _draw_trend(ax, xs, counts, *, kind: str, log: bool, foreground) -> None:
@@ -521,10 +523,19 @@ def get_labels() -> dict[str, bool]:
             "coauthors": _coauthors}
 
 
-def add_controls() -> None:
-    """The window's controls: the scale, and what gets labelled. Call inside the window's toolbar."""
+def add_scale_control() -> None:
+    """The window's height scale control, with its tooltip. Call inside the window's toolbar."""
     dpg.add_radio_button(items=[s.capitalize() for s in SCALES], default_value=_scale.capitalize(), horizontal=True,
                          tag="histogram_scale_radio", callback=lambda sender, app_data: set_scale(app_data.lower()))
+    dpg.add_text("The height scale [Shift+F12]\n"
+                 "Adaptive gives the small bars room without flattening the large ones. Log puts the height linear in the\n"
+                 "logarithm of the count, and linear makes it proportional to the count.",
+                 parent=dpg.add_tooltip("histogram_scale_radio"))  # tag
+
+
+def add_label_controls() -> None:
+    """The window's controls for what gets labelled and drawn besides the bars, with their tooltips. Call inside the
+    window's toolbar."""
     dpg.add_checkbox(label="Tallest", default_value=_tallest, tag="histogram_tallest_checkbox",
                      callback=lambda sender, app_data: set_labels(tallest=app_data))
     dpg.add_checkbox(label="Between ticks", default_value=_unreadable, tag="histogram_unreadable_checkbox",
@@ -540,10 +551,6 @@ def add_controls() -> None:
     dpg.add_checkbox(label="Dataset analysis", default_value=_scatter, tag="histogram_scatter_checkbox",
                      callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
-            ("histogram_scale_radio",  # tag
-             "The height scale [Shift+F12]\n"
-             "Adaptive gives the small bars room without flattening the large ones. Log puts the height linear in the\n"
-             "logarithm of the count, and linear makes it proportional to the count."),
             ("histogram_tallest_checkbox",  # tag
              f"Write the counts of the {gui_config.histogram_tallest_labelled} tallest bars on the axis"),
             ("histogram_unreadable_checkbox",  # tag
@@ -1172,6 +1179,52 @@ def handle_key(key, ctrl_pressed: bool, shift_pressed: bool) -> bool:
     return False
 
 
+#: A saved figure's size: as the window shows it, or a height in pixels at `gui_config.histogram_save_dpi` and an aspect
+#: ratio, its text staying in points, so that the height decides how large the text is against the figure.
+SAVE_SIZES = ("As shown",
+              "512 px, 16:9", "768 px, 16:9", "1024 px, 16:9",
+              "512 px, 2.3:1", "768 px, 2.3:1", "1024 px, 2.3:1")
+_ASPECTS = {"16:9": 16 / 9, "2.3:1": 8.0 / 3.5}  # the second is the window's shape before the plot below the bars
+_save_size = "As shown"
+
+
+def get_save_size() -> str:
+    """The size a saved figure takes, one of `SAVE_SIZES`."""
+    return _save_size
+
+
+def set_save_size(size: str) -> None:
+    """Choose the size a saved figure takes, one of `SAVE_SIZES`, and show it in the control if it exists."""
+    global _save_size
+    if size not in SAVE_SIZES:
+        raise ValueError(f"set_save_size: unknown size {size!r}; expected one of {SAVE_SIZES}")
+    _save_size = size
+    if dpg.does_item_exist("histogram_save_size_combo"):  # tag
+        dpg.set_value("histogram_save_size_combo", size)  # tag
+
+
+def _save_figsize(size: str) -> tuple[float, float] | None:
+    """The figure size in inches that `size`, one of `SAVE_SIZES`, asks for; `None` for "As shown"."""
+    if size == "As shown":
+        return None
+    height, aspect = size.split(" px, ")
+    height_inches = int(height) / gui_config.histogram_save_dpi
+    return height_inches * _ASPECTS[aspect], height_inches
+
+
+def add_save_size_control() -> None:
+    """Add the save size control to the current DPG container, with its tooltip. Call once, when building the
+    window."""
+    dpg.add_text("Save at", color=guiutils.DIM_TEXT_COLOR)
+    dpg.add_combo(items=list(SAVE_SIZES), default_value=_save_size, tag="histogram_save_size_combo", width=120,
+                  callback=lambda sender, app_data: set_save_size(app_data))
+    dpg.add_text("The size of a saved figure: the window's, or a height in pixels at "
+                 f"{gui_config.histogram_save_dpi} dpi, as a PNG\n"
+                 "is written, and an aspect ratio. The text is set in points, so a smaller figure has larger text\n"
+                 "against it, and more room per bar in a larger one. Captions under the bars add to the height.",
+                 parent=dpg.add_tooltip("histogram_save_size_combo"))  # tag
+
+
 def show_save_dialog() -> None:
     """Ask for a file to save the histogram to."""
     app_state.filedialog_save_histogram.show_file_dialog()
@@ -1188,12 +1241,13 @@ def save_callback(selected_files) -> None:
 def save_to_file(filename) -> None:
     """Save the histogram as the app shows it now to `filename`, in the background: PNG, PDF or SVG, by the suffix.
 
-    The figure has the size the window shows it at, in inches at the display resolution. A PNG is written at
+    The figure has the size `get_save_size` names, or as the window shows it, in inches at the display resolution. A
+    PNG is written at
     `gui_config.histogram_save_dpi`; PDF and SVG are vector. The save button flashes green once the file is written,
     red if it could not be.
     """
     ds = app_state.dataset
-    figsize = _shown_figsize()
+    figsize = _save_figsize(_save_size) or _shown_figsize()
 
     def acknowledge(message: str, *, ok: bool) -> None:
         gui_animation.flash_button(button="histogram_save_button", message=message,  # tag

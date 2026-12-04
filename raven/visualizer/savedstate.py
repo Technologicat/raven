@@ -6,7 +6,7 @@ A small JSON file. `load` reads it at startup, filling in a default for anything
 whether the themes cloud keeps the themes most clusters share; `word_cloud_export_size`, the side of a saved word cloud; and the histogram's `histogram_scale` and what it
 labels, `histogram_tallest`, `histogram_unreadable` and `histogram_themes`, and `histogram_scatter`, whether it plots
 the clusters' purity against their size below the bars, `histogram_trend`, whether it fits a trend through them,
-and `histogram_coauthors`, whether by author it counts each coauthor.
+`histogram_coauthors`, whether by author it counts each coauthor, and `histogram_save_size`, the size it is saved at.
 
 Adding an entry means adding it to `DEFAULTS` and `ALLOWED`; `load`, `save` and the tests derive from those.
 """
@@ -32,7 +32,8 @@ DEFAULTS = {"panel_side": "left",  # which side of the window the info panel is 
             "histogram_themes": False,  # ...and writes each cluster's leading theme under its bar
             "histogram_scatter": True,  # whether the histogram plots the clusters' purity against their size
             "histogram_trend": False,  # whether it fits a trend through its bars
-            "histogram_coauthors": False}  # whether, by author, it counts each coauthor
+            "histogram_coauthors": False,  # whether, by author, it counts each coauthor
+            "histogram_save_size": "As shown"}  # the size of a saved histogram
 
 #: The values each entry may take. A saved value outside these is replaced by the default.
 ALLOWED = {"panel_side": ("left", "right"),
@@ -45,7 +46,9 @@ ALLOWED = {"panel_side": ("left", "right"),
            "histogram_themes": (False, True),
            "histogram_scatter": (False, True),
            "histogram_trend": (False, True),
-           "histogram_coauthors": (False, True)}
+           "histogram_coauthors": (False, True),
+           "histogram_save_size": ("As shown", "512 px, 16:9", "768 px, 16:9", "1024 px, 16:9",  # `histogram.SAVE_SIZES`,
+                                   "512 px, 2.3:1", "768 px, 2.3:1", "1024 px, 2.3:1")}  # which this module cannot import
 
 
 def load(path: str | pathlib.Path) -> dict:
