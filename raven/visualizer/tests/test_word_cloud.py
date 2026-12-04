@@ -658,7 +658,6 @@ class TestThemeMode:
         assert FakeWordCloud.instances[0].frequencies == {"large language model": 2, "self-regulated learning": 1}
 
 
-
 @pytest.mark.parametrize("background, ends", [("black", (0.2, 1.0)), ("white", (0.0, 0.85))])
 def test_the_colormap_is_cut_to_what_shows_against_the_background(monkeypatch, background, ends):
     import matplotlib
