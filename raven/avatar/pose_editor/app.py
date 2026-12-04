@@ -106,6 +106,7 @@ with timer() as tim:
     from ...common import quitsignal
     from ...common import utils as common_utils
     from ...common.gui import animation as gui_animation  # Raven's GUI animation system, nothing to do with the AI avatar.
+    from ...common.gui import folderbutton
     from ...common.gui import helpcard
     from ...common.gui import keyboardmark
     from ...common.gui import messagebox
@@ -324,9 +325,21 @@ def _save_image_callback(selected_files):
     if selected_files:
         selected_file = selected_files[0]
         logger.debug(f"_save_image_callback: User selected the file '{selected_file}'.")
-        gui_instance.save_image(selected_file)
+        _acknowledge_save(gui_instance.save_image(selected_file), button=gui_instance.save_image_button,
+                          folder_button=gui_instance.save_image_folder_button, saved=selected_file)
     else:  # empty selection -> cancelled
         logger.debug("_save_image_callback: Cancelled.")
+
+def _acknowledge_save(ok: bool, *, button, folder_button, saved=None, saved_folder=None) -> None:
+    """After a save: flash `button` green if every file was written, red if not (the reasons are in the log); and on
+    success point `folder_button` at the folder written to, the folder of the file `saved` or the folder `saved_folder`."""
+    if ok:
+        if saved is not None:
+            folder_button.set_file(saved)
+        else:
+            folder_button.set_folder(saved_folder)
+    gui_animation.flash_button(button=button, duration=1.0, ok=ok)
+
 
 def is_save_image_dialog_visible():
     """Return whether the open image dialog is open.
@@ -396,7 +409,8 @@ def _save_all_emotions_callback(selected_files):
     if selected_files:
         selected_file = selected_files[0]
         logger.debug(f"_save_all_emotions_callback: User selected the file '{selected_file}'.")
-        gui_instance.save_all_emotions(selected_file)
+        _acknowledge_save(gui_instance.save_all_emotions(selected_file), button=gui_instance.save_all_emotions_button,
+                          folder_button=gui_instance.save_all_emotions_folder_button, saved_folder=selected_file)
     else:  # empty selection -> cancelled
         logger.debug("_save_all_emotions_callback: Cancelled.")
 
@@ -910,12 +924,22 @@ class PoseEditorGUI:
                                                          tag="output_index_choice")
 
             with dpg.group():
-                self.save_image_button = dpg.add_button(label="Save posed image and emotion [Ctrl+S]",
-                                                        width=self.image_size - 16,
-                                                        callback=show_save_image_dialog)
-                self.save_all_emotions_button = dpg.add_button(label="Batch save image and emotion from all presets [Ctrl+Shift+S]",
-                                                               width=self.image_size - 16,
-                                                               callback=show_save_all_emotions_dialog)
+                # Each save button with a button beside it that opens the folder it last saved to.
+                folder_button_w = 30
+                with dpg.group(horizontal=True):
+                    self.save_image_button = dpg.add_button(label="Save posed image and emotion [Ctrl+S]",
+                                                            width=self.image_size - 16 - folder_button_w - 8,
+                                                            callback=show_save_image_dialog)
+                    self.save_image_folder_button = folderbutton.FolderButton(
+                        tag="save_image_folder_button", caption="Open the folder of the last saved image",
+                        icon_font=themes_and_fonts.icon_font_solid, width=folder_button_w)
+                with dpg.group(horizontal=True):
+                    self.save_all_emotions_button = dpg.add_button(label="Batch save image and emotion from all presets [Ctrl+Shift+S]",
+                                                                   width=self.image_size - 16 - folder_button_w - 8,
+                                                                   callback=show_save_all_emotions_dialog)
+                    self.save_all_emotions_folder_button = folderbutton.FolderButton(
+                        tag="save_all_emotions_folder_button", caption="Open the folder of the last batch save",
+                        icon_font=themes_and_fonts.icon_font_solid, width=folder_button_w)
                 self.help_button = dpg.add_button(label="Help [F1]",
                                                   width=self.image_size - 16,
                                                   callback=lambda: _help_window.show() if _help_window is not None else None)
@@ -1157,21 +1181,21 @@ class PoseEditorGUI:
                 self.last_celstack = current_celstack
                 self.last_base_image = self.torch_base_image
 
-    def save_image(self, image_file_name: str) -> None:
-        """Save the output image.
+    def save_image(self, image_file_name: str) -> bool:
+        """Save the output image, and return whether it and its emotion JSON were written.
 
         The pose is automatically saved into the same directory as the output image, with
         file name determined from the image file name (e.g. "my_emotion.png" -> "my_emotion.json").
         """
         if self.torch_base_image is None:  # no character loaded -> do nothing
-            return
+            return False
 
         current_pose, current_celstack = self.get_current_pose()
         current_posedict = avatarutil.pose_to_posedict(current_pose)
-        self.save_numpy_image(self.last_output_numpy_image,
-                              current_celstack,
-                              current_posedict,
-                              image_file_name)
+        ok = self.save_numpy_image(self.last_output_numpy_image,
+                                   current_celstack,
+                                   current_posedict,
+                                   image_file_name)
 
         # Since it is possible to save the image and emotion template JSON to "raven/avatar/assets/emotions", refresh the emotion presets list.
 
@@ -1185,14 +1209,15 @@ class PoseEditorGUI:
             dpg.set_value(self.emotion_choice, current_emotion_name)
         else:
             dpg.set_value(self.emotion_choice, self.emotion_names[0])
+        return ok
 
-    def save_all_emotions(self, dir_name: str) -> None:
-        """Batch save an output image using each of the emotion presets.
+    def save_all_emotions(self, dir_name: str) -> bool:
+        """Batch save an output image using each of the emotion presets, and return whether every file was written.
 
         Does not affect the output image displayed in the GUI.
         """
         if self.torch_base_image is None:  # no character loaded -> do nothing
-            return
+            return False
 
         logger.info(f"Batch saving output based on all emotion presets to directory {dir_name}...")
 
@@ -1200,6 +1225,7 @@ class PoseEditorGUI:
             p = pathlib.Path(dir_name).expanduser().resolve()
             pathlib.Path.mkdir(p, parents=True, exist_ok=True)
 
+        ok = True
         for emotion_name, emotion in self.emotions.items():
             if emotion_name.startswith("[") and emotion_name.endswith("]"):
                 continue  # skip "[custom]" and "[reset]"
@@ -1212,12 +1238,13 @@ class PoseEditorGUI:
                 arr = poserender.render(self.poser, self.torch_base_image, self.torch_cels, celstack, pose, output_index,
                                         device=self.device, dtype=self.dtype, size=self.image_size)
 
-                self.save_numpy_image(arr,
-                                      celstack,
-                                      posedict,
-                                      image_file_name)
+                ok = self.save_numpy_image(arr,
+                                           celstack,
+                                           posedict,
+                                           image_file_name) and ok
             except Exception:
-                logger.exception(f"Could not save '{image_file_name}'")  # TODO: This may need an error dialog (gathering all errors first), too?
+                logger.exception(f"Could not save '{image_file_name}'")
+                ok = False
 
         # Save `_emotions.json`, for use as customized emotion templates.
         #
@@ -1244,17 +1271,22 @@ class PoseEditorGUI:
         logger.info(f"Saving {dir_name}/_emotions.json...")
         trimmed_emotions = {k: v for k, v in self.emotions.items() if not (k.startswith("[") and k.endswith("]"))}
         emotions_json_file_name = os.path.join(dir_name, "_emotions.json")
-        with open(emotions_json_file_name, "w", encoding="utf-8") as file:
-            json.dump(trimmed_emotions, file, indent=4)
+        try:
+            with open(emotions_json_file_name, "w", encoding="utf-8") as file:
+                json.dump(trimmed_emotions, file, indent=4)
+        except Exception:
+            logger.exception(f"Could not save '{emotions_json_file_name}'")
+            ok = False
 
-        logger.info("Batch save finished.")
+        logger.info(f"Batch save finished{'' if ok else ', with errors; see above'}.")
+        return ok
 
     def save_numpy_image(self,
                          numpy_image: np.array,
                          celstack: List[Tuple[str, float]],
                          posedict: Dict[str, float],
-                         image_file_name: str) -> None:
-        """Save the output image.
+                         image_file_name: str) -> bool:
+        """Save the output image, and return whether both it and its emotion JSON were written.
 
         `numpy_image` is an RGBA float array with range [0, 1].
         `celstack` is the stack of cels that corresponds to the `numpy_image`, for saving "cels" to the emotion JSON.
@@ -1268,12 +1300,14 @@ class PoseEditorGUI:
         """
         numpy_image = np.uint8(255.0 * numpy_image)
 
+        ok = True
         try:
             pil_image = PIL.Image.fromarray(numpy_image, mode="RGBA")
             os.makedirs(os.path.dirname(image_file_name), exist_ok=True)
             pil_image.save(image_file_name)
         except Exception:
             logger.exception(f"Could not save '{image_file_name}'")
+            ok = False
         else:
             logger.info(f"Saved image '{image_file_name}'")
 
@@ -1289,8 +1323,10 @@ class PoseEditorGUI:
                 json.dump(data_dict_with_filename, file, indent=4)
         except Exception:
             logger.exception(f"Could not save '{json_file_path}'")
+            ok = False
         else:
             logger.info(f"Saved emotion file '{json_file_path}'")
+        return ok
 
 # Hotkey support
 combobox_choice_map = None   # DPG tag or ID -> (choice_strings, callback)

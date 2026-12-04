@@ -242,6 +242,7 @@
 
 #### Constellation-wide
 
+- **A folder button beside each save opens the folder the file was last saved to**, in the file manager: the Visualizer's word cloud, histogram and table export, and the avatar pose editor's and settings editor's saves. It is disabled until something has been saved there.
 - **`raven-mcp` offers Raven's tools to other LLM frontends over MCP**: web search and page fetch through Raven-server, and the lorebook lookup. For Open WebUI, add `http://127.0.0.1:8130/mcp` as an MCP server; for Claude Code, `claude mcp add raven -- raven-mcp --stdio`. The tools are Raven-librarian's own, so they behave as they do there.
 - **A long web page can be read in parts.** Raven-librarian's `webfetch` takes `offset` and `length` in characters, as its `fetch_document` does, and a part that stops short of the end says where to read on from. `raven-mcp` returns at most `--max-chars` of a page per call (100 000 characters by default), so a model reads a longer one that way.
 - **A web page can be fetched raw**: the response as the site sent it, such as HTML, JSON or wiki markup, with nothing extracted. For an API endpoint or a data file, or where a page's markup is what is wanted. Raven-librarian's `webfetch` lets the LLM choose it, `raven-web fetch` takes `--format raw`, and `raven-mcp` offers it with the rest. A site that refuses a plain request is tried in Raven-server's headless browser, and a type that is not text is refused.
@@ -415,6 +416,9 @@
 
 #### Raven-avatar
 
+- **The pose editor says whether its saves worked.** The save buttons flash green once every file is written, and red if any could not be, with the reasons in the log; before, a failed save showed nothing on screen.
+  - A batch save that could not write its `_emotions.json` stopped with an unhandled error, unreported; it is now one of the failures the flash reports.
+- **The settings editor reports a failed save on its button**, red, with the reason in the tooltip, and acknowledges a successful one in green, rather than opening a modal error box.
 - **The pose editor's output index shows the poser's intermediate outputs correctly**, and walking through them no longer damages the character's face.
   - The smaller intermediates fill the view at their own resolution, and those that are data rather than images are shown as such: a mask in gray, and a warping field in red (horizontal) and green (vertical) around a mid-gray that means no shift.
   - Before, they were written into the view at the wrong size, and showing some of them changed a layer the poser keeps between renders, which left the face washed out in later renders.

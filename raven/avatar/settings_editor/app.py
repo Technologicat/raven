@@ -75,6 +75,8 @@ with timer() as tim:
     from ...vendor import DearPyGui_Markdown as dpg_markdown  # https://github.com/IvanNazaruk/DearPyGui-Markdown
 
     from ...common.gui import animation as gui_animation  # Raven's GUI animation system, nothing to do with the AI avatar.
+    from ...common.gui import folderbutton
+    from ...common.gui import tooltip as gui_tooltip
     from ...common.gui import helpcard
     from ...common.gui import keyboardmark
     from ...common.gui import messagebox
@@ -610,9 +612,16 @@ class PostprocessorSettingsEditorGUI:
                     dpg.add_tooltip("open_animator_settings_button", tag="open_animator_settings_tooltip")  # tag
                     dpg.add_text("Load an animator settings file\n(the file contains everything that is configured in this app)", parent="open_animator_settings_tooltip")  # tag
 
-                    dpg.add_button(label="Save settings [Ctrl+Shift+S]", width=self.button_width, callback=show_save_animator_settings_dialog, tag="save_animator_settings_button")
-                    dpg.add_tooltip("save_animator_settings_button", tag="save_animator_settings_tooltip")  # tag
-                    dpg.add_text("Save your work\n(the file will contain everything that is configured in this app)", parent="save_animator_settings_tooltip")  # tag
+                    folder_button_w = 30  # with a button beside it opening the folder it last saved to
+                    with dpg.group(horizontal=True):
+                        dpg.add_button(label="Save settings [Ctrl+Shift+S]", width=self.button_width - folder_button_w - 8,
+                                       callback=show_save_animator_settings_dialog, tag="save_animator_settings_button")
+                        self.save_folder_button = folderbutton.FolderButton(
+                            tag="save_animator_settings_folder_button", caption="Open the folder of the last saved settings",
+                            icon_font=themes_and_fonts.icon_font_solid, width=folder_button_w)
+                    # Self-sizing: the save's acknowledgment names the file, or why it could not be written.
+                    self.save_tooltip = gui_tooltip.Tooltip("save_animator_settings_button",  # tag
+                                                            "Save your work\n(the file will contain everything that is configured in this app)")
                     dpg.add_spacer(height=8)
 
                     # Upscaler settings
@@ -1418,20 +1427,21 @@ class PostprocessorSettingsEditorGUI:
         #    `load_animator_settings`
         #
         # Hence we can just save the JSON file.
+        # Acknowledged once written, green, or red with the reason, on the button rather than in a modal box.
         try:
             logger.info(f"PostprocessorSettingsEditorGUI.save_animator_settings: saving as '{str(filename)}'")
             if self.animator_settings is None:
-                raise RuntimeError("save_animator_settings: no animator settings loaded, nothing to save")
+                raise RuntimeError("no animator settings loaded, nothing to save")
             with open(filename, "w", encoding="utf-8") as json_file:
                 json.dump(self.animator_settings, json_file, indent=4)
         except Exception as exc:
             logger.exception("PostprocessorSettingsEditorGUI.save_animator_settings")
-            messagebox.modal_dialog(window_title="Error",
-                                    message=f"Could not save animator settings '{str(filename)}', reason {type(exc)}: {exc}",
-                                    buttons=["Close"],
-                                    ok_button="Close",
-                                    cancel_button="Close",
-                                    centering_reference_window=self.window)
+            ok, message = False, f"Could not save '{str(filename)}': {exc}"
+        else:
+            self.save_folder_button.set_file(filename)
+            ok, message = True, f"Saved to '{str(filename)}'!"
+        gui_animation.flash_button(button="save_animator_settings_button", tooltip=self.save_tooltip,  # tag
+                                   message=message, duration=1.0, ok=ok)
 
     def toggle_talking(self) -> None:
         """Toggle the avatar's talking state (simple randomized mouth animation)."""
