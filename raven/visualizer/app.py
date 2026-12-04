@@ -1065,9 +1065,9 @@ with timer() as tim:
                 # Self-sizing: the save flashes its acknowledgment into it.
                 app_state.export_table_tooltip = gui_tooltip.Tooltip("export_table_button",  # tag
                                                                      "Export a table of the clusters, or of the years, "
-                                                                     "as the map is coloured [Ctrl+T],\nwith each one's size, "
-                                                                     "keywords and example titles:\na spreadsheet "
-                                                                     "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md)")
+                                                                     "as the map is coloured [Ctrl+T]\n\nEach with its size, "
+                                                                     "keywords and example titles, as a spreadsheet\n"
+                                                                     "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md).")
                 app_state.export_table_folder_button = folderbutton.FolderButton(
                     tag="export_table_folder_button", caption="Open the folder of the last exported table [Ctrl+Shift+O]",
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,

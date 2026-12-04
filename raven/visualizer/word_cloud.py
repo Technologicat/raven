@@ -81,14 +81,17 @@ _last_render_key = None  # what the last cloud was rendered with (`_render_key`)
 # it, for comparing the two on real selections; whether the checkbox stays depends on what that shows.
 themes_keep_corpus_wide = False
 
-_MODE_TOOLTIP = ("Build the word cloud from noun phrases, from single words, or from the clusters' themes [Shift+F10]\n"
+_MODE_TOOLTIP = ("Build the word cloud from noun phrases, from single words, or from the clusters' themes [Shift+F10: next mode]\n"
+                 "\n"
                  "Themes are weighted by how many of the selected items are in the clusters that have them.")
 EXPORT_SIZES = (512, 768, 1024, 1536, 2048)  # a saved PNG's side, in pixels
 DEFAULT_SIZE = (768, 768)  # pixels: the window's image when it first opens
 _MIN_SIZE = (256, 256)  # pixels; a smaller window shows a handful of words
 _export_size_box = box(1024)  # what the user chose; the app sets it from the saved state at startup
 _image = None  # the window's `ResizableImage`, made on first use, as the window is built after this module loads
-_EXPORT_SIZE_TOOLTIP = "The side of a saved word cloud, in pixels [Ctrl+Shift+S: next size]. Every size shows the same cloud as the window."
+_EXPORT_SIZE_TOOLTIP = ("The side of a saved word cloud, in pixels [Ctrl+Shift+S: next size]\n"
+                        "\n"
+                        "Every size shows the same cloud as the window.")
 
 _MODE_TOOLTIP_MISSING = {"phrases": "This dataset has no phrases. Import it again to get them.",
                          "themes": "This dataset has no themes. Import it with LLM keywords to get them."}
@@ -186,7 +189,8 @@ def add_mode_control() -> None:
     dpg.bind_item_theme("word_cloud_shared_themes_checkbox", "disablable_widget_theme")  # tag
     # The window's tooltips are ImGui's own: a self-sizing `Tooltip` is a window, and would sit beneath this
     # non-modal window once it has been clicked, ImGui keeping windows in focus order.
-    dpg.add_text("In themes mode, include the themes most clusters share [Ctrl+F10].\n"
+    dpg.add_text("In themes mode, include the themes most clusters share [Ctrl+F10]\n"
+                 "\n"
                  "Left out, the cloud shows what tells the selected clusters apart, as the cluster labels do.",
                  parent=dpg.add_tooltip("word_cloud_shared_themes_checkbox"))  # tag
     # Its text changes with what the loaded dataset can do, which happens when no one is hovering it.

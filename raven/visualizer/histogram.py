@@ -527,7 +527,8 @@ def add_scale_control() -> None:
     """The window's height scale control, with its tooltip. Call inside the window's toolbar."""
     dpg.add_radio_button(items=[s.capitalize() for s in SCALES], default_value=_scale.capitalize(), horizontal=True,
                          tag="histogram_scale_radio", callback=lambda sender, app_data: set_scale(app_data.lower()))
-    dpg.add_text("The height scale [Shift+F12]\n"
+    dpg.add_text("The height scale [Shift+F12: next mode]\n"
+                 "\n"
                  "Adaptive gives the small bars room without flattening the large ones. Log puts the height linear in the\n"
                  "logarithm of the count, and linear makes it proportional to the count.",
                  parent=dpg.add_tooltip("histogram_scale_radio"))  # tag
@@ -1288,10 +1289,12 @@ def add_save_size_control() -> None:
     dpg.add_text("Save at", color=guiutils.DIM_TEXT_COLOR)
     dpg.add_combo(items=list(SAVE_SIZES), default_value=_save_size, tag="histogram_save_size_combo", width=120,
                   callback=lambda sender, app_data: set_save_size(app_data))
-    dpg.add_text("The size of a saved figure [Ctrl+Shift+S: next size]: the window's, or a height in pixels at "
-                 f"{gui_config.histogram_save_dpi} dpi, as a PNG\n"
-                 "is written, and an aspect ratio. The text is set in points, so a smaller figure has larger text\n"
-                 "against it, and more room per bar in a larger one. Captions under the bars add to the height.",
+    dpg.add_text("The size of a saved figure [Ctrl+Shift+S: next size]\n"
+                 "\n"
+                 f"The window's, or a height in pixels at {gui_config.histogram_save_dpi} dpi, as a PNG is written, and an "
+                 "aspect ratio. The text is set\n"
+                 "in points, so a smaller figure has larger text against it, and more room per bar in a larger one.\n"
+                 "Captions under the bars add to the height.",
                  parent=dpg.add_tooltip("histogram_save_size_combo"))  # tag
 
 
