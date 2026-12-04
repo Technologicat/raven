@@ -101,7 +101,7 @@
   - **F12** opens and closes it, and **Shift+F12** steps through its height scales: adaptive, which gives the small bars room without flattening the large ones (the histogram adjustment of Ward Larson, Rushmeier and Piatko, 1997), log, and linear.
   - It can write on its axis the counts of the tallest bars and those that cannot be read off it, and each cluster's leading theme under its bar.
   - Clicking a bar selects that cluster or year, a bar with nothing selected in it included, and dragging across bars selects all of them; Shift adds, Ctrl subtracts and Ctrl+Shift intersects, as on the colour bar.
-  - Hovering a bar names it in a tooltip, as the colour bar does: its cluster or year, how many of its records are selected, and a cluster's purity.
+  - Hovering a bar names it in a tooltip, as the colour bar does: its cluster or year, how many of its records are selected out of all of them, and a cluster's purity.
   - Colouring by cluster, size or purity, a second plot below the bars shows every cluster's purity against its size, with the purity and size cutoffs as dashed lines that follow the sliders.
     - The clusters the selection reaches are ringed, and those the cutoffs move to Misc are shown as the Misc filter shows Misc.
     - Colouring by author, it shows each prolific author's focus against their papers instead, for datasets that keep the records' embeddings.

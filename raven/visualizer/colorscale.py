@@ -10,6 +10,8 @@ __all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_ran
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover", "describe_group"]
 
+import collections
+
 import dearpygui.dearpygui as dpg
 
 import matplotlib.colors
@@ -199,6 +201,14 @@ def _end_label(ds, grouping: str, value: int) -> str:
         purity = purities[value] if purities is not None and value < len(purities) else None
         return f"{round(100 * purity)}%" if purity is not None else ""
     return str(value)
+
+
+def _year_counts(ds) -> dict[int, int]:
+    """How many records of `ds` there are in each year, whatever the filters show."""
+    if getattr(ds, "year_counts", None) is None:
+        ds.year_counts = collections.Counter(year for entry in ds.sorted_entries
+                                             if (year := displaystate.year_of(entry)) is not None)
+    return ds.year_counts
 
 
 def _cluster_sizes(ds) -> dict[int, int]:
@@ -416,8 +426,9 @@ _CLICK_HELP = "Click to select; Shift adds, Ctrl subtracts, Ctrl+Shift intersect
 
 def describe_group(ds, grouping: str, group: int, count: int, what: str) -> str:
     """One line naming cluster, year or author `group` of `ds`, under `grouping`, with `count` of its records and what
-    they are (`what`, such as "shown in colour"), and a cluster's purity or an author's paper count: "#10: 16 records
-    shown in colour, purity 75%", "Joan Q. Bloggs: 12 records shown in colour, of 14 papers"."""
+    they are (`what`, such as "shown in colour"), out of the group's whole size, and a cluster's purity or an author's
+    paper count: "#10: 16 of 40 records shown in colour, purity 75%", "Joan Q. Bloggs: 12 records shown in colour, of
+    14 papers"."""
     if displaystate.groups_are_authors(grouping):
         prolific = ds.prolific_authors
         maybe_focus = ds.author_focus[group] if getattr(ds, "author_focus", None) is not None else None
@@ -425,10 +436,12 @@ def describe_group(ds, grouping: str, group: int, count: int, what: str) -> str:
                 f"of {prolific.counts[group]} paper{'s' if prolific.counts[group] != 1 else ''}"
                 + (f", focus {maybe_focus:.2f}" if maybe_focus is not None else ""))
     file_content = ds.file_content
-    name = f"#{group}" if displaystate.groups_are_clusters(grouping) else str(group)
-    maybe_purity = (entry_renderer.format_cluster_purity(file_content, group)
-                    if displaystate.groups_are_clusters(grouping) else None)
-    return (f"{name}: {count} record{'s' if count != 1 else ''} {what}"
+    clusters = displaystate.groups_are_clusters(grouping)
+    name = f"#{group}" if clusters else str(group)
+    # Out of the group's whole size, so that a reader can see why bars counted under a filter differ from the sizes.
+    total = _cluster_sizes(ds).get(group, 0) if clusters else _year_counts(ds).get(group, 0)
+    maybe_purity = entry_renderer.format_cluster_purity(file_content, group) if clusters else None
+    return (f"{name}: {count} of {total} record{'s' if total != 1 else ''} {what}"
             + (f", {maybe_purity}" if maybe_purity is not None else ""))
 
 

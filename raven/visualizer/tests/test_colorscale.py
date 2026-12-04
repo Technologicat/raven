@@ -79,3 +79,20 @@ class TestBarValues:
         assert by_purity.groups == [1, 2, 0], "purest first"
         assert by_purity.positions == sorted(by_purity.positions, reverse=True), "the first the brightest"
         assert by_purity.counts == [2, 2, 2]
+
+
+class TestDescribeGroup:
+    """A group's line says how many of its records are counted out of all of them, so that bars counted under a filter
+    can be told from the groups' sizes."""
+
+    def test_a_cluster_is_counted_out_of_its_size(self):
+        line = colorscale.describe_group(TestBarValues.dataset(), "cluster", 2, 1, "selected")
+        assert line.startswith("#2: 1 of 2 records selected"), line
+
+    def test_a_year_is_counted_out_of_its_records(self):
+        line = colorscale.describe_group(TestBarValues.dataset(), "year", 2023, 2, "shown in colour")
+        assert line == "2023: 2 of 3 records shown in colour", "the Misc record of 2023 counts toward the year's total"
+
+    def test_a_single_record_takes_the_singular(self):
+        line = colorscale.describe_group(TestBarValues.dataset(), "year", 2020, 1, "selected")
+        assert line == "2020: 1 of 1 record selected"
