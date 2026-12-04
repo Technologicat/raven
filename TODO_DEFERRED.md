@@ -27,6 +27,16 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## A thumbnail design for the Visualizer's histogram
+
+*Cluster: ? · Cost: ? · Gate: a design session · Filed: 2026-12-04*
+
+Raised while comparing the histogram's save presets (2026-12-04): a figure about 768 px tall at 16:9 would be a useful
+thumbnail size, but the print design does not survive the scale. Its text is set in points, so at that size the trend's
+second line no longer fits, and the selection rings crowd the plot below the bars. A thumbnail wants its own
+information design rather than a smaller print figure: which of the labels, the annotation and the lower plot it keeps
+at all. Tentative: the maintainer's observation, not yet a decision to build one.
+
 ## A citation network: from a paper, how the field grew around it
 
 *Cluster: ? · Cost: L · Gate: a design session · Filed: 2026-12-03*
