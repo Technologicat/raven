@@ -278,6 +278,7 @@
 
 #### Raven-visualizer
 
+- **In the info panel, an item's wand button is now above its arrow**, so that the arrow, which searches for the item's title, sits beside the title.
 - **The plot's tooltip lists the search matches first, then the selected items**, when more items are under the mouse than it lists.
   - How many it lists follows the window's height, at most `max_titles_in_tooltip`, in `raven.visualizer.config`.
 - **The word cloud window can be resized, and the cloud is drawn to fill it**: laid out once per selection, it is drawn from that layout at any size, so a resize is quick and every size shows the same cloud.

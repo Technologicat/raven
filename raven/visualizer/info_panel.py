@@ -1710,17 +1710,8 @@ def _update_info_panel(*, task_env=None, env=None):
                 # Per-item buttons, column 2
                 entry_buttons_column_2_group = dpg.add_group(horizontal=False, tag=f"cluster_{cluster_id}_entry_{data_idx}_header_button_column_2_group_build{env.internal_build_number}", parent=entry_title_container_group)
 
-                # Search this item in plotter
-                b = dpg.add_button(label=fa.ICON_ARROW_RIGHT,
-                                   tag=f"cluster_{cluster_id}_entry_{data_idx}_search_in_plotter_button_build{env.internal_build_number}",
-                                   width=gui_config.info_panel_button_w,
-                                   parent=entry_buttons_column_2_group)
-                dpg.bind_item_font(b, app_state.themes_and_fonts.icon_font_solid)
-                b_tooltip = dpg.add_tooltip(b)
-                dpg.add_text("Search for this item in the plotter [F6]\n(clear search if already searching for this item)\n    with Shift: set selection to this item only\n    with Ctrl: remove this item from selection",
-                             parent=b_tooltip)
-                dpg.set_item_callback(b, make_search_or_select_entry(entry))
-
+                # Select this item's cluster: on the byline's row, above the arrow, so that the arrow, which searches
+                # for the title, sits beside the title.
                 b = dpg.add_button(label=fa.ICON_WAND_MAGIC_SPARKLES,  # wand, by analogy with smart select in graphics programs
                                    tag=f"cluster_{cluster_id}_entry_{data_idx}_select_this_cluster_button_build{env.internal_build_number}",
                                    width=gui_config.info_panel_button_w,
@@ -1731,6 +1722,17 @@ def _update_info_panel(*, task_env=None, env=None):
                 dpg.add_text(f"Select all items in the same {group_noun} ({cluster_name_str}) as this item [F7]\n    with Shift: add\n    with Ctrl: subtract\n    with Ctrl+Shift: intersect",
                              parent=b_tooltip)
                 dpg.set_item_callback(b, make_select_cluster(cluster_id))
+
+                # Search this item in plotter
+                b = dpg.add_button(label=fa.ICON_ARROW_RIGHT,
+                                   tag=f"cluster_{cluster_id}_entry_{data_idx}_search_in_plotter_button_build{env.internal_build_number}",
+                                   width=gui_config.info_panel_button_w,
+                                   parent=entry_buttons_column_2_group)
+                dpg.bind_item_font(b, app_state.themes_and_fonts.icon_font_solid)
+                b_tooltip = dpg.add_tooltip(b)
+                dpg.add_text("Search for this item in the plotter [F6]\n(clear search if already searching for this item)\n    with Shift: set selection to this item only\n    with Ctrl: remove this item from selection",
+                             parent=b_tooltip)
+                dpg.set_item_callback(b, make_search_or_select_entry(entry))
 
                 # Item authors and year, on a line of their own, marking the authors the search matched, and while
                 # grouping by author, the author whose group the item is in. The container is a row (the button
