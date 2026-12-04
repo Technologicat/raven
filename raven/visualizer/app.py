@@ -1346,7 +1346,8 @@ with timer() as tim:
     word_cloud.set_export_size(saved_state["word_cloud_export_size"])
     histogram.set_scale(saved_state["histogram_scale"])
     histogram.set_labels(tallest=saved_state["histogram_tallest"], unreadable=saved_state["histogram_unreadable"],
-                         themes=saved_state["histogram_themes"], scatter=saved_state["histogram_scatter"])
+                         themes=saved_state["histogram_themes"], scatter=saved_state["histogram_scatter"],
+                         trend=saved_state["histogram_trend"])
     # The plot column is drawn first in the first frame whatever the side, and a left panel is moved into
     # place a few frames later (below). DPG refuses `focus_item` into a child window moved in front of a
     # sibling that the first frame drew before it: with the plot column drawn second, every swap that brought

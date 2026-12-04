@@ -250,6 +250,44 @@ class TestTheBoxes:
         assert all(abs(x - round(x)) <= histogram._BOX_JITTER / 2 for x, _y in offsets), "each point stays inside its box's column"
 
 
+class TestTheTrend:
+    """`fit_trend` recovers the law exact data was made from, in the form each scale draws as a straight line."""
+
+    YEARS = np.arange(2000, 2011)
+
+    def test_by_time_on_a_log_scale_an_exponential(self):
+        fit = histogram.fit_trend(self.YEARS, 10 * 1.2 ** (self.YEARS - 2000), kind="time", log=True)
+        assert "+20.0% per year" in fit.label and "2000–2010" in fit.label and "R² = 1.00" in fit.label
+        assert fit.model([2012])[0] == pytest.approx(10 * 1.2 ** 12)
+
+    def test_by_rank_on_a_log_scale_a_power_law(self):
+        ranks = np.arange(1, 21)
+        fit = histogram.fit_trend(np.arange(20), 1000 / ranks, kind="rank", log=True)
+        assert "rank^-1.00" in fit.label
+        assert fit.model([9])[0] == pytest.approx(100.0), "the tenth bar, rank 10"
+
+    def test_on_the_linear_scale_a_straight_line(self):
+        fit = histogram.fit_trend(self.YEARS, 3 * (self.YEARS - 2000) + 5, kind="time", log=False)
+        assert "+3 records per year" in fit.label and "R² = 1.00" in fit.label
+
+    def test_zeros_are_left_out_of_a_log_fit(self):
+        counts = 10 * 1.2 ** (self.YEARS - 2000)
+        counts[3] = 0
+        fit = histogram.fit_trend(self.YEARS, counts, kind="time", log=True)
+        assert "+20.0% per year" in fit.label, "the empty year has no logarithm, so it takes no part"
+
+    def test_fewer_than_two_bars_give_no_trend(self):
+        assert histogram.fit_trend(self.YEARS[:3], [0, 7, 0], kind="time", log=True) is None
+
+    def test_the_figure_draws_it(self):
+        fig = figure([10, 12, 14, 17, 20], values=range(2000, 2005), grouping=displaystate.YEAR, scale="linear",
+                     trend="time")
+        assert any(t.get_text().startswith("Linear trend") for t in fig.axes[0].texts)
+        assert not any(t.get_text().startswith("Linear trend")
+                       for t in figure([10, 12, 14], values=range(2000, 2003), grouping=displaystate.YEAR,
+                                       scale="linear").axes[0].texts), "only when asked for"
+
+
 class TestClusterCaptions:
     def test_the_leading_theme_or_else_the_leading_quote(self):
         file_content = env(cluster_llm_keywords=[["chatbots", "tutoring"], []],

@@ -9,7 +9,7 @@ The figure itself is built by `build_figure`, which needs no GUI; the rest is th
 background render, and saving.
 """
 
-__all__ = ["SCALES", "build_figure",
+__all__ = ["SCALES", "build_figure", "fit_trend",
            "get_scale", "set_scale", "cycle_scale", "set_labels", "get_labels", "add_controls",
            "paper_count_categories",
            "update", "on_mouse_released", "on_window_resized", "in_lower_plot", "points_at", "records_at", "bar_at", "update_hover", "add_tooltip", "points_at_mouse", "records_at_mouse", "bar_at_mouse", "bars_between", "begin_drag", "is_dragging", "update_drag", "end_drag",
@@ -83,7 +83,7 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
                  tallest: int = 0, unreadable: bool = False, captions: list[str] | None = None,
                  title: str = "", background="white", empty_message: str = "Nothing to show",
                  quantity: str = "Records", unit: str = "", ymax: float | None = None,
-                 scatter: envcls | None = None, xlabel: str | None = None,
+                 scatter: envcls | None = None, xlabel: str | None = None, trend: str | None = None,
                  figsize: tuple[float, float] = (8.0, 3.5), dpi: float = 100.0) -> Figure:
     """A bar chart of `counts`, one bar per year or cluster in `values`, for display or for saving.
 
@@ -100,6 +100,9 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
         The figure grows taller by the longest caption, so that they fit under the axes.
     `title`: written above the axes.
     `xlabel`: the horizontal axis's title, in place of the one `grouping` gives.
+    `trend`: "time" or "rank" to draw a fitted trend through the bars (`fit_trend`), as a dashed curve with its
+        statistics: a straight line on the linear scale, and on the others the fit of the logarithm, an exponential
+        by time or a power law by rank, drawn through whatever the scale is. `None` for none.
     `background`: the figure's background, as matplotlib takes a colour. The text, the axes and the ticks take the
         colour `colorscale.foreground_for` gives for it.
     `quantity`, `unit`: what the heights are, naming the vertical axis, and a suffix for the numbers on it ("%").
@@ -220,7 +223,60 @@ def build_figure(counts, colors, *, values, grouping: str, scale: str = "adaptiv
     for _pass in range(2):
         label_axis(ax.get_position().height * figsize[1] * 72.0)
         fig.tight_layout()
+    if trend is not None:
+        _draw_trend(ax, xs, counts, kind=trend, log=scale != "linear", foreground=foreground)
     return fig
+
+
+def fit_trend(xs, counts, *, kind: str, log: bool) -> envcls | None:
+    """A least-squares trend through the bars `counts` at `xs`, for `build_figure`'s `trend`; or `None` if fewer than
+    two bars can take part.
+
+    `kind`: "time", the bars being years at `xs`; or "rank", the bars being a ranking, first at `xs[0]`.
+    `log`: fit the logarithm of the counts, leaving out the zeros: by time an exponential, growth at a constant rate;
+    by rank a power law, the count against the rank on log-log axes, which Zipf's law is. Otherwise a straight line.
+
+    Returns `env(model, label)`: `model` maps an array of `xs` to the fitted counts, and `label` gives the trend and its
+    R², in the space the fit was made in, and for time the years fitted.
+    """
+    xs = np.asarray(xs, dtype=float)
+    counts = np.asarray(counts, dtype=float)
+    ranks = xs - xs[0] + 1.0  # the first bar is rank 1
+    keep = counts > 0 if log else np.ones_like(counts, dtype=bool)
+    if keep.sum() < 2:
+        return None
+    t = (np.log(ranks) if kind == "rank" else xs)[keep] if log else xs[keep]
+    y = np.log(counts[keep]) if log else counts[keep]
+    slope, intercept = np.polyfit(t, y, 1)
+    residual = y - (slope * t + intercept)
+    spread = np.sum((y - y.mean()) ** 2)
+    r2 = 1.0 - np.sum(residual ** 2) / spread if spread > 0 else 1.0
+    span = f", {int(xs[keep][0])}–{int(xs[keep][-1])}" if kind == "time" else ""
+    if not log:
+        unit = "per year" if kind == "time" else "per rank"
+        return envcls(model=lambda x: slope * np.asarray(x, dtype=float) + intercept,
+                      label=f"Linear trend: {slope:+.3g} records {unit}{span}, R² = {r2:.2f}")
+    if kind == "rank":
+        return envcls(model=lambda x: np.exp(intercept) * (np.asarray(x, dtype=float) - xs[0] + 1.0) ** slope,
+                      label=f"Power law: count ∝ rank^{slope:.2f}, R² = {r2:.2f}")
+    rate = np.expm1(slope)  # growth per year
+    doubling = (f"doubling in {np.log(2) / slope:.1f} years" if slope > 0 else
+                f"halving in {np.log(2) / -slope:.1f} years" if slope < 0 else "constant")
+    return envcls(model=lambda x: np.exp(slope * np.asarray(x, dtype=float) + intercept),
+                  label=f"Exponential trend: {rate:+.1%} per year ({doubling}){span}, R² = {r2:.2f}")
+
+
+def _draw_trend(ax, xs, counts, *, kind: str, log: bool, foreground) -> None:
+    """A fitted trend through the bars on `ax` (`fit_trend`), dashed, with its statistics in a corner the bars leave
+    free: upper left for time, where growth puts the tall bars at the right, and upper right for a ranking."""
+    maybe_fit = fit_trend(xs, counts, kind=kind, log=log)
+    if maybe_fit is None:
+        return
+    curve_xs = np.linspace(xs[0], xs[-1], 200)
+    ax.plot(curve_xs, maybe_fit.model(curve_xs), color=foreground, alpha=0.75, linewidth=1.0, linestyle="--", zorder=3)
+    left = kind == "time"
+    ax.text(0.01 if left else 0.99, 0.97, maybe_fit.label, transform=ax.transAxes, ha="left" if left else "right",
+            va="top", color=foreground, fontsize=_TICK_FONT_SIZE)
 
 
 def _plotted_points(scatter: envcls) -> list[tuple[float, float, int]]:
@@ -378,6 +434,10 @@ _tallest = True  # label the tallest bars, `gui_config.histogram_tallest_labelle
 _unreadable = True  # label the bars that cannot be read off the axis
 _themes = False  # write each cluster's leading theme under its bar
 _scatter = True  # plot the clusters' purity against their size, below the bars
+_trend = False  # fit a trend through the bars, where their order means something (`_TREND_KINDS`)
+
+#: The groupings whose bars a trend can be fitted through, and what their order is: the years in time, or a ranking.
+_TREND_KINDS = {displaystate.YEAR: "time", displaystate.SIZE: "rank", displaystate.AUTHORS_BY_PAPERS: "rank"}
 
 
 def get_scale() -> str:
@@ -402,15 +462,16 @@ def cycle_scale() -> None:
 
 
 def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, themes: bool | None = None,
-               scatter: bool | None = None) -> None:
+               scatter: bool | None = None, trend: bool | None = None) -> None:
     """Choose what gets labelled, and what is drawn besides the bars, and redraw if the window is open. An argument
     left out keeps its setting.
 
     `tallest`: the tallest bars' counts. `unreadable`: the counts that cannot be read off the axis. `themes`: each
     cluster's leading theme under its bar, beside its number, when grouping by cluster. `scatter`: the clusters' purity
-    against their size, below the bars, when the groups are the clusters.
+    against their size, below the bars, when the groups are the clusters. `trend`: a fitted trend through the bars,
+    when colouring by year, size or author (papers).
     """
-    global _tallest, _unreadable, _themes, _scatter
+    global _tallest, _unreadable, _themes, _scatter, _trend
     if tallest is not None:
         _tallest = tallest
     if unreadable is not None:
@@ -419,8 +480,11 @@ def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, t
         _themes = themes
     if scatter is not None:
         _scatter = scatter
+    if trend is not None:
+        _trend = trend
     for tag, value in (("histogram_tallest_checkbox", _tallest), ("histogram_unreadable_checkbox", _unreadable),  # tag
-                       ("histogram_themes_checkbox", _themes), ("histogram_scatter_checkbox", _scatter)):  # tag
+                       ("histogram_themes_checkbox", _themes), ("histogram_scatter_checkbox", _scatter),  # tag
+                       ("histogram_trend_checkbox", _trend)):  # tag
         if dpg.does_item_exist(tag):  # not built yet, or in a test without the window
             dpg.set_value(tag, value)
     update(only_if_visible=True)
@@ -428,7 +492,7 @@ def set_labels(*, tallest: bool | None = None, unreadable: bool | None = None, t
 
 def get_labels() -> dict[str, bool]:
     """What gets labelled, as `set_labels` takes it."""
-    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes, "scatter": _scatter}
+    return {"tallest": _tallest, "unreadable": _unreadable, "themes": _themes, "scatter": _scatter, "trend": _trend}
 
 
 def add_controls() -> None:
@@ -441,6 +505,9 @@ def add_controls() -> None:
                      callback=lambda sender, app_data: set_labels(unreadable=app_data))
     dpg.add_checkbox(label="Themes", default_value=_themes, tag="histogram_themes_checkbox",
                      callback=lambda sender, app_data: set_labels(themes=app_data))
+    dpg.add_checkbox(label="Trend", default_value=_trend, tag="histogram_trend_checkbox",
+                     callback=lambda sender, app_data: set_labels(trend=app_data))
+    dpg.bind_item_theme("histogram_trend_checkbox", "disablable_widget_theme")  # tag
     dpg.add_checkbox(label="Dataset analysis", default_value=_scatter, tag="histogram_scatter_checkbox",
                      callback=lambda sender, app_data: set_labels(scatter=app_data))
     for widget, caption in (
@@ -454,6 +521,12 @@ def add_controls() -> None:
              "Write the counts that cannot be read off the axis, as many as fit"),
             ("histogram_themes_checkbox",  # tag
              "Write each cluster's leading theme under its bar, when colouring by cluster"),
+            ("histogram_trend_checkbox",  # tag
+             "Fit a trend through the bars, with its statistics: a straight line on the linear scale; on the log\n"
+             "scale an exponential by year, or a power law by rank (Zipf's law is one). On the adaptive scale, the\n"
+             "log scale's fit, drawn through it. When colouring by year, size or author (papers).\n"
+             "\n"
+             "By year, the fit covers the years shown: narrow the year filter to leave out an incomplete last year."),
             ("histogram_scatter_checkbox",  # tag
              "Below the bars, plot each cluster's purity against its size, with the cutoffs, when colouring by\n"
              "cluster, size or purity; or each author's focus against their papers, when colouring by author")):
@@ -526,6 +599,7 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
     maybe_scatter = _scatter_for(ds, grouping, colormap_range)
     fig = build_figure(heights, colors, values=maybe_values.groups, grouping=grouping, scale=scale,
                        scatter=maybe_scatter, xlabel=maybe_xlabel,
+                       trend=_TREND_KINDS.get(grouping) if _trend else None,
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
                        captions=captions, title=title, background=gui_config.figure_background_color,
                        empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,
@@ -675,6 +749,8 @@ def update(*, only_if_visible: bool = False) -> None:
     """
     if only_if_visible and not (dpg.does_item_exist("histogram_window") and dpg.is_item_visible("histogram_window")):  # tag
         return
+    if dpg.does_item_exist("histogram_trend_checkbox"):  # tag  # a trend is offered where the bars' order means something
+        (dpg.enable_item if app_state.grouping in _TREND_KINDS else dpg.disable_item)("histogram_trend_checkbox")  # tag
     task = bgtask.ManagedTask(category="raven_visualizer_histogram_render", entrypoint=_render_worker,
                               running_poll_interval=0.1, pending_wait_duration=0.1)
     _get_task_manager().submit(task, envcls(wait=False))
