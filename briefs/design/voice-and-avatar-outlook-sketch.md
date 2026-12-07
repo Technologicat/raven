@@ -46,8 +46,9 @@ runs in this order:
 - **Vendor only if upstream does not release.** Vendoring is the fallback that keeps the voices alive, not
   the goal.
 
-**The Python ceiling.** Raven's `requires-python` is `>=3.11,<3.13` because of the released cap. Dropping
-3.11 would leave Raven on 3.12 alone, so **3.11 stays until the ceiling moves**.
+**The Python range.** Raven's `requires-python` is `>=3.11,<3.13`. The ceiling is Kokoro's released cap,
+and lifting it is what the plan above is for. The floor is fleet policy, independent of Kokoro: **3.11 stays
+for as long as CPython supports it, until October 2027.**
 
 ### Other engines, in addition
 
