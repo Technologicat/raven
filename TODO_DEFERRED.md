@@ -256,7 +256,7 @@ The face cels (blush, data eyes, face shadow, sweatdrops, tears, the eye waver) 
 
 ## Take pytest past 9.2.0 once its monkeypatch regression is fixed
 
-*Cluster: dependency-holds · Cost: S · Gate: a pytest release fixing pytest-dev/pytest#15287 · Filed: 2026-11-03*
+*Cluster: dependency-holds · Cost: S · Gate: pytest 9.2.1, which reverts the regression · Filed: 2026-11-03*
 
 pytest 9.2.0's `monkeypatch.setattr` takes the old value from the instance `__dict__`, while `unpythonic.env`
 keeps its bindings in `_env`, so undo deletes the binding instead of restoring it. A finalized env raises at
@@ -267,8 +267,12 @@ stops `undo` partway, which leaks the remaining patches into later tests: 5 fail
 Held back in two places: `pytest>=9.1.1,!=9.2.0` in `pyproject.toml`, and the pin in
 `.github/workflows/requirements-ci.txt`. Dependabot's #51 is still open for 9.2.0.
 
-Upstream PRs #15288 and #15323 both aim to fix `__getattr__`-backed containers; neither has been run against
-`env`. When a release lands, try it on Dependabot's PR, then drop the exclusion and the comment at the pin.
+Upstream's plan is pytest-dev/pytest#15402. For 9.2.1 they revert the cause, #14969, outright, which
+restores 9.1.1's behaviour; the revert is merged on the `9.2.x` branch (#15403, 2026-11-16) and the release
+is pending (checked 2026-12-07). A rework of the `#10644` fix follows on `main`, with tests pinned to "never
+worse than 9.1.1" for `__getattr__` containers. When 9.2.1 is out, try it on Dependabot's PR — it should
+behave as 9.1.1 does — then drop the exclusion and the comment at the pin. The later release carrying
+the rework from `main` wants the same check, since that is the one that will touch `__dict__` handling again.
 
 If upstream goes another way, the fallback is `monkeypatch.setitem` on an `env`, which round-trips correctly
 under both versions (probed 2026-11-02). It means reviewing up to 77 candidate call sites in 12 test files.
