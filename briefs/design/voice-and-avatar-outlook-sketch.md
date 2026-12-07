@@ -73,6 +73,9 @@ needs, to qualify (Juha):
 
 - **Clear Finnish pronunciation.** An engine that mispronounces is no use, whatever else it offers.
 - **A female voice**, for Aria, and **voices of both genders**, so characters can be configured.
+- **Preset voices.** Voice cloning may be on offer, but it is not the point: Raven's characters are
+  original, not likenesses of real people, so an engine that has voices only by cloning a recording does
+  not qualify.
 - A bonus: several voices per gender, or knobs that shape a voice.
 - **Not an operating system's own voice.** Linux is Raven's primary platform and has no standard TTS core,
   so the voices Windows and macOS ship with (such as Windows' Finnish Heidi) cannot be relied on.
