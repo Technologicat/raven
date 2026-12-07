@@ -33,9 +33,10 @@ anything in one as settled.
   places.
 
 - **[`voice-and-avatar-outlook-sketch.md`](voice-and-avatar-outlook-sketch.md)** — three threads, decided
-  separately. Speech synthesis: Kokoro vendored and ported, other engines beside it, and the Finnish TTS
-  leads. The JavaScript avatar client: why it is pressing now that companion apps are standardizing on
-  Live2D. Visibility: grassroots, with installation brought up to the standard of other ML/AI apps first.
+  separately. Speech synthesis: Kokoro kept alive (an upstream release, or vendoring if none comes), other
+  engines beside it, and the Finnish TTS leads. The JavaScript avatar client: why it is pressing now that
+  companion apps are standardizing on Live2D. Visibility: grassroots, with installation brought up to the
+  standard of other ML/AI apps first.
 
 - **[`product-identity-sketch.md`](product-identity-sketch.md)** — what kind of product Raven is: something
   that feels like it fell on the desk from the future, built free and local because a working artifact argues

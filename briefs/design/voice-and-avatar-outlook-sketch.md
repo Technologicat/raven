@@ -15,11 +15,12 @@ item with its forced-alignment note (2026-07-28), the bilingual-chat item, and t
 
 ## 1. Speech synthesis
 
-**Decided** (Juha): Kokoro is vendored whatever else happens; other engines are added beside it, never in
-its place. **Tentatively scheduled for early January 2027**: porting Kokoro, and testing other engines.
-**Open**: which engines, and how Raven picks between them.
+**Decided** (Juha): Kokoro is kept alive whatever else happens — through upstream if it releases, by
+vendoring if it does not; other engines are added beside it, never in its place. **Tentatively scheduled
+for early January 2027**: the 3.14/3.15 port, and testing other engines. **Open**: whether upstream
+releases; which other engines, and how Raven picks between them.
 
-### Kokoro is vendored
+### Kokoro is kept alive
 
 Kokoro's voice set is part of the technocultural heritage by now, as much as classic PS1 games are, and that
 alone is reason enough to keep it alive (Juha). The voices that matter most:
@@ -36,8 +37,14 @@ in August 2025 (kokoro #244, misaki #85), and nothing since. Neither has release
 
 That reads as abandoned, but a year of silence no longer settles it: an AI coding session can bring an old
 project back the moment a new version is needed, as happened with Juha's own wlsqm and pydgq. So the plan
-is to move it forward ourselves: **port to the Python versions Raven needs, vendor the result, and PR it
-upstream.** Doing it ourselves is likely faster than waiting.
+runs in this order:
+
+- **Nudge upstream, gently, to release what is already on `main`.** A release with 3.13 support is all
+  Raven needs to lift its own ceiling one step.
+- **Port to 3.14 and 3.15 ourselves, and PR it upstream** — fleet policy wants both, and upstream has done
+  nothing there. Doing it ourselves is likely faster than waiting.
+- **Vendor only if upstream does not release.** Vendoring is the fallback that keeps the voices alive, not
+  the goal.
 
 **The Python ceiling.** Raven's `requires-python` is `>=3.11,<3.13` because of the released cap. Dropping
 3.11 would leave Raven on 3.12 alone, so **3.11 stays until the ceiling moves**.
