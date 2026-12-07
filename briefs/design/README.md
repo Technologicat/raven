@@ -32,6 +32,11 @@ anything in one as settled.
   Visualizer↔Librarian handoff turned out to need the same missing thing. The first two are blocked on it in
   places.
 
+- **[`voice-and-avatar-outlook-sketch.md`](voice-and-avatar-outlook-sketch.md)** — Kokoro stays, as one TTS
+  engine among several; the Python ceiling it sets and two ways to lift it; Finnish TTS leads; why the
+  JavaScript avatar client is pressing now that companion apps are standardizing on Live2D; and the
+  constraints for making Raven visible.
+
 - **[`product-identity-sketch.md`](product-identity-sketch.md)** — what kind of product Raven is: something
   that feels like it fell on the desk from the future, built free and local because a working artifact argues
   for that future better than a description of it does. Carries the test for whether a feature belongs (form,

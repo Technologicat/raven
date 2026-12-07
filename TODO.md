@@ -463,6 +463,7 @@ Items marked **[Verify]** should be checked against the current codebase in a CC
 - **[Medium]** Save/show full prompt per AI message: save the exact prompt at message-generation time (cannot reconstruct it later — system prompt may have changed, tree datastore doesn't preserve it). Likely needs a separate datastore with full prompt duplication. Show prompt in GUI with token count; copy to clipboard.
 
 - **[Medium]** Bilingual chat display / on-demand translation of user input. Raven is English-only because Qwen (and Gemma, and Gemini) understand Finnish but can't *produce* acceptable Finnish. Translating Finnish *input* into English is feasible — `opus-mt-tc-big-fi-en` is already in `server/config.py`'s `translation_models`, commented out to save VRAM on smaller setups — but it needs UX work, not just the model:
+  - **The premise may not hold for Qwen.** A coworker has configured a Qwen to write fluent Finnish (2026-12-07), so the limit is in configuration rather than in the model family; see `briefs/design/voice-and-avatar-outlook-sketch.md`, *Finnish*.
   - A silently-applied wrong translation is worse than no translation, so auto-translated text must be prominently marked as such.
   - The original wording must be preserved in the datastore, never replaced by its translation.
   - Likely shape: "translate this message" / "translate conversation" actions, or a dual-language overlay showing both. Expect a couple of prototypes before settling — this is a UX design problem more than a plumbing one.
