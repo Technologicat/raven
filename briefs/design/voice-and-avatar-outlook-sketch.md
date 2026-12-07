@@ -106,7 +106,27 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   single-person rule rules out. **An untested variant**: fine-tune on many Finnish speakers so the network
   learns Finnish, then speak through Kokoro's existing voicepacks — `af_nova` in Finnish, if the style
   vector carries the voice while the fine-tuned layers carry the language. Whether a style vector survives
-  a fine-tune that moved the layers it feeds is the open question.
+  a fine-tune that moved the layers it feeds is the open question. A new voice or two coming out of the
+  fine-tune instead is acceptable too (Juha), as long as it is a blend.
+- **kikiri-tts already does multi-speaker** (read 2026-12-08; Apache-2.0, active). Its workflow is dataset
+  preparation, weight conversion, Stage 1, Stage 2, voicepack extraction. Stage 1 trains a multi-speaker
+  base — their German one, `dida-80b/kokoro-deutsch-hui-base`, used about 51 hours from 51 speakers (24
+  male, 27 female) — and Stage 2 fine-tunes single voices on top, each with an extracted voicepack. So
+  the multi-speaker route is the recipe's own Stage 1, and voicepacks can be extracted despite the
+  unreleased encoder. Other languages are on its roadmap.
+- **The data on hand** (Common Voice 27.0 Finnish, validated): 15.65 h from 253 speakers, plus 6.92 h
+  unvalidated. Female 4.97 h from 24 speakers, but 79% of it one woman — capped at 30 min per speaker,
+  1.57 h; male 5.31 h from 62 speakers, well spread; 5.37 h with no gender given. About a fifth of the
+  German base's 51 hours. Whether a fine-tune gets by on that is open; Juha's comparison is a LoRA on an
+  image model, or SFT of an LLM, which work with little data. Crowd-recorded audio may teach the
+  microphone along with the language, so filtering matters. Female Finnish volunteers are scarce.
+- **More audio to check**: LibriVox's public-domain Finnish audiobooks (likely usable, on Juha's prior)
+  and VoxPopuli's Finnish EU Parliament speeches (whose register is unknown until listened to). The
+  F5-TTS fine-tune above used both.
+- **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
+  some pronunciation structure with Finnish. **More languages** would be interesting if the model has
+  the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
+  locally but highly specific.
 
 Leads as of 2026-12-07:
 
