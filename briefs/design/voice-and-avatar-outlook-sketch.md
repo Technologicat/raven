@@ -130,6 +130,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     use or for further non-commercial or commercial dissemination", crediting "© European Union, [year] –
     Source: European Parliament", and says nothing about AI training or speakers' rights in their voices;
     for a shipped model, the notice's webmaster contact "in cases of doubt" is the way to settle it.
+    **Listened to, 2026-12-08**, eight clips from eight speakers: most in "Celestia voice" (parliamentary
+    oratory), some with room reverb; one or two of the male clips usable, none of the four female ones —
+    though with female clips outnumbering male, usable female speakers are likely to exist.
+    **The selection plan, decided** (Juha): **judge speakers, not clips** — register and microphone
+    distance mostly stay with a speaker, so one clip per speaker (84 of them, about 15 minutes of
+    listening) rules whole speakers in or out. **Before that, filter acoustically** with a non-intrusive
+    measure, so only clips past the acoustic bar get listened to. Candidates, untested here: Brouhaha
+    (pyannote; per-frame SNR and C50 clarity, built for filtering speech data), SRMR (Falk et al. 2010;
+    falls as reverb rises), DNSMOS (Microsoft; predicted quality including noise and reverb). A register
+    classifier from a few dozen labelled clips is held in reserve, for if per-speaker judgement proves too
+    coarse. The same plan serves LibriVox, with far fewer readers.
   - **LibriVox**, public-domain audiobooks, likely usable on Juha's prior. The Hugging Face entry the
     F5-TTS card names, `mrfakename/librivox-full-catalog-archive`, is the catalog only, with no audio;
     the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language:
