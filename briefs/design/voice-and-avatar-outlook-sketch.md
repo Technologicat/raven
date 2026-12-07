@@ -84,7 +84,11 @@ needs, to qualify (Juha):
 - **Not an operating system's own voice.** Linux is Raven's primary platform and has no standard TTS core,
   so the voices Windows and macOS ship with (such as Windows' Finnish Heidi) cannot be relied on.
 
-Leads as of 2026-12-07, none tested:
+**The lead carried forward** (Juha, 2026-12-07): **a voice-cloning engine plus a reference clip.** The
+Chatterbox test below found the approach sound and the engine's Finnish wanting — so the search is for a
+cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro prompt as worked out there.
+
+Leads as of 2026-12-07:
 
 - **Ruled out for Finnish: Chatterbox Multilingual** (Resemble AI, MIT; 0.5B parameters). The deciding
   test, 2026-12-07, is at the end of this entry: even a real Finnish speaker's full conditioning comes out
