@@ -85,8 +85,14 @@ Leads as of 2026-12-07, none tested:
 - **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
   voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
   phonemes, and unstable reading of numbers and letters, which fails the first requirement.
-- **SanoTTS Finnish Model** (`AsmoKoskinen/SanoTTS_Finnish_Model` on Hugging Face): exists; nothing else
-  known.
+- **Ruled out: Asmo Koskinen's Finnish models**, all CC-BY-NC-4.0 — non-commercial, which blocks them for
+  the commercial partners who want to use Raven, as it does NLLB-200 in `TODO.md`. They are
+  [SanoTTS](https://huggingface.co/AsmoKoskinen/SanoTTS_Finnish_Model) (4.4M parameters, distilled for a
+  Raspberry Pi), the Piper voice it was distilled from, and an
+  [F5-TTS fine-tune](https://huggingface.co/AsmoKoskinen/F5-TTS_Finnish_Model) with several speakers,
+  trained on Common Voice, VoxPopuli and LibriVox Finnish, which cannot read numbers. That last one does
+  show a multi-speaker Finnish fine-tune can be done from public speech data, should no engine qualify as
+  it stands.
 - **Not Qwen3-TTS**: it has no Finnish, per the Oamk article under *On being first* below, whose avatar
   speaks Finnish through Piper on its server version.
 
