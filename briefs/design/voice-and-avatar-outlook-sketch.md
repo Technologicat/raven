@@ -40,7 +40,8 @@ project back the moment a new version is needed, as happened with Juha's own wls
 runs in this order:
 
 - **Nudge upstream, gently, to release what is already on `main`.** A release with 3.13 support is all
-  Raven needs to lift its own ceiling one step.
+  Raven needs to lift its own ceiling one step. Asked on 2026-12-07:
+  [hexgrad/kokoro#408](https://github.com/hexgrad/kokoro/issues/408), covering misaki too.
 - **Port to 3.14 and 3.15 ourselves, and PR it upstream** — fleet policy wants both, and upstream has done
   nothing there. Doing it ourselves is likely faster than waiting.
 - **Vendor only if upstream does not release.** Vendoring is the fallback that keeps the voices alive, not
@@ -104,8 +105,8 @@ so it is not a limit of the model family. Which difference matters is open:
 closing. **Decided too**: no public claim that Raven is the first of its kind until a focused search backs it.
 
 **AI companion apps are standardizing on Live2D**, and some now advertise generating a Live2D model from a
-single image. So THA3 needs to be out there, as a client others can drop in,
-before Live2D is what everybody has already settled on.
+single image. So THA3 needs to be out there, as a client others can drop in, before Live2D is what
+everybody has already settled on.
 
 - **Licensing.** Live2D's Cubism Core is under Live2D's proprietary license, and publishing needs an
   agreement, waived for individuals and businesses under ¥10M a year in revenue. **THA3 is MIT-licensed.**
