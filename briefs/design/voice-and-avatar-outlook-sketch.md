@@ -86,8 +86,11 @@ needs, to qualify (Juha):
 
 Leads as of 2026-12-07, none tested:
 
-- **Chatterbox Multilingual** (Resemble AI, MIT; 0.5B parameters). From its README and source, read
-  2026-12-07 — what a listening session would not add:
+- **Ruled out for Finnish: Chatterbox Multilingual** (Resemble AI, MIT; 0.5B parameters). The deciding
+  test, 2026-12-07, is at the end of this entry: even a real Finnish speaker's full conditioning comes out
+  heavily accented towards English, so its Finnish is weak in the model itself, beyond what any reference
+  or blend can fix. What else was learned stays below, for the next engine that clones voices.
+  From its README and source, read 2026-12-07 — what a listening session would not add:
   - **Finnish is in V3**, the current release, in the supported-language list.
   - **One built-in voice, otherwise cloning.** Generation takes a ~10 s reference clip; without one it
     uses the single voice shipped as `conds.pt`. No preset library. But the conditioning a clip produces
@@ -142,6 +145,17 @@ Leads as of 2026-12-07, none tested:
       Kokoro clip, the embeddings blended from Finnish speakers** — whether the embeddings then pull the
       pronunciation towards Finnish, or the prompt dominates and keeps the accent, is untested. Crowd-sourced
       recordings may also not be clean enough to embed from.
+
+      **Tested locally, 2026-12-07**, with Common Voice 27.0 Finnish (never shipped). Per gender, the eight
+      speakers with the most clips each gave a ~13 s reference; the two embeddings were averaged across them
+      (the voice encoder's renormalized, as its own `utt_to_spk_embed` does for one speaker's utterances).
+      Three variants, both texts: one speaker's full conditioning (the ceiling), the blend with that
+      speaker's prompt, and the blend with a Kokoro prompt (`af_nova` or `am_echo`) at CFG 0. Juha's verdict:
+      **all of them, the ceiling included, are heavily accented towards English**, and the Kokoro-prompted
+      female run stopped dead after the spelled-out year — a single 39-letter compound — leaving silence.
+      The blending mechanics work; the model's Finnish does not. The ~10-line recipe for blending (detach
+      and clone the conditioning, average both embeddings, swap them into another clip's conditioning) is
+      reusable for any engine built the same way.
   - **5.7 GB of VRAM** while generating (observed by Juha), against Kokoro's 82M parameters — this model has
     0.5B. It needs to come down to fit beside the LLM and THA3. Half precision would be the first thing to
     try; untested.
