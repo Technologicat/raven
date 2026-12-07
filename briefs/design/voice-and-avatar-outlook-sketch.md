@@ -140,7 +140,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     (pyannote; per-frame SNR and C50 clarity, built for filtering speech data), SRMR (Falk et al. 2010;
     falls as reverb rises), DNSMOS (Microsoft; predicted quality including noise and reverb). A register
     classifier from a few dozen labelled clips is held in reserve, for if per-speaker judgement proves too
-    coarse. The same plan serves LibriVox, with far fewer readers.
+    coarse. The same plan serves LibriVox, with far fewer readers — and Common Voice too, where some
+    speakers also use the oratory register (Juha: some people just speak into a microphone like that).
   - **LibriVox**, public-domain audiobooks, likely usable on Juha's prior. The Hugging Face entry the
     F5-TTS card names, `mrfakename/librivox-full-catalog-archive`, is the catalog only, with no audio;
     the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language:
