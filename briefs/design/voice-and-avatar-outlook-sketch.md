@@ -86,9 +86,26 @@ needs, to qualify (Juha):
 
 Leads as of 2026-12-07, none tested:
 
-- **Chatterbox Multilingual** (Resemble AI, MIT): Finnish (`fi`) is in the 23-language release's list.
-  Version 3 (June 2026, 25 languages) is not confirmed to keep it; check `SUPPORTED_LANGUAGES` in the
-  installed version.
+- **Chatterbox Multilingual** (Resemble AI, MIT; 0.5B parameters). From its README and source, read
+  2026-12-07 — what a listening session would not add:
+  - **Finnish is in V3**, the current release, in the supported-language list.
+  - **One built-in voice, otherwise cloning.** Generation takes a ~10 s reference clip; without one it
+    uses the single voice shipped as `conds.pt`. No preset library. But the conditioning a clip produces
+    is an object the model loads from a file, as it does the built-in voice, so **presets can be made**:
+    condition once on a clip, ship the result. With Kokoro clips as the references, that is the route
+    above, and it meets the preset requirement.
+  - **The accent question is documented**: a reference clip in another language than the text may carry
+    its accent across, mitigated by setting `cfg_weight` to 0.
+  - **A knob, `exaggeration`** (default 0.5), which feeds an emotion-intensity input — of interest under
+    *Tone of voice* below.
+  - **Every output is watermarked** (Resemble's PerTh), imperceptibly.
+  - **No word timings**, so lipsync would come from forced alignment.
+  - **Abandoned, by its own account**: Resemble AI has left voice AI for deepfake detection, and the README
+    calls the repository an archive, with no support or updates. So it would be vendored from the start.
+  - **Its pins clash with Raven's environment**: `torch==2.6.0` and `torchaudio==2.6.0` below Python 3.14,
+    `transformers==5.2.0`, `numpy<2` below 3.13, `gradio==6.8.0`, `diffusers==0.29.0`. Raven runs numpy
+    2.4/2.5 and transformers 5.26, so using it means loosening the pins in a vendored copy, or a separate
+    process with its own environment.
 - **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
   voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
   phonemes, and unstable reading of numbers and letters, which fails the first requirement.
