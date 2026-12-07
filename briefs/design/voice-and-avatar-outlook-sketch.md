@@ -153,6 +153,9 @@ Leads as of 2026-12-07, none tested:
       speaker's prompt, and the blend with a Kokoro prompt (`af_nova` or `am_echo`) at CFG 0. Juha's verdict:
       **all of them, the ceiling included, are heavily accented towards English**, and the Kokoro-prompted
       female run stopped dead after the spelled-out year — a single 39-letter compound — leaving silence.
+      Only that run: the other variants read the same text to the end, so the failure belongs to that
+      combination (an English prompt at CFG 0, the weakest text guidance of the three), not to the model's
+      Finnish as a whole. One run, so the cause is not established.
       The blending mechanics work; the model's Finnish does not. The ~10-line recipe for blending (detach
       and clone the conditioning, average both embeddings, swap them into another clip's conditioning) is
       reusable for any engine built the same way.
