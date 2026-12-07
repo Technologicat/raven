@@ -1518,7 +1518,8 @@ class PostprocessorSettingsEditorGUI:
             def on_audio_ready(output_record: Dict[str, Any], audio_data: bytes) -> None:
                 """Save the TTS speech audio file (for each sentence) to disk."""
                 common_utils.create_directory(recording_output_dir)
-                filename = os.path.join(str(recording_output_dir), f"line_{output_record['line_number']:05d}_sentence_{output_record['sentence_number_on_line']:05d}.mp3")
+                extension = output_record["prep"].audio_format  # whatever the TTS was asked to encode
+                filename = os.path.join(str(recording_output_dir), f"line_{output_record['line_number']:05d}_sentence_{output_record['sentence_number_on_line']:05d}.{extension}")
                 logger.info(f"PostprocessorSettingsEditorGUI.on_start_speaking.on_audio_ready: Saving TTS speech audio to '{filename}' (sentence output_record['sentence_uuid']: '{output_record['sentence']}')")
                 with open(filename, "wb") as audio_file:
                     audio_file.write(audio_data)
@@ -1780,7 +1781,7 @@ def _render_help_extras(self: helpcard.HelpWindow, gui_parent) -> None:
             f"field and records the audio and the avatar video together.",
             "Recordings land in `rec/`, under the directory the app was started from. It is created if "
             "missing and never cleared, so rename or delete it before recording again.",
-            "The audio is MP3, one file per sentence, the video a numbered QOI image sequence at the "
+            "The audio is FLAC, one file per sentence, the video a numbered QOI image sequence at the "
             "avatar's output resolution - upscaled, postprocessed, alpha channel included, backdrop "
             "left out. `raven-qoi2png` converts the frames for a video editor.",
             "`audio_timing.txt` says where each sentence starts and ends, in video frames and in "
