@@ -108,6 +108,18 @@ Leads as of 2026-12-07, none tested:
     process with its own environment. **Vendoring is preferred** (Juha): it saves users from starting
     several servers or containers. Whether the pins can be loosened needs an investigation — **worth doing
     only if Chatterbox is still the most promising Finnish lead** when the time comes.
+  - **Listened to, 2026-12-07: mixed.** V3 in a venv of its own, two Finnish texts (a translation of the
+    settings editor's Lorentz paragraph, and length minimal pairs: *tuli, tuuli, tulli*), in the built-in
+    voice and cloned from an `af_nova` clip at CFG 0, 0.3 and 0.5. Juha's verdict:
+    - **The built-in voice is outright bad.**
+    - **The Kokoro clones are better but not usable**: recognizably `af_nova`, with an accent so thick it
+      sounds like someone who has only just learned the basics of Finnish. Lowering CFG to 0 did not cure it.
+    - **The engine is still welcome**: a voice-cloning model with Finnish among its languages would be worth
+      having, **if clean Finnish reference clips of both genders can be found**. Where they would come from
+      is open, given that the characters are original rather than likenesses of real people.
+  - **5.7 GB of VRAM** while generating (observed by Juha), against Kokoro's 82M parameters — this model has
+    0.5B. It needs to come down to fit beside the LLM and THA3. Half precision would be the first thing to
+    try; untested.
 - **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
   voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
   phonemes, and unstable reading of numbers and letters, which fails the first requirement.
