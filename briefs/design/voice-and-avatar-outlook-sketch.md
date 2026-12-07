@@ -1,89 +1,138 @@
-# Sketch: the voice, the avatar, and getting them seen
+# Sketch: speech synthesis, the JavaScript avatar client, and visibility
 
-**Status: a discussion sketch.** Written 2026-12-07 from a conversation during a PR sweep. **Decided**
-(Juha): Kokoro stays, as one engine among several rather than the only one; Python 3.11 support stays for
-now; the JavaScript avatar client is urgent; no public claim that Raven is the first of its kind until a
-focused search backs it. **Open**: which other engines, and how Raven picks between them; everything under
-*Visibility*, which wants a session of its own.
+**Status: a discussion sketch, on three separate threads** that came up in one conversation (2026-12-07)
+and are decided separately. Each section carries its own status line.
+
+1. [Speech synthesis](#1-speech-synthesis) — keeping Kokoro alive, adding engines beside it, Finnish.
+2. [The JavaScript avatar client](#2-the-javascript-avatar-client) — why it is pressing, and what Raven's
+   avatar has that others do not.
+3. [Visibility](#3-visibility) — getting Raven seen, and the installation work that has to come first.
 
 Related: [`emotion-vector-avatar-sketch.md`](emotion-vector-avatar-sketch.md) (the avatar's emotion read
 from the model's activations), the roadmap's *JavaScript avatar client*, and in `TODO.md` the Kokoro fork
-item with its forced-alignment note (2026-07-28), and the Finnish demo path.
+item with its forced-alignment note (2026-07-28), the bilingual-chat item, and the Finnish demo path.
 
-## Kokoro stays
 
-Juha, 2026-12-07: Kokoro's voice set is part of the technocultural heritage by now, as much as classic PS1
-games are, and that alone is reason enough to keep it alive, whatever TTS does next. Three voices are named
-as having lasting value: `af_nova`, and the French and Japanese voices reading English.
+## 1. Speech synthesis
 
-So the direction is **optional support for other engines, with Kokoro kept**, not a replacement.
+**Decided** (Juha): Kokoro is vendored whatever else happens; other engines are added beside it, never in
+its place. **Tentatively scheduled for early January 2027**: porting Kokoro, and testing other engines.
+**Open**: which engines, and how Raven picks between them.
 
-## The Python ceiling
+### Kokoro is vendored
 
-kokoro and misaki cap at `<3.13`, and Raven's `requires-python` is `>=3.11,<3.13` because of it. Dropping
-3.11 would leave Raven on 3.12 alone, so **3.11 stays until the ceiling moves** (Juha, 2026-12-07). Two
-ways to move it, both substantial:
+Kokoro's voice set is part of the technocultural heritage by now, as much as classic PS1 games are, and that
+alone is reason enough to keep it alive (Juha). The voices that matter most:
 
-- **Vendor Kokoro and make it work on 3.13 and later.** The `TODO.md` item to fork kokoro/misaki is this
-  route.
-- **Add another engine, and recover the timings by alignment.** The lipsync driver needs per-word timings
-  and a phoneme string per word, which Kokoro happens to report and no other engine is known to. The
-  2026-07-28 note under the same `TODO.md` item found that forced alignment (`torchaudio`'s
-  `Wav2Vec2FABundle`) plus engine-independent G2P covers both, because `lipsync.build_phoneme_stream`
-  already spreads a word's span linearly over its phonemes. That would make the engine choice free.
+- **`af_nova`** — Aria's default voice, unofficially. It stays until something that sounds similar and
+  performs better comes along.
+- **`ff_siwis`** and **`jf_alpha`** — the French and Japanese voices, especially worth preserving for how
+  they sound reading English.
+- **`am_echo`** — the voice of Juha's DT character, so part of that character's definition.
 
-## What TTS is missing: tone of voice
+**Upstream, as checked on 2026-12-07.** Both `hexgrad/kokoro` and `hexgrad/misaki` merged "Enable Python 3.13"
+in August 2025 (kokoro #244, misaki #85), and nothing since. Neither has released it: the latest on PyPI is
+0.9.4 for both, from April 2025, still declaring `<3.13`. kokoro has 46 open PRs, misaki 17. Not archived.
 
-Kokoro has no tone of voice. Juha expects that to arrive as **native TTS in an LLM, or as something that
-plugs into its activations**, since choosing a tone needs the speaker's emotional state and intent, and
-those live in the model rather than in the text. That is the same signal the emotion-vector sketch reads
-for the face, so if the activation readout lands, the voice could use it too. A prediction, not a plan.
+That reads as abandoned, but a year of silence no longer settles it: an AI coding session can bring an old
+project back the moment a new version is needed, as happened with Juha's own wlsqm and pydgq. So the plan
+is to move it forward ourselves: **port to the Python versions Raven needs, vendor the result, and PR it
+upstream.** Doing it ourselves is likely faster than waiting.
 
-## Finnish
+**The Python ceiling.** Raven's `requires-python` is `>=3.11,<3.13` because of the released cap. Dropping
+3.11 would leave Raven on 3.12 alone, so **3.11 stays until the ceiling moves**.
 
-**No Finnish-capable TTS is the blocker for Finnish as a supported language.** Leads as of 2026-12-07,
-none tested:
+### Other engines, in addition
+
+Worth testing and evaluating soon (early January, tentatively). The obstacle has been lipsync: it needs
+per-word timings and a phoneme string per word, which Kokoro reports and no other engine is known to. The
+2026-07-28 note under `TODO.md`'s Kokoro item found that forced alignment (`torchaudio`'s
+`Wav2Vec2FABundle`) plus engine-independent G2P covers both, since `lipsync.build_phoneme_stream` already
+spreads a word's span linearly over its phonemes. With that, any engine could drive the avatar.
+
+**Finnish is blocked on this.** No Finnish-capable TTS, no Finnish as a supported language. Leads as of
+2026-12-07, none tested:
 
 - **Chatterbox Multilingual** (Resemble AI, MIT): Finnish (`fi`) is in the 23-language release's list.
-  Version 3 (June 2026, 25 languages) is not confirmed to keep it — check `SUPPORTED_LANGUAGES` in the
+  Version 3 (June 2026, 25 languages) is not confirmed to keep it; check `SUPPORTED_LANGUAGES` in the
   installed version.
 - **Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac` voice): small
-  and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched phonemes and
+  and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched phonemes, and
   unstable reading of numbers and letters.
 - **SanoTTS Finnish Model** (`AsmoKoskinen/SanoTTS_Finnish_Model` on Hugging Face): exists; nothing else
   known.
 
-Each would need timings from alignment rather than from the engine, which the section above already wants.
+### Tone of voice
 
-**The LLM half is not a model-family limit after all.** `TODO.md` records Qwen, Gemma and Gemini as
-understanding Finnish without producing acceptable Finnish. A coworker has since configured a Qwen to write
-fluent Finnish (Juha, 2026-12-07), so the limit is in configuration, and how is worth asking them.
+Kokoro has no tone of voice. Juha expects it to arrive as **native TTS in an LLM, or as something that plugs
+into its activations**, since choosing a tone needs the speaker's emotional state and intent. If the
+activation readout of the emotion-vector sketch lands, the same signal could serve the voice as well as the
+face. A prediction, not a plan.
 
-## The avatar's window
+### The LLM side of Finnish
 
-The JavaScript avatar client is on the roadmap as near-term; this adds why it is pressing. AI companion
-apps are standardizing on **Live2D**, and some now advertise generating a Live2D model from a single image
-(seen 2026-12-07 on a companion app's site). Two differences matter:
+`TODO.md` records Qwen, Gemma and Gemini as understanding Finnish without producing acceptable Finnish. A
+coworker has Qwen 3.8 27B writing fluent Finnish — at least far more fluent than anything Juha has got —
+so it is not a limit of the model family. Which difference matters is open:
 
-- **Live2D is proprietary**: the Cubism SDK's Core is under Live2D's proprietary license, with a
-  publication agreement required, waived for individuals and businesses under ¥10M a year in revenue.
-  **THA3 is MIT-licensed.**
-- **Cost against flexibility.** A traditional-CG rig is presumably far lighter on the GPU than THA3's ~500 MB
-  network. THA3's point is animating a single image, which the face cels Raven has had for about a year give
-  up in part; and if a Live2D model can be made from one image, that advantage narrows from its side too.
+- **The model.** Juha runs Qwen 3.8 Flash Next (125B-A6B, plus 55B of n-gram embeddings), a technology
+  preview of Qwen 4.0. Juha's hypothesis: a preview checkpoint may have been released before its training
+  was complete.
+- **The serving setup**: quantization, KV cache type, sampler settings.
 
-What Raven has that a sprite or a rig does not, per Juha: 28 emotions, animated in real time, with
-believable idle motion and lip-synced TTS, working now.
+
+## 2. The JavaScript avatar client
+
+**Decided** (Juha): urgent — the roadmap lists it as near-term, and this section is why the window is
+closing. **Decided too**: no public claim that Raven is the first of its kind until a focused search backs it.
+
+**AI companion apps are standardizing on Live2D**, and some now advertise generating a Live2D model from a
+single image (seen 2026-12-07 on a companion app's site; the URL is in the maintainer's local notes,
+`00_stuff/voice-and-avatar-sources.md`). So THA3 needs to be out there, as a client others can drop in,
+before Live2D is what everybody has already settled on.
+
+- **Licensing.** Live2D's Cubism Core is under Live2D's proprietary license, and publishing needs an
+  agreement, waived for individuals and businesses under ¥10M a year in revenue. **THA3 is MIT-licensed.**
+- **What each costs and gives.** THA3's point is animating a single image; the face cels Raven has had for
+  about a year give up part of that, and a Live2D model made from one image narrows the gap from the other
+  side. A traditional-CG rig sounds easier on the GPU than THA3's ~500 MB network (Juha's impression; he has
+  not used Live2D, so what a rig can do is not known here).
+
+**What Raven's avatar has.** SillyTavern already supports 28-sprite sets, so that the same distilBERT
+classifier can pick among them; the 28 emotions are not the new part. Raven animates them in real time,
+with believable idle motion and lip-synced TTS, and has done so for a year.
 
 **On being first.** As far as Juha has seen, nobody has put avatar technology on a scientific librarian or a
-virtual lab assistant: companions use avatars, research builds them (Alibaba's LiveAvatar and TaoAvatar),
-and professional LLM tools stay text-only. That is a reasonable read but not a checked one, so **before
-claiming it publicly, run a focused search on avatar technology outside AI companions.** One lead to start
-from: an Oamk Journal article (2026) on a locally run talking avatar in Finnish, using Piper.
+virtual lab assistant. Companions use avatars; research builds them — Alibaba's
+[LiveAvatar](https://github.com/Alibaba-Quark/LiveAvatar) ([arXiv:2512.04677](https://arxiv.org/abs/2512.04677),
+streaming audio-driven generation from a 14B diffusion model on five H800s) and
+[TaoAvatar](https://pixelai-team.github.io/TaoAvatar/) ([arXiv:2503.17032](https://arxiv.org/abs/2503.17032),
+full-body Gaussian-splatting avatars for mobile and AR); and professional LLM tools stay text-only, with an
+image input at most. A reasonable read, not a checked one. **Before claiming it publicly, run a focused
+search on avatar technology outside AI companions.** One lead to start from: an Oamk Journal article (2026)
+on a locally run talking avatar in Finnish, using Piper.
 
-## Visibility
 
-Raven is unknown, and 0.2.11 would already be useful to researchers. Constraints, from Juha: no advertising
-budget, an internet hostile to self-promotion, and grassroots interest being more believable than any
-campaign. So **start small and do not come across as an ad campaign**. Packaging, meaning PyPI, is a
-separate job, needed before Raven can be called a proper present. The plan itself is the next session's work.
+## 3. Visibility
+
+**Decided** (Juha): grassroots, starting small, not an ad campaign. **Open**: the plan itself, for a session
+in the next month or so.
+
+Raven is unknown, and 0.2.11 would already be useful to researchers. There is no advertising budget, the
+internet is hostile to self-promotion, and grassroots interest is more believable than any campaign.
+
+**Installation comes first.** Not necessarily PyPI — the bar is that Raven is no harder to install than
+other ML/AI apps, and today it is:
+
+- **NVIDIA users** (Windows and Linux) have to add an install flag.
+- **AMD users on Linux, and macOS users,** have to edit a configuration file before installing.
+
+Those are no-gos for many potential users, especially researchers who are not programming-native. Juha's
+own reaction to another project in that state would be to star it to note interest and come back much later,
+once the packaging is up to a reasonable standard. That is the reaction to design against.
+
+**Windows users want an installer** (`.exe`, with an uninstaller registered where Windows keeps them) — or
+better, **a portable distribution**: many Windows users in organizations have no admin rights, and nothing
+Raven does needs them.
+
+That is what makes Raven a proper open-source product rather than a repository to clone.

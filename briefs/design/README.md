@@ -32,10 +32,10 @@ anything in one as settled.
   Visualizer↔Librarian handoff turned out to need the same missing thing. The first two are blocked on it in
   places.
 
-- **[`voice-and-avatar-outlook-sketch.md`](voice-and-avatar-outlook-sketch.md)** — Kokoro stays, as one TTS
-  engine among several; the Python ceiling it sets and two ways to lift it; Finnish TTS leads; why the
-  JavaScript avatar client is pressing now that companion apps are standardizing on Live2D; and the
-  constraints for making Raven visible.
+- **[`voice-and-avatar-outlook-sketch.md`](voice-and-avatar-outlook-sketch.md)** — three threads, decided
+  separately. Speech synthesis: Kokoro vendored and ported, other engines beside it, and the Finnish TTS
+  leads. The JavaScript avatar client: why it is pressing now that companion apps are standardizing on
+  Live2D. Visibility: grassroots, with installation brought up to the standard of other ML/AI apps first.
 
 - **[`product-identity-sketch.md`](product-identity-sketch.md)** — what kind of product Raven is: something
   that feels like it fell on the desk from the future, built free and local because a working artifact argues
