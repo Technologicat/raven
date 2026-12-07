@@ -150,6 +150,9 @@ accepted.
   document database, and could draft reports that Librarian fetches over MCP. Multiagent too; not specced.
   - **First step done, 2026-11-25: `raven-mcp`** (`raven/tools/mcpserver.py`) serves web search, page fetch and
     the lorebook lookup to other frontends, as Librarian's own tools.
+  - **It stays a separate app, not folded into Raven-server** (considered 2026-12-07). Besides Streamable
+    HTTP it serves stdio, for a client that starts the server itself, which a long-running server cannot
+    offer. With that app needed anyway, the present division of concerns stands (maintainer).
   - **The document database comes next, and it waits on the database moving behind Raven-server** (brief 13,
     *Where the database lives*). Opened from a second process, the index would be written by two processes at
     once; once the server owns it, `raven-mcp` can offer `search_documents` and `fetch_document` the way it
