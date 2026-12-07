@@ -58,6 +58,15 @@ per-word timings and a phoneme string per word, which Kokoro reports and no othe
 `Wav2Vec2FABundle`) plus engine-independent G2P covers both, since `lipsync.build_phoneme_stream` already
 spreads a word's span linearly over its phonemes. With that, any engine could drive the avatar.
 
+**An engine-agnostic shim, so the API stays the same whichever engine runs** (Juha). Today
+`raven.common.audio.speech.tts` wraps Kokoro directly: `TTSPipeline` holds a `kokoro.KPipeline`, and the
+server module and its config (`kokoro_models`) reach Kokoro through it. Its public functions —
+`load_tts_pipeline`, `get_voices`, `synthesize`, `synthesize_iter`, the `prepare` family, `warmup` — are
+the API to keep, with one backend per engine behind them. What a backend owes is audio plus `WordTiming`s:
+from the engine where it reports them, as Kokoro does, and from forced alignment where it does not. Open,
+for whoever specs it: how voices are named across engines (a character's voice has to say which engine it
+belongs to), how each engine's language codes map onto Raven's, and how the config picks an engine.
+
 **Finnish is blocked on this.** No Finnish-capable TTS, no Finnish as a supported language. Leads as of
 2026-12-07, none tested:
 
