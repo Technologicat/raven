@@ -57,7 +57,7 @@ dynamic = ["version"]
 dependencies = [
     "bibtexparser>=2.1.0",
     "dearpygui>=2.3.1",  # non-Latin text needs `add_font_range` before 2.3, which builds font atlas ranges automatically; we no longer call it
-    "filelock>=4.2.4",  # librarian: keeping two frontends off one chat datastore. Already in the tree via torch and huggingface_hub; declared because we import it.
+    "filelock>=4.3.3",  # librarian: keeping two frontends off one chat datastore. Already in the tree via torch and huggingface_hub; declared because we import it.
     # librarian: counting the served model's tokens exactly, offline. A llama.cpp-family backend serves a
     # `.gguf`, which carries the vocabulary and merges; `gguf` reads them and `tokenizers` assembles them.
     # Both are small, and the alternative is trusting a backend's `prompt_tokens`, which we have measured
@@ -76,7 +76,7 @@ dependencies = [
     "scipy>=1.17.1",  # visualizer: KDTree
     "sentence_transformers>=6.2.0",  # BibTeX importer: vector embeddings for visualization and semantic search. Also many of the server's AI modules use this.
     "spacy>=3.8.18",  # BibTeX importer: NLP analysis. Its language models are downloaded on first use (`nlptools.load_spacy_pipeline`), not declared here: PyPI refuses a direct URL dependency.
-    "sseclient-py>=1.9.0",  # librarian: streaming transport for receiving data from LLM
+    "sseclient-py>=2.1.0",  # librarian: streaming transport for receiving data from LLM
     # The torch trio is version-pinned (not floored) and sourced from the `pytorch-gpu` index declared under
     # `[[tool.pdm.source]]` below — so a re-lock keeps the validated `+cu128` build set instead of drifting the
     # versions (and, worse, the audio wheel's CUDA runtime) on its own. Bump these three together, deliberately.
@@ -142,7 +142,7 @@ dependencies = [
     "tqdm>=4.70.1",  # server.stt, papers (arXiv download)
     "trafilatura>=2.3.1",  # readability extraction (HTML -> clean text/markdown): server.webfetch for fetched pages, raven.common.docextract for saved ones. `html2txt`, which docextract needs to tell a truncated extraction from a clean one, arrived in 2.1
     "youtube-transcript-api>=1.2.4",  # server.webfetch; transcript extraction for YouTube URLs
-    "pypdf>=6.21.4",  # raven.common.docextract: PDF text layer
+    "pypdf>=7.3.0",  # raven.common.docextract: PDF text layer
     # The rest of `raven.common.docextract`'s backends. Office formats are all zipped XML, but each family needs
     # its own reader; `odfpy` covers both OpenDocument formats we accept. `python-docx` needs at least 1.1 for
     # `iter_inner_content`, which walks a body's paragraphs and tables in document order — without it, table
