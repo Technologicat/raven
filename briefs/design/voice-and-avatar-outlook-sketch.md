@@ -75,7 +75,10 @@ needs, to qualify (Juha):
 - **A female voice**, for Aria, and **voices of both genders**, so characters can be configured.
 - **Preset voices.** Voice cloning may be on offer, but it is not the point: Raven's characters are
   original, not likenesses of real people, so an engine that has voices only by cloning a recording does
-  not qualify.
+  not qualify — **unless the recording is from Kokoro** (Juha). A clip of `af_nova` as the reference would
+  give Aria a Finnish voice cloned from her own, so she would sound like herself in both languages. Untested,
+  and the question is the first requirement again: whether a voice cloned from an English reference speaks
+  clear Finnish, or carries its accent across.
 - A bonus: several voices per gender, or knobs that shape a voice.
 - **Not an operating system's own voice.** Linux is Raven's primary platform and has no standard TTS core,
   so the voices Windows and macOS ship with (such as Windows' Finnish Heidi) cannot be relied on.
