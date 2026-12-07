@@ -120,9 +120,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   German base's 51 hours. Whether a fine-tune gets by on that is open; Juha's comparison is a LoRA on an
   image model, or SFT of an LLM, which work with little data. Crowd-recorded audio may teach the
   microphone along with the language, so filtering matters. Female Finnish volunteers are scarce.
-- **More audio to check**: LibriVox's public-domain Finnish audiobooks (likely usable, on Juha's prior)
-  and VoxPopuli's Finnish EU Parliament speeches (whose register is unknown until listened to). The
-  F5-TTS fine-tune above used both.
+- **More audio to check** (the F5-TTS fine-tune above used both):
+  - **VoxPopuli**, EU Parliament recordings 2009–2020: [`facebook/voxpopuli`](https://huggingface.co/datasets/facebook/voxpopuli),
+    config `fi` — **27 transcribed hours from 84 speakers**, CC0 (with the European Parliament's legal
+    notice for the raw data). Whether its register suits a lab assistant is unknown until listened to.
+  - **LibriVox**, public-domain audiobooks, likely usable on Juha's prior. The Hugging Face entry the
+    F5-TTS card names, `mrfakename/librivox-full-catalog-archive`, is the catalog only, with no audio;
+    the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language.
+    Hours not yet counted.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
