@@ -117,9 +117,14 @@ Leads as of 2026-12-07, none tested:
     - **The engine is still welcome**: a voice-cloning model with Finnish among its languages would be worth
       having, **if clean Finnish reference clips of both genders can be found**. Where they would come from
       is open, given that the characters are original rather than likenesses of real people. The first idea
-      (Juha): search for permissively licensed voice clips. Mozilla's Common Voice is CC0 and has Finnish —
-      the F5-TTS fine-tune above was trained on it — though whether any of it is clean enough as a reference
-      is unknown.
+      (Juha): search for permissively licensed voice clips. Mozilla's Common Voice has Finnish — the F5-TTS
+      fine-tune above was trained on it — and has been distributed only through Mozilla Data Collective since
+      October 2025: [Finnish, version 24.0](https://datacollective.mozillafoundation.org/datasets/cmj8u3p3k0089nxxb4u6hcqd5)
+      (5 December 2025; 248 speakers, about 23 hours). It is labelled CC0, **but the platform's terms forbid
+      re-hosting or re-sharing the dataset and identifying its speakers**, and it is intended for training
+      and evaluating speech recognition. Whether shipping a reference clip, or a voice preset conditioned on
+      one, counts as re-sharing needs reading the full terms. Crowd-sourced recordings may also not be clean
+      enough to clone from.
   - **5.7 GB of VRAM** while generating (observed by Juha), against Kokoro's 82M parameters — this model has
     0.5B. It needs to come down to fit beside the LLM and THA3. Half precision would be the first thing to
     try; untested.
