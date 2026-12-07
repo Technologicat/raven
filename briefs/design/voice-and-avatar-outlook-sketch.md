@@ -79,6 +79,8 @@ belongs to), how each engine's language codes map onto Raven's, and how the conf
   unstable reading of numbers and letters.
 - **SanoTTS Finnish Model** (`AsmoKoskinen/SanoTTS_Finnish_Model` on Hugging Face): exists; nothing else
   known.
+- **Not Qwen3-TTS**: it has no Finnish, per the Oamk article under *On being first* below, whose avatar
+  speaks Finnish through Piper on its server version.
 
 ### Tone of voice
 
@@ -97,6 +99,9 @@ so it is not a limit of the model family. Which difference matters is open:
   preview of Qwen 4.0. Juha's hypothesis: a preview checkpoint may have been released before its training
   was complete.
 - **The serving setup**: quantization, KV cache type, sampler settings.
+
+And there are LLMs trained for Finnish: the Oamk avatar (under *On being first* below) runs **Poro 2**,
+trained on the LUMI supercomputer and called the more fluent of the two, and the lighter **Ahma**.
 
 
 ## 2. The JavaScript avatar client
@@ -126,8 +131,19 @@ streaming audio-driven generation from a 14B diffusion model on five H800s) and
 [TaoAvatar](https://pixelai-team.github.io/TaoAvatar/) ([arXiv:2503.17032](https://arxiv.org/abs/2503.17032),
 full-body Gaussian-splatting avatars for mobile and AR); and professional LLM tools stay text-only, with an
 image input at most. A reasonable read, not a checked one. **Before claiming it publicly, run a focused
-search on avatar technology outside AI companions.** One lead to start from: an Oamk Journal article (2026)
-on a locally run talking avatar in Finnish, using Piper.
+search on avatar technology outside AI companions.**
+
+**Checked so far: an Oamk talking avatar (2026), which does not contradict the claim.** Risto Ihalainen,
+[*Puhuva avatar toimii ilman pilvipalvelua, kun paikallisuus tehdään tietoisesti*](https://oamkjournal.oamk.fi/2026/puhuva-avatar-toimii-ilman-pilvipalvelua-kun-paikallisuus-tehdaan-tietoisesti/),
+Oamk Journal 172/2026 (30 November 2026), from Oamk's [Arctic AI-botti](https://oamk.fi/hankkeet/arctic-ai-botti/)
+project (2025–2027, Pohjois-Pohjanmaan liitto and EU funding). A **3D** avatar with Three.js lipsync timed
+to the speech, running locally: Whisper over WebGPU, the Finnish LLMs Poro 2 and Ahma through Ollama, RAG
+over an organization's documents plus Finnish Wikipedia, and for speech the Windows voice Microsoft Heidi
+locally or Piper on the server. Its use is an event information desk (FutureTech Oulu, October 2026), and
+the article is about local versus cloud AI; it says nothing of research or literature work. A prototype,
+with no code published. So it is neither a librarian nor a lab assistant, and it shows no emotions or
+single-image animation — but it is the nearest thing found, and a Finnish group working on the same local
+stack is worth knowing about.
 
 
 ## 3. Visibility
