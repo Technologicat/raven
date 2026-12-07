@@ -124,10 +124,21 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   - **VoxPopuli**, EU Parliament recordings 2009–2020: [`facebook/voxpopuli`](https://huggingface.co/datasets/facebook/voxpopuli),
     config `fi` — **27 transcribed hours from 84 speakers**, CC0 (with the European Parliament's legal
     notice for the raw data). Whether its register suits a lab assistant is unknown until listened to.
+    Downloaded 2026-12-08 for local listening: four parquet files, with gender and speaker ids per clip;
+    the first training shard has **2856 female clips against 1083 male**, the reverse of Common Voice's
+    gap. The [legal notice](https://www.europarl.europa.eu/legal-notice/en/) permits reuse "for personal
+    use or for further non-commercial or commercial dissemination", crediting "© European Union, [year] –
+    Source: European Parliament", and says nothing about AI training or speakers' rights in their voices;
+    for a shipped model, the notice's webmaster contact "in cases of doubt" is the way to settle it.
   - **LibriVox**, public-domain audiobooks, likely usable on Juha's prior. The Hugging Face entry the
     F5-TTS card names, `mrfakename/librivox-full-catalog-archive`, is the catalog only, with no audio;
-    the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language.
-    Hours not yet counted.
+    the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language:
+    [29 completed books and 1 in progress](https://librivox.org/search?primary_key=22&search_category=language&search_page=1&search_form=get_results&search_order=alpha)
+    as of 2026-12-08, much of it Juhani Aho. Readers show only in each book's metadata. Juha's first look:
+    at least three female readers (about 80 and 12 minutes in *Juha*, about 2.5 hours in *Helsinkiin*),
+    and male readers seemingly dominated by one person — to be confirmed from the complete metadata. The
+    LibriVox API (`/api/feed/audiobooks/?extended=1`) can tally readers and section lengths per book; the
+    site was timing out (Cloudflare 522) when tried, so the tally waits.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
