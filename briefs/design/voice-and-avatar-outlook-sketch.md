@@ -68,15 +68,21 @@ from the engine where it reports them, as Kokoro does, and from forced alignment
 for whoever specs it: how voices are named across engines (a character's voice has to say which engine it
 belongs to), how each engine's language codes map onto Raven's, and how the config picks an engine.
 
-**Finnish is blocked on this.** No Finnish-capable TTS, no Finnish as a supported language. Leads as of
-2026-12-07, none tested:
+**Finnish is blocked on this.** No Finnish-capable TTS, no Finnish as a supported language. What an engine
+needs, to qualify (Juha):
+
+- **Clear Finnish pronunciation.** An engine that mispronounces is no use, whatever else it offers.
+- **A female voice**, for Aria, and **voices of both genders**, so characters can be configured.
+- A bonus: several voices per gender, or knobs that shape a voice.
+
+Leads as of 2026-12-07, none tested:
 
 - **Chatterbox Multilingual** (Resemble AI, MIT): Finnish (`fi`) is in the 23-language release's list.
   Version 3 (June 2026, 25 languages) is not confirmed to keep it; check `SUPPORTED_LANGUAGES` in the
   installed version.
-- **Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac` voice): small
-  and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched phonemes, and
-  unstable reading of numbers and letters.
+- **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
+  voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
+  phonemes, and unstable reading of numbers and letters, which fails the first requirement.
 - **SanoTTS Finnish Model** (`AsmoKoskinen/SanoTTS_Finnish_Model` on Hugging Face): exists; nothing else
   known.
 - **Not Qwen3-TTS**: it has no Finnish, per the Oamk article under *On being first* below, whose avatar
