@@ -105,7 +105,9 @@ Leads as of 2026-12-07, none tested:
   - **Its pins clash with Raven's environment**: `torch==2.6.0` and `torchaudio==2.6.0` below Python 3.14,
     `transformers==5.2.0`, `numpy<2` below 3.13, `gradio==6.8.0`, `diffusers==0.29.0`. Raven runs numpy
     2.4/2.5 and transformers 5.26, so using it means loosening the pins in a vendored copy, or a separate
-    process with its own environment.
+    process with its own environment. **Vendoring is preferred** (Juha): it saves users from starting
+    several servers or containers. Whether the pins can be loosened needs an investigation — **worth doing
+    only if Chatterbox is still the most promising Finnish lead** when the time comes.
 - **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
   voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
   phonemes, and unstable reading of numbers and letters, which fails the first requirement.
