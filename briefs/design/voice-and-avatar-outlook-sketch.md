@@ -116,7 +116,10 @@ Leads as of 2026-12-07, none tested:
       sounds like someone who has only just learned the basics of Finnish. Lowering CFG to 0 did not cure it.
     - **The engine is still welcome**: a voice-cloning model with Finnish among its languages would be worth
       having, **if clean Finnish reference clips of both genders can be found**. Where they would come from
-      is open, given that the characters are original rather than likenesses of real people.
+      is open, given that the characters are original rather than likenesses of real people. The first idea
+      (Juha): search for permissively licensed voice clips. Mozilla's Common Voice is CC0 and has Finnish —
+      the F5-TTS fine-tune above was trained on it — though whether any of it is clean enough as a reference
+      is unknown.
   - **5.7 GB of VRAM** while generating (observed by Juha), against Kokoro's 82M parameters — this model has
     0.5B. It needs to come down to fit beside the LLM and THA3. Half precision would be the first thing to
     try; untested.
