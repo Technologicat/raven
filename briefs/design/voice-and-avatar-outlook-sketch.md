@@ -104,8 +104,7 @@ so it is not a limit of the model family. Which difference matters is open:
 closing. **Decided too**: no public claim that Raven is the first of its kind until a focused search backs it.
 
 **AI companion apps are standardizing on Live2D**, and some now advertise generating a Live2D model from a
-single image (seen 2026-12-07 on a companion app's site; the URL is in the maintainer's local notes,
-`00_stuff/voice-and-avatar-sources.md`). So THA3 needs to be out there, as a client others can drop in,
+single image. So THA3 needs to be out there, as a client others can drop in,
 before Live2D is what everybody has already settled on.
 
 - **Licensing.** Live2D's Cubism Core is under Live2D's proprietary license, and publishing needs an
