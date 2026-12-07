@@ -119,12 +119,29 @@ Leads as of 2026-12-07, none tested:
       is open, given that the characters are original rather than likenesses of real people. The first idea
       (Juha): search for permissively licensed voice clips. Mozilla's Common Voice has Finnish — the F5-TTS
       fine-tune above was trained on it — and has been distributed only through Mozilla Data Collective since
-      October 2025: [Finnish, version 24.0](https://datacollective.mozillafoundation.org/datasets/cmj8u3p3k0089nxxb4u6hcqd5)
-      (5 December 2025; 248 speakers, about 23 hours). It is labelled CC0, **but the platform's terms forbid
-      re-hosting or re-sharing the dataset and identifying its speakers**, and it is intended for training
-      and evaluating speech recognition. Whether shipping a reference clip, or a voice preset conditioned on
-      one, counts as re-sharing needs reading the full terms. Crowd-sourced recordings may also not be clean
-      enough to clone from.
+      October 2025, so that a contributor who withdraws consent can be removed. Current release:
+      [Common Voice Scripted Speech 27.0 – Finnish](https://mozilladatacollective.com/datasets/cmu5vgfuk00aunq07xzlhzvxg)
+      (17 September 2026; 253 speakers, about 23 hours; older versions are withdrawn). Read on 2026-12-07:
+      - **License CC0-1.0**, "Restrictions/Special Constraints: None provided."
+      - **Forbidden**: attempting to determine speakers' identity, and re-hosting or re-sharing the dataset.
+      - **Intended use**: training and evaluating speech recognition, also computer-aided language learning
+        and language revitalization. Worded as intent, not as a limit.
+      - **The platform's general terms** (binding on download) forbid derivative works "except as expressly
+        permitted in the Data Consumer License" — which here is CC0, waiving those rights — and require that
+        model outputs contain no personal data and are disclosed as machine-generated.
+
+      **Decided** (Juha): no raw clips are shipped, and **no embedding derived from any single real person,
+      whatever the license allows** — only a blend of several speakers, mapping to no recognizable person.
+      On that reading the license permits it; not legal advice.
+
+      **Blending, from the code.** A Chatterbox voice (`Conditionals`) has two speaker embeddings — the voice
+      encoder's, which the code already averages over windows of a clip, and the vocoder's — which are plain
+      vectors and blend naturally. It also has a speech prompt: the first ~6 s of the clip as speech tokens
+      and ~10 s as a mel spectrogram, time sequences from one recording that cannot be averaged. So a blend
+      mixes embeddings and takes its prompt from one recording. **One variant worth trying: the prompt from a
+      Kokoro clip, the embeddings blended from Finnish speakers** — whether the embeddings then pull the
+      pronunciation towards Finnish, or the prompt dominates and keeps the accent, is untested. Crowd-sourced
+      recordings may also not be clean enough to embed from.
   - **5.7 GB of VRAM** while generating (observed by Juha), against Kokoro's 82M parameters — this model has
     0.5B. It needs to come down to fit beside the LLM and THA3. Half precision would be the first thing to
     try; untested.
