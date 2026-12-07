@@ -88,6 +88,26 @@ needs, to qualify (Juha):
 Chatterbox test below found the approach sound and the engine's Finnish wanting — so the search is for a
 cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro prompt as worked out there.
 
+**A second lead: train Kokoro itself in Finnish.** Checked 2026-12-07:
+
+- **Feasible in principle.** Kokoro is StyleTTS 2 with an ISTFTNet decoder, fine-tuned from StyleTTS 2's
+  LJSpeech model, and StyleTTS 2's training code is public (MIT). Its input is IPA phonemes, and its
+  114-symbol vocabulary has what Finnish needs (`ː`, `æ`, `ø`, `y`, `ŋ`, `ʋ`); Finnish spelling is nearly
+  phonemic, and espeak-ng covers it, so G2P is the easy half.
+- **Not released**: Kokoro's own training scripts, and StyleTTS 2's style encoder — the part that turns a
+  recording into a voice vector ("decoder only: no diffusion, no encoder release", per the model card).
+  Kokoro itself took a few hundred hours of audio and about 1000 A100 hours, roughly $1000.
+- **Done for German**: [Thorsten-Voice/Kokoro](https://huggingface.co/Thorsten-Voice/Kokoro) (Apache-2.0)
+  fine-tuned the whole network — BERT, predictor, text encoder, decoder — on one speaker's CC0 dataset,
+  with [kikiri-tts](https://github.com/semidark/kikiri-tts), a patched StyleTTS 2 fine-tuning recipe,
+  and ships a voicepack per checkpoint. German needed forks of `misaki` and `kokoro` for G2P, and a
+  workaround for a phoneme (`ʏ`) missing from the vocabulary.
+- **The catch is data, and our own rule.** That recipe makes one real person's voice, which the
+  single-person rule rules out. **An untested variant**: fine-tune on many Finnish speakers so the network
+  learns Finnish, then speak through Kokoro's existing voicepacks — `af_nova` in Finnish, if the style
+  vector carries the voice while the fine-tuned layers carry the language. Whether a style vector survives
+  a fine-tune that moved the layers it feeds is the open question.
+
 Leads as of 2026-12-07:
 
 - **Ruled out for Finnish: Chatterbox Multilingual** (Resemble AI, MIT; 0.5B parameters). The deciding
