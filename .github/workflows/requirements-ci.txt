@@ -52,7 +52,7 @@ strip-markdown==1.3
 # `raven.client.util` strips HTML out of the server's error messages. Also arrives through `strip-markdown`, but
 # the client imports it itself, and `raven/client/tests/` is collected only when the client imports.
 beautifulsoup4==4.15.0
-filelock==4.2.4  # common.datastorelock; keeps two frontends off one chat datastore
+filelock==4.3.3  # common.datastorelock; keeps two frontends off one chat datastore
 # `librarian.gguftokenizer` builds a tokenizer out of a GGUF. Its tests write a small one and read it back,
 # so they need the pair — and that is the point of having them: it turns a construction verified by hand
 # against one backend into one the suite checks on every push.
