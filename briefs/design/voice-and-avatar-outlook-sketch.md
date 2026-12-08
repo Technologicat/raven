@@ -158,6 +158,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     is unreliable in whole Finnish books, which carry `English` on their sections. Archive.org also has
     the 128 kbps originals beside the 64 kbps files the API links. Which readers are female is for
     listening, not for the metadata.
+    **Listened to, 2026-12-08** (Juha; the per-reader verdicts are in the lab): one clip per reader, and
+    one per book for the top reader. **Style follows the book as well as the reader** — the top reader is
+    careful in three books ("prioritizes clear pronunciation over sounding natural"), theatrical in two
+    and natural in two — so the unit of selection is a reader's book. **Natural delivery with no quality
+    complaint: about 10 h female and 10.5 h male**, each half dominated by one voice; another 7.6 h are
+    unheard books of readers already judged. The rest is careful, theatrical, announcer-like, or
+    recorded with what sounds like an overzealous noise canceller — the second reader, 19 h, among them.
+    *Liian paha sappi*'s six readers are not native speakers (five minutes in all). Some voices are
+    brighter than others; not split on that yet. Two readers credited on one book turned out to be one
+    voice, by six sampled sections, so LibriVox has 27 voices, not 28.
   - **No non-commercial terms, decided** (Juha, 2026-12-08): research and personal use would be covered,
     but corporate partners would not. That excludes the two largest Finnish sets found:
     [Nord-Parl-TTS](https://huggingface.co/datasets/Aalto-Speech-Synthesis/Nord-Parl-TTS) (Aalto, 900 h of
