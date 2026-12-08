@@ -68,15 +68,15 @@ database's own limits. *Not exported*: past an export cap of 1,000 records.
 | Scopus | 2,823 | 1,105 | 0 | 1,718 |
 | SpringerNature Link | 9,228 | 2,882 | 5,346 | 1,000 |
 | arXiv | 172 | 0 | 0 | 172 |
-| Education ProQuest | 12,159 | 12,011 | 0 | 148 |
-| **Total** | 32,883 | 20,110 | 7,197 | 5,576 |
+| Education ProQuest | 12,159 | 12,011 | 0 | 147 |
+| **Total** | 32,883 | 20,110 | 7,197 | 5,574 |
 
 Checked against the Zotero collections they were imported into (exported per collection on 2026-11-11), three points:
 
-- **[Question]** Education ProQuest's collection holds 147 records, against the chart's 148, which the chart itself
-  marks to update.
-- **[Question]** The imported column sums to 5,575, against the chart's total of 5,576; with 147, to 5,574, which is
-  what the collections hold.
+- **Education ProQuest imported 147**, as its collection holds (the maintainer, 2026-11-11); the chart's 148 is a
+  clerical slip, as its 248 for ERIC was. With it, the imported column sums to 5,574, which is what the collections
+  hold. **[Question]** The chart's identified and excluded counts for Education ProQuest differ by 148, so one of the
+  two is off by one as well.
 - **ERIC came through EBSCO**, not ProQuest as the chart's row says: its records link to EBSCO (the corpus's notes).
 
 The export the deduplication read (6,934 records, of 2026-08-25) is larger than the imports, as it also held copies of
@@ -198,8 +198,10 @@ the team's own decisions, over five meetings (3, 6, 11, 19 and 24 November 2026)
   (2026-11-06), a hand-picked set not being guaranteed free of mistakes. This reference is partly fitted, the
   definition having been written after reading those records.
 - **A blind sample of 60**, drawn at random from a run's removals, keeps and holds (30, 20 and 10) and rated by the
-  team without seeing the tool's answers (drawn 2026-11-06). **[Question]** Were its ratings scored? The record has
-  the team's verdict of 2026-11-11, that the removals look right and the keeps are too many.
+  team without seeing the tool's answers (drawn 2026-11-06), under the rules of that day. Of the 54 rated: none of
+  the 28 removals was rated in scope, so at most 10.1% of the removals are wrong (one-sided 95%); 14 of the 18 keeps
+  were rated out of scope; and 1 of the 8 held for a person was rated in scope. The keeps being too lenient is what
+  the rules of 11 and 24 November tightened.
 - **A blind sample of 60 keeps** (2026-11-11), rated by the team (2026-11-24): 5 out of scope, 1 unsure, the rest in
   scope. Four of the five had teachers rather than students as the AI's users, which became a rule; the fifth was
   excluded by an existing one. That gives an upper bound (one-sided 95%) on the keeps' error of 24.6% among the
