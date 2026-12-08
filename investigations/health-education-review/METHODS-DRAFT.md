@@ -7,9 +7,8 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 
 *Places where the record runs out and the authors know the answer are marked **[Question]**.*
 
-***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08), but which
-ten is not yet recorded here. **[Question]** The grouping was made on the 40: is it kept as it is, or redone on the
-30? The same goes for the word clouds, still to be made.*
+***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08); which
+ten comes with the updated manuscript. **[Question]** Are the word clouds, still to be made, of the 40 or the 30?*
 
 ## Overview
 
@@ -24,7 +23,7 @@ Processing ran in six steps:
 5. The authors checked that grouping against every abstract and adopted it unchanged.
 6. On closer examination, the authors excluded 10 of the 40: 6 that were not about health education in primary or
    secondary schools or in teacher education, and 4 whose full text was not accessible. The final set is 30
-   studies.
+   studies. The themes, formed before these exclusions, were kept.
 
 All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
 service. The software was the open-source Raven toolkit (<https://github.com/Technologicat/raven>), version
@@ -182,6 +181,10 @@ one of them:
 compared the two and chose the seven-theme grouping made with the aim. They read every abstract against its themes,
 and adopted it as the model produced it, with no study moved and no theme renamed (17 November 2026). So the grouping is LLM-generated and
 fully human-verified: every study's placement was checked, not a sample.
+
+**After the closer examination.** The themes were formed on the 40 studies, before the closer examination excluded
+10 of them, and the grouping was kept as it was rather than formed again on the 30. Any further adjustment of the
+themes is made by the authors by hand.
 
 **On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the
 adopted run's conditions (19 November 2026): the same prompt, the same 40 studies as the model saw them, the same
