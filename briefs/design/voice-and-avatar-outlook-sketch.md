@@ -156,7 +156,61 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     in 11 multilingual collections, about 100 minutes in all. The API's book-level `language` tags those
     collections `Multilingual`, so only the site's language search finds them; section-level `language`
     is unreliable in whole Finnish books, which carry `English` on their sections. Archive.org also has
-    the 128 kbps originals beside the 64 kbps files the API links. Which readers are female is for listening, not for the metadata.
+    the 128 kbps originals beside the 64 kbps files the API links. Which readers are female is for
+    listening, not for the metadata.
+  - **No non-commercial terms, decided** (Juha, 2026-12-08): research and personal use would be covered,
+    but corporate partners would not. That excludes the two largest Finnish sets found:
+    [Nord-Parl-TTS](https://huggingface.co/datasets/Aalto-Speech-Synthesis/Nord-Parl-TTS) (Aalto, 900 h of
+    Parliament speech filtered for TTS; CC BY-NC-ND, gated, revocable) and
+    [Lahjoita puhetta](https://www.kielipankki.fi/news/donate-speech-corpus-available-for-research-use/)
+    (Kielipankki, ~3600 h of colloquial speech from 20,000+ speakers; academic, non-commercial).
+  - **[YodaLingua-Finnish](https://huggingface.co/datasets/Thomcles/YodaLingua-Finnish) qualifies**:
+    194 h, 2130 speakers, 24 kHz, CC-BY-4.0, gated by request. Its card names no source for the audio;
+    transcripts are machine-made though the field says "ground truth", and the audio was denoised, which
+    may leave artefacts. Unheard so far.
+- **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
+  - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
+    BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
+    vocoder, predicts a spectrogram's magnitude and phase and inverts it into a 24 kHz waveform. Audio
+    is only training data.
+  - **The model and the voice are separate files.** The checkpoint holds all 82M parameters: decoder
+    53M, predictor 16M, BERT 6.3M, text encoder 5.6M. A voicepack such as `af_nova.pt` is a 510 × 256
+    tensor, one style vector per input length, and the pipeline picks the row for the utterance's
+    phoneme count (`pack[len(ps)-1]`).
+  - **The style vector splits in two**: the first 128 dimensions condition the decoder (`model.py`,
+    `ref_s[:, :128]`), the last 128 the predictor (`ref_s[:, 128:]`) — roughly timbre and prosody.
+    Pronunciation lives in the weights, which is why a new language needs a new checkpoint.
+  - **The German releases are complete retrained checkpoints, each with its own voicepacks.** Whether a
+    voicepack works on a checkpoint it was not made for is stated nowhere; the cards say only that
+    English Kokoro with a German voice "collapses to silence on long German utterances". The repos now
+    live under the [`kikiri-tts`](https://huggingface.co/kikiri-tts) organization: a Stage 1 base,
+    `kikiri-german-base-51speakers-synthetic`, **trained on synthetic (TTS-generated) audio from 51
+    voices**, the generating TTS unnamed; and Stage 2 voices `kikiri-german-victoria` and `-martin`.
+    All Apache-2.0, 327 MB per checkpoint.
+  - **Starting a Finnish fine-tune from the German base instead of English Kokoro** is Juha's lead: the
+    two languages' pronunciation is close, so the result should sound more native. Two listening tests
+    before any training: the German checkpoint reading Finnish phonemes in a German voice (a German
+    reading Finnish, or an American?), and the same checkpoint with `af_nova` (does a voice carry over
+    to a checkpoint it was not made for?).
+- **G2P needs no system package.** Misaki runs espeak-ng from
+  [`espeakng-loader`](https://pypi.org/project/espeakng-loader/), a wheel bundling `libespeak-ng` 1.52 and
+  its data, Finnish included, for Linux, macOS and Windows on x86 and ARM; `kokoro` depends on
+  `misaki[en]`, which pulls it in. Verified 2026-12-08: the library the process maps hashes identical to
+  the wheel's, not the system's. `misaki.espeak.EspeakG2P(language="fi")` works as installed. What its
+  Finnish gets wrong, tested:
+  - **Long consonants are consistent by class**: stops take the length mark ("kukka" → `kˈukːa`,
+    `tˈytːø`), continuants a doubled letter (`kˈissa`, `kˈello`, `sˈaŋŋen`). A convention, learnable.
+  - **Numbers**: cardinals are right ("1917" → *tuhat yhdeksänsataa seitsemäntoista*); decimals
+    ("21,5"), clock times ("14.30") and inflection are not. Inflected ordinals are hard for any system
+    (Juha: hard for native speakers too).
+  - **Loanwords are read as Finnish spelling.** Sometimes right, as Finns say it: "WhatsApp" → *vhats
+    app*, "Hiace" → *hiase*. Sometimes not: "Shakespeare" should be *šeikspier*, and "Toyota" comes out
+    with a Finnish *y* where Finns say *tojota*. Juha: case by case for every foreign word; some common
+    ones have a de facto standard pronunciation, and for the rest a default rule — as in the original
+    language, or as written, as if native. Some have two accepted forms (*sähkömagneettinen* with or
+    without *ng*), and either is correct.
+  - So the work is a **normalization layer in front of espeak** — numbers in context, a loanword lexicon,
+    a default rule — rather than a G2P of our own.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
@@ -214,6 +268,11 @@ Leads as of 2026-12-07:
       **Decided** (Juha): no raw clips are shipped, and **no embedding derived from any single real person,
       whatever the license allows** — only a blend of several speakers, mapping to no recognizable person.
       On that reading the license permits it; not legal advice.
+      **Its scope, clarified** (Juha, 2026-12-08): **the rule is about creating new voices.** A voice's
+      timbre and prosody are arguably personal data, and when we train, verifying permission to reproduce
+      a voice is our responsibility. **Voices already released in other systems are fine to use** — the
+      German kikiri voices, say — unless they are an obvious ripoff of a celebrity. Synthetic voices are
+      preferred where there is a choice, as the ones with the least legal baggage.
 
       **Blending, from the code.** A Chatterbox voice (`Conditionals`) has two speaker embeddings — the voice
       encoder's, which the code already averages over windows of a clip, and the vocoder's — which are plain
