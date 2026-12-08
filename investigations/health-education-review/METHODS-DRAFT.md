@@ -18,7 +18,8 @@ Processing ran in seven steps:
 2. Two technical steps prepared them: deduplication, and completing truncated abstracts from Crossref.
 3. They were screened for relevance with a large language model (LLM) against a written definition of the review's
    scope. Every borderline case went to the authors, and the authors' decisions were final.
-4. The 40 included studies were grouped into themes by the LLM, in a single run.
+4. The 40 included studies were grouped into themes by the LLM. The grouping was run several times, the authors
+   compared the results, and the run they judged best was used.
 5. The authors checked that grouping against every abstract and adopted it unchanged.
 
 All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
@@ -158,7 +159,7 @@ secondary schools and in teacher education."* The model was asked to:
 The answer came back as structured data (JSON) and was checked mechanically: every study placed, each with one
 primary placement. Had it fallen short, the tool would have asked the model again with the problems listed; this
 answer was complete at the first attempt.
-It took one run of about four minutes, on 11 November 2026, and produced 7 themes, with every study under exactly
+The adopted run took about four minutes, on 11 November 2026, and produced 7 themes, with every study under exactly
 one of them:
 
 1. Conceptual foundations for integrating health and sustainability in education
@@ -171,8 +172,9 @@ one of them:
 
 (Table 5 numbers them #0 to #6, in this order.)
 
-**The authors' check.** The authors compared this grouping with an alternative run without the aim, which gave four
-broader themes. They read every abstract against the themes, and adopted the seven-theme grouping as the model
+**The authors' check.** The grouping was run several times **[Question: how many?]**, and the authors compared the
+results, among them a run without the aim, which gave four broader themes. They chose the seven-theme run as the
+best, read every abstract against its themes, and adopted the seven-theme grouping as the model
 produced it, with no study moved and no theme renamed (17 November 2026). So the grouping is LLM-generated and
 fully human-verified: every study's placement was checked, not a sample.
 
