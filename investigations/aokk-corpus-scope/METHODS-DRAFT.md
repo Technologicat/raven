@@ -26,15 +26,16 @@ Processing ran in five steps:
 4. The included studies were embedded and clustered by meaning, and each cluster was named by the LLM.
 5. The clusters, and the years, were examined in Raven's Visualizer.
 
-All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
+All of the LLM work was done locally, on machines under the authors' control: no record was sent to an external
 service, apart from the DOIs sent to Crossref to complete abstracts. The software was the open-source Raven toolkit
 (<https://github.com/Technologicat/raven>), version 0.2.11. The models:
 
-- **The screening**: Qwen 3.8 27B, quantized to 4 bits (the `q4_k_xl` GGUF build), served by LM Studio.
-  **[Question]** The reasoning effort: `low`, as for the health-education study?
+- **The screening**: Qwen 3.8 27B, quantized to 4 bits (the `q4_k_xl` GGUF build), served locally by LM Studio, at
+  the `low` reasoning effort, as in the health-education study.
 - **The deduplication's judge**: Qwen 3.6 35B-A3B, the configured model at the time (2026-08-31).
-- **The cluster names**: Qwen 3.8 Flash Next, served by gufo on the group's AI server. The import logs of
-  2026-12-03 name that backend; the model is the one it serves, as the backend does not report it.
+- **The cluster names**: Qwen 3.8 Flash Next, served by gufo on a privately owned local AI server, remote access to
+  the group's own GPU servers being still in preparation. The import logs of 2026-12-03 name that backend; the model
+  is the one it serves, as the backend does not report it.
 
 ## Numbers for the flowchart
 
@@ -53,16 +54,43 @@ service, apart from the DOIs sent to Crossref to complete abstracts. The softwar
 | Held for a person | 495 |
 | Included by the screening | 682 |
 
-**[Question]** The per-database counts, from the team's own chart (`prisma-inspired-chart.svg` beside the data): the
-export does not name its databases, and the counts read from its fingerprints are in the corpus's notes. ERIC's 247
-are settled (the team, 2026-11-19).
+**Per database**, from the team's chart (`prisma-inspired-chart.svg` beside the data, still being finished; these
+boxes are its settled part). *Identified*: what the search found. *Excluded by the criteria*: removed by the
+database's own limits. *Not exported*: past an export cap of 1,000 records.
+
+| Database | Identified | Excluded by the criteria | Not exported | Imported |
+|---|---|---|---|---|
+| ACM | 5,499 | 2,694 | 1,805 | 1,000 |
+| ERIC | 636 | 389 | 0 | 247 |
+| Sage Journals | 1,276 | 666 | 0 | 610 |
+| Web of Science | 912 | 331 | 0 | 581 |
+| Computer Science Database, ProQuest | 178 | 79 | 0 | 99 |
+| Scopus | 2,823 | 1,105 | 0 | 1,718 |
+| SpringerNature Link | 9,228 | 2,882 | 5,346 | 1,000 |
+| arXiv | 172 | 0 | 0 | 172 |
+| Education ProQuest | 12,159 | 12,011 | 0 | 148 |
+| **Total** | 32,883 | 20,110 | 7,197 | 5,576 |
+
+Checked against the Zotero collections they were imported into (exported per collection on 2026-11-11), three points:
+
+- **[Question]** Education ProQuest's collection holds 147 records, against the chart's 148, which the chart itself
+  marks to update.
+- **[Question]** The imported column sums to 5,575, against the chart's total of 5,576; with 147, to 5,574, which is
+  what the collections hold.
+- **ERIC came through EBSCO**, not ProQuest as the chart's row says: its records link to EBSCO (the corpus's notes).
+
+The export the deduplication read (6,934 records, of 2026-08-25) is larger than the imports, as it also held copies of
+records in a collection the team excluded, and Zotero's unfiled copies of them; those copies are why 713 records are
+taken out before screening (below). Every record of the nine collections is in it (checked by title, 2026-12-08;
+one Scopus record has no title to check by).
 
 ## Search
 
-**[Question]** As the team ran it; the search phrase is in `search-phrase.txt` beside the data. In outline: an
-AI-agent term AND a collaborative-learning term AND `student*` AND a higher-education term, run across Scopus, Web of
-Science, ERIC (through EBSCO), Education ProQuest (peer-reviewed), the ProQuest Computer Science Database and others,
-with the records collected in Zotero and exported together. The period is the start of 2022 to the spring of 2026:
+The search phrase is in `search-phrase.txt` beside the data. In outline: an AI-agent term AND a collaborative-learning
+term AND `student*` AND a higher-education term, run across the nine databases above, with the records collected in
+Zotero and exported together. The searches and exports were made by hand, through each database's own website, so as
+to stay within each service's terms of use. arXiv, which permits access through its API, was searched and exported
+with Raven's arXiv tools. The period is the start of 2022 to the spring of 2026:
 ChatGPT was released in November 2022, so the span holds nearly the whole history of the topic.
 
 ## How the process differs from PRISMA
