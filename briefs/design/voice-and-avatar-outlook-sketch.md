@@ -120,6 +120,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   German base's 51 hours. Whether a fine-tune gets by on that is open; Juha's comparison is a LoRA on an
   image model, or SFT of an LLM, which work with little data. Crowd-recorded audio may teach the
   microphone along with the language, so filtering matters. Female Finnish volunteers are scarce.
+- **Common Voice heard, 2026-12-09** (Juha; verdicts in the lab): one clip each from the 30 speakers with at
+  least 5 minutes, who hold 12.3 of its 15.65 h — the other 194 share about 3 h, too little each to judge one
+  by one. **Natural register and good quality: 5.2 h female, 4.5 h of it one speaker; 1.8 h male**, from six
+  speakers each; another four speakers sit between natural and reading-aloud. Ten genders needed an ear (nine
+  unlabelled, one labelled male who is female). Clip-level faults recur — mic clicks at the start and end,
+  xruns, clipping — so trimming clip edges and a clipping check belong in the data preparation.
 - **More audio to check** (the F5-TTS fine-tune above used both):
   - **VoxPopuli**, EU Parliament recordings 2009–2020: [`facebook/voxpopuli`](https://huggingface.co/datasets/facebook/voxpopuli),
     config `fi` — **27 transcribed hours from 39 speakers** (84 in its card; 39 in the data), CC0 (with
