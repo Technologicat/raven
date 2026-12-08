@@ -22,9 +22,16 @@ at primary and secondary schools and in teacher education:
   promoting sustainable development at primary and secondary schools and in teacher education. *International
   Journal of Educational Studies*, 9(2), 1–71. https://doi.org/10.53935/2641-533x.v9i2.1156
 
-The method has been updated since: the screening is done by an LLM, with the authors reviewing it, and the studies
-are grouped into themes by an LLM in place of clustering their text embeddings. Details of the method that the
-earlier papers describe and that are unchanged are cited from them rather than repeated.
+The method has been updated since:
+
+- **The records are processed by machine.** In the earlier studies the search results were processed by hand,
+  deduplication included; here Raven's tools deduplicate the records and complete truncated abstracts from Crossref.
+- **The screening is done by an LLM**, with the authors reviewing it.
+- **The studies are grouped into themes by an LLM**, in place of the earlier grouping by text embeddings, in which
+  studies similar in meaning group together.
+
+Details of the method that the earlier papers describe and that are unchanged are cited from them rather than
+repeated.
 
 (Both references checked against Crossref, 2026-12-08.)
 
@@ -171,11 +178,12 @@ there with an empty column, for the authors to fill in if the manuscript keeps t
 
 ## Thematic grouping
 
-**Earlier attempts.** The group's earlier reviews grouped their studies by clustering text embeddings, the method
-the manuscript currently describes. On these 40 studies that method found no clusters, either in the
-high-dimensional embedding space or in a two-dimensional projection, so it was replaced.
+**Earlier attempts.** The group's earlier reviews grouped their studies by text embeddings, in which studies similar
+in meaning group together; that is the method the manuscript currently describes. On these 40 studies it found no
+groups, so it was replaced. (For a reviewer who asks: no clusters were found either in the high-dimensional embedding
+space or in a two-dimensional projection of it.)
 
-**For the limitations:** clustering by text embeddings works well on larger datasets. The authors' working
+**For the limitations:** grouping by text embeddings works well on larger datasets. The authors' working
 hypothesis, not yet tested, is that it needs some 500 studies or more, depending also on how focused the dataset is.
 On the AOKK review's set of about 680 kept studies it finds clusters.
 
