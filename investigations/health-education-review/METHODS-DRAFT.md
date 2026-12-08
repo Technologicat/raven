@@ -18,8 +18,8 @@ Processing ran in five steps:
 2. Two technical steps prepared them: deduplication, and completing truncated abstracts from Crossref.
 3. They were screened for relevance with a large language model (LLM) against a written definition of the review's
    scope. Every borderline case went to the authors, and the authors' decisions were final.
-4. The 40 included studies were grouped into themes by the LLM. The grouping was run several times, the authors
-   compared the results, and the run they judged best was used.
+4. The 40 included studies were grouped into themes by the LLM, both with and without the review's aim given to the
+   model. The authors compared the two, and used the grouping made with the aim.
 5. The authors checked that grouping against every abstract and adopted it unchanged.
 
 All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
@@ -172,10 +172,9 @@ one of them:
 
 (Table 5 numbers them #0 to #6, in this order.)
 
-**The authors' check.** The grouping was run several times **[Question: how many?]**, and the authors compared the
-results, among them a run without the aim, which gave four broader themes. They chose the seven-theme run as the
-best, read every abstract against its themes, and adopted the seven-theme grouping as the model
-produced it, with no study moved and no theme renamed (17 November 2026). So the grouping is LLM-generated and
+**The authors' check.** The grouping was also run without the aim, which gave four broader themes. The authors
+compared the two and chose the seven-theme grouping made with the aim. They read every abstract against its themes,
+and adopted it as the model produced it, with no study moved and no theme renamed (17 November 2026). So the grouping is LLM-generated and
 fully human-verified: every study's placement was checked, not a sample.
 
 **On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the
