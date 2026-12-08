@@ -156,6 +156,10 @@ there with an empty column, for the authors to fill in if the manuscript keeps t
 the manuscript currently describes. On these 40 studies that method found no clusters, either in the
 high-dimensional embedding space or in a two-dimensional projection, so it was replaced.
 
+**For the limitations:** clustering by text embeddings works well on larger datasets. The authors' working
+hypothesis, not yet tested, is that it needs some 500 studies or more, depending also on how focused the dataset is.
+On the AOKK review's set of about 680 kept studies it finds clusters.
+
 **The method used.** All 40 studies were given to the LLM in a single prompt, each with its authors, year, title
 and abstract, together with the review's aim: *"Sustainability education in health education, at primary and
 secondary schools and in teacher education."* The model was asked to:
