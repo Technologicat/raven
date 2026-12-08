@@ -8,7 +8,7 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 *Places where the record runs out and the authors know the answer are marked **[Question]**.*
 
 ***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08); which
-ten comes with the updated manuscript. **[Question]** Are the word clouds, still to be made, of the 40 or the 30?*
+ten comes with the updated manuscript.*
 
 ## Overview
 
@@ -208,8 +208,8 @@ cluster recovery suitable for non-disjoint solutions. *Multivariate Behavioral R
 
 ## Still to come
 
-- **Word clouds**: one of the 40 included studies, and possibly one of all 117 screened records beside it for
-  comparison. Not yet made. They are made from the titles and abstracts, with stop words and publisher
+- **Word clouds**: one of the final 30 studies, made once the list of the 10 excluded is in, and possibly one of
+  all 117 screened records beside it for comparison. Not yet made. They are made from the titles and abstracts, with stop words and publisher
   boilerplate (copyright statements and the like) removed.
 - **The per-country and educational-level table**, which needs the full texts (`README.md`, *Open*).
 
