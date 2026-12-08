@@ -196,14 +196,15 @@ fully human-verified: every study's placement was checked, not a sample.
 10 of them, and the grouping was kept as it was rather than formed again on the 30. Any further adjustment of the
 themes is made by the authors by hand.
 
-**On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the
-adopted run's conditions (19 November 2026): the same prompt, the same 40 studies as the model saw them, the same
-aim and the same model on the same machine, at the low reasoning effort used throughout. The model offers three
-settings, `xhigh` (its default), `low` and `off` **[Question: Qwen's documentation, as Willison quotes it, lists
-`xhigh`, `medium` and `low`]**. The default is known to think at great length even on simple tasks (Willison, 2026,
-<https://simonwillison.net/2026/Aug/16/qwen-38-27b/>), hence `low`. LM Studio takes no effort setting from the client, so it was set to
-`low` on the LM Studio side, in a chat template otherwise identical to the model's own. Only the order of the studies was shuffled in each run, so that a
-stable result could not come from the order. The measurements are in `../llm-thematic-grouping/`.
+**On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the adopted
+run's conditions (19 November 2026): the same prompt, the same 40 studies as the model saw them, the same aim and the
+same model on the same machine, at the low reasoning effort used throughout. The model's chat template accepts three
+effort levels, `xhigh` (the default), `medium` and `low`, of which only `xhigh` and `low` add an instruction to the
+prompt, `medium` adding none; thinking can also be switched off. The default is known to think at great length even on
+simple tasks (Willison, 2026, <https://simonwillison.net/2026/Aug/16/qwen-38-27b/>), hence `low`. LM Studio takes no
+effort setting from the client, so it was set to `low` on the LM Studio side, in a chat template otherwise identical
+to the model's own. Only the order of the studies was shuffled in each run, so that a stable result could not come
+from the order. The measurements are in `../llm-thematic-grouping/`.
 
 - **The ten runs produced four to seven themes each.** The adopted run's seven is within that range.
 - **Agreement between runs**, averaged over all 45 pairs: an adjusted Rand index of 0.50 and an omega index of
