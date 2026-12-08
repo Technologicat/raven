@@ -313,6 +313,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     ones have a de facto standard pronunciation, and for the rest a default rule — as in the original
     language, or as written, as if native. Some have two accepted forms (*sähkömagneettinen* with or
     without *ng*), and either is correct.
+  - **Foreign letters** (Juha): Å, found only in Swedish words and names such as *Åland*, is said as O;
+    W, unused in modern Finnish, as the native V — *Volkswagen* has both, and V as German "fau" is
+    foreign to Finns. In loanwords, W is typically a bit wider than V, to tell them apart; V does in a
+    pinch, but sounds rural. Kokoro has `w` in its symbol set, so the lexicon can give loanwords a real
+    w. Finnish itself has no z sound and no English j sound, but loanwords may: *Zürich* has a sounded
+    z, while *pizza* is effectively *pitsa*. espeak agrees on Å, W and *pitsa*, but makes
+    every Z a *ts* (*tsyrikh*, *tseniitti*), so Z belongs in the loanword lexicon. espeak's *volksvagen*
+    and *tsyrikh* are acceptable, but sound a bit rural (*lande*): **the register to aim for is a city
+    dweller's, who pronounces foreign words correctly** (Juha) — which settles the loanword default
+    above towards the original language's pronunciation.
   - So the work is a **normalization layer in front of espeak** — numbers in context, a loanword lexicon,
     a default rule — rather than a G2P of our own.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
