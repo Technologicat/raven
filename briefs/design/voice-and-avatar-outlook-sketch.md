@@ -151,12 +151,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     and male readers seemingly dominated by one person — to be confirmed from the complete metadata. **The
     tally, from the LibriVox API** (`/api/feed/audiobooks/?extended=1`, 2026-12-08): **74 hours in 232
     sections by 29 readers, but concentrated** — two readers hold 21 and 19 hours, the next two 7 and 6,
-    and only eleven reach an hour. The search's results list 28 entries: 16 complete Finnish books, one
-    abandoned (*Viimeinen ottelu*, no audio), and Finnish pieces in 11 multilingual collections, about
-    100 minutes in all. The API's book-level `language` tags those collections `Multilingual`, so only
-    the site's language search finds them; section-level `language` is unreliable in whole Finnish books,
-    which carry `English` on their sections. Archive.org also has the 128 kbps originals beside the
-    64 kbps files the API links. Which readers are female is for listening, not for the metadata.
+    and only eleven reach an hour. The search page's header counts 29 and 1, but its results list 28
+    entries: 16 complete Finnish books, one abandoned (*Viimeinen ottelu*, no audio), and Finnish pieces
+    in 11 multilingual collections, about 100 minutes in all. The API's book-level `language` tags those
+    collections `Multilingual`, so only the site's language search finds them; section-level `language`
+    is unreliable in whole Finnish books, which carry `English` on their sections. Archive.org also has
+    the 128 kbps originals beside the 64 kbps files the API links. Which readers are female is for listening, not for the metadata.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
