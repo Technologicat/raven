@@ -353,7 +353,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     has, with its Finnish-tuned rules for stem length and consonant gradation.
   - **Foreign words at scale**, 10³–10⁵ of them, beyond any hand-written list. **Proposed**: a word not
     found in a Finnish word list (the Institute for the Languages of Finland's *Nykysuomen sanalista*,
-    license to be checked), but known to Misaki's English dictionary, takes Misaki's English
+    which Juha has used academically; Kotus's open-data page lists it under LGPL, EUPL 1.1 and CC BY-ND
+    3.0, any of them — LGPL suits Raven, using it unmodified; to confirm at download, since a registry
+    records slightly different terms), but known to Misaki's English dictionary, takes Misaki's English
     pronunciation — already in Kokoro's phoneme set, spoken by the same checkpoint, so no second engine
     and no voice to match — mapped to a Finnish city dweller's version by a table of some forty phonemes
     (Juha to design: ɹ→r, keep æ, θ kept or mapped as a register choice). That covers English, likely the
@@ -367,7 +369,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     — since Finnish sounds are nearly a superset of Japanese ones, except that the romanized J is voiced
     (as in English) and the romanized Y is the Finnish j. A cultured Finn expects Swedish said correctly
     (*smörgåsbord* as *smöörgosbuurd*), as a cultured Brit is expected to manage French and German: a v2
-    feature.
+    feature. And the Swedish meant is *finlandssvenska*, pronounced like archaic Swedish; Finns are not
+    good at making out *rikssvenska*, least of all from Skåne.
   - **Engines** (Juha): one TTS engine at a time by reflex, switching when the user changes language, on
     the fly later; loading two at once only if it buys real functionality — and the English route above
     needs only a second phonemizer, not a second engine.
