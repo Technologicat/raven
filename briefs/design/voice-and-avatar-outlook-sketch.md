@@ -167,7 +167,39 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   - **[YodaLingua-Finnish](https://huggingface.co/datasets/Thomcles/YodaLingua-Finnish) qualifies**:
     194 h, 2130 speakers, 24 kHz, CC-BY-4.0, gated by request. Its card names no source for the audio;
     transcripts are machine-made though the field says "ground truth", and the audio was denoised, which
-    may leave artefacts. Unheard so far.
+    may leave artefacts. Unheard so far. **Its provenance is the open question**: if the audio was
+    scraped, the uploader could not license other people's recordings, and the CC-BY label would mean
+    nothing. **Skipped for the first version** (Juha, 2026-12-08); asking the uploader can come later.
+- **The data on hand, 2026-12-08**: Common Voice (15.65 h validated, plus 6.92 h unvalidated),
+  VoxPopuli (27 h), LibriVox (74.1 h; downloaded and verified into the lab, 232 files at 128 kbps).
+- **Speakers, and the training set's consistency** (Juha): at least a rough male/female split, ideally
+  stratified by speaker, and then **similar voices grouped**, since timbre varies between speakers and
+  the training set should be consistent. The ids are already there — Common Voice and VoxPopuli carry
+  a speaker id per clip, VoxPopuli a gender too, Common Voice a gender for about two thirds of its
+  hours; LibriVox names readers per section, and 205 of its 232 sections have one reader (the rest,
+  mostly *Ruhtinas*, 4.8 h with two, need diarization or dropping). For grouping by timbre, one
+  speaker embedding per speaker, clustered (SpeechBrain's ECAPA, for one); for Common Voice's missing
+  genders, pitch or a small classifier.
+- **LibriVox needs cutting into clips, which needs a forced aligner for Finnish.** Sections run a median
+  of 18 minutes and up to 65, and training wants clips of a few seconds with exact text; the books'
+  texts are on Project Gutenberg. Surveyed 2026-12-08:
+  - **CTC alignment with a Finnish speech-recognition model, chosen to try first.** The algorithm is
+    Kürzinger et al. 2020 (CTC segmentation, built for long audio whose text is only partly right);
+    the model, one of at least fifteen Finnish wav2vec2 models on Hugging Face, all Apache-2.0 —
+    `jonatasgrosman/wav2vec2-large-xlsr-53-finnish` the most used, Finnish-NLP's 1B ones trained on
+    more. Letters suffice for Finnish's near-phonemic spelling, so no pronunciation dictionary.
+  - **Fallbacks**: Aalto's [finnish-forced-alignment](https://github.com/aalto-speech/finnish-forced-alignment)
+    (MIT; Leinonen, Virpioja & Kurimo, [NoDaLiDa 2021](https://aclanthology.org/2021.nodalida-main.36);
+    built on Kaldi, last updated April 2022), and Whisper (MIT) transcripts with word timestamps,
+    matched to the text — also a cross-check where the reader departs from it.
+  - **Meta's MMS aligner** (torchaudio's `MMS_FA`), the usual multilingual choice: weights CC-BY-NC 4.0.
+    Whether that reaches its output — timestamps, not the model — is unsettled (Juha); with open
+    options available, not needed.
+  - **No Finnish model found for the Montreal Forced Aligner.**
+  - **Next, before building anything on it**: align one chapter against its Gutenberg text and listen
+    to the clips cut from it. Then a Stage 1 smoke run on Common Voice, whose clips come with
+    transcripts — kikiri-tts setup, Finnish phonemes through the symbol map, finite losses — before
+    the bigger data preparation.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
