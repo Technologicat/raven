@@ -228,8 +228,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     English Kokoro with a German voice "collapses to silence on long German utterances". The repos now
     live under the [`kikiri-tts`](https://huggingface.co/kikiri-tts) organization: a Stage 1 base,
     `kikiri-german-base-51speakers-synthetic`, **trained on synthetic (TTS-generated) audio from 51
-    voices**, the generating TTS unnamed; and Stage 2 voices `kikiri-german-victoria` and `-martin`.
-    All Apache-2.0, 327 MB per checkpoint.
+    voices**, the generating TTS unnamed on the card; and Stage 2 voices `kikiri-german-victoria` and
+    `-martin`. All Apache-2.0, 327 MB per checkpoint. **The synthetic data, per the maintainer**
+    ([issue #44](https://github.com/semidark/kikiri-tts/issues/44), 2026-09-26, "in good faith", AS IS):
+    QwenTTS re-synthesizing and expanding the HUI corpus's LibriVox readers (CC0), so each voice is a
+    clone of a real reader — Martin of a named LibriVox volunteer. Released voices, so usable as they are
+    under the single-person rule's scope; what QwenTTS's terms say about training on its output is
+    unchecked.
   - **Starting a Finnish fine-tune from the German base instead of English Kokoro** is Juha's lead: the
     two languages' pronunciation is close, so the result should sound more native. Two listening tests
     before any training: the German checkpoint reading Finnish phonemes in a German voice (a German
