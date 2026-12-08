@@ -12,7 +12,7 @@ not yet known. The counts below are the 40 as screened, and change once those tw
 
 ## Overview
 
-Processing ran in seven steps:
+Processing ran in five steps:
 
 1. The records were retrieved from Scopus.
 2. Two technical steps prepared them: deduplication, and completing truncated abstracts from Crossref.
@@ -24,7 +24,7 @@ Processing ran in seven steps:
 
 All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
 service. The software was the open-source Raven toolkit (<https://github.com/Technologicat/raven>), version
-0.2.11 (development at the time of the runs; 0.2.11 is to be released before the paper, and cited), running the model Qwen 3.8 27B, quantized to 4 bits (the `q4_k_xl` GGUF build), served by
+0.2.11, running the model Qwen 3.8 27B, quantized to 4 bits (the `q4_k_xl` GGUF build), served by
 LM Studio.
 
 ## Numbers for the flowchart
