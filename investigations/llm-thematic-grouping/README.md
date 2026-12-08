@@ -41,7 +41,8 @@ no cluster at all in a set of forty.
   exactly on disjoint ones (checked on random partitions, 2026-10-30).
   Then, per condition, a per-study view from how often each pair of studies shares a theme across the runs:
   the stable cores (together in every run), the studies that drift most, and with `--plot DIR` a heatmap
-  of that co-membership ordered by average linkage. `--bib` names the studies by citation.
+  of that co-membership ordered by average linkage. `--bib` names the studies by citation, and `--paper` draws the
+  heatmap for print: no title, the rows labelled only, sized to print near its own size, as PNG at 300 dpi and PDF.
 
 - **`build_catalogue.py`** — pools the themes of several runs into one catalogue for people to edit, by the overlap of
   their studies: each entry's support, its names, its core and occasional studies; plus the entries that nearly merged

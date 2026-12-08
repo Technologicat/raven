@@ -105,6 +105,9 @@ def main() -> int:
     parser.add_argument("ledgers", nargs="+", help="grouping-<fingerprint>.jsonl files written by group_studies.py")
     parser.add_argument("--bib", default=None, help="the grouped .bib, to name studies by their citations")
     parser.add_argument("--plot", default=None, metavar="DIR", help="write a co-membership heatmap per condition here")
+    parser.add_argument("--paper", action="store_true",
+                        help="with --plot: the heatmap for print, sized to be printed near its own size, with no title "
+                             "and the rows labelled only, written as PNG at 300 dpi and as PDF")
     opts = parser.parse_args()
 
     conditions = {}
@@ -132,7 +135,7 @@ def main() -> int:
         print(f"===== {condition}")
         summarize(runs, keys)
         per_study(runs, keys, names, condition=condition,
-                  maybe_plot_dir=pathlib.Path(opts.plot) if opts.plot else None)
+                  maybe_plot_dir=pathlib.Path(opts.plot) if opts.plot else None, paper=opts.paper)
     if len(conditions) > 1:
         across(conditions, keys)
     return 0
@@ -198,7 +201,7 @@ def co_membership(runs: dict[str, dict], keys: list[str]) -> np.ndarray:
 
 
 def per_study(runs: dict[str, dict], keys: list[str], names: dict[str, str], *, condition: str,
-              maybe_plot_dir: pathlib.Path | None, n_drifting: int = 10) -> None:
+              maybe_plot_dir: pathlib.Path | None, paper: bool = False, n_drifting: int = 10) -> None:
     """Print the stable cores and the drifting studies of one condition; plot its co-membership if asked."""
     f = co_membership(runs, keys)
     n = len(keys)
@@ -232,10 +235,16 @@ def per_study(runs: dict[str, dict], keys: list[str], names: dict[str, str], *, 
     print()
     if maybe_plot_dir is not None:
         plot(f, [names[k] for k in keys], maybe_plot_dir / f"co-membership-{condition}.png",
-             title=f"{condition}: share of {len(runs)} runs in which two studies share a theme")
+             title=f"{condition}: share of {len(runs)} runs in which two studies share a theme", paper=paper)
 
 
-def plot(f: np.ndarray, labels: list[str], path: pathlib.Path, *, title: str) -> None:
+def plot(f: np.ndarray, labels: list[str], path: pathlib.Path, *, title: str, paper: bool = False) -> None:
+    """Draw the co-membership matrix `f` as a heatmap, ordered by average linkage, and save it at `path`.
+
+    `paper`: the version for print. No title, as the caption carries it; the rows labelled and not the columns, which
+             are the same studies in the same order; a figure sized to be printed near its own size, so that the labels
+             stay legible; saved as PNG at 300 dpi and as PDF beside it.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -245,15 +254,25 @@ def plot(f: np.ndarray, labels: list[str], path: pathlib.Path, *, title: str) ->
     distance = 1 - f
     np.fill_diagonal(distance, 0.0)
     order = hierarchy.leaves_list(hierarchy.linkage(squareform(distance, checks=False), method="average"))
-    fig, ax = plt.subplots(figsize=(12, 11))
+    fig, ax = plt.subplots(figsize=(7.2, 6.4) if paper else (12, 11))
     image = ax.imshow(f[np.ix_(order, order)], cmap="viridis", vmin=0, vmax=1)
-    ax.set_xticks(range(len(order)), [labels[i] for i in order], rotation=90, fontsize=7)
     ax.set_yticks(range(len(order)), [labels[i] for i in order], fontsize=7)
-    ax.set_title(title)
-    fig.colorbar(image, ax=ax, shrink=0.8)
+    if paper:
+        ax.set_xticks([])
+        colorbar = fig.colorbar(image, ax=ax, shrink=0.8)
+        colorbar.set_label("Share of runs", fontsize=8)
+        colorbar.ax.tick_params(labelsize=7)
+    else:
+        ax.set_xticks(range(len(order)), [labels[i] for i in order], rotation=90, fontsize=7)
+        ax.set_title(title)
+        fig.colorbar(image, ax=ax, shrink=0.8)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=110)
+    if paper:
+        fig.savefig(path, dpi=300, bbox_inches="tight")  # the square matrix leaves margins tight_layout keeps
+        fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
+    else:
+        fig.savefig(path, dpi=110)
     plt.close(fig)
 
 
