@@ -10,6 +10,24 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 ***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08); which
 ten comes with the updated manuscript.*
 
+## Relation to the earlier studies
+
+This study extends two earlier reviews by the same authors, on sustainability education in biology and in geography
+at primary and secondary schools and in teacher education:
+
+- Jeronen, E., & Jeronen, J. (2026). Bibliometric and content analysis of sustainable education in biology for
+  promoting sustainability at primary and secondary schools and in teacher education. *Education Sciences*, 16(2),
+  201. https://doi.org/10.3390/educsci16020201
+- Jeronen, E., & Jeronen, J. (2026). Bibliometric and content analysis of sustainability education in geography for
+  promoting sustainable development at primary and secondary schools and in teacher education. *International
+  Journal of Educational Studies*, 9(2), 1–71. https://doi.org/10.53935/2641-533x.v9i2.1156
+
+The method has been updated since: the screening is done by an LLM, with the authors reviewing it, and the studies
+are grouped into themes by an LLM in place of clustering their text embeddings. Details of the method that the
+earlier papers describe and that are unchanged are cited from them rather than repeated.
+
+(Both references checked against Crossref, 2026-12-08.)
+
 ## Overview
 
 Processing ran in six steps:
