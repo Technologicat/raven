@@ -193,6 +193,9 @@ call the current changes complete:
 
 **Next, Monday 2026-12-07** (the maintainer, 2026-12-04), alongside the writing:
 - **Track down the AOKK v3 cluster counts**, 60 / 38 against 61 / 39 (item 8 above); the AOKK article needs it.
+  **A lead (2026-12-08):** the outliers moved with the count. Kept and held: 61 clusters with 102 outliers
+  before, 60 with 110 now, 8 more; kept: 39 with 83, 38 with 86, 3 more. So likely one small cluster fell below the
+  minimum size and dissolved into outliers; what changed between the imports to tip it is the question.
 - **Read the clustering hyperparameter sweep's results**, which the maintainer has not looked at yet:
   `investigations/highdim-clustering/`, `cut_sweep.py` and its `cut_sweep_*.tsv`, one per corpus, the three AOKK sets
   included (fbb9722e). Likely bears on the item above.
