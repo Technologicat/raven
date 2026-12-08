@@ -296,6 +296,23 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     - The loading needs care: kikiri's checkpoints use different parameter names, and Kokoro's own
       loader falls back to a non-strict load that silently leaves the mismatched layers untrained. The
       script translates the names and loads strictly.
+- **Making voices from a trained checkpoint, discussed 2026-12-09** (to plan in detail once a checkpoint
+  exists). StyleTTS 2 learns a style space, not speaker ids: a style encoder maps a clip to 256 numbers (128
+  for the decoder, roughly timbre; 128 for the predictor, roughly prosody), and multi-speaker training
+  reconstructs each clip from another clip's style by the same speaker. So the whole mix trains one space,
+  and voices are points in it — roughly a VAE, but without a prior to sample: kikiri, like Kokoro, turns off
+  StyleTTS 2's diffusion over style vectors. Ways in, all wanted (Juha):
+  - **Blends**: style vectors averaged over a few similar speakers — two or three per style, where the data
+    has them; many mixed speakers drift towards a bland centre.
+  - **Directions in the space** (PCA over speakers' vectors, moving along what tracks pitch, brightness,
+    effort): could salvage a style only one speaker has, such as LibriVox reader 616, among the nicest to
+    hear.
+  - **Optimizing the style vector with the model frozen**, two ways. Against target clips with the training
+    mel loss: recovering a known speaker's style is a consistency test of the trained model, and perturbing
+    the solution just enough to sound like someone else with similar traits makes a voice of no one in
+    particular. Against attribute targets (pitch from the predictor, brightness from the decoder's output)
+    with a term keeping the vector near real speakers': voice design from nothing. Also wanted: start from
+    a voice that sounds nice, read off its parameters, and tweak.
 - **If it works, the Finnish voice(s) get released** (Juha, 2026-12-08), the shape still open. The
   wish: Kokoro, plus kikiri for German, plus our Finnish fine-tune, as one package Raven pulls in, so the
   voice list gains two languages. A fitting shape, from what is verified above: **one checkpoint per
