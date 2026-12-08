@@ -325,6 +325,52 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     above towards the original language's pronunciation.
   - So the work is a **normalization layer in front of espeak** — numbers in context, a loanword lexicon,
     a default rule — rather than a G2P of our own.
+- **The normalization layer, designed 2026-12-08** (with Juha; it lives in Raven, unless split off as a
+  library, since Raven's TTS needs it at inference):
+  - **Numbers through `num2words`** (LGPL-2.1), which does all fourteen Finnish cases, ordinals in any
+    case, decimals and years (checked: 18 illative *kahdeksaantoista*, 1917 illative *tuhanteen
+    yhdeksäänsataanseitsemääntoista*). What is ours is choosing the case:
+    - **A colon ending names it**: "1917:ssä" inessive, "5:nnen" a genitive ordinal, "18:aan" illative.
+    - **A numeral with a trailing period is an ordinal** ("5. luku"); dates ("8.12.2026") are a pattern
+      of their own.
+    - **Separators**: comma and dot are both decimal (programmers write a dot, in Finnish too); a colon
+      followed by digits is a time ("14:30" — the colon is what Finns write, whatever the language
+      authority says); a dot is a time only after "klo" or "kello".
+    - **A bare numeral agrees with the noun after it**, which matters almost always — "3 kissalle" is
+      *kolmelle kissalle*; writing "3:lle" is the older convention, now rare. **spaCy's Finnish model
+      tags the noun's case correctly**, tested on the hard cases: *kalkkunaa* partitive and *kalkkunan*
+      genitive, where reading the ending alone would take *-na* for an essive (*kalkkuna*, *Kiiruna*,
+      *piina*). A partitive noun keeps the numeral nominative ("3 kissaa", *kolme kissaa*). spaCy is
+      already Raven's; the Finnish pipelines are CC BY-SA 4.0, a license on the pipelines, not on
+      Raven's BSD code.
+    - **Units and currencies inflect with the numeral**: "3 km:n matka" is *kolmen kilometrin matka*. So
+      each unit needs its case forms: some twenty units by fourteen cases, a table an LLM can draft for
+      review.
+  - **A lexicon for loanwords and names**: a TSV in Raven, entries as Finnish-style respellings
+    ("Shakespeare → Šeikspiir") that espeak then phonemizes, with IPA as an escape hatch for sounds
+    Finnish spelling cannot write (a wider w, a voiced z, English j). Matched on stems so Finnish endings
+    carry through ("Shakespearen", "Zürichissä") — the machinery `grimoire`'s `lorebookcore` already
+    has, with its Finnish-tuned rules for stem length and consonant gradation.
+  - **Foreign words at scale**, 10³–10⁵ of them, beyond any hand-written list. **Proposed**: a word not
+    found in a Finnish word list (the Institute for the Languages of Finland's *Nykysuomen sanalista*,
+    license to be checked), but known to Misaki's English dictionary, takes Misaki's English
+    pronunciation — already in Kokoro's phoneme set, spoken by the same checkpoint, so no second engine
+    and no voice to match — mapped to a Finnish city dweller's version by a table of some forty phonemes
+    (Juha to design: ɹ→r, keep æ, θ kept or mapped as a register choice). That covers English, likely the
+    bulk; for names and other languages, an LLM-drafted lexicon of the most frequent, spot-checked.
+    **Whether the Finnish fine-tune can still say English phonemes is open** — kikiri retrained every
+    module on German only. Juha: sounding like a native Finnish speaker comes first, and losing English
+    would be funny but acceptable.
+  - **Other languages' loans** (Juha): German ones exist, rare (*zeitgeist* as *tsaitgaist*;
+    *schadenfreude* has a native equivalent, so nobody uses it). French loans mostly do not exist as such
+    (*genre* counts as Finnish and is said as written). Japanese loans nearly just work — *anime*, *sushi*
+    — since Finnish sounds are nearly a superset of Japanese ones, except that the romanized J is voiced
+    (as in English) and the romanized Y is the Finnish j. A cultured Finn expects Swedish said correctly
+    (*smörgåsbord* as *smöörgosbuurd*), as a cultured Brit is expected to manage French and German: a v2
+    feature.
+  - **Engines** (Juha): one TTS engine at a time by reflex, switching when the user changes language, on
+    the fly later; loading two at once only if it buys real functionality — and the English route above
+    needs only a second phonemizer, not a second engine.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
