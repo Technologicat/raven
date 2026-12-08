@@ -219,6 +219,16 @@ clustered agglomeratively in the embedding space, with average linkage and cosin
 first, and the tree cut at 100 clusters.) The map shown in the
 Visualizer is a two-dimensional projection of the same embeddings (t-SNE), on which the clusters are drawn.
 
+**New in this study: how the clusters are found.** The group's earlier reviews used the clusterer of Raven before
+version 0.2.11, which found the final clusters on the two-dimensional map, and left some studies in no cluster (E.
+Jeronen & J. Jeronen, 2026, the biology paper, describes it). Here the clusters are found from the full description
+of each study's meaning, before any map is drawn, and the map only shows them. Measured on two corpora from unrelated
+fields, clusters found this way hold together measurably better than those found on the map. And every study is
+placed in a cluster, where the earlier method, on the corpus where this was measured, left about a quarter of the
+studies in none. The measurements are in `../highdim-clustering/`. (For a reviewer who asks: the
+earlier method was HDBSCAN, first on the embeddings and then again on the t-SNE projection; the new one is
+agglomerative clustering with average linkage on the embeddings.)
+
 **Where to cut the tree** was chosen by measurement (2026-12-03): cutting the same tree at every multiple of 5, and
 counting the clusters worth reading, defined as those at least 50% pure and holding at least 20 records. On the kept
 and held set, that count peaks at the cut of 100, at 11 clusters holding 598 of the 1,177 records, inside a plateau
