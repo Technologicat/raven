@@ -259,7 +259,9 @@ def plot(f: np.ndarray, labels: list[str], path: pathlib.Path, *, title: str, pa
     ax.set_yticks(range(len(order)), [labels[i] for i in order], fontsize=7)
     if paper:
         ax.set_xticks([])
-        colorbar = fig.colorbar(image, ax=ax, shrink=0.8)
+        from mpl_toolkits.axes_grid1 import make_axes_locatable
+        cax = make_axes_locatable(ax).append_axes("right", size="4%", pad=0.15)  # exactly as tall as the matrix
+        colorbar = fig.colorbar(image, cax=cax)
         colorbar.set_label("Share of runs", fontsize=8)
         colorbar.ax.tick_params(labelsize=7)
     else:
