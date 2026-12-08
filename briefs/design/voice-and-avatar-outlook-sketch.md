@@ -162,9 +162,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     one per book for the top reader. **Style follows the book as well as the reader** — the top reader is
     careful in three books ("prioritizes clear pronunciation over sounding natural"), theatrical in two
     and natural in two — so the unit of selection is a reader's book. **Natural delivery with no quality
-    complaint: about 10 h female and 10.5 h male**, each half dominated by one voice; another 7.6 h are
-    unheard books of readers already judged. The rest is careful, theatrical, announcer-like, or
-    recorded with what sounds like an overzealous noise canceller — the second reader, 19 h, among them.
+    complaint: about 13 h female and 10.5 h male**, two voices carrying most of each half. The rest is
+    careful, theatrical, announcer-like, or recorded with what sounds like an overzealous noise canceller
+    — the second reader, 19 h, among them, in both books heard.
     *Liian paha sappi*'s six readers are not native speakers (five minutes in all). Some voices are
     brighter than others; not split on that yet. Two readers credited on one book turned out to be one
     voice, by six sampled sections, so LibriVox has 27 voices, not 28.
