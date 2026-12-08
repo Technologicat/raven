@@ -1536,10 +1536,6 @@ def api_tts_list_voices():
 def api_tts_speak():
     """Text to speech.
 
-    NOTE: `espeak-ng` must be installed manually because it's a non-Python dependency.
-    The TTS engine Kokoro-82M uses it as a phonemizer fallback for out-of-dictionary words
-    in English, as well as for some non-English languages.
-
     Input is JSON::
 
         {"text": "Blah blah blah.",

@@ -226,11 +226,7 @@ We provide the following server modules:
   - Note that the `translate` module currently requires a model that **does not** need a prefix instruction or a language code specification in the text sent to the model, so e.g. `base-t5` is not compatible.
 - `tts`: Built-in, locally hosted [Kokoro-82M](https://github.com/hexgrad/kokoro).
   - Provides per-word timestamps and corresponding per-word phoneme data, useful for lipsyncing.
-  - :exclamation: *For `tts`, you may need to install `espeak-ng` and have it available on your `PATH`, because the Kokoro TTS uses it as a fallback phonemizer.* :exclamation:
-  - :exclamation: *In practice, the fallback is used for out-of-dictionary words in English, as well as for some non-English languages.* :exclamation:
-  - :exclamation: *`espeak-ng` is **not** a Python package, but a separate command-line app; how to install it depends on your OS.* :exclamation:
-  - :exclamation: *In a Debian-based Linux (such as Ubuntu or Mint), `sudo apt install espeak-ng`. This is the **only** part of installing Raven that needs admin privileges.* :exclamation:
-  - :exclamation: *Raven only ever calls `espeak-ng` from its `tts` module, and only for those inputs for which the TTS's built-in [Misaki](https://github.com/hexgrad/misaki) phonemizer fails.* :exclamation:
+  - The TTS falls back to `espeak-ng` as its phonemizer for out-of-dictionary words in English, and for some non-English languages. It comes bundled with Kokoro's dependencies, as the `espeakng-loader` Python package, so there is nothing extra to install.
 - `websearch`: A local [SERP](https://en.wikipedia.org/wiki/Search_engine_results_page) processor, used by the `websearch` tool of *Raven-librarian*.
   - Continuation of the `websearch` module of *SillyTavern-Extras*, with improvements ported from the newer extension [SillyTavern-WebSearch-Selenium](https://github.com/SillyTavern/SillyTavern-WebSearch-Selenium).
   - We also provide a custom web API endpoint that returns structured search results (to easily keep each link with the corresponding search result).
@@ -414,7 +410,7 @@ Kokoro's single-letter language codes are (from [its README](https://github.com/
 - 🇧🇷 'p' => Brazilian Portuguese pt-br
 - 🇨🇳 'z' => Mandarin Chinese
 
-*All* of the voices can speak English, regardless of which language they were designed for (at least as long as you have `espeak-ng` installed; I haven't tested without it).
+*All* of the voices can speak English, regardless of which language they were designed for.
 
 For example, if you use `ff_siwis` as the voice, you'll get a French accent. (_Editor's note: Raven-avatar provides a maid character for testing._)
 
@@ -1610,11 +1606,6 @@ To send several texts, use a list:
 
 
 ## Speech synthesizer (TTS)
-
-:exclamation: *To use TTS, `espeak-ng` must be installed manually on the server because it's a non-Python dependency of the TTS feature.* :exclamation:
-
-:exclamation: *The TTS engine Kokoro-82M uses it as a phonemizer fallback for out-of-dictionary words
-in English, as well as for some non-English languages.* :exclamation:
 
 ### GET "/api/tts/info"
 

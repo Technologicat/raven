@@ -18,6 +18,10 @@
 
 ## 0.2.12 (in progress)
 
+### Changed
+
+- **Installing Raven needs no admin rights, and no separate `espeak-ng`.** The TTS's fallback phonemizer comes bundled with its Python dependencies; the docs telling you to install it system-wide were out of date.
+
 ### Fixed
 
 - **`raven-avatar-settings-editor`'s recorded audio files now have the right extension.** The audio is FLAC, but the files were named `.mp3`, and the help card said MP3 too.
