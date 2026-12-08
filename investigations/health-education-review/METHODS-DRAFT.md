@@ -58,8 +58,9 @@ and 13 June 2025, with a hierarchical keyword strategy running from single terms
 The flowchart borrows PRISMA's shape, and the process follows PRISMA's order: screening on titles and abstracts, then
 the full texts, retrieved once screening was complete. It differs in two ways:
 
-- **Screening was done by an LLM, against a written definition of scope**, with the authors deciding wherever it was
-  unsure or contradicted their own earlier decisions. PRISMA assumes that screening is a basic mechanical filter,
+- **Screening was done in two layers: first by an LLM, against a written definition of scope, then by the authors**,
+  who reviewed its proposals, read every record it was unsure of or that contradicted their own earlier decisions,
+  and had the final say. PRISMA assumes that screening is a basic mechanical filter,
   which is what was feasible when PRISMA 2020 was written.
 - **The screening criteria were not fixed in advance.** The definition of scope was written from the authors' first
   two passes by hand and refined over four trial runs. So the approach is exploratory rather than confirmatory.
