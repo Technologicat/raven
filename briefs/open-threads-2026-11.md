@@ -180,6 +180,17 @@ call the current changes complete:
    a frontend that starts it), `--listen`, and its options (`raven.tools.mcpserver`).
 10. **Done 2026-12-04**: 0.2.11 "Magellanic Clouds", tagged `v0.2.11` on 77b116a6, CI green on the commit and on the tag; the default suite (`ml` included), `--run-gui` and `--run-llm` (gufo) all passed locally first. The release (`release` skill); the maintainer's Mac-using colleague wants the new Visualizer.
 
+**Done 2026-12-08: both methods drafts.**
+- **Health education** (`investigations/health-education-review/METHODS-DRAFT.md`), reviewed by the maintainer and
+  revised: the final set is 30 (10 more excluded on closer examination: 6 out of scope, 4 with no full text); the
+  grouping is kept as formed on the 40, any further tuning by hand; the variation heatmap with a caption
+  (`compare_groupings.py --paper`); the relation to the biology and geography papers. **Waiting:** the updated
+  manuscript today or soon, with the list of the 10, then a new Visualizer dataset of the 30 for the word clouds
+  (which mode, phrases or words, decided later).
+- **AOKK** (`investigations/aokk-corpus-scope/METHODS-DRAFT.md`), first version, looked over by the maintainer: one
+  question left, the chart's Education ProQuest identified/excluded pair being off by one; the final set waits on the
+  team's hand check of the 495 held.
+
 **Next, Monday 2026-12-07** (the maintainer, 2026-12-04), alongside the writing:
 - **Track down the AOKK v3 cluster counts**, 60 / 38 against 61 / 39 (item 8 above); the AOKK article needs it.
 - **Read the clustering hyperparameter sweep's results**, which the maintainer has not looked at yet:
