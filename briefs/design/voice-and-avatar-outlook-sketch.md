@@ -178,8 +178,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   a speaker id per clip, VoxPopuli a gender too, Common Voice a gender for about two thirds of its
   hours; LibriVox names readers per section, and 205 of its 232 sections have one reader (the rest,
   mostly *Ruhtinas*, 4.8 h with two, need diarization or dropping). For grouping by timbre, one
-  speaker embedding per speaker, clustered (SpeechBrain's ECAPA, for one); for Common Voice's missing
-  genders, pitch or a small classifier.
+  speaker embedding per speaker, clustered (SpeechBrain's ECAPA, for one). For Common Voice's missing
+  genders, pitch alone does not decide it — some women have a low voice (Juha) — so a classifier on
+  the same embeddings, with the uncertain ones settled by ear.
 - **LibriVox needs cutting into clips, which needs a forced aligner for Finnish.** Sections run a median
   of 18 minutes and up to 65, and training wants clips of a few seconds with exact text; the books'
   texts are on Project Gutenberg. Surveyed 2026-12-08:
