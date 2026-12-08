@@ -55,18 +55,21 @@ and 13 June 2025, with a hierarchical keyword strategy running from single terms
 
 ## How the process differs from PRISMA
 
-The flowchart borrows PRISMA's shape, but the process differs from what PRISMA assumes, in the same ways as the
-group's ongoing AOKK review, which uses the same tools and approach (discussed 2026-11-19):
+The flowchart borrows PRISMA's shape, and the process follows PRISMA's order: screening on titles and abstracts, then
+the full texts, retrieved once screening was complete. It differs in two ways:
 
-- **Screening and eligibility were one step, not two.** Where an abstract did not settle a record, the authors
-  looked at its full text as needed.
-- **PRISMA assumes** that screening is a basic mechanical filter, which is what was feasible when PRISMA 2020 was
-  written; that every full text is retrieved and examined; and that full texts are retrieved only once screening is
-  complete.
+- **Screening was done by an LLM, against a written definition of scope**, with the authors deciding wherever it was
+  unsure or contradicted their own earlier decisions. PRISMA assumes that screening is a basic mechanical filter,
+  which is what was feasible when PRISMA 2020 was written.
 - **The screening criteria were not fixed in advance.** The definition of scope was written from the authors' first
-  two passes by hand and refined over four trial runs, within that combined step. So the approach is exploratory
-  rather than confirmatory.
-- **The criteria may have been shaped by decisions made against a full text**, which the section should say.
+  two passes by hand and refined over four trial runs. So the approach is exploratory rather than confirmatory.
+
+**Screening used titles and abstracts only.** Every full text available was then retrieved and examined by hand, and
+those decisions are the only ones made against a full text: 6 studies excluded as out of scope, and 4 whose full text
+could not be obtained.
+
+The group's ongoing AOKK review, made with the same tools (discussed 2026-11-19), differs from this one here: there,
+screening and eligibility were one step, with full texts read as needed during screening.
 
 ## Preparing the records
 
