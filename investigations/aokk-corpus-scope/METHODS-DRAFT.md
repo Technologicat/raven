@@ -223,9 +223,10 @@ Visualizer is a two-dimensional projection of the same embeddings (t-SNE), on wh
 version 0.2.11, which found the final clusters on the two-dimensional map, and left some studies in no cluster (E.
 Jeronen & J. Jeronen, 2026, the biology paper, describes it). Here the clusters are found from the full description
 of each study's meaning, before any map is drawn, and the map only shows them. Measured on two corpora from unrelated
-fields, clusters found this way hold together measurably better than those found on the map. And every study is
-placed in a cluster, where the earlier method, on the corpus where this was measured, left about a quarter of the
-studies in none. The measurements are in `../highdim-clustering/`. (For a reviewer who asks: the
+fields, clusters found this way hold together measurably better than those found on the map. Fewer studies are left
+outside any cluster as outliers, though some still are: 110 of the 1,177 in the kept and held set (9%), and 86 of
+the 682 kept (13%), where the earlier method, on the corpus where this was measured, left about a quarter. The
+measurements are in `../highdim-clustering/`. (For a reviewer who asks: the
 earlier method was HDBSCAN, first on the embeddings and then again on the t-SNE projection; the new one is
 agglomerative clustering with average linkage on the embeddings.)
 
