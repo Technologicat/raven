@@ -383,17 +383,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     Finnish spelling cannot write (a wider w, a voiced z, English j). Matched on stems so Finnish endings
     carry through ("Shakespearen", "Zürichissä") — the machinery `grimoire`'s `lorebookcore` already
     has, with its Finnish-tuned rules for stem length and consonant gradation.
-  - **Foreign words at scale**, 10³–10⁵ of them, beyond any hand-written list. **Proposed**: a word not
-    found in a Finnish word list (the Institute for the Languages of Finland's *Nykysuomen sanalista*,
-    which Juha has used academically; Kotus's open-data page lists it under LGPL, EUPL 1.1 and CC BY-ND
-    3.0, any of them — LGPL suits Raven, using it unmodified; to confirm at download, since a registry
-    records slightly different terms), but known to Misaki's English dictionary, takes Misaki's English
-    pronunciation — already in Kokoro's phoneme set, spoken by the same checkpoint, so no second engine
-    and no voice to match — mapped to a Finnish city dweller's version by a table of some forty phonemes
-    (Juha to design: ɹ→r, keep æ, θ kept or mapped as a register choice). That covers English, likely the
-    bulk; for names and other languages, an LLM-drafted lexicon of the most frequent, spot-checked.
-    **Whether the Finnish fine-tune can still say English phonemes is open** — kikiri retrained every
-    module on German only. Juha: sounding like a native Finnish speaker comes first, and losing English
+  - **Foreign words at scale**, 10³–10⁵ of them, beyond any hand-written list. **Proposed**: a word not found
+    in a Finnish word list (the Institute for the Languages of Finland's *Nykysuomen sanalista*, which Juha
+    has used academically; Kotus's open-data page lists it under LGPL, EUPL 1.1 and CC BY-ND 3.0, any of them
+    — LGPL suits Raven, using it unmodified; to confirm at download, since a registry records slightly
+    different terms), but known to Misaki's English dictionary, takes Misaki's English pronunciation — already
+    in Kokoro's phoneme set, spoken by the same checkpoint, so no second engine and no voice to match — mapped
+    to a Finnish city dweller's version by a table of some forty phonemes (Juha to design: ɹ→r, keep æ, θ kept
+    or mapped as a register choice). That covers English, likely the bulk; for names and other languages, an
+    LLM-drafted lexicon of the most frequent, spot-checked. **Whether the Finnish fine-tune can still say
+    English phonemes is open** — kikiri retrained every module on German only, yet its German base still says
+    English fine (heard 2026-12-09); our Finnish smoke checkpoint adds an echo of a few milliseconds, slightly
+    metallic — the first quality signal from our own training, after 23 minutes of mixed-microphone data, to
+    check against the real run. Juha: sounding like a native Finnish speaker comes first, and losing English
     would be funny but acceptable.
   - **Other languages' loans** (Juha): German ones exist, rare (*zeitgeist* as *tsaitgaist*;
     *schadenfreude* has a native equivalent, so nobody uses it). French loans mostly do not exist as such
