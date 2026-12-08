@@ -127,13 +127,14 @@ That gives 40 included studies: 32 of the tool's 36, plus the 6 reinstated, plus
 exclusions are the 67 proposed exclusions the authors let stand, the 4 they overruled, and the 6 they decided by
 hand.
 
-The authors had also decided 81 distinct records by hand during the trial runs. Those decisions were carried into the
-reported run; where one contradicted the run (10 records), it was put in front of the authors first.
+The authors had also decided 81 distinct records by hand during their passes and the trial runs (58 excluded, 23
+included). Those decisions were carried into the reported run; where one contradicted the run (10 records), it was put
+in front of the authors first.
 
-So the authors read 18 records: the 8 the screening sent to them, and the 10 where the run contradicted an earlier
-hand decision. The other 67 proposed exclusions were not read by a person. Of those, 66 were the judge's, and the
-reviewer had found no case for including any of them. The remaining one was excluded by a rule, resting on a
-quotation from the record that had been checked against its text.
+So in the reported run, the authors read 18 records: the 8 the screening sent to them, and the 10 where the run
+contradicted an earlier hand decision. Of the 67 proposed exclusions that stood, the authors had already excluded 48
+by hand, the rule's one among them. The other 19, all the judge's, were never read by a person, and the reviewer had
+found no case for including any of them.
 
 **For the limitations, or the discussion:** of the 6 exclusions the authors reversed, 4 had been proposed on the
 SDG-framing ground at high confidence. That ground is the one where the model and the authors' reading of the scope
