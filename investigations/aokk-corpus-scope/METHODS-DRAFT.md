@@ -213,9 +213,10 @@ ran about twice as fast on the group's hardware, so it was chosen.
 
 ## Clustering
 
-**The method.** The included studies were embedded by their titles and abstracts (the text-embedding model
-`Snowflake/snowflake-arctic-embed-l`), and clustered by agglomerative clustering in the embedding space (average
-linkage, cosine distance, the embeddings centered first), with the tree cut at 100 clusters. The map shown in the
+**The method.** The included studies were grouped by their titles and abstracts so that studies similar in meaning
+group together. (For a reviewer who asks: text embeddings from the model `Snowflake/snowflake-arctic-embed-l`,
+clustered agglomeratively in the embedding space, with average linkage and cosine distance, the embeddings centered
+first, and the tree cut at 100 clusters.) The map shown in the
 Visualizer is a two-dimensional projection of the same embeddings (t-SNE), on which the clusters are drawn.
 
 **Where to cut the tree** was chosen by measurement (2026-12-03): cutting the same tree at every multiple of 5, and
