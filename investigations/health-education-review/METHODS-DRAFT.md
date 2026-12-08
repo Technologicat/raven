@@ -199,7 +199,9 @@ themes is made by the authors by hand.
 **On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the
 adopted run's conditions (19 November 2026): the same prompt, the same 40 studies as the model saw them, the same
 aim and the same model on the same machine, at the low reasoning effort used throughout. The model offers three
-settings, `xhigh` (its default), `low` and `off`. LM Studio takes no effort setting from the client, so it was set to
+settings, `xhigh` (its default), `low` and `off` **[Question: Qwen's documentation, as Willison quotes it, lists
+`xhigh`, `medium` and `low`]**. The default is known to think at great length even on simple tasks (Willison, 2026,
+<https://simonwillison.net/2026/Aug/16/qwen-38-27b/>), hence `low`. LM Studio takes no effort setting from the client, so it was set to
 `low` on the LM Studio side, in a chat template otherwise identical to the model's own. Only the order of the studies was shuffled in each run, so that a
 stable result could not come from the order. The measurements are in `../llm-thematic-grouping/`.
 
