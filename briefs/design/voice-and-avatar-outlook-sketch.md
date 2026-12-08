@@ -227,6 +227,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     built**: a lab-kept patch to both training scripts that saves every N steps and on a stop signal,
     schedulers and position in the epoch included, and resumes from there; plus pause and resume
     commands. Around a hundred lines, and a test that a resumed run continues where it stopped.
+  - **The whole loop runs, 2026-12-08.** Stage 2 on the same smoke data (validation: mel 0.413, duration
+    1.283, F0 4.33), the result kept as a Kokoro model file (its five inference modules), a voicepack
+    averaged over the 12 speakers with kikiri's extraction, and Finnish synthesized in stock Kokoro
+    through the strict loader — which our own checkpoint passes. Two short epochs moved the weights about
+    1% from the German base, so the clips test the loop, not the quality.
+  - **LibriVox cut into clips, 2026-12-08**: five books by the natural-delivery readers, 17,216 clips,
+    15.7 h. Checked by transcribing every clip and comparing with its text: median character error 6.5%
+    with the aligner's own recognizer; the bad clips are mostly one- or two-word fragments, so a filter
+    on length and error keeps about 14.8 h at trial thresholds (1.5 s, 30%), to be set by ear. The
+    recognizers write modern Finnish, so the error rate penalizes old spellings even where the cut is
+    right. Whisper (through Raven) cross-checks, as an independent recognizer.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
