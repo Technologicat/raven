@@ -122,8 +122,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   microphone along with the language, so filtering matters. Female Finnish volunteers are scarce.
 - **More audio to check** (the F5-TTS fine-tune above used both):
   - **VoxPopuli**, EU Parliament recordings 2009–2020: [`facebook/voxpopuli`](https://huggingface.co/datasets/facebook/voxpopuli),
-    config `fi` — **27 transcribed hours from 84 speakers**, CC0 (with the European Parliament's legal
-    notice for the raw data). Whether its register suits a lab assistant is unknown until listened to.
+    config `fi` — **27 transcribed hours from 39 speakers** (84 in its card; 39 in the data), CC0 (with
+    the European Parliament's legal notice for the raw data). Whether its register suits a lab assistant
+    is unknown until listened to.
     Downloaded 2026-12-08 for local listening: four parquet files, with gender and speaker ids per clip;
     the first training shard has **2856 female clips against 1083 male**, the reverse of Common Voice's
     gap. The [legal notice](https://www.europarl.europa.eu/legal-notice/en/) permits reuse "for personal
@@ -142,6 +143,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     classifier from a few dozen labelled clips is held in reserve, for if per-speaker judgement proves too
     coarse. The same plan serves LibriVox, with far fewer readers — and Common Voice too, where some
     speakers also use the oratory register (Juha: some people just speak into a microphone like that).
+    **All 39 heard, 2026-12-09** (Juha; verdicts in the lab), one clip each, picked by a rough SNR since
+    the acoustic-filter tools are not set up yet: mostly loud oratory, but **6 female and 8 male speakers
+    in a natural or middle register** — the VoxPopuli candidates. Its gender labels are per clip and
+    inconsistent (19 speakers carry both), so genders were settled by ear. Some clips open with the
+    chair's English, and a few have equipment glitches: clip-level faults for a recognizer check to catch.
+    **The vocal-effort measures track the register heard, in order** (alpha ratio medians: natural −10.6
+    dB, middle −10.4, oratory −7.5, very loud −5.3), with wide overlap: good for ordering speakers before
+    listening, not for replacing it.
   - **LibriVox**, public-domain audiobooks, likely usable on Juha's prior. The Hugging Face entry the
     F5-TTS card names, `mrfakename/librivox-full-catalog-archive`, is the catalog only, with no audio;
     the Finnish recordings themselves are on [librivox.org](https://librivox.org/), found by language:
