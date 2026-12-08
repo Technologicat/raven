@@ -131,8 +131,9 @@ not needing one (the authors, 2026-11-17).
   table (below) and the content analysis of the review-automation brief (items 8 and 11) read from.
 
 - **The word clouds** (above).
-- **The countries and educational levels** of the 40 (the manuscript's per-country table): by hand, or by the fulltext
-  tool planned in the review-automation brief (item 8).
+- **The countries and educational levels** (the manuscript's per-country table) were made by hand by the authors,
+  from the full texts (reported 2026-12-08). Kept as ground truth: the fulltext tool planned in the review-automation
+  brief (item 8) can be tested against it when it is built.
 
 ## Where the files are
 

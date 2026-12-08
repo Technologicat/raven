@@ -105,7 +105,8 @@ agree or were unsure:
 - **The reviewer**, an independent second pass, read each record the judge had proposed to exclude. It was asked
   the opposite question: is there a credible case that the record belongs in scope? It was not told that the record
   had been judged, nor shown the grounds. A record it made a case for went to a person instead of being excluded.
-  As a control on the reviewer's discrimination, 40 kept records were mixed in, unlabelled.
+  As a control on the reviewer's discrimination, 40 kept records were mixed in, unlabelled for the reviewer; in the
+  authors' check of the reviewer's answers they were shown labelled, as the control.
 - **Extraction and rules.** For each kept record, the LLM extracted structured fields from the record's own text:
   the setting, the learners, whether there is health content, the sense in which "sustainability" is used, and the
   health topic. Where a field had to be supported by a quotation, the quotation was checked against the record's
@@ -189,8 +190,9 @@ themes is made by the authors by hand.
 
 **On repeatability.** An LLM grouping varies from run to run, so the grouping was repeated ten times under the
 adopted run's conditions (19 November 2026): the same prompt, the same 40 studies as the model saw them, the same
-aim and the same model on the same machine, at a low reasoning effort. The adopted run's effort was not logged,
-but that machine's setting had stood at low for a long time before. Only the order of the studies was shuffled in each run, so that a
+aim and the same model on the same machine, at the low reasoning effort used throughout. The model offers three
+settings, `xhigh` (its default), `low` and `off`. LM Studio takes no effort setting from the client, so it was set to
+`low` on the LM Studio side, in a chat template otherwise identical to the model's own. Only the order of the studies was shuffled in each run, so that a
 stable result could not come from the order. The measurements are in `../llm-thematic-grouping/`.
 
 - **The ten runs produced four to seven themes each.** The adopted run's seven is within that range.
@@ -203,9 +205,10 @@ stable result could not come from the order. The measurements are in `../llm-the
 So the themes are a plausible reading of the material rather than the only one, and the authors' check is what
 makes this one the result. The figures describe the method, not the adopted run.
 
-References, to check before citing: Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-Classification*, 2, 193–218. Collins, L. M., & Dent, C. W. (1988). Omega: A general formulation of the Rand index of
-cluster recovery suitable for non-disjoint solutions. *Multivariate Behavioral Research*, 23(2), 231–242.
+References, checked against Crossref (2026-12-08): Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal
+of Classification*, 2(1), 193–218. https://doi.org/10.1007/BF01908075. Collins, L. M., & Dent, C. W. (1988). Omega: A
+general formulation of the Rand index of cluster recovery suitable for non-disjoint solutions. *Multivariate
+Behavioral Research*, 23(2), 231–242. https://doi.org/10.1207/s15327906mbr2302_6
 
 ## Still to come
 
@@ -219,7 +222,6 @@ cluster recovery suitable for non-disjoint solutions. *Multivariate Behavioral R
 
   **[Question]** Phrases, words, or one of each? (Raven's third mode, the clusters' themes, does not apply here: the
   themes are the adopted grouping, which a new import would not reproduce.)
-- **The per-country and educational-level table**, which needs the full texts (`README.md`, *Open*).
 
 ## Details the manuscript probably doesn't need
 
