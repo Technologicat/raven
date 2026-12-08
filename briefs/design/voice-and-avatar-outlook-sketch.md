@@ -192,6 +192,23 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     before any training: the German checkpoint reading Finnish phonemes in a German voice (a German
     reading Finnish, or an American?), and the same checkpoint with `af_nova` (does a voice carry over
     to a checkpoint it was not made for?).
+  - **Listened to, 2026-12-08 — the hypothesis checks out** (Juha): German is a better base for a
+    Finnish fine-tune than English. Fifteen clips from the lab's `scripts/kokoro-xckpt.py`:
+    - **The control works.** The Stage 1 base "sounds like an old speech synthesizer"; the Victoria
+      Stage 2 checkpoint's quality "is perfect for German".
+    - **Voicepacks carry over to the German checkpoints**: `af_nova` on Victoria's checkpoint speaks
+      "perfect German". The reverse does not: Victoria's voicepack on English Kokoro is intelligible but
+      "weird, not natural at all". Not recommended.
+    - **Finnish on the German checkpoints sounds like a foreigner speaking Finnish**, the accent slightly
+      less thick than Chatterbox's; "might be tunable". The best so far is `af_nova` on the Stage 1
+      base reading the long text: like Kokoro's own `af_nova` with a lighter accent, "very much like a
+      German speaking Finnish, instead of a native English speaker speaking Finnish".
+    - **Short sentences come out less natural**, which Kokoro, and apparently kikiri, struggle with in
+      general; on the short text Victoria's checkpoint did better than the base. **Long vowels and
+      consonants need work** ("Tuuli tuli tulliin").
+    - The loading needs care: kikiri's checkpoints use different parameter names, and Kokoro's own
+      loader falls back to a non-strict load that silently leaves the mismatched layers untrained. The
+      script translates the names and loads strictly.
 - **G2P needs no system package.** Misaki runs espeak-ng from
   [`espeakng-loader`](https://pypi.org/project/espeakng-loader/), a wheel bundling `libespeak-ng` 1.52 and
   its data, Finnish included, for Linux, macOS and Windows on x86 and ARM; `kokoro` depends on
