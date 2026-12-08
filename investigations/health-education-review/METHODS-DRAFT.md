@@ -206,6 +206,12 @@ effort setting from the client, so it was set to `low` on the LM Studio side, in
 to the model's own. Only the order of the studies was shuffled in each run, so that a stable result could not come
 from the order. The measurements are in `../llm-thematic-grouping/`.
 
+**Figure: the run-to-run variation.** A heatmap of the ten runs, drawn by `compare_groupings.py --paper` into the run's
+`llm-grouping/aim-topic+import-prompt/figures/` (2026-12-08). Draft caption: *The share of the ten runs in which each
+pair of studies shares a theme, the studies ordered by average linkage; the columns are the same studies as the rows,
+in the same order. The stable cores are the solid yellow blocks, such as Hayes et al. (2019) to Wiecha et al. (2004),
+and Bajracharya (2009) to Cooke et al. (2011). The speckle shows which studies drift between themes.*
+
 - **The ten runs produced four to seven themes each.** The adopted run's seven is within that range.
 - **Agreement between runs**, averaged over all 45 pairs: an adjusted Rand index of 0.50 and an omega index of
   0.48. Both are 0 for chance agreement and 1 for identical groupings. The adjusted Rand index compares each
