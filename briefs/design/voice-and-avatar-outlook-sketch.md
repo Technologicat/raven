@@ -219,7 +219,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     Finnish synthesis — and **cut the natural-delivery LibriVox books into clips**; then speaker
     selection and the training mix in an interactive session; then the real runs. **Training should
     be resumable**, so it can use the local AI server's idle GPU time and pause whenever the LLM is
-    needed; at roughly 30 h per epoch, that means resuming mid-epoch.
+    needed; at roughly 30 h per epoch, that means resuming mid-epoch. **What kikiri's StyleTTS 2 does
+    now**, read 2026-12-08: it saves only at epoch ends (`save_freq`), with weights, optimizer states and
+    the epoch and step counters but not the OneCycleLR schedulers, so a resumed run restarts its learning-
+    rate schedule; resuming (`pretrained_model` plus `load_only_params: false`) restarts at the saved epoch
+    index, which looks like it repeats the finished epoch; there is no signal handling. **The fix, not yet
+    built**: a lab-kept patch to both training scripts that saves every N steps and on a stop signal,
+    schedulers and position in the epoch included, and resumes from there; plus pause and resume
+    commands. Around a hundred lines, and a test that a resumed run continues where it stopped.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
