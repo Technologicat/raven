@@ -209,8 +209,15 @@ cluster recovery suitable for non-disjoint solutions. *Multivariate Behavioral R
 ## Still to come
 
 - **Word clouds**: one of the final 30 studies, made once the list of the 10 excluded is in, and possibly one of
-  all 117 screened records beside it for comparison. Not yet made. They are made from the titles and abstracts, with stop words and publisher
-  boilerplate (copyright statements and the like) removed.
+  all 117 screened records beside it for comparison. Not yet made. They are made from the studies' titles and
+  abstracts, with publisher boilerplate (copyright statements and the like) removed, in one of two modes:
+  - **Phrases**: the noun phrases, each sized by how many of the studies use it. An abbreviation and its long form
+    count as one phrase, and a longer phrase stands in for a shorter one it contains where it is found in at least
+    half as many studies (*large language model* for *language model*).
+  - **Words**: the single words, without stop words, each sized by how often it occurs.
+
+  **[Question]** Phrases, words, or one of each? (Raven's third mode, the clusters' themes, does not apply here: the
+  themes are the adopted grouping, which a new import would not reproduce.)
 - **The per-country and educational-level table**, which needs the full texts (`README.md`, *Open*).
 
 ## Details the manuscript probably doesn't need
