@@ -7,12 +7,13 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 
 *Places where the record runs out and the authors know the answer are marked **[Question]**.*
 
-***Pending:** the coauthor has since excluded two more studies on closer reading (reported 2026-11-19), which two
-not yet known. The counts below are the 40 as screened, and change once those two are identified.*
+***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08), but which
+ten is not yet recorded here. **[Question]** The grouping was made on the 40: is it kept as it is, or redone on the
+30? The same goes for the word clouds, still to be made.*
 
 ## Overview
 
-Processing ran in five steps:
+Processing ran in six steps:
 
 1. The records were retrieved from Scopus.
 2. Two technical steps prepared them: deduplication, and completing truncated abstracts from Crossref.
@@ -21,6 +22,9 @@ Processing ran in five steps:
 4. The 40 included studies were grouped into themes by the LLM, both with and without the review's aim given to the
    model. The authors compared the two, and used the grouping made with the aim.
 5. The authors checked that grouping against every abstract and adopted it unchanged.
+6. On closer examination, the authors excluded 10 of the 40: 6 that were not about health education in primary or
+   secondary schools or in teacher education, and 4 whose full text was not accessible. The final set is 30
+   studies.
 
 All of the LLM work was done locally, on the research group's own hardware: no record was sent to an external
 service. The software was the open-source Raven toolkit (<https://github.com/Technologicat/raven>), version
@@ -36,6 +40,8 @@ LM Studio.
 | Screened (titles and abstracts) | 117 (95 articles, 20 book chapters, 2 books) |
 | Excluded at screening | 77 |
 | Included, and grouped into themes | 40 |
+| Excluded on closer examination | 10 (6 not about health education in primary, secondary or teacher education; 4 with no accessible full text) |
+| Final set | 30 |
 
 How the 77 exclusions break down between the LLM and the authors is in *Screening* below. The flowchart could show
 it as one box or as two.
