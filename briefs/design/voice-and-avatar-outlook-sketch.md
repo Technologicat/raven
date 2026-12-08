@@ -233,8 +233,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     ([issue #44](https://github.com/semidark/kikiri-tts/issues/44), 2026-09-26, "in good faith", AS IS):
     QwenTTS re-synthesizing and expanding the HUI corpus's LibriVox readers (CC0), so each voice is a
     clone of a real reader — Martin of a named LibriVox volunteer. Released voices, so usable as they are
-    under the single-person rule's scope; what QwenTTS's terms say about training on its output is
-    unchecked.
+    under the single-person rule's scope. **QwenTTS's terms, checked 2026-12-08**: the open
+    [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) family is plain Apache-2.0 (repository and model
+    cards, ungated, no use policy beyond the license), and its base model's card names fine-tuning other
+    models as a use. That the maintainer used the open model, not Alibaba's hosted Qwen TTS service, is
+    inferred from "no hosted or proprietary commercial TTS APIs" — worth confirming upstream.
   - **Starting a Finnish fine-tune from the German base instead of English Kokoro** is Juha's lead: the
     two languages' pronunciation is close, so the result should sound more native. Two listening tests
     before any training: the German checkpoint reading Finnish phonemes in a German voice (a German
