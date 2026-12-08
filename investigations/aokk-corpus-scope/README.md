@@ -870,6 +870,11 @@ the tool (and 4 already in the team's 72), kept 98, sent to a person 52. Drawn a
 decided rules in Finnish (`Rajaus.txt`), which raters are asked to follow where they and their own reading disagree. Sent to the team the same day; their ratings are expected by 2026-11-11.
 Unlike on the 72, the full-text check is the commonest reason for a hold here: 33 of the 52.
 
+**Its ratings came back** as `pool300-blind/sample_filled.xlsx` (scored 2026-12-08 with `draw_blind_sample.py score`):
+54 of 60 rated. Removed: 0 of 28 rated in scope, so at most 10.1% of removals are wrong (one-sided 95%). Kept: 14 of 18
+rated out of scope. To a person: 1 of 8 in scope. Under the rules of 2026-11-06; the lenient keeps are what the rules
+of 11 and 24 November tightened.
+
 - **What it means for the full run**, scaled from the pool to the corpus's 4489 sifted records: about 2200 removed, 1480
   kept and 790 to a person, about 490 of those by the full-text check alone; without it, about 300. That is near the
   thousand the maintainer named as the point to reconsider (2026-11-06). The team asked for those records to be flagged;
