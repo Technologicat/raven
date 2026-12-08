@@ -148,9 +148,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     [29 completed books and 1 in progress](https://librivox.org/search?primary_key=22&search_category=language&search_page=1&search_form=get_results&search_order=alpha)
     as of 2026-12-08, much of it Juhani Aho. Readers show only in each book's metadata. Juha's first look:
     at least three female readers (about 80 and 12 minutes in *Juha*, about 2.5 hours in *Helsinkiin*),
-    and male readers seemingly dominated by one person — to be confirmed from the complete metadata. The
-    LibriVox API (`/api/feed/audiobooks/?extended=1`) can tally readers and section lengths per book; the
-    site was timing out (Cloudflare 522) when tried, so the tally waits.
+    and male readers seemingly dominated by one person — to be confirmed from the complete metadata. **The
+    tally, from the LibriVox API** (`/api/feed/audiobooks/?extended=1`, 2026-12-08): **74 hours in 232
+    sections by 29 readers, but concentrated** — two readers hold 21 and 19 hours, the next two 7 and 6,
+    and only eleven reach an hour. The search's results list 28 entries: 16 complete Finnish books, one
+    abandoned (*Viimeinen ottelu*, no audio), and Finnish pieces in 11 multilingual collections, about
+    100 minutes in all. The API's book-level `language` tags those collections `Multilingual`, so only
+    the site's language search finds them; section-level `language` is unreliable in whole Finnish books,
+    which carry `English` on their sections. Archive.org also has the 128 kbps originals beside the
+    64 kbps files the API links. Which readers are female is for listening, not for the metadata.
 - **Kokoro has no Finnish at all**, not even an attempt — but a fine-tune managed German, which shares
   some pronunciation structure with Finnish. **More languages** would be interesting if the model has
   the capacity (Juha): German is already done by kikiri-tts and could be adopted; Finnish is critical
