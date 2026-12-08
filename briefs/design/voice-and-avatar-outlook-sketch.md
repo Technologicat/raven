@@ -257,6 +257,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     - The loading needs care: kikiri's checkpoints use different parameter names, and Kokoro's own
       loader falls back to a non-strict load that silently leaves the mismatched layers untrained. The
       script translates the names and loads strictly.
+- **If it works, the Finnish voice(s) get released** (Juha, 2026-12-08), the shape still open. The
+  wish: Kokoro, plus kikiri for German, plus our Finnish fine-tune, as one package Raven pulls in, so the
+  voice list gains two languages. A fitting shape, from what is verified above: **one checkpoint per
+  language (327 MB each), voicepacks shared** — Raven picks the checkpoint by language and the voice by
+  name, loading checkpoints lazily. A single multilingual checkpoint would need Kokoro's unreleased
+  training data to keep its other languages. If Kokoro's voices carry over to our Finnish checkpoint as
+  they did to the German one, the Finnish voice list needs no voice derived from anyone. Raven would need
+  a strict loader for kikiri-format checkpoints, espeak G2P for `de` and `fi` (stock Misaki has it), and
+  a language-to-checkpoint map.
 - **G2P needs no system package.** Misaki runs espeak-ng from
   [`espeakng-loader`](https://pypi.org/project/espeakng-loader/), a wheel bundling `libespeak-ng` 1.52 and
   its data, Finnish included, for Linux, macOS and Windows on x86 and ARM; `kokoro` depends on
