@@ -236,10 +236,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     be resumable**, so it can use the local AI server's idle GPU time and pause whenever the LLM is
     needed; at roughly 30 h per epoch, that means resuming mid-epoch. **What kikiri's StyleTTS 2 does
     now**, read 2026-12-08: it saves only at epoch ends (`save_freq`), with weights, optimizer states and
-    the epoch and step counters but not the OneCycleLR schedulers, so a resumed run restarts its learning-
-    rate schedule; resuming (`pretrained_model` plus `load_only_params: false`) restarts at the saved epoch
-    index, which looks like it repeats the finished epoch; there is no signal handling. **The fix, not yet
-    built**: a lab-kept patch to both training scripts that saves every N steps and on a stop signal,
+    the epoch and step counters but not the OneCycleLR schedulers (which, it turned out, are never
+    stepped: the learning rate is constant); resuming (`pretrained_model` plus `load_only_params: false`)
+    restarts at the saved epoch index, which looks like it repeats the finished epoch; there is no signal
+    handling. **The fix**: a lab-kept patch to both training scripts that saves every N steps and on a stop signal,
     schedulers and position in the epoch included, and resumes from there; plus pause and resume
     commands. Around a hundred lines, and a test that a resumed run continues where it stopped.
   - **The whole loop runs, 2026-12-08.** Stage 2 on the same smoke data (validation: mel 0.413, duration
@@ -253,6 +253,23 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     on length and error keeps about 14.8 h at trial thresholds (1.5 s, 30%), to be set by ear. The
     recognizers write modern Finnish, so the error rate penalizes old spellings even where the cut is
     right. Whisper (through Raven) cross-checks, as an independent recognizer.
+  - **Resumable training, built and tested 2026-12-09** (the lab's `patches/kikiri-resumable.patch`, with
+    pause and resume scripts): a resume checkpoint every N steps and on a stop signal, and a resume into the
+    middle of the interrupted epoch. Tested unattended on both stages: paused at step 21, resumed at step 21,
+    with the iteration counter and the Adam step counters restored (Stage 2's checked on the predictor, which
+    that stage steps from the start; the decoder only from its joint epoch), and the epoch finished and
+    validated. **The learning rate is flat**: neither training script ever steps its OneCycleLR schedulers,
+    which with `div_factor=1, final_div_factor=1` would hold it at 1e-4 anyway. **Juha's stance**: keep the
+    constant LR if it works, since compute does not allow re-running the training many times to compare
+    schedules; a cyclical LR worked well in his VAE experiments (on MNIST), so schedules are worth trying if
+    small-scale tests make experiments cheap. An external RTX 4090 joins from 2026-12-10, which is faster.
+  - **Clip filter results, 2026-12-09** (≥ 1.5 s; character error ≤ 30% by both the aligner's recognizer and
+    Whisper): **LibriVox**, re-cut from four books (*Satuja* dropped by ear), keeps 11,730 of 14,118 clips,
+    **12.1 of 12.9 h**, from three readers (6.0, 5.0 and 1.2 h). **VoxPopuli**, every clip of the 14
+    candidate speakers picked by ear, keeps 2,244 of 2,524, **5.9 of 6.7 h**, most of it from five speakers.
+    **Numbers written in digits are open**: VoxPopuli's transcripts write them so (208 clips, 0.7 h; LibriVox
+    has almost none), and waiving the check for those clips would add 0.3 h. Juha: include them only if they
+    can be trusted, since training-data quality comes first.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
@@ -328,6 +345,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   they did to the German one, the Finnish voice list needs no voice derived from anyone. Raven would need
   a strict loader for kikiri-format checkpoints, espeak G2P for `de` and `fi` (stock Misaki has it), and
   a language-to-checkpoint map.
+- **The Finnish training recipe gets open-sourced too, if it works** (Juha, 2026-12-09), data cleaning
+  included. The datasets cannot be re-shared, so the recipe takes the original dataset packages as its
+  input: every step from those packages to training data has to be a script, with choices made by ear
+  (speakers, books) kept as lists the scripts read.
 - **G2P needs no system package.** Misaki runs espeak-ng from
   [`espeakng-loader`](https://pypi.org/project/espeakng-loader/), a wheel bundling `libespeak-ng` 1.52 and
   its data, Finnish included, for Linux, macOS and Windows on x86 and ARM; `kokoro` depends on
