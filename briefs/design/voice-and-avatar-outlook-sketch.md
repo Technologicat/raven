@@ -361,7 +361,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        with neighbouring clips meeting at the quietest point between them: a quarter of all cuts moved, by up to
        0.15 s, but none of the four heard to start in the previous word's tail, which suggests those come from the
        alignment placing the start a syllable early (inferred, not checked); whether the moved cuts sound better
-       wants an A/B listening set.
+       wants an A/B listening set. **Decided, 2026-12-10** (Juha): a clipped clip goes with every clip cut from
+       the same recording; clicks above a threshold per pool go, heard at 5 dB for VoxPopuli and 12 dB for
+       LibriVox (Common Voice's to set once its pool exists; LibriVox has clicks too, below its threshold
+       unheard); and VoxPopuli clips are to be trimmed to the span of their own text, aligned against the clip,
+       which should also remove the cut-off ends, leading word-tails and the chair's English.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress).
