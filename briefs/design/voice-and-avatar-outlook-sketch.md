@@ -430,7 +430,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       Z *tset* → *tseta-* (*tar.gz:n* → *tar-geetsetan*). The others follow the R pattern: *äffä-*, *ällä-*, *ämmä-*,
       *ännä-*, *ässä-*, *äksä-* (confirmed by Juha).
     - **A space starts a new main stress**, Finnish stressing every word's first syllable, so a reading's spacing
-      chooses its stress groups (*uues aa*).
+      chooses its stress groups (*uues aa*); **a hyphen starts a secondary one** (*ee-uu*: primary on E,
+      secondary on U, Juha). espeak-ng cannot be told a secondary stress by spelling ("eeuu" swallows the U,
+      "ee-uu" and "ee uu" stress both, checked 2026-12-09), so the respelling phonemizes the parts apart and turns
+      every primary after the first into a secondary.
+    - **The table is a LibreOffice spreadsheet** in the lab (`configs/abbreviations.ods`), easier to edit than a
+      TSV in an office app; `git diff` shows it as text.
     - **Read as a word**: *ETYJ:in* → *etyjin*.
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
