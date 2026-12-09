@@ -270,6 +270,24 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     **Numbers written in digits are open**: VoxPopuli's transcripts write them so (208 clips, 0.7 h; LibriVox
     has almost none), and waiving the check for those clips would add 0.3 h. Juha: include them only if they
     can be trusted, since training-data quality comes first.
+  - **Numbers written out, heard 2026-12-09** (the lab's `scripts/expand-numbers.py`, verdicts in the lab): digit
+    text has to become words in the form said whatever the rule, since espeak-ng would read one form where speakers
+    inflect. A first version picking each number's reading by what wav2vec2 heard got 3 of 20 wrong by ear: **the
+    recognizer does not hear Finnish case endings reliably** ("kolmekymmene prosenttiin" for *kolmenkymmenen
+    prosentin*). Grammar now narrows the case (spaCy's parse: agreement with the noun after, a label in apposition
+    after a noun, compounds whose hyphen was dropped), and the recognizer picks among what is left; the two errors
+    of that kind are fixed, pinned by tests from the verdicts. Years written out are one word (*kaksituhattayksi*,
+    Juha); spoken readings by halves (*kaksikymmentä kaksikymmentä*) are a candidate. **A digit clip goes in only
+    if Whisper wrote the same numbers**: VoxPopuli's transcripts drop the thousands in places ("500" for 500 000),
+    and 17 such clips passed the plain filter. That keeps 156 of 208 digit clips (0.52 h).
+  - **What the same listening showed about VoxPopuli's text** (Juha's verdicts): **the transcripts are not
+    verbatim** — words changed, missing or reordered, stutters left out, spoken forms written in standard Finnish
+    — within the filter's 30% error; **they hold no colons or hyphens at all** (0 of 9,074 segments), so "EUn" for
+    EU:n (449 such tokens in 410 segments) and "11 vuotiaana" for 11-vuotiaana; and **clips can start mid-word**,
+    the previous segment's tail. **espeak-ng reads Finnish abbreviations wrongly even when spelled correctly**
+    (checked 2026-12-09): "EU:n" comes out *eeuu : än*, "YK:n" *yk : än*, "USA" *usa*, and "EUn" *eun*. So
+    abbreviations need the respelling lexicon designed for Raven's normalization layer (below), for training text
+    and for runtime alike.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
