@@ -425,8 +425,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
   - **Abbreviations, decided 2026-12-09** (Juha): espeak-ng misreads them however they are written ("EU:n"
     *eeuu : än*, "USA" *usa*), so they are respelled before it. **A table, one row per abbreviation**, with its
     kind and reading, revised as we go:
-    - **Spelled**, in Finnish letter names with the case ending attached: *SDP:n* → *äsdeepeen*; after a
-      consonant-final letter name, *ECR:n* → *eeseeärrän*.
+    - **Spelled**, in Finnish letter names with the case ending attached: *SDP:n* → *äsdeepeen*. A
+      consonant-final letter name takes a stem before the ending: R *är* → *ärrä-* (*ECR:n* → *eeseeärrän*),
+      Z *tset* → *tseta-* (*tar.gz:n* → *tar-geetsetan*). The others (*äf*, *äl*, *äm*, *än*, *äs*, *äks*) are
+      drafted on the R pattern (*äffä-*, *äksä-*), to confirm.
+    - **A space starts a new main stress**, Finnish stressing every word's first syllable, so a reading's spacing
+      chooses its stress groups (*uues aa*).
     - **Read as a word**: *ETYJ:in* → *etyjin*.
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
