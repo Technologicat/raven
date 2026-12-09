@@ -440,10 +440,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       Roman numeral" cannot decide alone: VoxPopuli's other one, "jääkiekon MM", is an abbreviation. So the table
       wins, and an unlisted valid Roman numeral after a capitalized word goes to the number expander. **Its
       reading depends on what it names**: the speaker said *Geneve kakkonen*, the numeral noun, and Juha accepts
-      it (compound *Geneve-kakkosneuvottelujen*); a regnal number is presumably an ordinal (*Kaarle
-      kahdestoista*), not yet decided. num2words has no numeral nouns (*ykkönen*, *kakkonen*, …), so they would
-      need a small table of their own. VoxPopuli has only the two "Geneve II", so this matters at runtime
-      rather than for training data.
+      it (compound *Geneve-kakkosneuvottelujen*); **decided**: a plain cardinal as the default
+      (*Geneve kaksi*), and a table for regnal numbers, read as ordinals (*Kaarle kahdestoista*). num2words has
+      no numeral nouns (*ykkönen*, *kakkonen*, …), so those would need a small table of their own. VoxPopuli has
+      only the two "Geneve II", so for training data the two clips are excluded, and the rules wait for the port
+      to Raven, where LLM text has more ("Elisabet II", "World War II").
     - **Read as a word**: *ETYJ:in* → *etyjin*.
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
