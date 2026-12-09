@@ -309,6 +309,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        one checkpoint still; then a separate women-only fine-tune, a second checkpoint for Raven to pick by voice.
        Whether 5.5 h (or about 10 h with *Ruhtinas*) of male data is enough is to be seen from short comparison
        runs on the external RTX 4090.
+    - **Training speed, measured 2026-12-10** (the lab's `scripts/train-bench.sh`: Stage 1 on the smoke data, batch 4,
+      the same torch 2.11 and packages): **the desktop's external RTX 4090, in its clock-limited night mode, takes
+      0.89 s per step against the local AI server's 18.5 s, about 21× faster**, against an estimate of 3–5×. And no
+      warm-up: 53 s from launch to step 10, steps 10–30 at the settled speed, where the server's first run spent
+      about 20 minutes as MIOpen compiled and tuned kernels. In that run the 4090 idled between bursts while the
+      training process held one CPU core at 100%, so batch size and data loading are the next things to measure
+      (larger batches fit in 24 GB on CUDA; kikiri's batch of 4 guards against a MIOpen hang). cuDNN's autotuning,
+      off in StyleTTS 2, made things far worse: no step 10 after more than 7 minutes, presumably re-tuning for each
+      new utterance length. **So the real run may belong on the desktop, in its evening windows**, a run moving
+      between the two machines by its resume checkpoint (CUDA to ROCm and back, untested).
     - **Where the real run's files live** (agreed 2026-12-10):
       - **The products go to every machine**: the Kokoro-format model file (about 330 MB) and the voicepacks, which
         listening and Raven need.
