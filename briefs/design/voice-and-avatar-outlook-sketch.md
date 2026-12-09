@@ -451,6 +451,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       and exaggerated: a reading the table writes through the IPA escape hatch. Not in our data; needed in Raven.
     - **Read as a word**: *ETYJ:in* → *etyjin*; read the English way as a Finnish word, with *-i-* before endings
       when it ends in a consonant: *CAP* → *käp*, *käpi-*. *CETA* by its expansion (*Comprehensive*: *keta*).
+      **An abbreviation that could be read as a word often is** (Juha: "often", not always), so for one not in the
+      table, a pronounceable shape could default to a word reading and the rest to spelling — the fallback for
+      runtime, with "pronounceable" a rule still to write. Exceptions defy prediction: *USA* is *uues-aa*, yet
+      *NSA* is spelled, *än-äs-aa*.
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
 
