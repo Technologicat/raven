@@ -303,7 +303,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        or middle register by ear, **with a cap on how often a speaker's clips repeat** (Juha: repetition is a known
        data-quality hazard). The lab's `configs/training-speakers.ods` lists the 33 eligible speakers and
        `scripts/mix-table.py` the shares; **men are the bottleneck, 5.5 h against 21.2 h**, so **reader 10131's
-       *Ruhtinas*** (4.8 h, natural by ear, never cut) is being added. If quality falls short by ear, the ladder:
+       *Ruhtinas*** (natural by ear) was cut and added: 3.69 of its 4.33 h kept by the filter, the men now at **9.2
+       h**, reader 10131 at 23% of the men's time at α = 0.5 and 16% at α = 0.3. If quality falls short by ear, the ladder:
        a balanced mix; then a female-weighted one, all of the women's hours and the men repeated to a fixed share,
        one checkpoint still; then a separate women-only fine-tune, a second checkpoint for Raven to pick by voice.
        Whether 5.5 h (or about 10 h with *Ruhtinas*) of male data is enough is to be seen from short comparison
@@ -313,10 +314,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       Finnish fine-tune `Finnish-NLP/whisper-large-finnish-v3`, and probably NVIDIA's Canary-1B-v2 and
       Parakeet-TDT-0.6B-v3 (25 European languages, CC-BY-4.0; a NeMo environment). Measured on LibriVox, in case a
       model was trained on VoxPopuli. **First result, 2026-12-09**: `whisper-base` against `whisper-large-v3-turbo`
-      on the lab's clips, character error against each clip's text — LibriVox median 14.3% against 1.0% (8,112
-      clips), VoxPopuli 10.5% against 1.6% (2,524). **Turbo it is for Finnish voice input** (Juha), Raven's default
-      `whisper-base` having been chosen for English, where it was good enough and much faster and smaller; to
-      re-check on the full LibriVox pool once every clip is in. And **Piper's Finnish *Harri* heard for ourselves**: it was ruled out on
+      on the lab's clips, character error against each clip's text — LibriVox median 14.1% against 0.0% (all 14,118
+      clips the two share; 83% against 96% within the filter's 30%), VoxPopuli 10.5% against 1.6% (2,524). **Turbo it is for Finnish voice input** (Juha), Raven's default
+      `whisper-base` having been chosen for English, where it was good enough and much faster and smaller. And **Piper's Finnish *Harri* heard for ourselves**: it was ruled out on
       Hugging Face users' comments, not by ear.
     4. **Clip-level cleaning, decided**: trim clip edges (mic clicks), detect clipping, normalize levels, catch
        clips that start mid-word, and find the chair's English in VoxPopuli clips — seen with speaker 28314, but
