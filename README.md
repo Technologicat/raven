@@ -716,15 +716,16 @@ If your system *permanently* has several GPUs connected, and you want to use a d
 
 If you switch GPUs only occasionally (e.g. a laptop that sometimes has an eGPU connected and sometimes doesn't), you can use the `CUDA_VISIBLE_DEVICES` environment variable to choose the GPU temporarily, for the duration of a command prompt session.
 
-We provide an example script [`run-on-internal-gpu.sh`](run-on-internal-gpu.sh), meant for a laptop with a Thunderbolt eGPU (external GPU), which forces Raven to run on the *internal* GPU when the external is connected (which is useful e.g. if your eGPU is dedicated for a self-hosted LLM). On the machine where the script was tested, PyTorch sees the eGPU as GPU 0 when available, pushing the internal GPU to become GPU 1. When the eGPU is not connected, the internal is GPU 0.
-
-With the venv activated, and the terminal in the Raven folder, run the following `bash` command:
+We provide [`pin-gpu.sh`](pin-gpu.sh), which makes one GPU the only one Raven sees, chosen by a fragment of its name. With the venv activated, and the terminal in the Raven folder, run one of these `bash` commands:
 
 ```bash
-source run-on-internal-gpu.sh
+source pin-gpu.sh 3070       # for the rest of the command prompt session
+./pin-gpu.sh 4090 raven-visualizer  # or for one command
 ```
 
-Then for the rest of the command prompt session, any Raven commands (such as `raven-visualizer`) will only see the internal GPU, and `"cuda:0"` in the device settings will point to the only visible GPU.
+`largest` and `smallest` choose by memory instead of by name. For a laptop with a Thunderbolt eGPU (external GPU) that is dedicated to something else, such as a self-hosted LLM, [`run-on-internal-gpu.sh`](run-on-internal-gpu.sh) pins the *internal* GPU, the one with less memory: `source run-on-internal-gpu.sh`.
+
+Either way, any Raven commands (such as `raven-visualizer`) will then see only that GPU, and `"cuda:0"` in the device settings will point to it. The GPU is pinned by its UUID, which names the same card whichever order `nvidia-smi` and PyTorch number the GPUs in; the two orders differ when an eGPU is attached.
 
 ### Pin vsync to the right display on multi-monitor setups (NVIDIA + X11)
 

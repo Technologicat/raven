@@ -18,6 +18,12 @@
 
 ## 0.2.12 (in progress)
 
+### Added
+
+- **`pin-gpu.sh` runs Raven on one GPU of several, named by a fragment of its name.** `source pin-gpu.sh 3070` for a
+  terminal session, `./pin-gpu.sh 4090 raven-server` for one command, or `largest` and `smallest` by memory. It pins
+  the GPU by its UUID, so it picks the right card however the system numbers them; `run-on-internal-gpu.sh` now uses it.
+
 ### Changed
 
 - **Installing Raven needs no admin rights, and no separate `espeak-ng`.** The TTS's fallback phonemizer comes bundled with its Python dependencies; the docs telling you to install it system-wide were out of date.
