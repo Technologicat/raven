@@ -445,7 +445,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       no numeral nouns (*ykkönen*, *kakkonen*, …), so those would need a small table of their own. VoxPopuli has
       only the two "Geneve II", so for training data the two clips are excluded, and the rules wait for the port
       to Raven, where LLM text has more ("Elisabet II", "World War II").
-    - **Read as a word**: *ETYJ:in* → *etyjin*.
+      **W is *vee***, not *kaksoisvee*, in a spelled abbreviation (*WHO* → *vee-hoo-oo*): the long name is what a
+      native speaker reduces (Juha).
+    - **Read as a word**: *ETYJ:in* → *etyjin*; read the English way as a Finnish word, with *-i-* before endings
+      when it ends in a consonant: *CAP* → *käp*, *käpi-*. *CETA* by its expansion (*Comprehensive*: *keta*).
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
 
