@@ -309,6 +309,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        one checkpoint still; then a separate women-only fine-tune, a second checkpoint for Raven to pick by voice.
        Whether 5.5 h (or about 10 h with *Ruhtinas*) of male data is enough is to be seen from short comparison
        runs on the external RTX 4090.
+    - **Where the real run's files live** (agreed 2026-12-10):
+      - **The products go to every machine**: the Kokoro-format model file (about 330 MB) and the voicepacks, which
+        listening and Raven need.
+      - **The full training checkpoints get one backup copy, on the desktop machine with the external GPU**: the
+        latest resume checkpoint and the best epoch, 1–2 GB each, so a multi-day run does not exist only on the
+        local AI server's disk. **Kept outside that machine's incremental backup** (Juha): files of 1–2 GB saved
+        and deleted daily are close to the worst case for a backup whose retention keeps a yearly copy
+        indefinitely.
+      - **Golden checkpoints, the ones a released voice comes from, go into that backup** for local archival.
+      - **Intermediate epochs stay on the local AI server**, pruned as the run goes.
+      - **What is publishable eventually goes to GitHub or Hugging Face** (no Hugging Face account yet; this project
+        may be the reason to make one).
     - **Also to do** (Juha, 2026-12-09): **an STT comparison on our own clips**, since it drives Raven's voice input
       as well (Raven loads `whisper-base` by default; the lab used `whisper-large-v3-turbo`): `whisper-base`, the
       Finnish fine-tune `Finnish-NLP/whisper-large-finnish-v3`, and probably NVIDIA's Canary-1B-v2 and
