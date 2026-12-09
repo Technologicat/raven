@@ -436,6 +436,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       every primary after the first into a secondary.
     - **The table is a LibreOffice spreadsheet** in the lab (`configs/abbreviations.ods`), easier to edit than a
       TSV in an office app; `git diff` shows it as text.
+    - **Roman numerals are numbers, not abbreviations** (Juha, 2026-12-09, on "Geneve II"), but "looks like a
+      Roman numeral" cannot decide alone: VoxPopuli's other one, "jääkiekon MM", is an abbreviation. So the table
+      wins, and an unlisted valid Roman numeral after a capitalized word goes to the number expander. **Its
+      reading depends on what it names**: the speaker said *Geneve kakkonen*, the numeral noun, and Juha accepts
+      it (compound *Geneve-kakkosneuvottelujen*); a regnal number is presumably an ordinal (*Kaarle
+      kahdestoista*), not yet decided. num2words has no numeral nouns (*ykkönen*, *kakkonen*, …), so they would
+      need a small table of their own. VoxPopuli has only the two "Geneve II", so this matters at runtime
+      rather than for training data.
     - **Read as a word**: *ETYJ:in* → *etyjin*.
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
