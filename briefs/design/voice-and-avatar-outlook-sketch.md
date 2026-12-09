@@ -320,7 +320,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       against 53 s, since it tunes once per input shape and every new utterance length is a new shape; it never
       settles. Its warm-up (12, then 21 s per step) resembles the server's MIOpen warm-up (25, then 50). So StyleTTS
       2's default is right, and the comparison of the two GPUs with it off is fair. **So the real run may belong on the desktop, in its evening windows**, a run moving
-      between the two machines by its resume checkpoint (CUDA to ROCm and back, untested).
+      between the two machines by its resume checkpoint (CUDA to ROCm and back, untested; at 21×, a night on the
+      server buys about half an hour of the desktop, so training on the desktop alone is the simpler plan, Juha:
+      "a possibility it is, at this point"). **Batch 4 is the limit on the 24 GB card**: 8 and 16 run out of
+      memory in the decoder, which works on 24 kHz audio; batch 4 gives 4.5 clips per second. Mixed precision is
+      the lever left, to judge by ear. **The resume patch passes on CUDA too**, both stages. And **training must
+      see one GPU**: Stage 2's DataParallel split each batch over the 4090 and the desktop's 8 GB laptop GPU and
+      ran out of memory; the lab's launcher now exposes only the GPU with the most memory, by UUID.
     - **Where the real run's files live** (agreed 2026-12-10):
       - **The products go to every machine**: the Kokoro-format model file (about 330 MB) and the voicepacks, which
         listening and Raven need.
@@ -344,7 +350,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       Hugging Face users' comments, not by ear.
     4. **Clip-level cleaning, decided**: trim clip edges (mic clicks), detect clipping, normalize levels, catch
        clips that start mid-word, and find the chair's English in VoxPopuli clips — seen with speaker 28314, but
-       it may be in others too.
+       it may be in others too. **Measured and heard, 2026-12-10** (the lab's `scripts/clip-audit.py`, verdicts in
+       the lab): clipping is one sitting of one VoxPopuli speaker, every peak at full scale (proposed: drop a
+       clipped clip and the rest of its sitting); VoxPopuli's start clicks stand out at about 5 dB above the clip's
+       loudest speech peak, LibriVox's do not separate from loud onsets; the end measure finds speech, not clicks
+       (one pop in twelve), but showed **VoxPopuli clips cut off mid-word at the end**, the fragment missing from
+       the text; and a first-word measure finds mid-word starts only around its middle, short first words
+       inflating its top. A fragment measure (an extra token heard before the text's first word) finds 4 of 5
+       mid-word starts heard, with false alarms: a pointer for listening, not yet a filter. **LibriVox was re-cut**
+       with neighbouring clips meeting at the quietest point between them: a quarter of all cuts moved, by up to
+       0.15 s, but none of the four heard to start in the previous word's tail, which suggests those come from the
+       alignment placing the start a syllable early (inferred, not checked); whether the moved cuts sound better
+       wants an A/B listening set.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress).
