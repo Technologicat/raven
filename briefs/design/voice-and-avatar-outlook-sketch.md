@@ -455,6 +455,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       table, a pronounceable shape could default to a word reading and the rest to spelling — the fallback for
       runtime, with "pronounceable" a rule still to write. Exceptions defy prediction: *USA* is *uues-aa*, yet
       *NSA* is spelled, *än-äs-aa*.
+      **Established abbreviations have a standard reading** (*UNICEF* always as a word, *unisef*); **short-lived
+      political ones are known only from recordings** (Juha), so the training table is checked against VoxPopuli's
+      own clips (the lab's `scripts/abbreviation-clips.py`), with Juha's readings before listening kept as a data
+      point (tag `abbreviations-before-listening`).
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
 
