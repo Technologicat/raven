@@ -10,14 +10,11 @@
 # agree: nvidia-smi enumerates in PCI bus order, CUDA (hence torch) by default fastest first, so on a machine with
 # an eGPU and an internal dGPU the two are exactly inverted, and a bus order can change with a driver or kernel
 # update. A UUID names the same physical card in every numbering, so none of that matters here. A fragment that
-# matches no GPU, or more than one, is an error listing the GPUs.
+# matches no GPU, or more than one, is an error listing the GPUs. On a machine without nvidia-smi (an AMD GPU, say)
+# it does nothing but say so: the command runs unpinned, and a sourced call leaves the shell as it was.
 
 _pin_gpu_uuid() {  # _pin_gpu_uuid WANT: print the chosen GPU's UUID, or explain on stderr and fail
     local want=$1 gpus
-    if ! command -v nvidia-smi > /dev/null; then
-        echo "pin-gpu: no nvidia-smi; this is not an NVIDIA machine" >&2
-        return 1
-    fi
     gpus=$(nvidia-smi --query-gpu=memory.total,uuid,name --format=csv,noheader,nounits) || return 1
     case $want in
         largest) sort -t, -k1,1n <<< "$gpus" | tail -1 | cut -d, -f2 | tr -d ' ' ;;
@@ -41,6 +38,8 @@ _pin_gpu_shell() {  # sourced: pin the calling shell. A function, so nothing but
     if [ -z "${1:-}" ]; then
         echo "pin-gpu: which GPU? A fragment of its name (4090), or largest, or smallest" >&2
         status=1
+    elif ! command -v nvidia-smi > /dev/null; then
+        echo "pin-gpu: no NVIDIA GPU here; nothing pinned" >&2
     elif choice=$(_pin_gpu_uuid "$1"); then
         export CUDA_VISIBLE_DEVICES=$choice
         echo "pin-gpu: CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"
@@ -59,6 +58,11 @@ fi
 if [ $# -lt 2 ]; then
     echo "usage: pin-gpu.sh GPU COMMAND [ARGS...]    or, to pin this shell: source pin-gpu.sh GPU" >&2
     exit 1
+fi
+if ! command -v nvidia-smi > /dev/null; then
+    echo "pin-gpu: no NVIDIA GPU here; running unpinned" >&2
+    shift
+    exec "$@"
 fi
 choice=$(_pin_gpu_uuid "$1") || exit 1
 shift
