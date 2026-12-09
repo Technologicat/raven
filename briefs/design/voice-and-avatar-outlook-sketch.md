@@ -312,7 +312,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       as well (Raven loads `whisper-base` by default; the lab used `whisper-large-v3-turbo`): `whisper-base`, the
       Finnish fine-tune `Finnish-NLP/whisper-large-finnish-v3`, and probably NVIDIA's Canary-1B-v2 and
       Parakeet-TDT-0.6B-v3 (25 European languages, CC-BY-4.0; a NeMo environment). Measured on LibriVox, in case a
-      model was trained on VoxPopuli. And **Piper's Finnish *Harri* heard for ourselves**: it was ruled out on
+      model was trained on VoxPopuli. **First result, 2026-12-09**: `whisper-base` against `whisper-large-v3-turbo`
+      on the lab's clips, character error against each clip's text — LibriVox median 14.3% against 1.0% (8,112
+      clips), VoxPopuli 10.5% against 1.6% (2,524). **Turbo it is for Finnish voice input** (Juha), Raven's default
+      `whisper-base` having been chosen for English, where it was good enough and much faster and smaller; to
+      re-check on the full LibriVox pool once every clip is in. And **Piper's Finnish *Harri* heard for ourselves**: it was ruled out on
       Hugging Face users' comments, not by ear.
     4. **Clip-level cleaning, decided**: trim clip edges (mic clicks), detect clipping, normalize levels, catch
        clips that start mid-word, and find the chair's English in VoxPopuli clips — seen with speaker 28314, but
