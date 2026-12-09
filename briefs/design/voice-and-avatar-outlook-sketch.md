@@ -446,7 +446,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       only the two "Geneve II", so for training data the two clips are excluded, and the rules wait for the port
       to Raven, where LLM text has more ("Elisabet II", "World War II").
       **W is *vee***, not *kaksoisvee*, in a spelled abbreviation (*WHO* → *vee-hoo-oo*): the long name is what a
-      native speaker reduces (Juha).
+      native speaker reduces (Juha). Where V and W meet, the reduction collides (*VW* would be *vee-vee*), and a
+      speaker who doesn't mind sounding a little pedantic says *vee-wee-konsernin*, the *wee* intentionally wide
+      and exaggerated: a reading the table writes through the IPA escape hatch. Not in our data; needed in Raven.
     - **Read as a word**: *ETYJ:in* → *etyjin*; read the English way as a Finnish word, with *-i-* before endings
       when it ends in a consonant: *CAP* → *käp*, *käpi-*. *CETA* by its expansion (*Comprehensive*: *keta*).
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
