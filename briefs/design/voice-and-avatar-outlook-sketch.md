@@ -422,6 +422,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     Finnish spelling cannot write (a wider w, a voiced z, English j). Matched on stems so Finnish endings
     carry through ("Shakespearen", "Zürichissä") — the machinery `grimoire`'s `lorebookcore` already
     has, with its Finnish-tuned rules for stem length and consonant gradation.
+  - **Abbreviations, decided 2026-12-09** (Juha): espeak-ng misreads them however they are written ("EU:n"
+    *eeuu : än*, "USA" *usa*), so they are respelled before it. **A table, one row per abbreviation**, with its
+    kind and reading, revised as we go:
+    - **Spelled**, in Finnish letter names with the case ending attached: *SDP:n* → *äsdeepeen*; after a
+      consonant-final letter name, *ECR:n* → *eeseeärrän*.
+    - **Read as a word**: *ETYJ:in* → *etyjin*.
+    - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
+    - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
+
+    **Built in the lab first, for agile testing, then ported into Raven.** The lab's
+    `scripts/abbreviation-inventory.py` finds 111 abbreviations (998 occurrences) in VoxPopuli's Finnish text and
+    none in Common Voice's sentences or the LibriVox texts; *EU* alone is 690. Juha writes down how he would
+    pronounce them, without promising to know every one.
   - **Foreign words at scale**, 10³–10⁵ of them, beyond any hand-written list. **Proposed**: a word not found
     in a Finnish word list (the Institute for the Languages of Finland's *Nykysuomen sanalista*, which Juha
     has used academically; Kotus's open-data page lists it under LGPL, EUPL 1.1 and CC BY-ND 3.0, any of them
