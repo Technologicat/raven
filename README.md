@@ -723,7 +723,7 @@ source pin-gpu.sh 3070       # for the rest of the command prompt session
 ./pin-gpu.sh 4090 raven-visualizer  # or for one command
 ```
 
-`largest` and `smallest` choose by memory instead of by name. For a laptop with a Thunderbolt eGPU (external GPU) that is dedicated to something else, such as a self-hosted LLM, [`run-on-internal-gpu.sh`](run-on-internal-gpu.sh) pins the *internal* GPU, the one with less memory: `source run-on-internal-gpu.sh`.
+`largest` and `smallest` choose by memory instead of by name, on NVIDIA. On an AMD GPU (Linux, ROCm) it works by name; on a machine with neither, it does nothing but say so. For a laptop with a Thunderbolt eGPU (external GPU) that is dedicated to something else, such as a self-hosted LLM, [`run-on-internal-gpu.sh`](run-on-internal-gpu.sh) pins the *internal* GPU, the one with less memory: `source run-on-internal-gpu.sh`.
 
 Either way, any Raven commands (such as `raven-visualizer`) will then see only that GPU, and `"cuda:0"` in the device settings will point to it. The GPU is pinned by its UUID, which names the same card whichever order `nvidia-smi` and PyTorch number the GPUs in; the two orders differ when an eGPU is attached.
 

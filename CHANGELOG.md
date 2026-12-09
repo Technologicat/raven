@@ -21,8 +21,9 @@
 ### Added
 
 - **`pin-gpu.sh` runs Raven on one GPU of several, named by a fragment of its name.** `source pin-gpu.sh 3070` for a
-  terminal session, `./pin-gpu.sh 4090 raven-server` for one command, or `largest` and `smallest` by memory. It pins
-  the GPU by its UUID, so it picks the right card however the system numbers them; `run-on-internal-gpu.sh` now uses it.
+  terminal session, `./pin-gpu.sh 4090 raven-server` for one command, or `largest` and `smallest` by memory. NVIDIA
+  and AMD (ROCm); on NVIDIA it pins the GPU by its UUID, so it picks the right card however the system numbers them.
+  `run-on-internal-gpu.sh` now uses it.
 
 ### Changed
 
