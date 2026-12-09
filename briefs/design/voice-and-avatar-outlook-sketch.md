@@ -315,9 +315,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       warm-up: 53 s from launch to step 10, steps 10–30 at the settled speed, where the server's first run spent
       about 20 minutes as MIOpen compiled and tuned kernels. In that run the 4090 idled between bursts while the
       training process held one CPU core at 100%, so batch size and data loading are the next things to measure
-      (larger batches fit in 24 GB on CUDA; kikiri's batch of 4 guards against a MIOpen hang). cuDNN's autotuning,
-      off in StyleTTS 2, made things far worse: no step 10 after more than 7 minutes, presumably re-tuning for each
-      new utterance length. **So the real run may belong on the desktop, in its evening windows**, a run moving
+      (larger batches fit in 24 GB on CUDA; kikiri's batch of 4 guards against a MIOpen hang). **cuDNN's autotuning,
+      off in StyleTTS 2, makes training about 9× slower**: 8.2 s per step against 0.89, and 20.5 minutes to step 10
+      against 53 s, since it tunes once per input shape and every new utterance length is a new shape; it never
+      settles. Its warm-up (12, then 21 s per step) resembles the server's MIOpen warm-up (25, then 50). So StyleTTS
+      2's default is right, and the comparison of the two GPUs with it off is fair. **So the real run may belong on the desktop, in its evening windows**, a run moving
       between the two machines by its resume checkpoint (CUDA to ROCm and back, untested).
     - **Where the real run's files live** (agreed 2026-12-10):
       - **The products go to every machine**: the Kokoro-format model file (about 330 MB) and the voicepacks, which
