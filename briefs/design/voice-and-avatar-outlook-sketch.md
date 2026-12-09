@@ -366,6 +366,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        LibriVox (Common Voice's to set once its pool exists; LibriVox has clicks too, below its threshold
        unheard); and VoxPopuli clips are to be trimmed to the span of their own text, aligned against the clip,
        which should also remove the cut-off ends, leading word-tails and the chair's English.
+    4b. **The Common Voice pool, next** (Juha, 2026-12-10): every clip of the 16 eligible speakers, through the same
+       checks as the other pools (wav2vec2, Whisper, the filter, the audit), then a listening set around its click
+       threshold, since its listening already heard mic clicks at clip edges.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress).
