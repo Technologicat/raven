@@ -288,6 +288,22 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     (checked 2026-12-09): "EU:n" comes out *eeuu : än*, "YK:n" *yk : än*, "USA" *usa*, and "EUn" *eun*. So
     abbreviations need the respelling lexicon designed for Raven's normalization layer (below), for training text
     and for runtime alike.
+  - **Before the real training run, as of 2026-12-09** (the list Juha and Claude agreed on):
+    1. **Digit clips: the `verified` rule, decided** (Juha): a digit clip goes in when the aligner's recognizer is
+       within the filter's limit against the written-out text and Whisper wrote the same numbers. If it misfires
+       much, inspect samples and decide the next step a posteriori.
+    2. **VoxPopuli's edited transcripts, open**: what matters is that text and audio match closely, not that the
+       text is correct Finnish. Juha's lead: train on Whisper's transcript, since a slightly misheard word should
+       hurt pronunciation less than a missing one.
+    3. **The training mix, open**: wanted a principled rule rather than case-by-case choices (Juha), with reader
+       616 (LibriVox, *Helsinkiin* and *Rautatie*) represented well enough to generate similar voices from, but not
+       so much that the model renders only that voice.
+    4. **Clip-level cleaning, decided**: trim clip edges (mic clicks), detect clipping, normalize levels, catch
+       clips that start mid-word, and find the chair's English in VoxPopuli clips — seen with speaker 28314, but
+       it may be in others too.
+    5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
+       departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
+       stress notation (a hyphen for a secondary stress).
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
