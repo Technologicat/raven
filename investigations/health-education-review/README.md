@@ -149,6 +149,11 @@ not needing one (the authors, 2026-11-17).
     without the LLM, `visualizer-phrases-n40.pickle` (the adopted import extracted no phrases), and its cloud is kept
     as `figures/wordcloud-phrases-n40.png`; neither goes into the paper.
 - **The map figure** is a new screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
+- **The schematic of objectives and content in health education** (2026-12-10), drawn from the coauthor's sketch by
+  `schematic_objectives.py` in the figures repository (`health_education_figures`, beside the content-analysis
+  figures): three 120° sectors over the disk and two rings, an undivided outer annulus of environments. Two versions,
+  black on white and colour (each sector in its Figure 7 hue, lighter outward; the environments gray); **the paper
+  uses the colour version**, both kept.
 - **Raven 0.2.11 is released before the paper comes out**, so that the paper can cite a released version
   (the maintainer, 2026-11-19). Both runs used 0.2.11 in development; the citation can name the release, with the
   commits (screening `run.toml`, grouping `69da540e`) for exactness.
