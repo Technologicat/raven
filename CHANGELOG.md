@@ -20,6 +20,8 @@
 
 ### Added
 
+#### Constellation-wide
+
 - **`pin-gpu.sh` runs Raven on one GPU of several, named by a fragment of its name.** `source pin-gpu.sh 3070` for a
   terminal session, `./pin-gpu.sh 4090 raven-server` for one command, or `largest` and `smallest` by memory. NVIDIA
   and AMD (ROCm); on NVIDIA it pins the GPU by its UUID, so it picks the right card however the system numbers them.
@@ -27,9 +29,21 @@
 
 ### Changed
 
+#### Raven-visualizer
+
+- **A map grouped by the LLM is drawn at equal aspect, so its themes are circles instead of ellipses.** Other maps fill the plot area as before.
+
+#### Constellation-wide
+
 - **Installing Raven needs no admin rights, and no separate `espeak-ng`.** The TTS's fallback phonemizer comes bundled with its Python dependencies; the docs telling you to install it system-wide were out of date.
 
 ### Fixed
+
+#### Raven-visualizer
+
+- **The outermost points of the map are no longer cut in half at its edge.** Fitting the view leaves a margin around the data.
+
+#### Raven-avatar
 
 - **`raven-avatar-settings-editor`'s recorded audio files now have the right extension.** The audio is FLAC, but the files were named `.mp3`, and the help card said MP3 too.
 

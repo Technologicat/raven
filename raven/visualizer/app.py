@@ -279,6 +279,9 @@ with timer() as tim:
             dpg.add_theme_color(dpg.mvPlotCol_AxisBg, (51, 51, 51), category=dpg.mvThemeCat_Plots)
             dpg.add_theme_color(dpg.mvPlotCol_AxisBgActive, (51, 51, 51), category=dpg.mvThemeCat_Plots)  # TODO: what is this?
             dpg.add_theme_color(dpg.mvPlotCol_AxisBgHovered, (51, 51, 51), category=dpg.mvThemeCat_Plots)
+            # A margin around the data when fitting the view (a fraction of the data's extent on each axis). Fitted
+            # exactly, the outermost points sit on the plot's edge and their markers are cut in half.
+            dpg.add_theme_style(dpg.mvPlotStyleVar_FitPadding, 0.05, 0.05, category=dpg.mvThemeCat_Plots)
 
     # Initialize textures.
     with dpg.texture_registry(tag="app_textures"):
