@@ -178,6 +178,9 @@ not needing one (the authors, 2026-11-17).
   downloads (`~/Downloads/papers/biology_and_geography_education/`). It may hold papers added later that are in no
   dataset. Next, on another day: match the study lists of the three reviews against it. This is what the per-country
   table (below) and the content analysis of the review-automation brief (items 8 and 11) read from.
+  - **This review's fulltexts arrived separately on 2026-12-10**, in the subfolder `Eila_Juha-Health education/`
+    of the same folder; that set lacked them. The folder also holds other files, such as archived AI replies, still
+    to be sorted.
 
 - **The word clouds** (above).
 - **The countries and educational levels** (the manuscript's per-country table) were made by hand by the authors,
