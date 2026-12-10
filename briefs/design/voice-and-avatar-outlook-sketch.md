@@ -371,9 +371,25 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     4b. **The Common Voice pool, next** (Juha, 2026-12-10): every clip of the 16 eligible speakers, through the same
        checks as the other pools (wav2vec2, Whisper, the filter, the audit), then a listening set around its click
        threshold, since its listening already heard mic clicks at clip edges.
+       **Built 2026-12-10**: 6,845 clips, 8.62 h; the filter keeps 6,297 (8.07 h), and trimming them to their text
+       (below) takes away 2.37 h of silence around the sentences. The click measure only works before trimming,
+       where an edge is still lead-in (on VoxPopuli's trimmed clips its median moves from -27 to -5 dB), so the
+       listening set takes clips by the raw measure on a ladder from -30 to 0 dB and gives each raw and trimmed:
+       is there a click, and did trimming take it away (the lab's `samples/2026-12-10-commonvoice-clicks`).
+       **Trimming to the text, built** (the lab's `scripts/trim-to-text.py`): each clip's training text aligned
+       against it as one utterance and cut as the aligner cuts between utterances, for VoxPopuli and Common Voice
+       alike; blind A/B sets made (`samples/2026-12-10-voxpopuli-trim-ab`, `-commonvoice-trim-ab`). The four
+       VoxPopuli clips trimmed most lost 1.8–3.0 s at the start, where the official text opens with *Arvoisa
+       puhemies* and the speaker did not say it (Whisper heard the chair in another language, then *Hyvät
+       kollegat*): the edited transcripts of item 2, which trimming cannot fix where the text is not what was said.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
-       stress notation (a hyphen for a secondary stress).
+       stress notation (a hyphen for a secondary stress). **Built 2026-12-10** (the lab's `scripts/training-text.py`, and
+       `styletts-lists.py`, which lets espeak phonemize the whole text and demotes the later primaries of a
+       hyphenated word: *ee-see-ärrän kanta*, ˈeːsˌeːˌærræŋ kˈanta). It keeps 14,464 of LibriVox's 14,482 kept
+       clips (*Ruhtinas*'s Roman numerals the main loss) and 2,166 of VoxPopuli's 2,234 (2,177 with the referee's
+       texts). **Levels** (the lab's `scripts/training-set.py`): one gain per recording to a speech level of
+       -20 dB, peaks kept under -1 dBFS.
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
