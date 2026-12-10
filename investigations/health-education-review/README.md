@@ -134,6 +134,15 @@ maintainer's hunch about how fast the Qwen family's capability progresses (2026-
 The search is reported as the manuscript has it, which is all that was recorded of it: not a full PRISMA report, and
 not needing one (the authors, 2026-11-17).
 
+- **The language pass** (planned 2026-12-10, once the authors' contributions are in the manuscript): English
+  corrections and tags on whatever cannot be understood, in a copy of the `.odt`, as LibreOffice tracked changes
+  attributed to Claude, the tags as margin comments, for the authors to accept or reject. Made with headless
+  LibreOffice through its UNO API, each edit a find-and-replace on a phrase checked to occur once; proved by
+  `tools/odt_tracked_changes_probe.py` in the figures repository.
+- **Future research, §6.9**: to check against these notes and the investigations behind this study for anything to
+  report there, such as grouping by embeddings needing larger datasets, the screening model's reading of the
+  SDG-framing ground, and the content-analysis automation the fulltexts are wanted for.
+
 - **Ten exclusions after the grouping, 40 → 30** (reported 2026-12-08, where the record of 2026-11-19 expected two):
   in two steps of manual checking: 6 out of scope ("not focused on teaching health education in teacher education
   or in education at primary and secondary schools"), 40 → 34, then 4 with no accessible full text, 34 → 30.
