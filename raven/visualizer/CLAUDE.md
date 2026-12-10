@@ -20,12 +20,13 @@ plotter.py        (~600)  — the scatter plot: dataset loading, plotter-space q
                             zoom, refilling the series when the display state changes
 dragselect.py     (~350)  — drag to select in the plot, by rectangle, lasso or painting: the mode buttons, the
                             geometry, and the drag, sampled per frame and followable past the plot's edge
-colorscale.py     (~430)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
+colorscale.py     (~520)  — where a cluster or a year takes its colour, and the colour bar: a sparkline of the
                             records shown per value, with a tooltip, a click that selects, and a glow over the
-                            selection and the search results
+                            selection and the search results; and the word cloud's and the histogram's shared
+                            background, dark or light
 importer_gui.py   (~580)  — the importer's window, its two file dialogs, and its start/stop lifecycle
 selection.py      (~280)  — selection state, its combine modes and undo history, and the display filters applied to it
-word_cloud.py     (~570)  — word cloud rendering, from phrases, words or the clusters' themes, laid out once
+word_cloud.py     (~620)  — word cloud rendering, from phrases, words or the clusters' themes, laid out once
                             and drawn at the window's size or a saved PNG's
 histogram.py      (~1.3k) — the printable histogram: the selection per cluster or year, as a matplotlib figure on a
                             linear, log or adaptive scale, with the clusters' purity against their size below it
@@ -49,7 +50,7 @@ displaystate.py   (~320)  — what each record is shown as: its label (`current_
                             the importer's `cluster_id`, and its visibility; the purity cutoff, the
                             Misc mode, the year filter and how filters combine, which records can be
                             interacted with, and the groupings, the clusters ranked by size or purity among them. No DPG
-savedstate.py      (~92)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
+savedstate.py      (~98)  — GUI choices kept between sessions (the info panel's side, the word cloud's mode,
                             the histogram's scale), as JSON
 app_state.py       (~62)  — top-level app state containers
 ```

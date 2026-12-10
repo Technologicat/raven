@@ -110,6 +110,11 @@ class FakeWordCloud:
 
     def generate_from_frequencies(self, frequencies):
         self.frequencies = dict(frequencies)
+        self.background_color = self.kwargs.get("background_color")
+        self.recolored = 0
+
+    def recolor(self, **kwargs):
+        self.recolored += 1
 
     def to_array(self):
         # The shape the worker expects: [h, w, 3], 0..255. A flat mid-grey, so an assertion can tell a
@@ -146,6 +151,7 @@ def gui(monkeypatch):
     monkeypatch.setattr(word_cloud, "_data_box", box(None))
     monkeypatch.setattr(word_cloud, "_mode_box", box("phrases"))
     monkeypatch.setattr(word_cloud, "_last_render_key", None)
+    monkeypatch.setattr(word_cloud, "_last_background", None)
     monkeypatch.setattr(word_cloud, "themes_keep_corpus_wide", False)
 
     dataset = env(sorted_entries=[make_entry(laser=3, ablation=1),
@@ -686,19 +692,31 @@ def test_the_colormap_is_cut_to_what_shows_against_the_background(monkeypatch, b
 
 
 class TestTheBackground:
-    def test_a_new_background_draws_the_cloud_again(self, gui, monkeypatch):
+    def test_a_new_background_recolours_the_cloud_without_laying_it_out_again(self, gui, monkeypatch):
         monkeypatch.setattr(colorscale, "_figure_background", "dark")
         render([0, 1])
         monkeypatch.setattr(colorscale, "_figure_background", "light")
         render([0, 1])
-        assert [w.kwargs["background_color"] for w in FakeWordCloud.instances] == ["#252526", "white"]
+        assert len(FakeWordCloud.instances) == 1, "a new layout was made for a new background"
+        wc = FakeWordCloud.instances[0]
+        assert (wc.background_color, wc.recolored) == ("white", 1)
 
-    def test_the_same_background_reuses_the_cloud(self, gui, monkeypatch):
-        """Control for the test above: with nothing changed, the cache answers and nothing is drawn again."""
+    def test_the_same_background_reuses_the_cloud_as_it_is(self, gui, monkeypatch):
+        """Control for the test above: with nothing changed, the cache answers and nothing is recoloured."""
         monkeypatch.setattr(colorscale, "_figure_background", "dark")
         render([0, 1])
         render([0, 1])
-        assert len(FakeWordCloud.instances) == 1
+        assert len(FakeWordCloud.instances) == 1 and FakeWordCloud.instances[0].recolored == 0
+
+    def test_a_word_s_colour_depends_on_the_word_and_the_background_only(self, monkeypatch):
+        words = ("health", "school", "education")
+        monkeypatch.setattr(colorscale, "_figure_background", "dark")
+        dark = [word_cloud._color_func()(w) for w in words]
+        assert [word_cloud._color_func()(w) for w in words] == dark, "a word's colour changed between two calls"
+        assert len(set(dark)) == len(words), "the words share a colour, so this fixture cannot tell them apart"
+        monkeypatch.setattr(colorscale, "_figure_background", "light")
+        light = [word_cloud._color_func()(w) for w in words]
+        assert all(on_dark != on_light for on_dark, on_light in zip(dark, light)), "the colours did not move to the light background's range"
 
 
 # --------------------------------------------------------------------------------

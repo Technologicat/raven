@@ -32,6 +32,7 @@ __all__ = ["MODES", "themes_keep_corpus_wide", "EXPORT_SIZES", "DEFAULT_SIZE",
 
 import collections
 import copy
+import zlib
 import logging
 logger = logging.getLogger(__name__)
 
@@ -74,6 +75,7 @@ _snap_pending = False  # a resize has happened, and the window is to be made squ
 
 MODES = ("phrases", "words", "themes")
 _mode_box = box("phrases")  # what the user chose; the app sets it from the saved state at startup
+_last_background = None  # the figures' background the last cloud was coloured for
 _last_render_key = None  # what the last cloud was rendered with (`_render_key`), part of what the render cache keys on
 
 # Whether the themes cloud keeps the themes the LLM gave too many clusters, as the cluster labels do not. Off, the cloud
@@ -165,10 +167,10 @@ def _effective_mode(ds) -> str:
 
 
 def _render_key(ds) -> tuple:
-    """What a cloud of `ds` is drawn with, beside the selection: the effective mode, in themes mode the switch, and
-    the background."""
+    """What a cloud of `ds` is laid out with, beside the selection: the effective mode, and in themes mode the
+    switch. The background is not in it: a new background recolours the cloud already laid out."""
     mode = _effective_mode(ds)
-    return (mode, themes_keep_corpus_wide if mode == "themes" else None, colorscale.get_figure_background())
+    return (mode, themes_keep_corpus_wide if mode == "themes" else None)
 
 
 def _sync_mode_control(ds) -> None:
@@ -386,6 +388,7 @@ def _render_worker(*, task_env):
     global _last_dataset_addr
     global _last_data_idxs
     global _last_render_key
+    global _last_background
     global _drawn_side
 
     logger.debug(f"_render_worker: {task_env.task_name}: Word cloud update task running.")
@@ -408,7 +411,15 @@ def _render_worker(*, task_env):
             _sync_mode_control(ds)
             # The same cloud as last time: draw it again only if the window's size changed, without laying it out.
             if id(ds) == _last_dataset_addr and set(data_idxs) == _last_data_idxs and _render_key(ds) == _last_render_key:
-                if side != _drawn_side:
+                wc = unbox(_data_box)
+                if wc is not None and colorscale.get_figure_background() != _last_background:
+                    logger.debug(f"_render_worker: {task_env.task_name}: Same cloud on a new background, recoloured.")
+                    wc.background_color = colorscale.figure_background_color()
+                    wc.recolor(color_func=_color_func())
+                    _last_background = colorscale.get_figure_background()
+                    image.show(_draw(wc, side))
+                    _drawn_side = side
+                elif side != _drawn_side:
                     logger.debug(f"_render_worker: {task_env.task_name}: Same cloud, drawn again at {side} px.")
                     image.show(_draw(unbox(_data_box), side))
                     _drawn_side = side
@@ -464,7 +475,7 @@ def _render_worker(*, task_env):
                     wc = WordCloud(width=layout_size,
                                    height=layout_size,
                                    background_color=colorscale.figure_background_color(),
-                                   colormap=_colormap_for_background(),
+                                   color_func=_color_func(),
                                    max_words=1000)
                     wc.generate_from_frequencies(keywords)
                     _data_box << wc
@@ -478,6 +489,7 @@ def _render_worker(*, task_env):
         _last_dataset_addr = id(ds)  # Conserve RAM by not storing the actual dataset object, but only its memory address. If this changes, it means that the dataset has changed.
         _last_data_idxs = set(data_idxs)
         _last_render_key = _render_key(ds) if ds is not None else None
+        _last_background = colorscale.get_figure_background()
 
         logger.debug(f"_render_worker: {task_env.task_name}: Word cloud update task completed.")
 
@@ -492,6 +504,20 @@ def _colormap_for_background():
     first, last = colorscale.colormap_range_for(colorscale.figure_background_color())
     full = matplotlib.colormaps[gui_config.word_cloud_colormap]
     return matplotlib.colors.ListedColormap(full(np.linspace(first, last, 256)), name=f"{full.name}_cut")
+
+
+def _color_func():
+    """A `WordCloud` colour function: each word at a place on `_colormap_for_background` that its spelling decides.
+
+    Stable, so that a recolour for a new background keeps each word's place on the colormap, moving only the range.
+    """
+    # `wordcloud`'s own colormap colouring draws a random place per word, so a recolour would shuffle the colours.
+    cmap = _colormap_for_background()
+
+    def color(word, **kwargs) -> str:
+        r, g, b, _ = cmap(zlib.crc32(word.encode("utf-8")) / 2**32)
+        return f"rgb({int(255 * r)}, {int(255 * g)}, {int(255 * b)})"
+    return color
 
 
 def toggle_window():
