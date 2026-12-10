@@ -27,7 +27,7 @@ terms. So the module itself needs only NumPy.
 
 __all__ = ["EXTRACTION_VERSION",
            "sentence_case", "nfkc", "extract",
-           "casing_table", "recase", "normalize", "fold_spellings",
+           "casing_table", "recase", "normalize", "fold_plurals", "fold_spellings",
            "rank_terms", "umbrella_terms", "fuse",
            "label_groups",
            "top_terms", "salient_terms",
@@ -304,11 +304,46 @@ def _spelling_class(term: str, written: str | None = None) -> str:
     return "".join(words).replace("-", "")
 
 
+# Plurals that no suffix rule reaches, as the last word of a term. A list rather than a rule, because the endings
+# collide: "-a" for "-um" would fold "silica" onto "silicon" and "titania" onto "titanium", both of which occur
+# beside them in a chemistry corpus. Taken from the pairs found in the word counts of eight datasets (2026-12-10),
+# leaving out three kept apart on purpose: "data" and "media", used as singulars ("the data shows", "social
+# media"), and "quanta", whose "quantum" is mostly an adjective. "-es" for "-is" ("analyses") and "-ices" turned up
+# no pairs, the lemmatizer having already folded them.
+_IRREGULAR_PLURALS = {"algae": "alga", "archaea": "archaeon", "automata": "automaton", "bacteria": "bacterium",
+                      "clostridia": "clostridium", "consortia": "consortium", "criteria": "criterion",
+                      "curricula": "curriculum", "cyanobacteria": "cyanobacterium", "epithelia": "epithelium",
+                      "equilibria": "equilibrium", "eubacteria": "eubacterium", "inocula": "inoculum",
+                      "lactobacilli": "lactobacillus", "maxima": "maximum", "microalgae": "microalga",
+                      "octahedra": "octahedron", "optima": "optimum", "phenomena": "phenomenon",
+                      "spectra": "spectrum", "streptococci": "streptococcus", "syllabi": "syllabus",
+                      "thrombi": "thrombus", "vertebrae": "vertebra"}
+
+
+def _singulars(term: str) -> list[str]:
+    """The singulars `term` could be the plural of, by its last word: an irregular plural, "-ies", or "-s"."""
+    *head, last = term.split(" ")
+    candidates = []
+    if last in _IRREGULAR_PLURALS:
+        candidates.append(_IRREGULAR_PLURALS[last])
+    if last.endswith("ies"):
+        candidates.append(last[:-3] + "y")
+    if last.endswith("s") and not last.endswith(("ss", "ics")) and last not in ("series", "species"):
+        candidates.append(last[:-1])
+    return [" ".join([*head, c]) for c in candidates]
+
+
 def _plural_map(vocabulary: set[str]) -> dict[str, str]:
-    """`{plural: singular}` for the terms ending in "s" whose singular is also in `vocabulary`."""
+    """`{plural: singular}` for the terms whose singular is also in `vocabulary`: "-s", "-ies" ("methodologies"),
+    and a few Latin and Greek plurals ("curricula")."""
     # Folding only onto a form the corpus contains keeps a word that merely ends in "s" ("process") as it is.
-    return {term: term[:-1] for term in vocabulary
-            if term.endswith("s") and not term.endswith(("ss", "ics")) and term[:-1] in vocabulary}
+    out = {}
+    for term in vocabulary:
+        for singular in _singulars(term):
+            if singular in vocabulary:
+                out[term] = singular
+                break
+    return out
 
 
 def casing_table(extracted: Sequence[dict]) -> dict[str, str]:
@@ -367,7 +402,8 @@ def normalize(extracted: Sequence[dict], *, short_form_share: float = 0.5) -> tu
       - **A final word in "-ics"** onto "-ic", where the "-ic" form ends a phrase of the corpus, the head of a
         noun phrase: "a key characteristic" occurs, so "characteristics" is a plural, while nobody writes "a
         physic". A field of study is never folded ("kinetics", "dynamics"), though "first-order kinetic" occurs.
-      - **A plural** onto its singular, where the corpus contains the singular. This catches what lemmatizing
+      - **A plural** onto its singular, where the corpus contains the singular: "-s", "-ies" ("methodologies"), and
+        the Latin and Greek plurals listed in `_IRREGULAR_PLURALS` ("curricula"). This catches what lemmatizing
         misses, a capitalized word read as a proper noun ("Large Language Models") or an acronym's plural.
       - **An abbreviation** with its long form, word by word, where the word is written as the abbreviation is,
         so "SRL" and "self-regulated learning" are one term, and "generative AI" and "generative artificial
@@ -493,6 +529,21 @@ def normalize(extracted: Sequence[dict], *, short_form_share: float = 0.5) -> tu
         else:
             display[c] = recase(forms.most_common(1)[0][0], casing)
     return terms_out, display
+
+
+def fold_plurals(counts: Mapping[str, int]) -> dict[str, int]:
+    """`counts` with each plural summed onto its singular, where `counts` has the singular too.
+
+    `counts`: `{word: count}`, as a word cloud sums them.
+
+    The plurals are those `normalize` folds: "-s", "-ies" ("methodologies") and a few Latin and Greek plurals
+    ("curricula"). A word ending in "s" with no singular counted is kept ("process", "series").
+    """
+    folds = _plural_map(set(counts))
+    out: dict[str, int] = collections.defaultdict(int)
+    for word, count in counts.items():
+        out[folds.get(word, word)] += count
+    return dict(out)
 
 
 def fold_spellings(counts: Mapping[str, int]) -> dict[str, int]:

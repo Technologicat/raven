@@ -44,6 +44,7 @@
 
 - **The outermost points of the map are no longer cut in half at its edge.** Fitting the view leaves a margin around the data.
 - **The word cloud's word mode counts a British and an American spelling as one word**, as phrase mode already did, shown in the spelling the selection uses most. *Programme* and *program* now count as one in phrase mode too.
+- **Plurals the lemmatizer leaves count with their singular, in both modes**: *-ies* (*methodologies*), and a list of Latin and Greek plurals (*curricula*, *spectra*, *bacteria*), where the singular occurs too. A singular ending in *-s* is no longer folded onto a shorter word: *series* stays apart from *serie*, and *species* from *specie*.
 
 #### Raven-avatar
 

@@ -62,6 +62,19 @@ class TestNormalize:
         terms, _ = keyphrases.normalize([_extracted({"process"}), _extracted({"proces"})])
         assert terms[0] == {"process"}  # "ss" is never a plural ending
 
+    @pytest.mark.parametrize("plural, singular", [("methodologies", "methodology"), ("curricula", "curriculum"),
+                                                  ("lactic acid bacteria", "lactic acid bacterium")])
+    def test_ies_and_irregular_plurals_fold_onto_a_singular_the_corpus_has(self, plural, singular):
+        terms, _ = keyphrases.normalize([_extracted({plural}), _extracted({singular})])
+        assert terms == [{singular}, {singular}]
+
+    @pytest.mark.parametrize("singular, other", [("series", "serie"), ("species", "specie"),
+                                                 ("silica", "silicon")])
+    def test_a_singular_that_looks_like_a_plural_is_kept(self, singular, other):
+        """"Fourier series" is no plural of "Serie A", and silica no plural of silicon."""
+        terms, _ = keyphrases.normalize([_extracted({singular}), _extracted({other})])
+        assert terms == [{singular}, {other}]
+
     def test_ics_folds_where_the_ic_form_heads_a_phrase(self):
         records = [_extracted({"key characteristics", "physics"}), _extracted({"main characteristic"})]
         terms, _ = keyphrases.normalize(records)
@@ -224,6 +237,16 @@ class TestNormalize:
         records = [_extracted({"fwp"}, [definition], upper={"fwp"})] * 2 + [_extracted({"fwp"}, upper={"fwp"})]  # one record in three undefined
         terms, display = keyphrases.normalize(records, short_form_share=0.3)
         assert display[next(iter(terms[0]))] == "fwp"
+
+
+class TestFoldPlurals:
+    def test_plurals_are_summed_onto_the_singular(self):
+        counts = {"schools": 3, "school": 5, "curricula": 1, "curriculum": 4, "methodologies": 2, "methodology": 1}
+        assert keyphrases.fold_plurals(counts) == {"school": 8, "curriculum": 5, "methodology": 3}
+
+    def test_a_plural_with_no_singular_counted_is_kept(self):
+        """Control for the test above: with no singular to meet, nothing folds."""
+        assert keyphrases.fold_plurals({"schools": 3, "curricula": 1}) == {"schools": 3, "curricula": 1}
 
 
 class TestFoldSpellings:

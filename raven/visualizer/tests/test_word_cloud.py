@@ -308,6 +308,11 @@ class TestWhatGoesIntoTheCloud:
         render([0, 1])
         assert FakeWordCloud.instances[0].frequencies == {"behavior": 7, "programme": 2}
 
+    def test_a_plural_counts_with_its_singular(self, gui):
+        gui.dataset.sorted_entries[:] = [make_entry(schools=2, curricula=1), make_entry(school=5, curriculum=3)]
+        render([0, 1])
+        assert FakeWordCloud.instances[0].frequencies == {"school": 7, "curriculum": 4}
+
     def test_a_spelling_with_no_other_in_the_selection_is_kept_as_it_is(self, gui):
         # Negative control for the test above: the fold must not rewrite a word just because a rule matches it.
         gui.dataset.sorted_entries[:] = [make_entry(behaviour=2), make_entry(behavior=5)]
