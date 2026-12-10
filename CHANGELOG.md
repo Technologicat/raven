@@ -31,7 +31,7 @@
 
 #### Raven-visualizer
 
-- **A map grouped by the LLM is drawn at equal aspect, so its themes are circles instead of ellipses.** Other maps fill the plot area as before.
+- **A map grouped by the LLM is titled *Theme map*, and drawn at equal aspect, so its themes are circles instead of ellipses.** Nearness on it means a shared theme, not similar meaning. Other maps keep the title *Semantic map* and fill the plot area as before.
 
 #### Constellation-wide
 

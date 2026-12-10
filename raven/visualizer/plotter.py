@@ -469,14 +469,17 @@ def load_dataset(ds):
                 _add_series(_ranked_tag("series", grouping, label), _ranked_tag("theme", grouping, label),
                             colorscale.group_color(ds, grouping, label))
 
-        ds.plot_label = f"Semantic map [{os.path.basename(ds.absolute_filename)}]"
+        # `"llm"` clustering's map is constructed rather than computed: one circle per theme, its records around the
+        # perimeter (`llmclustering.layout`). So nearness on it means a shared theme, not similar meaning, and it is
+        # titled accordingly. Older datasets do not record the method, and were never clustered this way.
+        is_theme_map = (getattr(ds.file_content, "clustering_method", None) == "llm")
+        map_kind = "Theme map" if is_theme_map else "Semantic map"
+        ds.plot_label = f"{map_kind} [{os.path.basename(ds.absolute_filename)}]"
         dpg.set_item_label("plot", ds.plot_label)  # tag
 
-        # Equal aspect for `"llm"` clustering, whose map is constructed rather than computed: one circle per theme,
-        # its records around the perimeter (`llmclustering.layout`). Drawn at the plot area's own aspect, those
-        # circles come out as ellipses, which distract from what the map shows. Every other map keeps filling the
-        # plot area. Older datasets do not record the method, and were never clustered this way.
-        dpg.configure_item("plot", equal_aspects=(getattr(ds.file_content, "clustering_method", None) == "llm"))  # tag
+        # Equal aspect for the theme map: drawn at the plot area's own aspect, its circles come out as ellipses, which
+        # distract from what the map shows. Every other map keeps filling the plot area.
+        dpg.configure_item("plot", equal_aspects=is_theme_map)  # tag
 
         # The display filters start from showing everything, as `displaystate.init` left the records. The purity
         # readout and its slider need the purity the importer stores, so a dataset without it shows only the rest.
