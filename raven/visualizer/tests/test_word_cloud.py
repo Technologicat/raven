@@ -26,6 +26,7 @@ word_cloud = pytest.importorskip("raven.visualizer.word_cloud")
 from unpythonic import box, unbox  # noqa: E402 -- after importorskip by design
 from unpythonic.env import env  # noqa: E402 -- ditto
 
+from raven.visualizer import colorscale  # noqa: E402 -- ditto
 from raven.visualizer import config as visualizer_config  # noqa: E402 -- ditto
 from raven.visualizer.app_state import app_state  # noqa: E402 -- ditto
 
@@ -674,14 +675,30 @@ class TestThemeMode:
         assert FakeWordCloud.instances[0].frequencies == {"large language model": 2, "self-regulated learning": 1}
 
 
-@pytest.mark.parametrize("background, ends", [("black", (0.2, 1.0)), ("white", (0.0, 0.85))])
+@pytest.mark.parametrize("background, ends", [("dark", (0.2, 1.0)), ("light", (0.0, 0.85))])
 def test_the_colormap_is_cut_to_what_shows_against_the_background(monkeypatch, background, ends):
     import matplotlib
-    monkeypatch.setattr(word_cloud.gui_config, "figure_background_color", background)
+    monkeypatch.setattr(colorscale, "_figure_background", background)
     monkeypatch.setattr(word_cloud.gui_config, "colormap_ranges", {"dark": (0.2, 1.0), "light": (0.0, 0.85)})
     full = matplotlib.colormaps[word_cloud.gui_config.word_cloud_colormap]
     cut = word_cloud._colormap_for_background()
     assert np.allclose(cut(0.0), full(ends[0]), atol=0.01) and np.allclose(cut(1.0), full(ends[1]), atol=0.01)
+
+
+class TestTheBackground:
+    def test_a_new_background_draws_the_cloud_again(self, gui, monkeypatch):
+        monkeypatch.setattr(colorscale, "_figure_background", "dark")
+        render([0, 1])
+        monkeypatch.setattr(colorscale, "_figure_background", "light")
+        render([0, 1])
+        assert [w.kwargs["background_color"] for w in FakeWordCloud.instances] == ["#252526", "white"]
+
+    def test_the_same_background_reuses_the_cloud(self, gui, monkeypatch):
+        """Control for the test above: with nothing changed, the cache answers and nothing is drawn again."""
+        monkeypatch.setattr(colorscale, "_figure_background", "dark")
+        render([0, 1])
+        render([0, 1])
+        assert len(FakeWordCloud.instances) == 1
 
 
 # --------------------------------------------------------------------------------

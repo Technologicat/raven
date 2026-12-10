@@ -69,8 +69,7 @@ source env.sh      # the pip-installed CUDA libraries, for spaCy and the embedde
 
 ```bash
 printf '%s\n' 'import raven.visualizer.word_cloud as _cc_wc' 'import raven.visualizer.plotter as _cc_pl' \
-  '_cc_wc.gui_config.figure_background_color = "white"' \
-  '_cc_wc._last_render_key = None' \
+  'import raven.visualizer.colorscale as _cc_cs' '_cc_cs.set_figure_background("light")' \
   '_cc_wc.set_mode("words")' '_cc_wc.set_export_size(2048)' \
   '_cc_wc.update(_cc_pl.get_visible_datapoints())' 'print("SUBMITTED")' | $C | grep -a SUBMITTED
 sleep 8
@@ -83,9 +82,9 @@ sleep 6; identify /abs/path/cloud.png
   before *starting* — and the render runs in the background either way. Save in a separate call once it has had
   time, and check that the file exists: saving too early logs `no word cloud to save` and writes nothing.
 - **`save_to_file` is asynchronous too**, hence the second sleep.
-- **The background colour is read at render time but is not part of the render cache's key**, so a colour change
-  alone re-shows the old cloud. Clearing `_last_render_key` forces the render. A print figure is white; the shipped
-  default is dark, for the screen. The colormap's ends are cut to what shows against the background, by itself.
+- **The background is the figure windows' sun/moon button** (0.2.12 on), shared by the word cloud and the histogram
+  and kept between sessions; `colorscale.set_figure_background("light")` from the REPL. Light is for print. The
+  colormap's ends are cut to what shows against the background, by itself.
 - **`plotter.get_visible_datapoints()`** is "all visible", already filtered as the GUI filters; passing `range(n)`
   would count records a filter set aside.
 - **Phrase mode needs keyphrases in the dataset**, and an import grouped by the LLM has none

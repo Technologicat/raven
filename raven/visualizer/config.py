@@ -404,9 +404,9 @@ gui_config = env(  # ----------------------------------------
                  # ----------------------------------------
                  # Figures: the word cloud and the histogram
                  #
-                 # Their background, on screen and as saved: a Matplotlib colour, such as a name ("white") or a hex
-                 # string. The default is the app's own background, (37, 37, 38); for a figure to print, "white".
-                 figure_background_color="#252526",
+                 # Their background, dark or light, is chosen in their windows and kept between sessions
+                 # (`colorscale.FIGURE_BACKGROUNDS`).
+                 #
                  # The histogram's text and axes on a dark background, the app's own text gray; on a light one, black.
                  figure_text_color_on_dark="#b4b4b4",
                  # ----------------------------------------
@@ -439,7 +439,7 @@ gui_config = env(  # ----------------------------------------
                  plotter_colormap=dpg.mvPlotColormap_Viridis,  # DPG colormap (one of the `dpg.mvPlotColormap_*` constants)
                  # The part of the colormap the colours are taken from, as `(first, last)` in [0, 1], by whether the
                  # background they are drawn on is dark or light: the plot's, `plotter_background_color`, and the word
-                 # cloud's and the histogram's, `figure_background_color`. Each end of the colormap is lost against a
+                 # cloud's and the histogram's, which their windows choose. Each end of the colormap is lost against a
                  # background near its own lightness. Assumes a colormap that runs from dark to light, as perceptually
                  # uniform ones such as viridis do; one that runs the other way wants the two ranges mirrored.
                  #

@@ -1369,6 +1369,7 @@ with timer() as tim:
     word_cloud.set_export_size(saved_state["word_cloud_export_size"])
     histogram.set_scale(saved_state["histogram_scale"])
     histogram.set_save_size(saved_state["histogram_save_size"])
+    colorscale.set_figure_background(saved_state["figure_background"])
     histogram.set_labels(tallest=saved_state["histogram_tallest"], unreadable=saved_state["histogram_unreadable"],
                          themes=saved_state["histogram_themes"], scatter=saved_state["histogram_scatter"],
                          trend=saved_state["histogram_trend"], coauthors=saved_state["histogram_coauthors"])
@@ -1392,10 +1393,12 @@ with timer() as tim:
                     no_scrollbar=True, autosize=True):
         dpg.add_image("word_cloud_texture", tag="word_cloud_image")
         with dpg.group(horizontal=True, tag="word_cloud_toolbar"):
+            colorscale.add_figure_background_button("word_cloud_background_button",  # tag
+                                                    icon_font=app_state.themes_and_fonts.icon_font_solid,
+                                                    indent=gui_config.toolbutton_indent, width=gui_config.toolbutton_w)
             dpg.add_button(label=fa.ICON_HARD_DRIVE,
                            tag="word_cloud_save_button",
                            callback=word_cloud.show_save_dialog,
-                           indent=gui_config.toolbutton_indent,
                            width=gui_config.toolbutton_w)
             dpg.bind_item_font("word_cloud_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
             # ImGui's own tooltips in this window: a self-sizing `Tooltip` is a window, and would sit beneath this
@@ -1421,10 +1424,12 @@ with timer() as tim:
         histogram.add_tooltip()
         with dpg.group(horizontal=False, tag="histogram_toolbar"):
             with dpg.group(horizontal=True):  # saving, and the scale
+                colorscale.add_figure_background_button("histogram_background_button",  # tag
+                                                        icon_font=app_state.themes_and_fonts.icon_font_solid,
+                                                        indent=gui_config.toolbutton_indent, width=gui_config.toolbutton_w)
                 dpg.add_button(label=fa.ICON_HARD_DRIVE,
                                tag="histogram_save_button",
                                callback=histogram.show_save_dialog,
-                               indent=gui_config.toolbutton_indent,
                                width=gui_config.toolbutton_w)
                 dpg.bind_item_font("histogram_save_button", app_state.themes_and_fonts.icon_font_solid)  # tag
                 # ImGui's own tooltips in this window, as in the word cloud's.
@@ -2381,6 +2386,7 @@ finally:
                                                        "word_cloud_export_size": word_cloud.get_export_size(),
                                                        "histogram_scale": histogram.get_scale(),
                                                        "histogram_save_size": histogram.get_save_size(),
+                                                       "figure_background": colorscale.get_figure_background(),
                                                        **{f"histogram_{key}": value
                                                           for key, value in histogram.get_labels().items()}})
     except Exception as exc:

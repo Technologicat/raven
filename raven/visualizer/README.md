@@ -753,6 +753,8 @@ The rendering algorithm allocates regions and colors randomly, so even re-render
 
 The word cloud renderer is Python-based, so it can be rather slow for large selections containing very many data points. The render runs in the background, so you can continue working (as long as you don't change the selection) while the word cloud is being rendered.
 
+**The sun and moon button**, at the left of the window's toolbar, switches the word cloud and the histogram between a dark background, matching the app, and a light one, for a figure to print. It applies to both windows at once, on screen and as saved, and the choice is remembered between sessions.
+
 ### Save the word cloud as PNG
 
 Click the "hard disk" button, or press Ctrl+S while the *word cloud window* is open. A *save-as dialog* opens, offering to save the word cloud image as PNG.

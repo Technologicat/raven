@@ -116,6 +116,15 @@ def set_mode(mode: str) -> None:
     update(unbox(app_state.selection_data_idxs_box), only_if_visible=True)
 
 
+def _on_background_change() -> None:
+    """Redraw the cloud on the figures' new background, if it is open."""
+    if dpg.does_item_exist("word_cloud_window"):  # tag  # at startup, restoring the saved background before the GUI exists
+        update(unbox(app_state.selection_data_idxs_box), only_if_visible=True)
+
+
+colorscale.on_figure_background_change(_on_background_change)
+
+
 def set_themes_keep_corpus_wide(keep: bool) -> None:
     """Keep the themes most clusters share in the themes cloud, or leave them out, and redraw it if it is open."""
     global themes_keep_corpus_wide
@@ -156,10 +165,10 @@ def _effective_mode(ds) -> str:
 
 
 def _render_key(ds) -> tuple:
-    """What a cloud of `ds` is laid out with, beside the selection: the effective mode, and in themes mode the
-    switch."""
+    """What a cloud of `ds` is drawn with, beside the selection: the effective mode, in themes mode the switch, and
+    the background."""
     mode = _effective_mode(ds)
-    return (mode, themes_keep_corpus_wide if mode == "themes" else None)
+    return (mode, themes_keep_corpus_wide if mode == "themes" else None, colorscale.get_figure_background())
 
 
 def _sync_mode_control(ds) -> None:
@@ -454,7 +463,7 @@ def _render_worker(*, task_env):
                     layout_size = gui_config.word_cloud_layout_size
                     wc = WordCloud(width=layout_size,
                                    height=layout_size,
-                                   background_color=gui_config.figure_background_color,
+                                   background_color=colorscale.figure_background_color(),
                                    colormap=_colormap_for_background(),
                                    max_words=1000)
                     wc.generate_from_frequencies(keywords)
@@ -479,8 +488,8 @@ def _render_worker(*, task_env):
 
 
 def _colormap_for_background():
-    """`gui_config.word_cloud_colormap`, cut to the part that shows against `gui_config.figure_background_color`."""
-    first, last = colorscale.colormap_range_for(gui_config.figure_background_color)
+    """`gui_config.word_cloud_colormap`, cut to the part that shows against the figures' background."""
+    first, last = colorscale.colormap_range_for(colorscale.figure_background_color())
     full = matplotlib.colormaps[gui_config.word_cloud_colormap]
     return matplotlib.colors.ListedColormap(full(np.linspace(first, last, 256)), name=f"{full.name}_cut")
 

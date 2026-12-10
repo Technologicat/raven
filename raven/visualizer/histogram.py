@@ -480,6 +480,9 @@ def set_scale(scale: str) -> None:
     update(only_if_visible=True)
 
 
+colorscale.on_figure_background_change(lambda: update(only_if_visible=True))  # redraw on the new background
+
+
 def cycle_scale() -> None:
     """Switch to the next height scale."""
     set_scale(SCALES[(SCALES.index(_scale) + 1) % len(SCALES)])
@@ -626,7 +629,7 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                               counts=[maybe_values.counts[k] for k in order])
         maybe_xlabel = "Cluster, by records in the years shown"
     # The figure's own part of the colormap, for its background, which for a figure to print is likely light.
-    colormap_range = colorscale.colormap_range_for(gui_config.figure_background_color)
+    colormap_range = colorscale.colormap_range_for(colorscale.figure_background_color())
     colors = [[c / 255 for c in colorscale.series_color(p, colormap_range=colormap_range)[:3]]
               for p in maybe_values.positions]
     captions = None
@@ -653,7 +656,7 @@ def _figure_for(ds, *, dpi: float, figsize: tuple[float, float]):
                        scatter=maybe_scatter, xlabel=maybe_xlabel,
                        trend=_TREND_KINDS.get(grouping) if _trend else None,
                        tallest=gui_config.histogram_tallest_labelled if _tallest else 0, unreadable=_unreadable,
-                       captions=captions, title=title, background=gui_config.figure_background_color,
+                       captions=captions, title=title, background=colorscale.figure_background_color(),
                        empty_message="No records selected", quantity=quantity, unit=unit, ymax=ymax,
                        figsize=figsize, dpi=dpi)
     # What a bar's tooltip says is selected: the coauthor counts when they are what the bars show.
@@ -879,7 +882,7 @@ def _render_worker(*, task_env) -> None:
     # The figure's own background where the figure does not reach: a figure grown taller for its captions is drawn
     # smaller, leaving a margin, and a dataset with nothing to draw leaves the whole image.
     image = np.empty([h, w, 4], dtype=np.float32)
-    image[:, :] = (*matplotlib.colors.to_rgb(gui_config.figure_background_color), 1.0)
+    image[:, :] = (*matplotlib.colors.to_rgb(colorscale.figure_background_color()), 1.0)
     maybe_figure = (_figure_for(ds, dpi=gui_config.histogram_display_dpi,
                                 figsize=(w / gui_config.histogram_display_dpi, h / gui_config.histogram_display_dpi))
                     if ds is not None else None)

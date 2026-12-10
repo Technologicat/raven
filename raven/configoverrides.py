@@ -18,8 +18,7 @@ The file is `~/.config/raven/overrides.json`, and its top-level keys are config 
         },
         "raven.visualizer.config": {
             "clusters_keyword_method": "llm",
-            "gui_config.histogram_save_dpi": 600,
-            "gui_config.figure_background_color": "white"
+            "gui_config.histogram_save_dpi": 600
         },
         "raven.config": {
             "GUI_IDLE_FRAMERATE": 30

@@ -5,7 +5,10 @@ The bar names the value under the mouse in a tooltip and outlines its column (`u
 is the app's (`hovered`).
 """
 
-__all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for", "year_color_position", "rank_color_position",
+__all__ = ["series_color", "background_is_dark", "foreground_for", "colormap_range_for",
+           "FIGURE_BACKGROUNDS", "get_figure_background", "figure_background_color", "set_figure_background",
+           "toggle_figure_background", "on_figure_background_change", "add_figure_background_button",
+           "year_color_position", "rank_color_position",
            "ranked_groups", "group_color", "maybe_ranking", "colormap_position",
            "COLOR_BAR", "COLOR_BAR_SIZE", "add_bar", "build_tooltip", "bar_values", "draw", "update_glow", "pulse",
            "hovered", "update_hover", "describe_group"]
@@ -24,6 +27,7 @@ from ..common import color
 from ..common import numutils
 from ..common.gui import tooltip as gui_tooltip
 from ..common.gui import utils as guiutils
+from ..vendor.IconsFontAwesome6 import IconsFontAwesome6 as fa
 
 from . import config as visualizer_config
 from . import displaystate
@@ -68,6 +72,79 @@ def colormap_range_for(background) -> tuple[float, float]:
     """The part of the colormap colours drawn on `background` are taken from, from `gui_config.colormap_ranges`: its
     range for a dark background or for a light one. `background` as `background_is_dark` takes it."""
     return tuple(gui_config.colormap_ranges["dark" if background_is_dark(background) else "light"])
+
+
+# The figures' background, shared by the word cloud and the histogram: dark, the app's own, for the screen; light,
+# for a figure to print. Here because both windows draw their colours from this module, and cannot import each other.
+FIGURE_BACKGROUNDS = {"dark": "#252526", "light": "white"}
+_figure_background = "dark"
+_figure_background_listeners: list = []  # each window's redraw, called when the background changes
+
+
+def get_figure_background() -> str:
+    """The figures' background, one of `FIGURE_BACKGROUNDS`' keys."""
+    return _figure_background
+
+
+def figure_background_color() -> str:
+    """The figures' background as a Matplotlib colour."""
+    return FIGURE_BACKGROUNDS[_figure_background]
+
+
+def set_figure_background(name: str) -> None:
+    """Choose the figures' background, `"dark"` or `"light"`, and have every figure window redraw itself."""
+    global _figure_background
+    if name not in FIGURE_BACKGROUNDS:
+        raise ValueError(f"set_figure_background: unknown background {name!r}; expected one of {tuple(FIGURE_BACKGROUNDS)}")
+    _figure_background = name
+    for listener in _figure_background_listeners:
+        listener()
+
+
+def toggle_figure_background() -> None:
+    """Switch the figures' background between dark and light. Button handler."""
+    set_figure_background("light" if _figure_background == "dark" else "dark")
+
+
+def on_figure_background_change(listener) -> None:
+    """Call `listener()` whenever the figures' background changes. For a figure window to redraw itself."""
+    _figure_background_listeners.append(listener)
+
+
+def add_figure_background_button(tag: str, *, icon_font, indent: int, width: int) -> None:
+    """Add a button that switches the figures' background, with its tooltip, to the current DPG container.
+
+    `tag`: the button's DPG tag; each figure window has its own button, and all of them show the same state.
+    """
+    dpg.add_button(label=_background_icon(), tag=tag, callback=toggle_figure_background, indent=indent, width=width)
+    dpg.bind_item_font(tag, icon_font)
+    dpg.add_text(_background_tooltip(), tag=f"{tag}_tooltip_text", parent=dpg.add_tooltip(tag))
+    _background_buttons.append(tag)
+
+
+_background_buttons: list[str] = []  # the tags of the buttons `add_figure_background_button` made
+
+
+def _background_icon() -> str:
+    """The icon of the background a click switches to: the moon on a light background, the sun on a dark one."""
+    return fa.ICON_MOON if _figure_background == "light" else fa.ICON_SUN
+
+
+def _background_tooltip() -> str:
+    target = "dark" if _figure_background == "light" else "light"
+    return (f"Switch the word cloud and the histogram to a {target} background, on screen and as saved\n"
+            f"\n"
+            f"Dark matches the app; light is for a figure to print.")
+
+
+def _sync_background_buttons() -> None:
+    for tag in _background_buttons:
+        if dpg.does_item_exist(tag):
+            dpg.set_item_label(tag, _background_icon())
+            dpg.set_value(f"{tag}_tooltip_text", _background_tooltip())
+
+
+on_figure_background_change(_sync_background_buttons)
 
 
 def year_color_position(year: int, bounds: tuple[int, int]) -> float:
@@ -443,5 +520,3 @@ def describe_group(ds, grouping: str, group: int, count: int, what: str) -> str:
     maybe_purity = entry_renderer.format_cluster_purity(file_content, group) if clusters else None
     return (f"{name}: {count} of {total} record{'s' if total != 1 else ''} {what}"
             + (f", {maybe_purity}" if maybe_purity is not None else ""))
-
-
