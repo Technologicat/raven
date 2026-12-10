@@ -25,9 +25,9 @@ supporting SD in teacher education and primary and secondary school education.
 
 In the second phase (Screening), the titles and abstracts of the 117 documents were screened for relevance, which
 excluded 77 documents and left 40 studies for the bibliometric analysis. In the third phase (Eligibility), the full
-texts of the 40 studies were examined, and 10 studies were excluded: 6 because they did not concern health education
-in primary or secondary schools or in teacher education, and 4 because their full text was not accessible. The final
-set for the content analysis consisted of 30 studies.
+texts of the 40 studies were examined, and 10 studies were excluded in two steps: first 6, because they were not
+focused on teaching health education in teacher education or in education at primary and secondary schools, and
+then 4, because their full text was not accessible. The final set for the content analysis consisted of 30 studies.
 
 Figure 3. The process of selecting publications for the analyses (figure by the authors).
 
@@ -160,9 +160,10 @@ and the theme numbers and names are presented in Table 8.
 
 *Replace the sentence beginning "Based on manual checking, six studies were rejected" with the following.*
 
-Based on an examination of the full texts, 10 studies were excluded: 6 because they were not focused on health
-education in teacher education or in primary and secondary schools, and 4 because their full text was not
-accessible. This resulted in a final set of 30 studies.
+Based on manual checking, six studies were rejected, because they were not focused on teaching health education in
+teacher education or in education at primary and secondary schools, which left 34 studies; their countries and
+educational levels are shown in Table 9. The full texts of four of these could not be obtained, and they were
+excluded, which resulted in a final set of 30 studies for the content analysis.
 
 ---
 

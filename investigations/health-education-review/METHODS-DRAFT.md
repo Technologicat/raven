@@ -7,8 +7,9 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 
 *Places where the record runs out and the authors know the answer are marked **[Question]**.*
 
-*The closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08). Which ten, derived on
-2026-12-10 and still to be confirmed by the coauthor:*
+*The closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08), in two steps: 6 out of
+scope, 40 → 34, then 4 with no accessible full text, 34 → 30. Which ten, derived on 2026-12-10 and confirmed by the
+coauthor the same day:*
 
 - *The 4 without an accessible full text, marked in red in the content-analysis sheets: Cooke et al. (2011), McNeil
   et al. (2015), Øvrebø (2015), Taylor et al. (2012).*

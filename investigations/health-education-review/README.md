@@ -135,9 +135,11 @@ The search is reported as the manuscript has it, which is all that was recorded 
 not needing one (the authors, 2026-11-17).
 
 - **Ten exclusions after the grouping, 40 → 30** (reported 2026-12-08, where the record of 2026-11-19 expected two):
-  6 out of scope on reading the full texts, and 4 with no accessible full text. Identified on 2026-12-10 from the
-  content-analysis sheets, to be confirmed by the coauthor: the 4 are the rows marked in red there, and the 6 are the
-  studies of the manuscript's Table 8 missing from the sheets. Named in `METHODS-DRAFT.md`, at the top. Every count
+  in two steps of manual checking: 6 out of scope ("not focused on teaching health education in teacher education
+  or in education at primary and secondary schools"), 40 → 34, then 4 with no accessible full text, 34 → 30.
+  Identified on 2026-12-10 from the content-analysis sheets and confirmed by the coauthor the same day: the 4 are the
+  rows marked in red there, and the 6 are the studies of the manuscript's Table 8 missing from the sheets. Table 9
+  (countries and educational levels) counts the 34, before the last four were dropped (the coauthor, 2026-12-10). Named in `METHODS-DRAFT.md`, at the top. Every count
   downstream of 40 changes: the flowchart, Table 8 (the cluster table), `klusterit-taulukko.md`, `04b-final.bib`,
   `exclusion-grounds.md` (their reasons). The themes stay as they are, already in the manuscript, so the clustering
   is not rerun (the authors, 2026-11-19).
