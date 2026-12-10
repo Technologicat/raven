@@ -112,7 +112,15 @@ journal):
   testing*. The hypothesis that grouping by embeddings needs some 500 studies goes to the Limitations.
 - **Raven is cited as before, with the year updated** and version 0.2.11 named.
 - **The map figure is replaced** with a screenshot of the LLM grouping's circle layout, and its caption rewritten:
-  nearness there means a shared theme, not similar meaning.
+  nearness there means a shared theme, not similar meaning. The map and Table 8 show all 40 studies: as in the
+  earlier papers, the bibliometric step reports the full data, and the content analysis works on the eligible
+  studies. The screenshot may come from 0.2.12-dev, which draws the circle layout at equal aspect; the grouping
+  itself is the 0.2.11 run's, stored in the dataset.
+- **The flowchart gains a third phase, Eligibility**, for the full-text examination (40 → 30). The earlier papers did
+  the same step without naming it.
+- **The draft was checked against these notes** before it was committed, and four sentences corrected where it had
+  drifted from them: what the judge reads, the medium-confidence rule, a claim about PRISMA with no source, and an
+  inference added to the SDG-framing finding (the last two deleted).
 
 ## Not part of this study
 
@@ -142,8 +150,8 @@ not needing one (the authors, 2026-11-17).
   English. In `METHODS-DRAFT.md` in this bundle (agreed 2026-11-18); next, from 2026-11-19.
 - **The manuscript's Table 5 now holds the clusters** (2026-11-17), with the Visualizer's 0-based numbers (#0 to #6),
   checked against `klusterit-taulukko.md`: the same 40 studies in the same clusters and order. Five two-author
-  citations still read "and" where the paper settled on "&", and cluster #1's topic may be missing a space
-  ("school-basedhealth"), unless that is a line break the text extraction drops.
+  citations still read "and" where the paper settled on "&". (Cluster #1's "school-basedhealth" in extracted text
+  is a line break in the `.odt`, which the extraction drops; the document is fine, checked 2026-12-10.) Now Table 8.
 - **The fulltexts**: the set for all three reviews arrived on 2026-11-17, one folder with subfolders, in the maintainer's
   downloads (`~/Downloads/papers/biology_and_geography_education/`). It may hold papers added later that are in no
   dataset. Next, on another day: match the study lists of the three reviews against it. This is what the per-country
