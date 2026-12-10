@@ -112,7 +112,8 @@ class TestNormalize:
 
     @pytest.mark.parametrize("british, american", [("organisation", "organization"), ("optimise", "optimize"),
                                                    ("analysed", "analyzed"), ("labelling", "labeling"),
-                                                   ("behaviour", "behavior"), ("centre", "center")])
+                                                   ("behaviour", "behavior"), ("centre", "center"),
+                                                   ("programme", "program")])
     def test_each_spelling_rule(self, british, american):
         terms, _ = keyphrases.normalize([_extracted({british}), _extracted({american}), _extracted({american})])
         assert all(t == {american} for t in terms)
@@ -121,6 +122,11 @@ class TestNormalize:
         """Control for the "-re" rule: "core" is not a spelling of "cor"."""
         terms, _ = keyphrases.normalize([_extracted({"core"}), _extracted({"cor"})])
         assert terms == [{"core"}, {"cor"}]
+
+    def test_only_gramme_is_a_british_mme(self):
+        """Control for the "-mme" rule: "femme" is not a spelling of "fem"."""
+        terms, _ = keyphrases.normalize([_extracted({"femme"}), _extracted({"fem"})])
+        assert terms == [{"femme"}, {"fem"}]
 
     def test_a_hyphen_and_a_space_are_one_term_spelled_as_most_records_spell_it(self):
         records = [_extracted({"retrieval-augmented generation"}), _extracted({"retrieval-augmented generation"}),
@@ -218,6 +224,26 @@ class TestNormalize:
         records = [_extracted({"fwp"}, [definition], upper={"fwp"})] * 2 + [_extracted({"fwp"}, upper={"fwp"})]  # one record in three undefined
         terms, display = keyphrases.normalize(records, short_form_share=0.3)
         assert display[next(iter(terms[0]))] == "fwp"
+
+
+class TestFoldSpellings:
+    def test_spellings_are_summed_onto_the_one_counted_most(self):
+        assert keyphrases.fold_spellings({"behaviour": 2, "behavior": 5}) == {"behavior": 7}
+
+    def test_the_majority_wins_either_way(self):
+        """Control for the test above: with the counts reversed, the British spelling is the one shown."""
+        assert keyphrases.fold_spellings({"behaviour": 5, "behavior": 2}) == {"behaviour": 7}
+
+    def test_a_tie_goes_to_the_spelling_that_sorts_last(self):
+        assert keyphrases.fold_spellings({"programme": 3, "program": 3}) == {"programme": 6}
+
+    def test_a_word_with_no_other_spelling_present_is_kept(self):
+        """The rules would map "four" onto "for"; with no "for" counted, nothing meets it."""
+        assert keyphrases.fold_spellings({"four": 2, "tour": 1, "health": 9}) == {"four": 2, "tour": 1, "health": 9}
+
+    def test_unrelated_words_are_untouched(self):
+        counts = {"behaviour": 2, "behavior": 5, "school": 4}
+        assert keyphrases.fold_spellings(counts)["school"] == 4
 
 
 class TestSharedLast:

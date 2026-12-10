@@ -723,6 +723,12 @@ Raven can make a word cloud of the studies in the current selection, in one of t
 - **Words**: their single words, each sized by how often it occurs in the selection.
 - **Themes**: the themes the LLM named for the clusters, each sized by how many of the selected studies are in the clusters having it. Available where the dataset was imported with LLM keywords. The themes most clusters share are left out, as in the cluster labels, unless **Shared themes** is checked.
 
+In the phrase and word modes, **a British and an American spelling count as one** (*behaviour* and *behavior*,
+*programme* and *program*), and so do a hyphenated and a joined spelling. Where both occur, the cloud shows the
+spelling used most, so it follows your corpus rather than imposing one: for phrases, the one most studies of the
+dataset use; for words, the one occurring most often in the selection. A word whose other spelling does not occur is
+left as it is.
+
 The radio buttons at the bottom of the window choose the mode, and **Shift+F10** steps to the next from anywhere; the choice is remembered between sessions. They offer the modes the dataset has: a dataset imported before phrase keywords existed has no phrases, and one keyworded without the LLM has no themes. With words alone, the buttons are grayed out.
 
 <p align="center">

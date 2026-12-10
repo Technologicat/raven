@@ -43,6 +43,7 @@
 #### Raven-visualizer
 
 - **The outermost points of the map are no longer cut in half at its edge.** Fitting the view leaves a margin around the data.
+- **The word cloud's word mode counts a British and an American spelling as one word**, as phrase mode already did, shown in the spelling the selection uses most. *Programme* and *program* now count as one in phrase mode too.
 
 #### Raven-avatar
 

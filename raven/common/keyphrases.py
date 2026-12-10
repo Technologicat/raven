@@ -27,7 +27,7 @@ terms. So the module itself needs only NumPy.
 
 __all__ = ["EXTRACTION_VERSION",
            "sentence_case", "nfkc", "extract",
-           "casing_table", "recase", "normalize",
+           "casing_table", "recase", "normalize", "fold_spellings",
            "rank_terms", "umbrella_terms", "fuse",
            "label_groups",
            "top_terms", "salient_terms",
@@ -37,7 +37,7 @@ import collections
 import math
 import re
 import unicodedata
-from typing import Callable, Container, Hashable, Sequence
+from typing import Callable, Container, Hashable, Mapping, Sequence
 
 import numpy as np
 
@@ -277,7 +277,8 @@ _ICS_MASS_NOUNS = ("acoustics", "analytics", "bibliometrics", "dynamics", "econo
 # British spellings and their American counterparts, word-final unless anchored otherwise, for the spelling classes.
 _BRITISH = ((re.compile(r"isation"), "ization"), (re.compile(r"is(e|ed|es|er|ers|ing)$"), r"iz\1"),
             (re.compile(r"ys(e|ed|es|ing)$"), r"yz\1"), (re.compile(r"ell(ing|ed|er|ers)$"), r"el\1"),
-            (re.compile(r"our(s|ed|ing)?$"), r"or\1"), (re.compile(r"(?<=[^aeiou])re(s|d)?$"), r"er\1"))
+            (re.compile(r"our(s|ed|ing)?$"), r"or\1"), (re.compile(r"(?<=[^aeiou])re(s|d)?$"), r"er\1"),
+            (re.compile(r"(?<=gra)mme(s)?$"), r"m\1"))
 
 
 def _spelling_class(term: str, written: str | None = None) -> str:
@@ -492,6 +493,27 @@ def normalize(extracted: Sequence[dict], *, short_form_share: float = 0.5) -> tu
         else:
             display[c] = recase(forms.most_common(1)[0][0], casing)
     return terms_out, display
+
+
+def fold_spellings(counts: Mapping[str, int]) -> dict[str, int]:
+    """`counts` with the spellings of one word summed onto the one counted most.
+
+    `counts`: `{word: count}`, as a word cloud sums them.
+
+    The spellings are those `normalize` folds: hyphens, a possessive, and a British and an American spelling
+    ("behaviour", "behavior"; "programme", "program"). Words merge only where `counts` has more than one spelling of
+    them, so a rule that would map a word onto another never fires on its own ("four" is kept, there being no
+    "for" in it to meet). The merged entry is spelled as the corpus mostly spells it, a tie going to the spelling
+    that sorts last, as in `normalize`.
+    """
+    by_spelling: dict[str, list[str]] = collections.defaultdict(list)
+    for word in counts:
+        by_spelling[_spelling_class(word)].append(word)
+    out: dict[str, int] = {}
+    for members in by_spelling.values():
+        winner = max(members, key=lambda m: (counts[m], m))
+        out[winner] = sum(counts[m] for m in members)
+    return out
 
 
 # --------------------------------------------------------------------------------

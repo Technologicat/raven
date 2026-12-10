@@ -303,6 +303,17 @@ class TestWhatGoesIntoTheCloud:
         render([0, 1])
         assert not texture_is_blank(gui)
 
+    def test_a_british_and_an_american_spelling_count_as_one_word(self, gui):
+        gui.dataset.sorted_entries[:] = [make_entry(behaviour=2, programme=1), make_entry(behavior=5, program=1)]
+        render([0, 1])
+        assert FakeWordCloud.instances[0].frequencies == {"behavior": 7, "programme": 2}
+
+    def test_a_spelling_with_no_other_in_the_selection_is_kept_as_it_is(self, gui):
+        # Negative control for the test above: the fold must not rewrite a word just because a rule matches it.
+        gui.dataset.sorted_entries[:] = [make_entry(behaviour=2), make_entry(behavior=5)]
+        render([0])
+        assert FakeWordCloud.instances[0].frequencies == {"behaviour": 2}
+
     def test_the_rendered_cloud_is_kept_for_saving(self, gui):
         # `save_to_file` writes whatever was last rendered, so the worker has to leave it somewhere.
         render([0, 1])

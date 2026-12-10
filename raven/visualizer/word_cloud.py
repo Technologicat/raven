@@ -442,6 +442,8 @@ def _render_worker(*, task_env):
                 elif mode == "themes":
                     keywords.update(_theme_weights(ds.file_content.cluster_llm_keywords, cluster_sizes,
                                                    keep_corpus_wide=themes_keep_corpus_wide))
+                else:  # words: the importer counts each spelling apart, so a British and an American one meet here
+                    keywords = keyphrases.fold_spellings(keywords)
 
                 if not keywords:  # `generate_from_frequencies` raises on nothing; a selection can hold no words at all
                     logger.debug(f"_render_worker: {task_env.task_name}: Nothing to draw for this selection. Clearing texture.")
