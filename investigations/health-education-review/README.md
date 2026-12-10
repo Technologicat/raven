@@ -176,3 +176,4 @@ In `00_stuff/rawdata/biology_geography_health_education/202610/`, gitignored:
 | `scopebib-2026-10-29e/visualizer-llm-topic.pickle`, `import-llm-topic.log` | The chosen clustering, as a Visualizer dataset, and its import log |
 | `scopebib-2026-10-29e/klusterit.md`, `klusterit-taulukko.md` | The clusters as exported from the Visualizer, and the study table made from them |
 | `scopebib-2026-10-29e/llm-grouping/` | The multi-run grouping experiments (`../llm-thematic-grouping/`) |
+| `figures/theme-map-2026-12-10.png` | The map figure: the Visualizer (0.2.12-dev, equal aspect) on `visualizer-llm-topic.pickle`, all 40 selected with F9, the info panel at theme #0; full window, 1920×1040 |
