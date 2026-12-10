@@ -143,16 +143,16 @@ are groups of studies that stayed together in every run, such as Hayes et al. (2
 Bajracharya (2009) to Cooke et al. (2011); the scattered cells show studies that moved between themes. (Figure by
 the authors.)
 
-Additionally, two word clouds were generated from the titles and abstracts of the final set of 30 studies, after
+Additionally, two word clouds were generated from the titles and abstracts of the 40 grouped studies, after
 removing publisher boilerplate such as copyright statements. The first shows the noun phrases of the studies, each
 sized by the number of studies using it; an abbreviation and its long form were counted as one phrase. The second
 shows the single words, omitting common filler words such as "the" and "of", each sized by the number of its
 occurrences. The results are shown in Figures C and D.
 
-Figure C. Word cloud of the noun phrases in the titles and abstracts of the final set (n = 30). (Figure by the
+Figure C. Word cloud of the noun phrases in the titles and abstracts of the grouped studies (n = 40). (Figure by the
 authors.)
 
-Figure D. Word cloud of the words in the titles and abstracts of the final set (n = 30). (Figure by the authors.)
+Figure D. Word cloud of the words in the titles and abstracts of the grouped studies (n = 40). (Figure by the authors.)
 
 The grouping revealed seven themes, discussed below. The 40 grouped studies, the number of studies in each theme,
 and the theme numbers and names are presented in Table 8.

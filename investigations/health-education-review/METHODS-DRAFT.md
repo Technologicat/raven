@@ -262,8 +262,8 @@ Behavioral Research*, 23(2), 231–242. https://doi.org/10.1207/s15327906mbr2302
 
 ## Still to come
 
-- **Word clouds**: one of the final 30 studies, made in the Visualizer from a new dataset of the 30 once the list of the
-  10 excluded is in, and possibly one of all 117 screened records beside it for comparison. Not yet made. They are made
+- **Word clouds**: of the 40 grouped studies, as part of the bibliometric step (decided 2026-12-10; how they are made
+  is in `README.md`), and possibly one of all 117 screened records beside it for comparison. They are made
   from the studies' titles and abstracts, with publisher boilerplate (copyright statements and the like) removed, in one of two modes:
   - **Phrases**: the noun phrases, each sized by how many of the studies use it. An abbreviation and its long form
     count as one phrase, and a longer phrase stands in for a shorter one it contains where it is found in at least
