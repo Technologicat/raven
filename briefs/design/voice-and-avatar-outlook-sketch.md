@@ -542,7 +542,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       **Established abbreviations have a standard reading** (*UNICEF* always as a word, *unisef*); **short-lived
       political ones are known only from recordings** (Juha), so the training table is checked against VoxPopuli's
       own clips (the lab's `scripts/abbreviation-clips.py`), with Juha's readings before listening kept as a data
-      point (tag `abbreviations-before-listening`).
+      point (tag `abbreviations-before-listening`). The automatic check against Whisper leaves 55 edge uses and one departure,
+      which training drops; hearing what their speakers said is optional, for later, when the table is ported
+      into Raven (Juha, 2026-12-10).
     - **Exceptions** to the letter names: *USA* → *uues aa*, the U and S run together.
     - **Units in a table of their own**, SI with its prefixes: "a shortish table, even with prefixes" (Juha).
 
