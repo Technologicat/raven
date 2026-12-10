@@ -141,13 +141,14 @@ not needing one (the authors, 2026-11-17).
   downstream of 40 changes: the flowchart, Table 8 (the cluster table), `klusterit-taulukko.md`, `04b-final.bib`,
   `exclusion-grounds.md` (their reasons). The themes stay as they are, already in the manuscript, so the clustering
   is not rerun (the authors, 2026-11-19).
-- **The word clouds are of the 40** (2026-12-10), as part of the bibliometric step, which reports the full data: one
-  in phrase mode, one in word mode. The word mode comes from `visualizer-llm-topic.pickle`. That import, grouped by
-  the LLM, extracted no phrases, so the phrase mode comes from a second import of the same `04b-final.bib` without
-  the LLM, `visualizer-phrases-n40.pickle`, used for nothing else. A word cloud sums over all records and ignores the
-  grouping. Both clouds are made from `visualizer-phrases-n40.pickle` (the same 40 records), on a white background,
-  at 2048 px: `figures/wordcloud-phrases-n40.png`, `figures/wordcloud-words-n40.png`. The map figure is a new
-  screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
+- **One word cloud, of the 40, in word mode** (2026-12-10), as part of the bibliometric step, which reports the full
+  data. From `visualizer-llm-topic.pickle`, all 40 selected, on a white background, at 2048 px, with British and
+  American spellings counted as one (Raven 0.2.12-dev, `e321cee8`): `figures/wordcloud-words-n40.png`.
+  - **The phrase mode was tried and dropped**: on these 40 abstracts it came out as mostly single nouns, with the
+    multiword phrases small, so it added nothing to the word mode. It needed a second import of `04b-final.bib`
+    without the LLM, `visualizer-phrases-n40.pickle` (the adopted import extracted no phrases), and its cloud is kept
+    as `figures/wordcloud-phrases-n40.png`; neither goes into the paper.
+- **The map figure** is a new screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
 - **Raven 0.2.11 is released before the paper comes out**, so that the paper can cite a released version
   (the maintainer, 2026-11-19). Both runs used 0.2.11 in development; the citation can name the release, with the
   commits (screening `run.toml`, grouping `69da540e`) for exactness.

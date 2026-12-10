@@ -270,8 +270,9 @@ Behavioral Research*, 23(2), 231–242. https://doi.org/10.1207/s15327906mbr2302
     half as many studies (*large language model* for *language model*).
   - **Words**: the single words, without stop words, each sized by how often it occurs.
 
-  **One of each** (decided 2026-12-10, pending the coauthor's view). (Raven's third mode, the clusters' themes, does not apply here: the
-  themes are the adopted grouping, which a new import would not reproduce.)
+  **Words only** (decided 2026-12-10): the phrase mode, tried, came out as mostly single nouns on these abstracts.
+  British and American spellings are counted as one word. (Raven's third mode, the clusters' themes, does not apply
+  here: the themes are the adopted grouping, which a new import would not reproduce.)
 
 ## Details the manuscript probably doesn't need
 
