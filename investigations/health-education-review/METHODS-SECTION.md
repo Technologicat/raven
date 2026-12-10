@@ -182,12 +182,13 @@ reading differed most.
 ## For Future Research (section 6.9)
 
 *To add (decided 2026-12-10): the content-analysis automation, the strongest candidate. It is planned, not built, so
-the draft sentence below describes intent only; the authors' hand coding of the 30 studies is to serve as its test
-data.*
+the draft sentence below describes intent only; the authors' hand coding of the 30 studies, and of the biology and
+geography studies, is to serve as its test data.*
 
 In this study, the bibliometric phase was supported by AI tools, while the content analysis was carried out by hand.
 Future research could extend the AI assistance to the content analysis, with the coding of the studies in this
-review serving as reference data against which an automated analysis can be evaluated.
+review and in the earlier studies of this series (E. Jeronen & J. Jeronen, 2026a, 2026b) serving as reference data
+against which an automated analysis can be evaluated.
 
 ---
 
