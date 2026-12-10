@@ -334,6 +334,16 @@ class TestCasing:
     def test_hyphenated_parts_are_recased_one_by_one(self):
         assert keyphrases.recase("qwen3-omni", {"qwen3": "Qwen3"}) == "Qwen3-omni"
 
+    @pytest.mark.parametrize("text, lemma, form", [("children", "child", "child"), ("NETWORKS", "network", "NETWORK"),
+                                                   ("LLMs", "llm", "LLM")])
+    def test_a_word_s_case_carries_over_to_its_lemma(self, text, lemma, form):
+        assert keyphrases._lemma_form(text, lemma) == form
+
+    @pytest.mark.parametrize("text, lemma", [("Burgers", "burger"), ("LoRAs", "lora")])
+    def test_an_initial_capital_or_mixed_case_does_not_carry_over(self, text, lemma):
+        """"Burgers" is a name far more often than a capitalized word; "LoRA" describes one spelling only."""
+        assert keyphrases._lemma_form(text, lemma) is None
+
 
 class TestRankTerms:
     def test_the_weight_is_class_based_tf_idf_on_record_counts(self):
@@ -593,6 +603,24 @@ class TestExtract:
             "'test' is no longer a stopword, so this fixture tests nothing"
         assert "test-time computation" in phrases
         assert "time computation" not in phrases
+
+    def test_a_lemma_is_cased_as_its_inflected_forms_are_written(self, nlp, stopwords):
+        doc = nlp("Title.\n\nWe study children. Teachers and children met in the Child and Adolescent Trial. "
+                  "The children were young.")
+        assert keyphrases.extract(doc, stopwords=stopwords)["casing"]["child"] == "child"
+
+    def test_a_word_written_only_capitalized_keeps_its_capital(self, nlp, stopwords):
+        """Control for the test above: with no inflected form voting, the proper name's capital stands."""
+        doc = nlp("Title.\n\nWe report on the Child and Adolescent Trial for Cardiovascular Health.")
+        assert keyphrases.extract(doc, stopwords=stopwords)["casing"]["child"] == "Child"
+
+    def test_a_word_inside_a_proper_name_casts_no_lemma_vote(self, nlp, stopwords):
+        doc = nlp("Title.\n\nModels from Hugging Face were used.")
+        assert "hug" not in keyphrases.extract(doc, stopwords=stopwords)["casing"]
+
+    def test_an_acronym_s_plural_votes_for_the_acronym(self, nlp, stopwords):
+        doc = nlp("Title.\n\nWe compare LLMs. Several LLMs differ.")
+        assert keyphrases.extract(doc, stopwords=stopwords)["casing"]["llm"] == "LLM"
 
     def test_physics_is_not_singularized(self, nlp, stopwords):
         phrases = keyphrases.extract(nlp("This paper concerns theoretical physics."), stopwords=stopwords)["phrases"]

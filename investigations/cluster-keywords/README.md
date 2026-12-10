@@ -70,6 +70,8 @@ thousands of records, where the LLM keyworder's prompt does not.
 - **`compare_llm_runs.py CORPUS`**: the LLM's keywords with the evidence against without, by keyword overlap
   between runs and by how many of them come from the cluster's phrases, and side by side for reading.
 - **`run_llm_imports.sh`**: imports the test corpora with LLM cluster keywords, for the comparison.
+- **`compare_casing_votes.py DATASET.pickle ...`**: how labels are capitalized under several ways of counting a
+  lemma's casing votes, against counting words only as written; see *How a term is capitalized*, below.
 - **`keyword_probe.py DATASET.pickle`**: reads a dataset as the importer wrote it, extracts candidate terms
   afresh with spaCy (`en_core_web_sm`, CPU), and writes `out/<dataset>.md`, setting the methods below side by
   side: a summary table, then the largest clusters and a random draw of the rest, each keyword with its share
@@ -632,6 +634,55 @@ the rest with the GPT-series phrases.
   extract and store, which nothing limits. Unmeasured. A cheap first measurement from data already stored: per
   cluster, how many of its phrases it takes to cover most of its records (greedy, on each record's `keyphrases`),
   against cluster size, on all six corpora. Phrases undercount abstractions, so this bounds from below.
+
+## How a term is capitalized: the lemma vote, 2026-12-10
+
+**The question**: how should `keyphrases.casing_table` decide a term's capitals, when the term is displayed as a
+lemma? The health-education review's phrase cloud showed *Child*: the singular occurs once in those 40 abstracts,
+in the proper name "Child and Adolescent Trial for Cardiovascular Health", while every *children* is lowercase. The
+casing vote counted words only as written, so the lemma took the name's capital.
+
+**The script**: `compare_casing_votes.py`, from the repository root,
+`PYTHONPATH=. .venv/bin/python investigations/cluster-keywords/compare_casing_votes.py DATASET.pickle ...`. It parses
+each corpus once with the importer's text and spaCy model, recomputes every record's votes under each candidate,
+and prints the words whose casing-table entry differs from the surface-only vote's. Reading those lists is the
+measurement: each differing word is either a fix or a misfire.
+
+**The candidates**, each adding to the surface vote a vote for the token's lemma, in the token's case:
+
+| | Lemma votes from | health 40 | biology | geography | arXiv | AOKK | ECCOMAS | hydrogen |
+|---|---|---|---|---|---|---|---|---|
+| A | every token | 6 | 13 | 8 | 62 | 76 | 82 | 133 |
+| B | common nouns only | 6 | 11 | 7 | 39 | 62 | 60 | 100 |
+| C | B, a record's mixed-case spelling winning | 6 | 11 | 7 | 40 | 63 | 62 | 106 |
+| D1 | B, a capitalized vote dropped where the corpus never writes its word in lowercase | 5 | 10 | 7 | 36 | 58 | 57 | 90 |
+| D2 | B, never giving an initial capital | 5 | 10 | 7 | 36 | 58 | 57 | 90 |
+| E | D2 and C together | 5 | 10 | 7 | 37 | 59 | 59 | 96 |
+
+(Entries changed against the surface-only vote. A was the first version, measured by an earlier copy of the script
+with the same text and model.)
+
+**What the lists showed:**
+
+- **A** fixed common nouns that had borrowed a capital from a name or a heading (*child*, *background*, *figure*,
+  *solver*, *institute*) and acronyms seen mostly in the plural (*SDG*, *FLOP*, *HMM*, *MLLM*, *PCR*), and misfired in
+  two classes: a word inside a name lemmatized (*Hugging Face* giving *Hug*, *Burgers' equation* giving *Burger*,
+  *Cityscapes* giving *Cityscape*), and an acronym that is also a word, outvoted by a verb (*cooling* against
+  *COOL*, *spinning* against *SPIN*). Close to a wash.
+- **B** removed the verb and proper-noun cases, keeping the fixes; about nine in ten changes were fixes.
+- **D2** took back exactly 22 of B's changes, every one a misfire: surnames and genera ending in *-s*, tagged as
+  common nouns (*Burger*, *Stoke*, *Waal*, *Saccharomyce*, *Streptomyce*), dataset and brand names (*Cityscape*,
+  *Patchscope*, *Altmetric*), and capitalized plurals in headings (*Workshop*, *Journalist*).
+- **D1 equalled D2 on every corpus.** It is also the more fragile of the two: a corpus writing *burgers* in
+  lowercase as well as *Burgers' equation* would let the name's vote count again.
+- **The mixed-case priority (C, E) did not recover what it was for**: *ConvNet* and *FuelCell* stayed lowercased,
+  the records writing the plural in lowercase having no mixed-case spelling to prefer. What it changed instead was a
+  mix of a few fixes (*RoFormer*, *pBAD*) and junk tokens.
+
+**Adopted: D2**, in `keyphrases._casing` and `_lemma_form`. What it still gets wrong, against the surface vote:
+acronyms that collide with a common noun (*AIDE*, *SMILE*, *PEG*, *PLA*, *DOS*, *US*), mixed-case names (*ConvNet*,
+*FuelCell*), and a few others (*Lee*, *Gy*), about 15 of some 260 changes. No switch back to the surface vote: it is
+no wash, and each remaining misfire is one word, which a switch for the whole vote would not be the remedy for.
 
 ## Open
 

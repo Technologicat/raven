@@ -44,7 +44,7 @@ import numpy as np
 from .text import stopwords as raven_stopwords
 
 # A cache of `extract`'s output is valid only for the version that wrote it. Bump this when extraction changes.
-EXTRACTION_VERSION = 5
+EXTRACTION_VERSION = 6
 
 # Parts of speech that may not start or end a phrase. A noun chunk arrives with its determiner ("a novel
 # method"), and sometimes a number or a pronoun; those say nothing about the topic.
@@ -245,9 +245,26 @@ def extract(doc, *, stopwords: Container[str]) -> dict:
             "casing": _casing(doc)}
 
 
+def _lemma_form(text: str, lemma: str) -> str | None:
+    """`lemma` capitalized the way `text` is, where that carries over between forms of a word: lowercase, all
+    capitals, or an acronym's plural ("LLMs" for "llm"). `None` for anything else, an initial capital ("Burgers")
+    and mixed case ("LoRAs") alike."""
+    # An initial capital on an inflected form is a name far more often than a capitalized word: "Burgers' equation",
+    # "Navier-Stokes", "Saccharomyces", the Cityscapes dataset. Counted, it gave the lemma a name's capital ("Burger").
+    # Mixed case describes one spelling and says nothing about another.
+    if text.islower():
+        return lemma
+    if text.isupper() and len(text) > 1:
+        return lemma.upper()
+    if len(text) > 2 and text.endswith("s") and text[:-1].isupper():
+        return lemma.upper()
+    return None
+
+
 def _casing(doc) -> dict[str, str]:
     """`{lowercased word: its usual form}` for the words of `doc` not starting a sentence, counted in its abstract:
-    after the first blank line, where there is one."""
+    after the first blank line, where there is one. A word votes for its own spelling, and a common noun also for
+    its lemma's, lowercase or in capitals (`_lemma_form`), so "children" votes for "child" and "LLMs" for "LLM"."""
     # A sentence's first word is capitalized whatever it is, so it says nothing about the word. A title is left
     # out, being sentence-cased before extraction, which lowercases every proper name in a Title Case title.
     #
@@ -261,6 +278,14 @@ def _casing(doc) -> dict[str, str]:
     for t in region:
         if not t.is_sent_start and any(ch.isalpha() for ch in t.text):
             forms[t.text.lower()][t.text] += 1
+            # The lemma's vote. A term is displayed as its lemma ("child", folded from "children"), and without it
+            # the lemma's casing would be decided by the few places it occurs as written, which can be a proper
+            # name ("Child and Adolescent Trial for Cardiovascular Health"). Common nouns only: a word inside a
+            # proper name ("Hugging Face") or a verb ("cooling", against the COOL method) votes for a different word.
+            lemma = t.lemma_.lower()
+            if (t.pos_ == "NOUN" and lemma and lemma != t.text.lower() and
+                    (form := _lemma_form(t.text, lemma)) is not None):
+                forms[lemma][form] += 1
     return {word: max(c.items(), key=lambda kv: (kv[1], kv[0] == word))[0] for word, c in forms.items()}
 
 

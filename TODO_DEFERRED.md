@@ -27,21 +27,6 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
-## A proper name's capitals reach a lemma written lowercase everywhere else
-
-*Cluster: keyphrases · Cost: ? · Gate: a design decision · Filed: 2026-12-10*
-
-In the health-education review's 40 abstracts, the phrase cloud showed *Child* capitalized. The singular "child"
-occurs once in the corpus, inside the proper name "Child and Adolescent Trial for Cardiovascular Health", while the
-abstracts write "children" throughout, in lowercase. `keyphrases.casing_table` counts votes per lowercased word as
-written, so "child" has only the capitalized vote, and `recase` then displays the lemma "child", folded from every
-lowercase "children", with the proper name's capital.
-
-A fix would consult the votes of the forms a term was lemmatized or folded from, not only of the lemma itself; how
-to weigh them is the open question. Known issue for now: phrase mode is not used in that study.
-
-Discovered while making the health-education review's word clouds (2026-12-10).
-
 ## A headless word cloud CLI for Visualizer datasets
 
 *Cluster: visualizer · Cost: M · Gate: none · Filed: 2026-12-10*
