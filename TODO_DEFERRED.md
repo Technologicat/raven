@@ -27,6 +27,19 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## A headless word cloud CLI for Visualizer datasets
+
+*Cluster: visualizer · Cost: M · Gate: none · Filed: 2026-12-10*
+
+A paper's word clouds are currently made by launching the Visualizer on a dataset and driving
+`raven.visualizer.word_cloud` (`set_mode`, `set_export_size`, `update`, `save_to_file`) from the GUI or through
+`--repl`. A console script taking a dataset, a mode, a size and an output path would make them without a window, so
+a figure could be regenerated from a script. The moderate part is separating the computation of the cloud from the
+DPG texture it currently renders into. Until then, the `visualizer-paper-figures` skill (planned) carries the
+`--repl` recipe.
+
+Discovered while planning the health-education review's figures (2026-12-10).
+
 ## A thumbnail design for the Visualizer's histogram
 
 *Cluster: ? · Cost: ? · Gate: a design session · Filed: 2026-12-04*
