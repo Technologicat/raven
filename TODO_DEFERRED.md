@@ -27,6 +27,14 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## A hotkey for the figure windows' background button
+
+*Cluster: visualizer · Cost: S · Gate: none · Filed: 2026-12-10*
+
+The word cloud's and the histogram's sun/moon button (`colorscale.add_figure_background_button`) has no hotkey.
+Adding one means a free key in both windows' `handle_key`, a row on the help card (the `helpcard` skill applies),
+and the button's tooltip naming it. Decided 2026-12-10, to be done in the next session.
+
 ## Rename `bgtask`'s submission-side `wait` to `debounce`
 
 *Cluster: bgtask · Cost: M · Gate: none · Filed: 2026-12-10*
