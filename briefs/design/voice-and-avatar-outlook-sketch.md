@@ -358,10 +358,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        the text; and a first-word measure finds mid-word starts only around its middle, short first words
        inflating its top. A fragment measure (an extra token heard before the text's first word) finds 4 of 5
        mid-word starts heard, with false alarms: a pointer for listening, not yet a filter. **LibriVox was re-cut**
-       with neighbouring clips meeting at the quietest point between them: a quarter of all cuts moved, by up to
-       0.15 s, but none of the four heard to start in the previous word's tail, which suggests those come from the
-       alignment placing the start a syllable early (inferred, not checked); whether the moved cuts sound better
-       wants an A/B listening set. **Decided, 2026-12-10** (Juha): a clipped clip goes with every clip cut from
+       with neighbouring clips meeting at the quietest point between them: a quarter of all cuts moved, starts by up
+       to 0.15 s and ends by up to 0.30 s, but none of the four heard to start in the previous word's tail, which suggests those come from the
+       alignment placing the start a syllable early (inferred, not checked); on the automatic measures the re-cut is a
+       wash (under the same filter it keeps 14,482 clips, 15.74 h, against 14,543 and 15.78 h; wav2vec2 fails 788
+       against 769, Whisper 855 against 871), so whether the moved cuts sound better is for the ear: a blind A/B
+       set is made (the lab's `samples/2026-12-10-recut-ab`). **Decided, 2026-12-10** (Juha): a clipped clip goes with every clip cut from
        the same recording; clicks above a threshold per pool go, heard at 5 dB for VoxPopuli and 12 dB for
        LibriVox (Common Voice's to set once its pool exists; LibriVox has clicks too, below its threshold
        unheard); and VoxPopuli clips are to be trimmed to the span of their own text, aligned against the clip,
