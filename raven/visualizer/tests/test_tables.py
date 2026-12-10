@@ -172,6 +172,66 @@ class TestEveryTitle:
         assert "Stray" in path.read_text(encoding="utf-8")
 
 
+
+class TestSelection:
+    """The export of a selection: only the groups it reaches, counted and listed by it."""
+
+    def test_only_the_selected_clusters_get_rows(self, ds):
+        comments, _columns, rows = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={3, 4, 5})
+        assert [row[:3] for row in rows] == [[1, 2, 90.0], [2, 1, None]]
+        assert "The dataset: 6 records. The selection: 3 of them." in comments
+        _, _, everything = tables.group_table(ds, displaystate.CLUSTER)
+        assert len(everything) == 3, "control: without a selection, every cluster"
+
+    def test_a_partly_selected_cluster_counts_the_selection_and_keeps_its_purity(self, ds):
+        _, _, rows = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={3})
+        assert [row[:3] for row in rows] == [[1, 1, 90.0]]
+
+    def test_a_year_keeps_its_own_themes_when_the_years_before_it_drop_out(self, ds):
+        _, _, rows = tables.group_table(ds, displaystate.YEAR, maybe_record_idxs={3})
+        assert [row[:5] for row in rows] == [[2023, 1, "ChatGPT", "GPT-4", None]], "More themes: its own, not 2021's"
+
+    def test_the_summary_line_is_kept_beside_the_dataset_figures(self, ds):
+        ds.file_content.dataset_purity = 0.56
+        comments, _, _ = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={0})
+        assert comments[1] == "The dataset: 6 records; cluster purity 56% on average. The selection: 1 of them."
+        assert comments[2] == "Records: how many of the selected records are in it."
+
+    def test_every_title_and_the_rest_follow_the_selection(self, tmp_path):
+        entries = [entry(0, "2021", title=f"Paper {k}") for k in range(3)] + [entry(-1, "2022", title="Stray")]
+        file_content = env(vis_keywords_by_cluster=[["a"]], cluster_purities=[0.5], keyphrase_display={},
+                           vis_data=entries)
+        big = env(file_content=file_content, sorted_entries=entries, filename="/data/big.pickle")
+        path = tmp_path / "every.md"
+        tables.save(big, displaystate.CLUSTER, path, every_title=True, maybe_record_idxs={0, 2})
+        text = path.read_text(encoding="utf-8")
+        assert "Paper 0" in text and "Paper 2" in text and "Paper 1" not in text and "Stray" not in text
+        _, _, rows = tables.paper_table(big, displaystate.CLUSTER, maybe_record_idxs={1, 3})
+        assert [row[1] for row in rows] == ["Paper 1", "Stray"]
+        tables.save(big, displaystate.CLUSTER, path, every_title=True)
+        assert "Paper 1" in path.read_text(encoding="utf-8"), "control: without a selection, every record"
+
+
+class TestAuthorTable:
+    @pytest.fixture
+    def by_author(self, ds):
+        from raven.visualizer import authors
+        for k, e in enumerate(ds.file_content.vis_data):
+            ds.file_content.vis_data[k] = env(**{**dict(e.items()), "author_group": 0 if k < 4 else 1})
+        ds.sorted_entries = ds.file_content.vis_data
+        ds.prolific_authors = env(names=["Ann", "Bob"], counts=[4, 2], by_name=[0, 1])
+        ds.author_concentration = authors.Concentration(authors=10, single_share=0.5, gini=0.2)
+        return ds
+
+    def test_the_summary_survives_and_the_counts_line_replaces_records_and_themes(self, by_author):
+        comments, columns, rows = tables.group_table(by_author, displaystate.AUTHORS_BY_PAPERS)
+        assert comments[1].startswith("The dataset:")
+        assert comments[2].startswith("Papers:") and not any(c.startswith(("Records:", "Themes")) for c in comments)
+        assert comments[3].startswith("Example titles:")
+        assert columns == ["Author", "Papers", "Records", "Example titles"]
+        assert [row[:3] for row in rows] == [["Ann", 4, 4], ["Bob", 2, 2]]
+
+
 class TestLinks:
     def test_a_doi_links_through_the_resolver_and_a_url_stands_in_for_it(self):
         with_doi = env(author="A", year="2021", title="t", doi="10.1000/xyz", url="https://example.org/x")

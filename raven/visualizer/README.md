@@ -866,11 +866,17 @@ its size, its keywords and five example titles. It follows the colouring:
 
 The save-as dialog offers spreadsheets, `.xlsx` and `.ods`, which open as they are, and `.tsv`, plain text with tabs;
 and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, for reading or for pasting into an
-article. It opens on `.docx`. The counts are the whole dataset's, whatever the display filters show. A dataset keyworded by phrases alone
+article. It opens on `.docx`. The counts are the whole dataset's, or the selection's (below), whatever the display filters show. A dataset keyworded by phrases alone
 has no themes; its label goes in the Quoted column.
 
+**With a selection, the export covers the selection**, as the word cloud and the histogram do: only the clusters,
+years or authors it reaches get a row or a section, and their counts and titles are the selection's, while a
+cluster's purity stays the cluster's own. To export only the clusters that pass the cutoffs, set the cutoffs and
+select what is visible (**F9**). With nothing selected, the export covers the whole dataset.
+
 **The export opens with a line on the dataset as a whole**: its records, its cluster purity, and how concentrated its
-authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading.
+authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading. An export
+of a selection adds how many of the dataset's records it holds.
 
 **The example titles are picked from the group's core outwards**: its records ranked by how close each is to their
 average in meaning, and taken at even steps along that ranking, so the most typical comes first and the edges get a

@@ -20,6 +20,10 @@
 
 ### Added
 
+#### Raven-visualizer
+
+- **The table export covers the selection, when there is one**, as the word cloud and the histogram do: only the clusters, years or authors it reaches, with their counts and titles from the selection, and a line under the heading saying how many of the dataset's records it holds. With nothing selected, it exports the whole dataset as before.
+
 #### Constellation-wide
 
 - **`pin-gpu.sh` runs Raven on one GPU of several, named by a fragment of its name.** `source pin-gpu.sh 3070` for a
@@ -46,6 +50,7 @@
 - **The outermost points of the map are no longer cut in half at its edge.** Fitting the view leaves a margin around the data.
 - **The word cloud's word mode counts a British and an American spelling as one word**, as phrase mode already did, shown in the spelling the selection uses most. *Programme* and *program* now count as one in phrase mode too.
 - **Plurals the lemmatizer leaves count with their singular, in both modes**: *-ies* (*methodologies*), and a list of Latin and Greek plurals (*curricula*, *spectra*, *bacteria*), where the singular occurs too. A singular ending in *-s* is no longer folded onto a shorter word: *series* stays apart from *serie*, and *species* from *specie*.
+- **A table of the prolific authors keeps its line on the dataset as a whole.** It used to drop that line, and keep the one about themes, which an author does not have.
 - **A cluster label or a phrase in the word cloud no longer takes a capital from a proper name it happens to share a word with**: *child* stays lowercase in a corpus mentioning the *Child and Adolescent Trial*, and an acronym seen mostly in the plural (*SDGs*) is capitalized. Datasets get this when imported again.
 
 #### Raven-avatar

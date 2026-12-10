@@ -654,16 +654,21 @@ def is_export_table_dialog_visible() -> bool:
 
 def _export_table_callback(selected_files):
     """When the export dialog closes: write the table of what the map is coloured by, in its order, to the file
-    chosen, if any (`tables.save`), in the background."""
+    chosen, if any (`tables.save`), in the background. Of the selection, when there is one; else of the whole
+    dataset."""
     app_state.exit_modal_mode()
     if not selected_files or app_state.dataset is None:
         return
     filename, ds, grouping = selected_files[0], app_state.dataset, app_state.grouping
     every_title = app_state.filedialog_export_table.file_filter.startswith(_EVERY_PAPER)
+    # The selection indexes the plotter's sorted order; the export indexes the records as the dataset stores them.
+    selection_data_idxs = unbox(app_state.selection_data_idxs_box)
+    maybe_record_idxs = ({int(ds.sorted_orig_data_idxs[data_idx]) for data_idx in selection_data_idxs}
+                         if len(selection_data_idxs) else None)
 
     def write_task():
         try:
-            tables.save(ds, grouping, filename, every_title=every_title)
+            tables.save(ds, grouping, filename, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
         except Exception as exc:
             logger.error(f"_export_table_callback.write_task: could not write '{filename}': {type(exc)}: {exc}")
             gui_animation.flash_button(button="export_table_button", message=f"Could not write '{filename}'",  # tag
@@ -1070,7 +1075,9 @@ with timer() as tim:
                                                                      "Export a table of the clusters, or of the years, "
                                                                      "as the map is coloured [Ctrl+T]\n\nEach with its size, "
                                                                      "keywords and example titles, as a spreadsheet\n"
-                                                                     "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md).")
+                                                                     "(.xlsx, .ods, .tsv) or a document (.docx, .odt, .md).\n\n"
+                                                                     "Of the selection, when there is one; else of the\n"
+                                                                     "whole dataset.")
                 app_state.export_table_folder_button = folderbutton.FolderButton(
                     tag="export_table_folder_button", caption="Open the folder of the last exported table [Ctrl+Shift+O]",
                     icon_font=app_state.themes_and_fonts.icon_font_solid, duration=gui_config.acknowledgment_duration,
