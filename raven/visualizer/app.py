@@ -1148,7 +1148,7 @@ with timer() as tim:
 
                     dpg.add_input_text(tag="search_field",
                                        default_value="",
-                                       hint="[Ctrl+F] [incremental fragment search; 'cat photo' finds 'photocatalytic'; lowercase = any case; '\"cat photo\"' = phrase; '@smith' = author; '#7' = cluster; '~2022' = year]",
+                                       hint="[Ctrl+F] [incremental fragment search; 'cat photo' finds 'photocatalytic'; lowercase = any case; \"cat photo\" = phrase; @smith = author; #7 = cluster; ~2022 = year]",
                                        width=-1,
                                        callback=search.search_field_callback)
 

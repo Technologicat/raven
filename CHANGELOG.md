@@ -32,6 +32,7 @@
 #### Raven-visualizer
 
 - **A map grouped by the LLM is titled *Theme map*, and drawn at equal aspect, so its themes are circles instead of ellipses.** Nearness on it means a shared theme, not similar meaning. Other maps keep the title *Semantic map* and fill the plot area as before.
+- **The search field's hint writes the search syntax as you would type it**: `"cat photo"`, `@smith`, `#7`, `~2022`, without quotes around them.
 
 #### Constellation-wide
 
