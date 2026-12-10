@@ -11,6 +11,33 @@ had written down which probe produced which table.
 **So each bundle carries a `README.md` naming its own scripts and what each one answers.** That is the part
 that stops the link decaying again, and it is worth keeping up even when the connection feels obvious today.
 
+## Current datasets
+
+Not an investigation, but the list everybody reaches for, so it lives at the top of the pile rather than
+inside any one bundle. Paths are from the repository root.
+
+The Visualizer datasets to use for anything that should be measured on more than one corpus — a keyworder,
+a clustering change. Update the list when a newer version of one arrives, and replace the old
+path rather than adding beside it. All gitignored, so on the maintainer's machines only.
+
+All but the last are the imports of 2026-12-03 from `investigations/cluster-keywords/run_final_imports.sh`,
+which also names each one's BibTeX sources, made with the importer of 0.2.11: agglomerative clustering, LLM
+cluster keywords given the phrase evidence and the 30 phrases per cluster stored beside them (so the word
+cloud's phrase mode works), the year keywords, the records' embeddings (so *author (focus)* and the table
+export's example titles work), and each record's DOI or URL where its BibTeX has one.
+
+| corpus | path | size |
+|---|---|---|
+| hydrogen production | `investigations/cluster-keywords/data/hydrogen-evidence-2026-12-03.pickle` | ~12k records, 87 clusters |
+| AOKK, the full scope run | `investigations/cluster-keywords/data/aokk-evidence-2026-12-03.pickle` | ~2k, 74 |
+| AOKK v3, kept and held (the study set) | `investigations/cluster-keywords/data/aokk-v3-kept-and-held-evidence-2026-12-03.pickle` | ~1.2k, 60 |
+| AOKK v3, kept | `investigations/cluster-keywords/data/aokk-v3-kept-evidence-2026-12-03.pickle` | ~680, 38 |
+| ECCOMAS 2024 | `investigations/cluster-keywords/data/eccomas-evidence-2026-12-03.pickle` | ~2.5k, 84 |
+| arXiv, AI papers | `investigations/cluster-keywords/data/arxiv-evidence-2026-12-03.pickle` | ~1.3k, 67 |
+| biology education, final | `investigations/cluster-keywords/data/biology-evidence-2026-12-03.pickle` | ~160, 10 |
+| geography education, final | `investigations/cluster-keywords/data/geography-evidence-2026-12-03.pickle` | ~130, 9 |
+| health education, as in the manuscript | `00_stuff/rawdata/biology_geography_health_education/202610/scopebib-2026-10-29e/visualizer-llm-topic.pickle` | 40, 7 LLM themes |
+
 ## What's here
 
 | Directory | What it investigated |
