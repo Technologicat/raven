@@ -98,6 +98,22 @@ keep the export's values, by decision.
   paper uses one prompt throughout: ten runs, omega 0.48, ARI 0.50 (`../llm-thematic-grouping/README.md`, *The
   final clustering*). The development prompt's figures are kept there for reference only.
 
+Decided 2026-12-10, for the section's draft (`METHODS-SECTION.md`, in the geography paper's voice and for the same
+journal):
+
+- **The draft covers** the screening and flowchart part of 4.1, a paragraph on how the process differs from PRISMA,
+  all of 4.2.1, and the sentence of 4.2.2 that counts the ten exclusions. The search, the selection criteria and the
+  rest of 4.2.2 stay as the manuscript has them.
+- **Technical details already in the biology and geography papers are cited, not repeated** (`EARLIER-PAPERS.md`).
+- **The main text keeps** the two-layer screening with its six grounds, the grouping, and the run-to-run variation
+  in two or three sentences with its figures, plus the variation heatmap as a figure. The screening's inner stages
+  and the reasoning-effort settings stay in `METHODS-DRAFT.md`, for answering reviewers.
+- **The AOKK review is not named**, being unpublished; where it is the evidence, the paper says *our internal
+  testing*. The hypothesis that grouping by embeddings needs some 500 studies goes to the Limitations.
+- **Raven is cited as before, with the year updated** and version 0.2.11 named.
+- **The map figure is replaced** with a screenshot of the LLM grouping's circle layout, and its caption rewritten:
+  nearness there means a shared theme, not similar meaning.
+
 ## Not part of this study
 
 **`scopebib-2026-11-02-qwen3.6/`**, a run of the same screening on Qwen 3.6 35B-A3B. It was a model comparison for the
@@ -110,12 +126,15 @@ maintainer's hunch about how fast the Qwen family's capability progresses (2026-
 The search is reported as the manuscript has it, which is all that was recorded of it: not a full PRISMA report, and
 not needing one (the authors, 2026-11-17).
 
-- **Two more exclusions, not yet identified** (2026-11-19): the coauthor excluded two studies on closer reading, and
-  which two is not yet known. When it is, every count downstream of 40 changes: the flowchart, Table 5, the cluster
-  table `klusterit-taulukko.md`, `04b-final.bib`, `exclusion-grounds.md` (their reasons) and `METHODS-DRAFT.md`.
-  The themes stay as they are, already in the manuscript, so the clustering is not rerun (the authors, 2026-11-19).
-  The manuscript snapshot of 2026-11-17 has Table 5 but predates these two; a later snapshot's Table 5, compared
-  against `klusterit-taulukko.md`, would name them, if the coauthor has removed them there.
+- **Ten exclusions after the grouping, 40 → 30** (reported 2026-12-08, where the record of 2026-11-19 expected two):
+  6 out of scope on reading the full texts, and 4 with no accessible full text. Identified on 2026-12-10 from the
+  content-analysis sheets, to be confirmed by the coauthor: the 4 are the rows marked in red there, and the 6 are the
+  studies of the manuscript's Table 8 missing from the sheets. Named in `METHODS-DRAFT.md`, at the top. Every count
+  downstream of 40 changes: the flowchart, Table 8 (the cluster table), `klusterit-taulukko.md`, `04b-final.bib`,
+  `exclusion-grounds.md` (their reasons). The themes stay as they are, already in the manuscript, so the clustering
+  is not rerun (the authors, 2026-11-19).
+- **A Visualizer dataset of the 30**, for the word clouds (one in phrase mode, one in word mode; 2026-12-10). The
+  map figure is a new screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
 - **Raven 0.2.11 is released before the paper comes out**, so that the paper can cite a released version
   (the maintainer, 2026-11-19). Both runs used 0.2.11 in development; the citation can name the release, with the
   commits (screening `run.toml`, grouping `69da540e`) for exactness.

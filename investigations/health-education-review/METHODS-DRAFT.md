@@ -7,8 +7,15 @@ an order that follows the flowchart. Wording, length and what to leave out are t
 
 *Places where the record runs out and the authors know the answer are marked **[Question]**.*
 
-***Pending:** the closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08); which
-ten comes with the updated manuscript.*
+*The closer examination excluded 10 of the 40, leaving 30 (the counts reported 2026-12-08). Which ten, derived on
+2026-12-10 and still to be confirmed by the coauthor:*
+
+- *The 4 without an accessible full text, marked in red in the content-analysis sheets: Cooke et al. (2011), McNeil
+  et al. (2015), Øvrebø (2015), Taylor et al. (2012).*
+- *The 6 out of scope: the studies in the manuscript's Table 8 (the 40) that are missing from the content-analysis
+  sheets (34 studies): Consorte-McCrea et al. (2018), Lee et al. (2004), Bloyd Null et al. (2023), Dinis et al.
+  (2022), Gupta et al. (2022), Mikhailovich & Arabena (2005).*
+- *Per theme, the 40 → 30 is #0 8 → 6, #1 9 → 9, #2 7 → 4, #3 5 → 3, #4 6 → 4, #5 2 → 1, #6 3 → 3.*
 
 ## Relation to the earlier studies
 
@@ -263,7 +270,7 @@ Behavioral Research*, 23(2), 231–242. https://doi.org/10.1207/s15327906mbr2302
     half as many studies (*large language model* for *language model*).
   - **Words**: the single words, without stop words, each sized by how often it occurs.
 
-  **[Question]** Phrases, words, or one of each? (Raven's third mode, the clusters' themes, does not apply here: the
+  **One of each** (decided 2026-12-10, pending the coauthor's view). (Raven's third mode, the clusters' themes, does not apply here: the
   themes are the adopted grouping, which a new import would not reproduce.)
 
 ## Details the manuscript probably doesn't need
