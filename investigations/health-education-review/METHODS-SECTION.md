@@ -179,6 +179,16 @@ Of the six screening exclusions that the authors reversed, four had been propose
 was not framed by SD or the SDGs. This is the ground on which the model's reading of the scope and the authors'
 reading differed most.
 
+## For Future Research (section 6.9)
+
+*To add (decided 2026-12-10): the content-analysis automation, the strongest candidate. It is planned, not built, so
+the draft sentence below describes intent only; the authors' hand coding of the 30 studies is to serve as its test
+data.*
+
+In this study, the bibliometric phase was supported by AI tools, while the content analysis was carried out by hand.
+Future research could extend the AI assistance to the content analysis, with the coding of the studies in this
+review serving as reference data against which an automated analysis can be evaluated.
+
 ---
 
 ## References to add
