@@ -27,6 +27,22 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## Rename `bgtask`'s submission-side `wait` to `debounce`
+
+*Cluster: bgtask · Cost: M · Gate: none · Filed: 2026-12-10*
+
+A task submitted with `wait=True` (`envcls(wait=...)` in the task env, `update(..., wait=...)` in the Visualizer's
+modules) does not wait for anything to finish: it waits for further input before *starting*, which is a debounce,
+and `pending_wait_duration` is the debounce interval. The name misled a scripted session into saving a word cloud
+before it was rendered (2026-12-10, recorded in the `visualizer-paper-figures` skill). Raven is under 1.0, so the
+rename needs no deprecation path.
+
+The cost is in telling the two meanings apart, not in the typing: `TaskManager.clear(wait=...)` genuinely waits,
+blocking until the tasks exit, and keeps its name. Counted on 2026-12-10, about 110 `wait=` sites across 22 files
+outside the tests, so each needs reading. Update the skill's paragraph when it lands.
+
+The name was chosen before the maintainer met the word "debounce" (2026-12-10).
+
 ## A headless word cloud CLI for Visualizer datasets
 
 *Cluster: visualizer · Cost: M · Gate: none · Filed: 2026-12-10*
