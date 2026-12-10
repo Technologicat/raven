@@ -33,7 +33,7 @@ histogram.py      (~1.3k) — the printable histogram: the selection per cluster
                             (the authors' focus by paper count, as boxes, when colouring by author),
                             shown in a resizable window, where hovering names a bar and a click or a drag selects, and
                             saved as PNG, PDF or SVG
-tables.py         (~290)  — the table of the clusters or the years, with each one's size, keywords and example
+tables.py         (~320)  — the table of the clusters or the years, with each one's size, keywords and example
                             titles from its core outwards: a spreadsheet (`raven.common.tabular`) or a document
                             (`raven.common.docwrite`), as a pure function of the dataset
 entry_renderer.py (~370)  — per-entry rendering shared by panel and tooltip, the cluster purity readouts, and
