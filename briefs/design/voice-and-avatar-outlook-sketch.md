@@ -454,6 +454,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        every VoxPopuli speaker, one more reason for its low weight; Common Voice's largest woman (cea18d12, 2.75 h)
        sounds band-limited with overemphasized treble, possibly 22 kHz sampling, which an equalizer could correct
        (Juha); single xruns in two small Common Voice speakers, left for v1.
+       **Cut only at pauses** (2026-12-11): the sentence cut's VoxPopuli pieces all ended inside their last word
+       where cut at a split, so `aligner.py` now cuts between two utterances only where the quietest 10 ms between
+       them is 25 dB below the recording's speech level, merging them elsewhere, and splits a merged clip over 14 s
+       again at its quietest boundary (merging alone had left 22% of LibriVox's hours over 14 s). The pause cut's
+       ends await listening (the lab's `samples/2026-12-11-pause-cut-ends`). **Equalization**: cea18d12 cut 4.3 dB
+       above 2.4 kHz, preferred in 9 of 10 heard blind, and a7d5adc3 6.3 dB above 3.1 kHz (the lab's
+       `configs/speaker-eq.json`). **The v1 set, rebuilt**: 17,107 clips, 25.96 h (women 18.2 h, men 7.8 h);
+       **smoke-tested on the 4090**, Stage 1 at batch 4 (18.3 GB) and Stage 2 at batch 3 with joint training on
+       (21.6 GB), both to step 20 on the real lists.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
