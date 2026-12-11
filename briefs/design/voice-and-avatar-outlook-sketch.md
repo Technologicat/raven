@@ -466,7 +466,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **The v1 mix** (Juha, 2026-12-11): **α = 0.7, repeats capped at 3×, and a weight per speaker by ear**,
        the share w·h^α (1.5 for great audio and a nice voice, 0.5 for reverb, poor audio or a loud oratory sample,
        1 otherwise; the lab's `configs/training-speakers.ods`): the two LibriVox women take 34% and 31% of the
-       women's time, LibriVox's 10131 36% of the men's. 10,901 training entries a epoch. **10131's "slight
+       women's time, LibriVox's 10131 36% of the men's. 10,901 training entries an epoch. **10131's "slight
        clipping"**: none at full scale (his peaks never pass -3.5 dBFS), but his peaks bunch within a decibel (p50
        -9.7, p90 -8.7 dBFS, against 3 dB for the two women), so presumably a limiter in his recording chain.
        **Estimated time on the 4090** (from the smoke runs): Stage 1 about 0.9 s a step at batch 4, some 40 min an
