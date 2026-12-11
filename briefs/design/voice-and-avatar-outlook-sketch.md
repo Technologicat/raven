@@ -776,7 +776,8 @@ Leads as of 2026-12-07:
   Leaderboard's word error rate in 9 of its 10 new languages, per the post. **Weights CC BY-NC 4.0**, so not for
   Raven, by the same rule as Koskinen's below; architecture, sample rate, training data and text front-end not
   stated. One more to hear beside v1 and Harri, as a reference for what a small Finnish model can do (Juha,
-  2026-12-11).
+  2026-12-11); its test sample sounds much more natural than Harri (Juha). Whether it has a female Finnish voice
+  is not known; word timings presumably not (a guess), which an aligner in Raven would supply anyway.
 - **Ruled out: Asmo Koskinen's Finnish models**, all CC-BY-NC-4.0 — non-commercial, which blocks them for
   the commercial partners who want to use Raven, as it does NLLB-200 in `TODO.md`. They are
   [SanoTTS](https://huggingface.co/AsmoKoskinen/SanoTTS_Finnish_Model) (4.4M parameters, distilled for a
