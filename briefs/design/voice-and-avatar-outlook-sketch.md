@@ -377,7 +377,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        listening set takes clips by the raw measure on a ladder from -30 to 0 dB and gives each raw and trimmed:
        is there a click, and did trimming take it away (the lab's `samples/2026-12-10-commonvoice-clicks`).
        **The peak measure is a stopgap** (Juha, 2026-12-11): a click is better recognized by its spectrum (a
-       broadband transient, from an FFT) or by an open audio-embedding model, if one exists.
+       broadband transient, from an FFT) or by an open audio-embedding model, if one exists; or by a small LLM with
+       native audio input (Gemma 4's E2B and E4B tiers, too small to be much use otherwise), prompted to describe the
+       clip (Juha).
        **Trimming to the text, built** (the lab's `scripts/trim-to-text.py`): each clip's training text aligned
        against it as one utterance and cut as the aligner cuts between utterances, for VoxPopuli and Common Voice
        alike; blind A/B sets made (`samples/2026-12-10-voxpopuli-trim-ab`, `-commonvoice-trim-ab`). The four
