@@ -458,7 +458,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        where cut at a split, so `aligner.py` now cuts between two utterances only where the quietest 10 ms between
        them is 25 dB below the recording's speech level, merging them elsewhere, and splits a merged clip over 14 s
        again at its quietest boundary (merging alone had left 22% of LibriVox's hours over 14 s). The pause cut's
-       ends await listening (the lab's `samples/2026-12-11-pause-cut-ends`). **Equalization**: cea18d12 cut 4.3 dB
+       ends heard: all twenty clean (the lab's `listening/pause-cut-ends.md`). **Equalization**: cea18d12 cut 4.3 dB
        above 2.4 kHz, preferred in 9 of 10 heard blind, and a7d5adc3 6.3 dB above 3.1 kHz (the lab's
        `configs/speaker-eq.json`). **The v1 set, rebuilt**: 17,107 clips, 25.96 h (women 18.2 h, men 7.8 h);
        **smoke-tested on the 4090**, Stage 1 at batch 4 (18.3 GB) and Stage 2 at batch 3 with joint training on
