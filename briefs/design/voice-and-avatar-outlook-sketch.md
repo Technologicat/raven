@@ -429,6 +429,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        easy to find; the maintainer pings when the machine is needed interactively. **The mix is chosen for the
        best training quality the datasets allow** (Juha), from the table on the final hours and a sample of every
        eligible speaker heard side by side.
+       **A working female Finnish voice or two is the prize** (Juha, 2026-12-11): the open-source TTS space so far
+       genuinely lacks one, and the data leans female (21 h against 9 h). On the male side, v1's samples are to be
+       heard beside Piper's *Harri* on the same texts (the lab's `samples/2026-12-09-piper-harri`, from
+       `refs/texts.json`).
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
