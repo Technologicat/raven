@@ -425,6 +425,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        letter. A final *t*'s burst is a click to any detector looking at the sound alone; **the transcript can
        tell them apart** (Juha): an NLP model, given a mostly correct text, can say whether the word should end
        in a *t*.
+       **v1 trains on the desktop's external RTX 4090** (Juha, 2026-12-11), in windows of about 1.5 h, which are
+       easy to find; the maintainer pings when the machine is needed interactively. **The mix is chosen for the
+       best training quality the datasets allow** (Juha), from the table on the final hours and a sample of every
+       eligible speaker heard side by side.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
