@@ -401,6 +401,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **The text choice, heard 2026-12-11**: on 16 kept clips the referee picked the best text available in 12,
        the worse in one, and in two no text was right; always-official would have been right in 5, always-Whisper
        in about 8. Every text leaves out stutters (*öö*, *ää*, repeated syllables) and breaths, in most clips.
+       **Decided 2026-12-11** (Juha): **the referee's pick is VoxPopuli's training text**; an **edge check**
+       (the lab's `scripts/edge-check.py`: the first and last words' fit in a word-by-word alignment, which caught
+       both of Whisper's invented edge words heard) is to be set by ear (`samples/2026-12-11-voxpopuli-edge-words`);
+       a rule for clips where no text is right was tried (the three texts' disagreement) and dropped, as it did not
+       separate. **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
+       through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
+       heard), and v1's samples listened to for stray *öö* before anything more.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress). **Built 2026-12-10** (the lab's `scripts/training-text.py`, and
