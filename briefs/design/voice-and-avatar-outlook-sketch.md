@@ -376,6 +376,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        where an edge is still lead-in (on VoxPopuli's trimmed clips its median moves from -27 to -5 dB), so the
        listening set takes clips by the raw measure on a ladder from -30 to 0 dB and gives each raw and trimmed:
        is there a click, and did trimming take it away (the lab's `samples/2026-12-10-commonvoice-clicks`).
+       **Heard 2026-12-11**: trimming took away every click and mic bump at both edges, so **Common Voice needs no
+       click rule**; what it cannot fix is a recording that stops mid-word (*ylläpitämisee--*), for the edge check.
        **The peak measure is a stopgap** (Juha, 2026-12-11): a click is better recognized by its spectrum (a
        broadband transient, from an FFT) or by an open audio-embedding model, if one exists; or by a small LLM with
        native audio input (Gemma 4's E2B and E4B tiers, too small to be much use otherwise), prompted to describe the
