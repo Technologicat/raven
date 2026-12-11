@@ -388,7 +388,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        kollegat*): the edited transcripts of item 2, which trimming cannot fix where the text is not what was said.
        Whisper can invent words over silence ("Kiitos."), so a Whisper text is trusted only where the aligner's
        wav2vec2 heard the same; here it did (*kitoksia puhemies*). **Maximum paranoia for data cleaning**
-       (Juha, 2026-12-11).
+       (Juha, 2026-12-11): **check both texts** — wav2vec2 is often bad on Finnish (inflections all over, words
+       that are not Finnish), Whisper much better but hallucinating confidently and wrong now and then even where
+       it mostly hears right (both missed *homoseksuaalien nuorten*), and the official transcripts are human-
+       curated (a *miljardia* the speaker meant but did not say). Seen in VoxPopuli, 2026-12-11: **Whisper wrote
+       *Kiitos.* or the like for 28 clips of 5–19 s**, under Whisper's 30 s window, so not a length problem; the
+       filter already drops all of them. And **109 clips have an empty official transcript**, also all dropped,
+       which Whisper's text could rescue where the checks agree.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress). **Built 2026-12-10** (the lab's `scripts/training-text.py`, and
