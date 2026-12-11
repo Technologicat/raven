@@ -770,6 +770,13 @@ Leads as of 2026-12-07:
 - **Ruled out: Piper `fi_FI-harri`** (MIT voice, CC0 training data, fine-tuned from the English `lessac`
   voice). Small and fast, but a Hugging Face discussion reports severe pronunciation errors, stretched
   phonemes, and unstable reading of numbers and letters, which fails the first requirement.
+- **Ruled out for shipping, worth hearing: Gradium's Phonon** ([blog, 2026-12-10](https://huggingface.co/blog/phonon-15-languages)):
+  small on-device models, about 40M parameters (50.5M listed) per language, Finnish among fifteen
+  (`gradium/phonon-40m-fi`), with voice cloning and a Rust runtime fast on a CPU; ranked first on the Open TTS
+  Leaderboard's word error rate in 9 of its 10 new languages, per the post. **Weights CC BY-NC 4.0**, so not for
+  Raven, by the same rule as Koskinen's below; architecture, sample rate, training data and text front-end not
+  stated. One more to hear beside v1 and Harri, as a reference for what a small Finnish model can do (Juha,
+  2026-12-11).
 - **Ruled out: Asmo Koskinen's Finnish models**, all CC-BY-NC-4.0 — non-commercial, which blocks them for
   the commercial partners who want to use Raven, as it does NLLB-200 in `TODO.md`. They are
   [SanoTTS](https://huggingface.co/AsmoKoskinen/SanoTTS_Finnish_Model) (4.4M parameters, distilled for a
