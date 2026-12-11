@@ -161,7 +161,8 @@ not needing one (the authors, 2026-11-17).
     as `figures/wordcloud-phrases-n40.png`; neither goes into the paper.
 - **The map figure** is a new screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
 - **The selection flowchart** (2026-12-11), `prisma_flow.py` in the figures repository: the coauthor's Scopus steps
-  (507 → 154 → 117) extended to the 40, the 34 and the 30, each exclusion in a box beside its arrow. **The one
+  (507 → 154 → 117) extended to the 40 and the 30, each exclusion in a box beside its arrow. The last step carries
+  both of its exclusions (6 out of scope, 4 without a fulltext), the full texts having been read before either. **The one
   duplicate is deliberately not reported** (the authors, 2026-12-11): the set was collected by hand, the duplicate
   was a clerical slip the deduplicator corrected, and reporting it adds nothing here. The deduplicator is reported
   in the AOKK study instead, where it removed thousands of duplicates from machine exports.
