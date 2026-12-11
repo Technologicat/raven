@@ -477,6 +477,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **v1 Stage 1 started 2026-12-11, 18:20**, on the desktop's 4090 in night mode (1.5 GHz): 1.1 s a step,
        2,725 steps an epoch, about 50 min an epoch, so some 8.5 h for its 10; 18.2 GB. Stage 2 then runs epoch by
        epoch, each checkpoint heard before the next, 10 at most (Juha).
+       **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
+       set, joint training on): 74 s a step at batch 3, against 3.9 s on the 4090, so about 19× slower; batch 6 did
+       not hang (kikiri's ROCm warning) but took about 115 s a step, 0.05 clips a second against 0.04, so a larger
+       batch buys little there. Stage 2 stays on the desktop.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
