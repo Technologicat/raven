@@ -376,12 +376,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        where an edge is still lead-in (on VoxPopuli's trimmed clips its median moves from -27 to -5 dB), so the
        listening set takes clips by the raw measure on a ladder from -30 to 0 dB and gives each raw and trimmed:
        is there a click, and did trimming take it away (the lab's `samples/2026-12-10-commonvoice-clicks`).
+       **The peak measure is a stopgap** (Juha, 2026-12-11): a click is better recognized by its spectrum (a
+       broadband transient, from an FFT) or by an open audio-embedding model, if one exists.
        **Trimming to the text, built** (the lab's `scripts/trim-to-text.py`): each clip's training text aligned
        against it as one utterance and cut as the aligner cuts between utterances, for VoxPopuli and Common Voice
        alike; blind A/B sets made (`samples/2026-12-10-voxpopuli-trim-ab`, `-commonvoice-trim-ab`). The four
        VoxPopuli clips trimmed most lost 1.8–3.0 s at the start, where the official text opens with *Arvoisa
        puhemies* and the speaker did not say it (Whisper heard the chair in another language, then *Hyvät
        kollegat*): the edited transcripts of item 2, which trimming cannot fix where the text is not what was said.
+       Whisper can invent words over silence ("Kiitos."), so a Whisper text is trusted only where the aligner's
+       wav2vec2 heard the same; here it did (*kitoksia puhemies*). **Maximum paranoia for data cleaning**
+       (Juha, 2026-12-11).
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress). **Built 2026-12-10** (the lab's `scripts/training-text.py`, and
@@ -389,7 +394,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        hyphenated word: *ee-see-ärrän kanta*, ˈeːsˌeːˌærræŋ kˈanta). It keeps 14,464 of LibriVox's 14,482 kept
        clips (*Ruhtinas*'s Roman numerals the main loss) and 2,166 of VoxPopuli's 2,234 (2,177 with the referee's
        texts). **Levels** (the lab's `scripts/training-set.py`): one gain per recording to a speech level of
-       -20 dB, peaks kept under -1 dBFS.
+       -20 dB, peaks kept under -1 dBFS; one gain per recording agreed (Juha, 2026-12-11).
 - **What a Kokoro voice is**, from the installed `kokoro` 0.9.4 and its weights (2026-12-08):
   - **Generation from scratch, no audio snippets.** Phonemes go through the text encoder and a phoneme
     BERT, the predictor sets each phoneme's duration, pitch and energy, and the decoder, an ISTFTNet
