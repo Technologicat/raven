@@ -405,7 +405,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (the lab's `scripts/edge-check.py`: the first and last words' fit in a word-by-word alignment, which caught
        both of Whisper's invented edge words heard) is to be set by ear (`samples/2026-12-11-voxpopuli-edge-words`);
        a rule for clips where no text is right was tried (the three texts' disagreement) and dropped, as it did not
-       separate. **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
+       separate. **Trimming, heard 2026-12-11** (blind A/B, the lab's `listening/voxpopuli-trim.md` and
+       `commonvoice-trim.md`): Common Voice's trimmed clips won all 20 edges; VoxPopuli's won 7 of 10 starts and lost
+       5 of 10 ends, cutting real speech (the alignment can finish the text early, at a near-repeat of its last
+       word). So **Common Voice is trimmed at both edges, VoxPopuli at the start only**, and every cut is faded
+       over a few milliseconds ("whenever processing audio", Juha). **Common Voice is the better-quality
+       dataset** (Juha): a semi-controlled setting, volunteers reading exactly the given text and nothing more.
+       **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
