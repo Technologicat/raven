@@ -160,6 +160,11 @@ not needing one (the authors, 2026-11-17).
     without the LLM, `visualizer-phrases-n40.pickle` (the adopted import extracted no phrases), and its cloud is kept
     as `figures/wordcloud-phrases-n40.png`; neither goes into the paper.
 - **The map figure** is a new screenshot of the LLM grouping's circle layout, replacing the manuscript's placeholder.
+- **The selection flowchart** (2026-12-11), `prisma_flow.py` in the figures repository: the coauthor's Scopus steps
+  (507 → 154 → 117) extended to the 40, the 34 and the 30, each exclusion in a box beside its arrow. **The one
+  duplicate is deliberately not reported** (the authors, 2026-12-11): the set was collected by hand, the duplicate
+  was a clerical slip the deduplicator corrected, and reporting it adds nothing here. The deduplicator is reported
+  in the AOKK study instead, where it removed thousands of duplicates from machine exports.
 - **The schematic of objectives and content in health education** (2026-12-10), drawn from the coauthor's sketch by
   `schematic_objectives.py` in the figures repository (`health_education_figures`, beside the content-analysis
   figures): three 120° sectors over the disk and two rings, an undivided outer annulus of environments. Two versions,
