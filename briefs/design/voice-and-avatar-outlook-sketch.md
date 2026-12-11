@@ -448,6 +448,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        sentence cut keeps more of LibriVox (16.3 h against 15.8 h), and its last-word misfits fall from 7.1% to
        0.6%. **The v1 training set** (the lab's `data/training-set-v1`): 18,665 clips, 27.0 h, women 19.0 h and men
        8.0 h; the mix table on these hours and one clip per speaker are the lab's `samples/2026-12-11-v1-speakers`.
+       **The speakers, heard 2026-12-11** (one clip each, the lab's `listening/v1-speakers.md`): VoxPopuli
+       speaker 197805 dropped (very loud oratory, clipped); clipping below full scale heard in two clips that passed
+       the full-scale rule, presumably clipped while recorded and lowered afterwards, beyond repair; hall reverb in
+       every VoxPopuli speaker, one more reason for its low weight; Common Voice's largest woman (cea18d12, 2.75 h)
+       sounds band-limited with overemphasized treble, possibly 22 kHz sampling, which an equalizer could correct
+       (Juha); single xruns in two small Common Voice speakers, left for v1.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
