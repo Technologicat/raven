@@ -395,6 +395,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        *Kiitos.* or the like for 28 clips of 5–19 s**, under Whisper's 30 s window, so not a length problem; the
        filter already drops all of them. And **109 clips have an empty official transcript**, also all dropped,
        which Whisper's text could rescue where the checks agree.
+       **Whisper is bad at cut-off sentences, and anything that confuses it ends in hallucination** (Juha,
+       2026-12-11): so its text is least trustworthy at a clip's edges, where VoxPopuli's cuts fall mid-word
+       (whisper_08's invented last word, `listening/voxpopuli-text-choice.md` in the lab, may be one).
+       **The text choice, heard 2026-12-11**: on 16 kept clips the referee picked the best text available in 12,
+       the worse in one, and in two no text was right; always-official would have been right in 5, always-Whisper
+       in about 8. Every text leaves out stutters (*öö*, *ää*, repeated syllables) and breaths, in most clips.
     5. **The training-text builder, decided**: the number expansion and the abbreviation respelling (edge and
        departure clips dropped) combined into the text that is phonemized, and `styletts-lists.py` taught the
        stress notation (a hyphen for a secondary stress). **Built 2026-12-10** (the lab's `scripts/training-text.py`, and
