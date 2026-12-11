@@ -474,6 +474,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        would be about 7 h and 35–40 h. **Loudness for v2** (Juha): the loud oratory samples, and a soft/loud pair from
        one woman in LibriVox or Common Voice, could teach the model different loudnesses; useful once the style
        vector can be varied in real time from the LLM's activations, v3 at the earliest.
+       **v1 Stage 1 started 2026-12-11, 18:20**, on the desktop's 4090 in night mode (1.5 GHz): 1.1 s a step,
+       2,725 steps an epoch, about 50 min an epoch, so some 8.5 h for its 10; 18.2 GB. Stage 2 then runs epoch by
+       epoch, each checkpoint heard before the next, 10 at most (Juha).
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
