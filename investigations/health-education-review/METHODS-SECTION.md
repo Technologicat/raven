@@ -15,7 +15,7 @@ everything after them.*
 *Keep the manuscript's paragraphs up to and including the selection criteria (a)–(f). Replace the paragraph beginning
 "The sample selection process adhered to the flowchart" with the following.*
 
-The sample selection process adhered to the flowchart shown in Figure 3, which aligns with the previous studies by Yli-Panula et al. (2020) and E. Jeronen & J. Jeronen (2026a, 2026b). During the first phase (Identification), 118 documents were retrieved from the Scopus database using each key term's "article title, abstract, and keywords" search option without limiting the document type. One document had been retrieved twice, and the duplicate was removed, leaving 117 documents (95 articles, 20 book chapters, 2 books). Mixed types of sources were selected for the data analysis in order to obtain the most comprehensive picture of the current situation in health education for supporting SD in teacher education and primary and secondary school education.
+The sample selection process adhered to the flowchart shown in Figure 3, which aligns with the previous studies by Yli-Panula et al. (2020) and E. Jeronen & J. Jeronen (2026a, 2026b). During the first phase (Identification), 507 documents were retrieved from the Scopus database using each key term's "article title, abstract, and keywords" search option without limiting the document type. In the second phase (Screening), 353 documents were excluded because they were not articles, book chapters, or reviews, and 37 because of insufficient pertinence or inadequate interdisciplinary coherence, leaving 117 documents (95 articles, 20 book chapters, 2 books). Mixed types of sources were selected for the data analysis in order to obtain the most comprehensive picture of the current situation in health education for supporting SD in teacher education and primary and secondary school education.
 
 In the second phase (Screening), the titles and abstracts of the 117 documents were screened for relevance, which excluded 77 documents and left 40 studies for the bibliometric analysis. In the third phase (Eligibility), the full texts of the 40 studies were examined, and 10 studies were excluded in two steps: first 6, because they were not focused on teaching health education in teacher education or in education at primary and secondary schools, and then 4, because their full text was not accessible. The final set for the content analysis consisted of 30 studies.
 
@@ -23,7 +23,7 @@ Figure 3. The process of selecting publications for the analyses (figure by the 
 
 ### Preparing the records
 
-The bibliographic records were processed with the open-source Raven toolkit (J. Jeronen, 2026), version 0.2.11, which was also used for the screening and the bibliometric analysis described below. Duplicates were detected by comparing the records' digital object identifiers (DOIs) and their normalized titles. Some databases export a truncated abstract; therefore, the abstract of each record with a DOI was compared against the copy held by Crossref, and completed from it where the record's abstract was the beginning of Crossref's text. Two abstracts were completed in this way, after which all 117 records had a complete abstract.
+The bibliographic records were processed with the open-source Raven toolkit (J. Jeronen, 2026), version 0.2.11, which was also used for the screening and the bibliometric analysis described below. Some databases export a truncated abstract; therefore, the abstract of each record with a DOI was compared against the copy held by Crossref, and completed from it where the record's abstract was the beginning of Crossref's text. Two abstracts were completed in this way, after which all 117 records had a complete abstract.
 
 ### Screening
 
@@ -112,6 +112,9 @@ Based on manual checking, six studies were rejected, because they were not focus
 teacher education or in education at primary and secondary schools, which left 34 studies; their countries and
 educational levels are shown in Table 9. The full texts of four of these could not be obtained, and they were
 excluded, which resulted in a final set of 30 studies for the content analysis.
+
+-> small correction here: the country analysis used 30 of the studies, not 34. Studies involving multiple countries and/or levels were counted once for each matching country/level cell.
+
 
 ---
 
