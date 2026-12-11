@@ -413,6 +413,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        word). So **Common Voice is trimmed at both edges, VoxPopuli at the start only**, and every cut is faded
        over a few milliseconds ("whenever processing audio", Juha). **Common Voice is the better-quality
        dataset** (Juha): a semi-controlled setting, volunteers reading exactly the given text and nothing more.
+       **The edge check, heard 2026-12-11** (the lab's `listening/voxpopuli-edge-words.md`): a last word fitting
+       below -7 was cut off by the clip's end every time (4 of 4), one of two between -4 and -7, none above, so
+       **a clip whose last word fits below -4.5 goes** (`clip-filter.py --last-word-logp`; 58 of VoxPopuli's 2,234
+       kept clips, 0.21 h); the cut-off ends VoxPopuli's untrimmed clips keep. **First words do not separate**
+       (two worst fits said fine, real faults in between), so no rule there. The threshold is VoxPopuli's; where
+       Common Voice's and LibriVox's last-word fits fall is to be looked at before applying it to them.
+       **LibriVox stays on its original cut** (the lab's `listening/librivox-recut.md`): the re-cut at the quietest
+       point between utterances won no pair of twenty and cut a word-final *t* off twice, presumably at the stop's
+       closure, the quietest moment near a word's end; so the trimmer's end window now starts 0.1 s past the last
+       letter. A final *t*'s burst is a click to any detector looking at the sound alone; **the transcript can
+       tell them apart** (Juha): an NLP model, given a mostly correct text, can say whether the word should end
+       in a *t*.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
