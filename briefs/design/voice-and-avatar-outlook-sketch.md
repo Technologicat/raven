@@ -436,6 +436,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **Harri, heard again 2026-12-11** (Juha): acceptable, the `medium` voice above all; a bit machine-like in
        tone, but good Finnish pronunciation. Worth offering in Raven later if the license allows, which first needs
        an aligner in Raven, for engines that give no word timings of their own.
+       **Memory, measured 2026-12-11** (the lab's `scripts/memory-fit.sh`, on the external 4090): Stage 1 fits batch
+       4 with clips up to 22 s (21.5 GB); Stage 2, with its SLM adversarial training on, fits batch 3 up to 14 s
+       (22.6 GB) and not batch 4 at any length; at batch 2 no Stage 2 step completes (every step skipped, cause not
+       confirmed). Measuring it found two bugs in kikiri's `train_second.py` that would have stopped the real run at
+       joint training's first step (the lab's `patches/kikiri-slm-ref.patch`, on the upstream list). So **no clip
+       longer than 14 s**: **LibriVox re-cut into sentences** (its prose had been split at the Gutenberg texts'
+       line wraps, so 46% of clips ended mid-sentence, the last word cut off in 7 of 10 heard), long sentences split
+       at commas above 160 characters; and **VoxPopuli's clips over 14 s split at their sentences** (the lab's
+       `scripts/split-sentences.py`; Juha's choice over dropping them, the men's hours being the bottleneck). The
+       sentence cut keeps more of LibriVox (16.3 h against 15.8 h), and its last-word misfits fall from 7.1% to
+       0.6%. **The v1 training set** (the lab's `data/training-set-v1`): 18,665 clips, 27.0 h, women 19.0 h and men
+       8.0 h; the mix table on these hours and one clip per speaker are the lab's `samples/2026-12-11-v1-speakers`.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
