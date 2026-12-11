@@ -463,6 +463,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        `configs/speaker-eq.json`). **The v1 set, rebuilt**: 17,107 clips, 25.96 h (women 18.2 h, men 7.8 h);
        **smoke-tested on the 4090**, Stage 1 at batch 4 (18.3 GB) and Stage 2 at batch 3 with joint training on
        (21.6 GB), both to step 20 on the real lists.
+       **The v1 mix** (Juha, 2026-12-11): **α = 0.7, repeats capped at 3×, and a weight per speaker by ear**,
+       the share w·h^α (1.5 for great audio and a nice voice, 0.5 for reverb, poor audio or a loud oratory sample,
+       1 otherwise; the lab's `configs/training-speakers.ods`): the two LibriVox women take 34% and 31% of the
+       women's time, LibriVox's 10131 36% of the men's. 10,901 training entries a epoch. **10131's "slight
+       clipping"**: none at full scale (his peaks never pass -3.5 dBFS), but his peaks bunch within a decibel (p50
+       -9.7, p90 -8.7 dBFS, against 3 dB for the two women), so presumably a limiter in his recording chain.
+       **Estimated time on the 4090** (from the smoke runs): Stage 1 about 0.9 s a step at batch 4, some 40 min an
+       epoch; Stage 2 with joint training about 3.9 s a step at batch 3, some 4 h an epoch, so kikiri's 10 epochs
+       would be about 7 h and 35–40 h. **Loudness for v2** (Juha): the loud oratory samples, and a soft/loud pair from
+       one woman in LibriVox or Common Voice, could teach the model different loudnesses; useful once the style
+       vector can be varied in real time from the LLM's activations, v3 at the earliest.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
