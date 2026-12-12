@@ -571,6 +571,32 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     particular. Against attribute targets (pitch from the predictor, brightness from the decoder's output)
     with a term keeping the vector near real speakers': voice design from nothing. Also wanted: start from
     a voice that sounds nice, read off its parameters, and tweak.
+  - **The first experiment, planned 2026-12-12** (agreed by Juha), on v1's Stage 2 checkpoints. Perturbation
+    first, since the voices he marked "nice" differ too much from each other for a blend of them to be
+    likely to work; blends of a few similar voices second.
+    - **Style vectors** per clip for all speakers: the timbre half from Stage 1's style encoder, the prosody
+      half from the epoch's predictor encoder, as kikiri's `extract_voicepack.py` makes them.
+    - **The "different person" measure**: ECAPA speaker embeddings (Desplanques et al. 2020,
+      [ECAPA-TDNN](https://arxiv.org/abs/2005.07143); SpeechBrain's VoxCeleb model, already in the lab's
+      `voice-profile.py`), calibrated in the synthetic domain, since synthesis itself lowers similarity.
+      For a speaker A, a clone of A rendered and scored against A's real clips is the same-person reference
+      (and the consistency test: whether the model reproduces A at all); clones of every other speaker B of
+      the same gender, scored against A's real clips, are the different-person distribution. A perturbed
+      voice passes when it scores against A like a B does, below that distribution's upper end; then his
+      ear decides. Real-against-real pairs check that ECAPA separates speakers on this data at all.
+    - **Perturbations**, from each "nice" speaker: linear combinations towards the nearest speaker of the
+      same gender and towards the gender's centroid, at a few weights; steps of ±1σ and ±2σ along the top
+      principal directions of the speakers' vectors.
+    - **Local or global directions**: Juha expects them to be local, the model being nonlinear (a tangent
+      space). Tested by stepping along the same global direction from several speakers and comparing what
+      the step does to the rendered pitch, brightness and ECAPA position, and by the principal angles
+      between neighbourhood and global PCA bases (thin, with 16 speakers per gender).
+    - **Kokoro's released voices** (`af_nova` and others), both ways: the voicepack ported as it is, and
+      extracted through our encoders from stock Kokoro's audio.
+    - Listening only at the end: the candidates that pass the measure, each beside its source clone,
+      labelled as a measurement.
+  - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
+    from the user's own clips.
 - **If it works, the Finnish voice(s) get released** (Juha, 2026-12-08), the shape still open. The
   wish: Kokoro, plus kikiri for German, plus our Finnish fine-tune, as one package Raven pulls in, so the
   voice list gains two languages. A fitting shape, from what is verified above: **one checkpoint per
