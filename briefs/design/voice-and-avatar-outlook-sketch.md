@@ -474,8 +474,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        would be about 7 h and 35–40 h. **Loudness for v2** (Juha): the loud oratory samples, and a soft/loud pair from
        one woman in LibriVox or Common Voice, could teach the model different loudnesses; useful once the style
        vector can be varied in real time from the LLM's activations, v3 at the earliest.
-       **v1 Stage 1 started 2026-12-11, 18:20**, on the desktop's 4090 in night mode (1.5 GHz): 1.1 s a step,
-       2,725 steps an epoch, about 50 min an epoch, so some 8.5 h for its 10; 18.2 GB. Stage 2 then runs epoch by
+       **v1 Stage 1: 2026-12-11 18:20 to 2026-12-12 01:38, 7 h 17 min** for its 10 epochs, on the desktop's
+       4090 in night mode (1.5 GHz): 2,725 steps an epoch at batch 4, about 44 min an epoch, about 1.0 s a step;
+       18.2–18.7 GB. The mel loss went from about 0.37 to 0.27 by epoch 6. Stage 2 then runs epoch by
        epoch, each checkpoint heard before the next, 10 at most (Juha).
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
        set, joint training on): 74 s a step at batch 3, against 3.9 s on the 4090, so about 19× slower; batch 6 did
