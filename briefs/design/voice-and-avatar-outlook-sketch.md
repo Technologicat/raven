@@ -595,6 +595,24 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       extracted through our encoders from stock Kokoro's audio.
     - Listening only at the end: the candidates that pass the measure, each beside its source clone,
       labelled as a measurement.
+    - **First results, on epoch 2** (2026-12-12; the lab's `perturb-voices.py`, `render-voices.py`,
+      `voice-ecapa.py`, `pc-effects.py`). ECAPA separates the real speakers well: a clip scores 0.66–0.91
+      against its own speaker's centroid, 0.29–0.61 against the nearest other. **The model reproduces
+      speakers only weakly yet**: 14–15 of 32 clones are nearest their own speaker's real clips, and the
+      clone's margin over the most similar other clone runs from 0.27 down to below zero, so the measure is
+      informative only for the well-reproduced speakers (of the "nice" ones: 8800, fb0d052d, def01509,
+      97ca0854; 18c299f1, 14795b73, f6c374d6, cfb162f7, 4eeeb22a). **Linear combinations barely move a
+      voice** (towards the nearest speaker or the centre at t = 0.55, still 0.84–0.92 ECAPA-similar to the
+      clone); **steps of 2σ along the first principal direction move it most** (0.48–0.77). **Local or
+      global**: for the men the first direction is global — from all seven starting speakers, +1σ raises
+      pitch 2.9 semitones (spread ±0.5), the spectral centroid 108 Hz and the alpha ratio 1.7 dB, a single
+      higher-brighter-more-effort axis. For the women it is not (its pitch effect runs from −2 to +1.75
+      semitones by starting speaker), and the second and third directions, both genders, have spreads larger
+      than their means: local, or changing something these measures do not see, since they still move the
+      ECAPA identity. The principal angles agree: 9–20° between the neighbourhood and global first
+      directions, 30–86° for the second and third. Seven starting points and ~12 s of audio each; Kokoro's
+      rendering is not deterministic (a re-render moved one clone's identification), and the test–retest
+      noise is not yet measured. Listening set: the lab's `samples/2026-12-12-perturbed-voices`.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
     from the user's own clips.
 - **If it works, the Finnish voice(s) get released** (Juha, 2026-12-08), the shape still open. The
