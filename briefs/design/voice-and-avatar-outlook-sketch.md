@@ -476,7 +476,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        vector can be varied in real time from the LLM's activations, v3 at the earliest.
        **v1 Stage 1: 2026-12-11 18:20 to 2026-12-12 01:38, 7 h 17 min** for its 10 epochs, on the desktop's
        4090 in night mode (1.5 GHz): 2,725 steps an epoch at batch 4, about 44 min an epoch, about 1.0 s a step;
-       18.2–18.7 GB. The mel loss went from about 0.37 to 0.27 by epoch 6. Stage 2 then runs epoch by
+       18.2–18.7 GB. **Validation mel loss** by epoch: 0.282, 0.279, 0.272, 0.274, 0.272, 0.271, 0.264, 0.265,
+       0.264, 0.269 — flat from epoch 7, so ten were enough, seven nearly so. Against kikiri's training guide
+       (`docs/TRAINING_GUIDE.md`, from Kokoro's English to German): Stage 1 mel loss 0.8 → 0.25 over 10 epochs, a
+       plateau above 0.4 a warning sign; their German base ended at 0.3264 (README). Ours started at 0.37, from
+       their German base rather than from English, and ended near their healthy end point; mono loss mostly under
+       their 0.05, discriminator at their 3.8–4.2, generator about 4 against their 2.5–3.5. Stage 2 then runs epoch by
        epoch, each checkpoint heard before the next, 10 at most (Juha).
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
        set, joint training on): 74 s a step at batch 3, against 3.9 s on the 4090, so about 19× slower; batch 6 did
