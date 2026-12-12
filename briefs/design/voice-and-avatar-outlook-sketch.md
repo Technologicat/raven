@@ -487,7 +487,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **v1 Stage 2 started 2026-12-12 11:05**, on the same 4090 in night mode: 3,633 steps an epoch at batch 3,
        about 1.85 s a step while joint training is still off (it starts at the fourth epoch), so about 1 h 50 min an
        epoch; 15.9–16.6 GB. Mel loss 0.41 at the first logged step, where kikiri's guide expects about 0.43;
-       **validation after epoch 1**: mel 0.330, duration 0.642, F0 2.71. Each epoch is heard as a female and a male
+       **validation after epoch 1**: mel 0.330, duration 0.642, F0 2.71. Validation mel by epoch: 0.330, 0.319,
+       0.320, 0.307. Joint training (from the fourth epoch) runs at about 3.5 s a step, some 3 h 30 min an
+       epoch, with 22.5 GB; the training mel loss jumped from about 0.22 to 0.32 as it started, while the
+       validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
+       32 nearest their own speaker). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
