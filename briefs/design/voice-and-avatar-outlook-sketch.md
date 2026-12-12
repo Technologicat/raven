@@ -772,6 +772,16 @@ Leads as of 2026-12-07:
       a voice is our responsibility. **Voices already released in other systems are fine to use** — the
       German kikiri voices, say — unless they are an obvious ripoff of a celebrity. Synthetic voices are
       preferred where there is a choice, as the ones with the least legal baggage.
+      **Restated** (Juha, 2026-12-12): **the constraint is that no voice recognizable as a real person is
+      kept or shipped**, a voice being personal data that needs its owner's permission to clone, in a
+      free and open-source product as in any other. Blending was one way to meet it, always tentative; the
+      way is chosen by what works. **Also allowed: one speaker's voice perturbed until it is someone else**
+      with a similar timbre — a linear combination with other voices, or a step along the directions the
+      speakers differ in — once it is both measurably not that speaker (speaker-embedding similarity to
+      their clips below the level separating different speakers, calibrated on our data) and audibly not,
+      by his ear. Which way is used is decided a posteriori, from what the experiments produce. He expects
+      perturbation to work best: the voices he marked "nice" differ too much from each other for a blend of
+      them to be likely to work, though that is to be tried second.
 
       **Blending, from the code.** A Chatterbox voice (`Conditionals`) has two speaker embeddings — the voice
       encoder's, which the code already averages over windows of a clip, and the vocoder's — which are plain
