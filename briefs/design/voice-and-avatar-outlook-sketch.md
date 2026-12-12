@@ -482,7 +482,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        plateau above 0.4 a warning sign; their German base ended at 0.3264 (README). Ours started at 0.37, from
        their German base rather than from English, and ended near their healthy end point; mono loss mostly under
        their 0.05, discriminator at their 3.8–4.2, generator about 4 against their 2.5–3.5. Stage 2 then runs epoch by
-       epoch, each checkpoint heard before the next, 10 at most (Juha).
+       epoch, each checkpoint heard before the next, 10 at most (Juha); on 2026-12-12 he let it run on instead,
+       every epoch rendered into one listening set as it lands, to compare the epochs afterwards.
+       **v1 Stage 2 started 2026-12-12 11:05**, on the same 4090 in night mode: 3,633 steps an epoch at batch 3,
+       about 1.85 s a step while joint training is still off (it starts at the fourth epoch), so about 1 h 50 min an
+       epoch; 15.9–16.6 GB. Mel loss 0.41 at the first logged step, where kikiri's guide expects about 0.43;
+       **validation after epoch 1**: mel 0.330, duration 0.642, F0 2.71. Each epoch is heard as a female and a male
+       blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
+       with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
        set, joint training on): 74 s a step at batch 3, against 3.9 s on the 4090, so about 19× slower; batch 6 did
        not hang (kikiri's ROCm warning) but took about 115 s a step, 0.05 clips a second against 0.04, so a larger
