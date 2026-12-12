@@ -611,8 +611,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       than their means: local, or changing something these measures do not see, since they still move the
       ECAPA identity. The principal angles agree: 9–20° between the neighbourhood and global first
       directions, 30–86° for the second and third. Seven starting points and ~12 s of audio each; Kokoro's
-      rendering is not deterministic (a re-render moved one clone's identification), and the test–retest
-      noise is not yet measured. Listening set: the lab's `samples/2026-12-12-perturbed-voices`. **No
+      rendering is not deterministic (a re-render moved one clone's identification), but **its test–retest
+      noise is small**: two renders of all 284 voices differ in similarity to the base speaker by 0.002 at
+      the median and 0.014 at most, flipping 3 of 252 verdicts, against clone margins of about 0.1 where
+      the measure is informative (the lab's `perturb-epoch.sh`, `ecapa-retest.py`). Listening set: the lab's `samples/2026-12-12-perturbed-voices`. **No
       conclusions until later epochs** (Juha): the model is two epochs into Stage 2, and how distinctly it
       reproduces speakers, and so all of the above, may still change; the measurements are to be repeated.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
