@@ -612,9 +612,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       ECAPA identity. The principal angles agree: 9–20° between the neighbourhood and global first
       directions, 30–86° for the second and third. Seven starting points and ~12 s of audio each; Kokoro's
       rendering is not deterministic (a re-render moved one clone's identification), and the test–retest
-      noise is not yet measured. Listening set: the lab's `samples/2026-12-12-perturbed-voices`.
+      noise is not yet measured. Listening set: the lab's `samples/2026-12-12-perturbed-voices`. **No
+      conclusions until later epochs** (Juha): the model is two epochs into Stage 2, and how distinctly it
+      reproduces speakers, and so all of the above, may still change; the measurements are to be repeated.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
-    from the user's own clips.
+    from the user's own clips. Plus, if feasible, a mode that makes a voice by adjusting parameters; if
+    the principal directions turn out local, plain sliders along them may not be.
 - **If it works, the Finnish voice(s) get released** (Juha, 2026-12-08), the shape still open. The
   wish: Kokoro, plus kikiri for German, plus our Finnish fine-tune, as one package Raven pulls in, so the
   voice list gains two languages. A fitting shape, from what is verified above: **one checkpoint per
