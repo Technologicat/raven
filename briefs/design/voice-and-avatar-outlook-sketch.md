@@ -714,6 +714,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     are mixed in beside the new languages' data (teacher-generated rehearsal; how well it works for TTS is not
     checked). Also wanted: a rally-English checkpoint, English with a Finnish accent, as `ff_siwis` speaks
     English with a French one.
+    **Tried on epoch 7** (2026-12-14; the lab's `listening/rally-english.md`): English read through Finnish
+    espeak, letter by letter, is "out" ("for the matk today" — "not even rallienglanti sounds like that"); but
+    English phonemes (Misaki, Kokoro's English front end) on the Finnish checkpoint are "close to what I'm
+    looking for": `af_nova` with "a recognizably Finnish accent", if a bit fast. So the English phoneme
+    embeddings survived the Finnish fine-tune that never used them, and the Finnish training shows as the accent.
   - **A blog post on JAMK's platform** (Juha, 2026-12-13): the project, written up from this sketch and the lab's
     listening notes, once v1 has a result to tell.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
