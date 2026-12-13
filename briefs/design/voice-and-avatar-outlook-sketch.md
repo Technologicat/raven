@@ -512,7 +512,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        warble and are otherwise "*perfect*" — Nova recognizably Nova, "now just pronouncing Finnish
        perfectly"; `ff_siwis` ok-ish, with no French accent, as expected of a checkpoint that speaks only
        Finnish; `am_echo` and `am_adam` a slight warble; `af_bella`, `bf_emma`, `am_michael`, `bm_george` a
-       strong one, not usable yet. Each epoch is heard as a female and a male
+       strong one, not usable yet. **Across epochs 1–5** (the global blends; the lab's
+       `listening/v1-stage2-epochs.md`): the warble lessens up to epoch 3, then grows again — epoch 4 about as
+       warbly as 2, epoch 5 the warbliest — so it turns with joint training, which also starts training the
+       decoder and the style encoder. The blend sounds ok, but **one global blend cannot be the only voice
+       shipped**: more than one is wanted. **Listening per epoch from here on** (Juha): the epoch set, plus
+       the perturbed and blended voices of the latest epoch. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
