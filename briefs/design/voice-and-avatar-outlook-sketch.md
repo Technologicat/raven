@@ -530,7 +530,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        epoch 3 to 0.77 and 0.66 at 4 and 5; men 0.61 to 0.89 and 0.84), as the warble did by ear. Its rank
        agreement with the warble grades read from the verdicts is still weak (+0.29 over the ten epoch
        groups; epoch 4 above 5, where the ear has 5 the worse), on four clips a group. Harmonic and pitch
-       wobble at 4–20 Hz do not follow the grades at all. Not yet run on the graded Kokoro voices. Each epoch is heard as a female and a male
+       wobble at 4–20 Hz do not follow the grades at all. Not yet run on the graded Kokoro voices.
+       **Next** (as of 2026-12-13, night): resume Stage 2 (paused in epoch 6) for the two or three epochs a
+       day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
+       the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
+       new epoch. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
