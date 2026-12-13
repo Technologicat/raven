@@ -517,7 +517,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        warbly as 2, epoch 5 the warbliest — so it turns with joint training, which also starts training the
        decoder and the style encoder. The blend sounds ok, but **one global blend cannot be the only voice
        shipped**: more than one is wanted. **Listening per epoch from here on** (Juha): the epoch set, plus
-       the perturbed and blended voices of the latest epoch. Each epoch is heard as a female and a male
+       the perturbed and blended voices of the latest epoch.
+       **Not the style encoder's drift**: a blind A/B at epoch 5 (the lab's `listening/encoder-ab.md`) of the
+       blends' timbre from Stage 1's style encoder against epoch 5's co-trained one (half the speakers'
+       spread apart) heard no difference for the men and at most a faint lean towards Stage 1's for the women;
+       the warble sits mostly in the vowels, and in one line at its start more than its end. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
