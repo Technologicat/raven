@@ -626,7 +626,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        generator and discriminator losses for a settled GAN; v1's were still trending at epoch 10); the WavLM
        feature distance on the validation set (computed only on training batches today; a small patch); the
        validation pitch and duration losses; fixed renders per epoch measured (voiced pitch in fricatives,
-       UTMOS, ECAPA distinctness); and the ear. Then (2) why the blends warble where Kokoro's
+       UTMOS, ECAPA distinctness); and the ear. All of it logged and plotted per run (agreed). This is the "v1 quickly"
+       plan (Juha); for v2, the other variant also runs a few epochs, to see where it heads.
+       **How complete v1 was at epoch 10**: the SLM pair had settled by epoch 7 (generator about 0.47,
+       discriminator about 0.36); the waveform pair was still drifting steadily, its generator loss 3.03 at
+       epoch 4 to 3.35 at 10 against a flat discriminator (3.95–3.98). Whether more training would cure the
+       warble, or the generator follows a discriminator that has learned something else (a co-evolved
+       basin), the losses cannot say; running epoch 10's discriminators on the graded clips can — if they score
+       warbly clips as more fake, in the ear's order, the pressure points at the warble. Then (2) why the blends warble where Kokoro's
        voices do not, and (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
