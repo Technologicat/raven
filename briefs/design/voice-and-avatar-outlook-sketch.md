@@ -588,7 +588,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        compared on epoch 3 against epoch 10, since the blends sound best at 3 and the Kokoro voices improved
        through 10, to see whether one checkpoint serves both; (2) the warble below 4 kHz, at the places the ear
        marked (the first "Tuli" and the *a* of "kansa" and "kanssa" in the women's length test, "jotka" in their
-       article line, the start of the men's), epoch 3 against 5; (3) depending on those, Stage 2 run again from
+       article line, the start of the men's), epoch 3 against 5: whether its spectrum holds still on an absolute
+       frequency axis (a resonance, or the comb of a short echo) or on one scaled by the pitch (harmonics), and a
+       cepstrum for an echo's delay, since the ear finds the high band's echo at the end of "tulli" to have the
+       warble's period (Juha); (3) depending on those, Stage 2 run again from
        epoch 3 with the adversarial part changed (later, weaker, or off), or the v2 data mix (the 7.7 kHz band
        limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
