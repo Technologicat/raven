@@ -608,10 +608,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        too; and this accounts for a pitched *s*, not for the vowels' warble ("Tuli").
        **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
        already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
-       **Next** (as of 2026-12-14, night): epoch 3 is the v1 checkpoint for Kokoro's voices. Then (1) the warble,
-       which comes with the joint stage: Stage 2 run again from epoch 3 with the adversarial part changed (later,
-       weaker, or off), heard against epoch 3; (2) the blends, which warble at every epoch: why a blend warbles
-       where Kokoro's voices do not, before or beside (1); (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
+       **Next: which part of joint training makes the warble** (agreed 2026-12-14, night). Joint training switches
+       on two things at once, so the design is a 2×2 factorial whose two other cells already exist (epoch 3:
+       decoder frozen, no adversary; epochs 4–10: decoder trained, adversaries on), and two runs fill it,
+       each one epoch from v1's epoch 3 with its optimizer state (the lab's `configs/styletts-fi-v1{A,B,C}-stage2.yml`,
+       `patches/kikiri-joint-switches.patch`): **run A**, decoder and style encoder frozen, adversaries on; **run
+       B**, decoder trained, no adversary (SLM off by the patch, waveform by `lambda_gen: 0`). Plus **run C**, two
+       more epochs with no joint training at all, in case epoch 3's kind of training keeps improving. On the
+       desktop in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
+       A–B–C from 10:00 ends about 20:45); each judged by ear on the five-voice length test against v1's epochs 3
+       and 10, with the predicted pitch through *s* and UTMOS beside. Hyperparameters come after: whichever
+       switch carries the warble is the one knob worth tuning. Then (2) why the blends warble where Kokoro's
+       voices do not, and (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
