@@ -491,7 +491,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        0.320, 0.307. Joint training (from the fourth epoch) runs at about 3.5 s a step, some 3 h 30 min an
        epoch, with 22.5 GB; the training mel loss jumped from about 0.22 to 0.32 as it started, while the
        validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
-       32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min.
+       32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min. Epoch 6: 0.313, the first rise.
        **The training mel loss changes target at the joint epoch** (kikiri's `train_second.py`): before it, the
        decoder is frozen and the mel term compares its output with its own reconstruction from the true pitch;
        from then on, with the recording. So its jump from 0.22 to 0.32 is a new yardstick, not a regression;
@@ -531,7 +531,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        agreement with the warble grades read from the verdicts is still weak (+0.29 over the ten epoch
        groups; epoch 4 above 5, where the ear has 5 the worse), on four clips a group. Harmonic and pitch
        wobble at 4–20 Hz do not follow the grades at all. Not yet run on the graded Kokoro voices.
-       **Next** (as of 2026-12-13, night): resume Stage 2 (paused in epoch 6) for the two or three epochs a
+       **Next** (as of 2026-12-13, night): resume Stage 2 (paused at epoch 7, step 18, with `train-pause.sh`) for the two or three epochs a
        day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
        the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
        new epoch. Each epoch is heard as a female and a male
