@@ -582,6 +582,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        band is not the warble, and the search narrows to the voice's own band. **Epoch 3, the last before the
        adversarial training, sounds the best overall** of the blends, while Kokoro's ported voices improved
        through epoch 10: the best checkpoint may differ by voice.
+       **Not a short echo either** (2026-12-14): a cepstrum of the first "Tuli" below 4 kHz shows a peak at 25
+       samples (1.04 ms) at epochs 5 and 10 and not at 3, but the controls have it too — real recordings (3–5×
+       background) and every epoch, both genders, both lines — so it belongs to speech spectra generally
+       (presumably the vowels' formant spacing of about 1 kHz), not to the warble. What remains from that vowel:
+       its spectrum lines up less well on a pitch-scaled axis at epochs 5 and 10 (frame-to-frame correlation
+       0.970 at epoch 3, 0.945, 0.940) while the absolute axis holds (0.93): less harmonic, on one vowel.
        **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
        already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
        **Next** (as of 2026-12-14, night; the run heard): (1) Kokoro's three usable voices and the blends
