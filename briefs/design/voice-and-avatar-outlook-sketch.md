@@ -491,7 +491,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        0.320, 0.307. Joint training (from the fourth epoch) runs at about 3.5 s a step, some 3 h 30 min an
        epoch, with 22.5 GB; the training mel loss jumped from about 0.22 to 0.32 as it started, while the
        validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
-       32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min. Epoch 6: 0.313, the first rise. By ear, a quick listen: the warble may be getting slightly better at epoch 6, especially near the
+       32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min. Epoch 6: 0.313, the first rise. **Stage 2 finished 2026-12-14 00:05** after its 10 epochs (paused
+       overnight after epoch 6); validation mel 0.310, 0.313, 0.312, 0.310 for epochs 7–10, flat since epoch 5; at
+       epoch 10, 14 of 32 clones are nearest their own speaker, as before. By ear, a quick listen: the warble may be getting slightly better at epoch 6, especially near the
        end of a shorter clip, and, as before, the difference is easier to hear in the women's clips than
        the men's; more epochs and the measure to tell.
        **The training mel loss changes target at the joint epoch** (kikiri's `train_second.py`): before it, the
@@ -557,10 +559,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        dB at epochs 1 and 3 to 3.5–3.9 dB at 5 and 7, in both genders, against 2.5–2.8 dB in real speech;
        no fixed spacing (so not a comb of the decoder's 80 frames a second). It fits the warble being heard
        "at a much higher frequency" than the voice, on one clip an epoch so far.
-       **Next** (as of 2026-12-13, night): resume Stage 2 (paused at epoch 7, step 18, with `train-pause.sh`) for the two or three epochs a
-       day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
-       the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
-       new epoch. Each epoch is heard as a female and a male
+       **Next** (as of 2026-12-14): hear the finished run (the epoch set through epoch 10, the latest perturbed
+       voices, the 4 kHz split that says where the warble lives); then decide between more epochs, a v2 data
+       mix (the 7.7 kHz band limit), and choosing the voices to ship. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
