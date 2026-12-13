@@ -491,7 +491,28 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        0.320, 0.307. Joint training (from the fourth epoch) runs at about 3.5 s a step, some 3 h 30 min an
        epoch, with 22.5 GB; the training mel loss jumped from about 0.22 to 0.32 as it started, while the
        validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
-       32 nearest their own speaker). Each epoch is heard as a female and a male
+       32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min.
+       **The training mel loss changes target at the joint epoch** (kikiri's `train_second.py`): before it, the
+       decoder is frozen and the mel term compares its output with its own reconstruction from the true pitch;
+       from then on, with the recording. So its jump from 0.22 to 0.32 is a new yardstick, not a regression;
+       the validation loss compares with the recording throughout and is the comparable one. **Every term per
+       epoch** (the lab's `loss-curves.py`), epochs 4–6 of the joint stage: the generator objective (5·mel +
+       F0 + 20·CE + norm + duration + adversarial + WavLM feature matching) is flat at about 10.1, its mel,
+       F0 and norm terms still creeping down while the waveform adversarial term rises (3.03, 3.12, 3.18) with
+       its discriminator steady at 3.97; the SLM adversarial pair moves the same way, the generator's loss
+       rising (0.33, 0.40, 0.45) and the discriminator's falling (0.47, 0.41, 0.38). Both discriminators are
+       gaining on the generator, so the adversarial part has not settled.
+       **Heard at epoch 5** (Juha, 2026-12-13; the lab's `listening/perturbed-voices.md`): the length test
+       ("Tuuli tuli tulliin") passes "with flying colors across the board", and the Finnish pronunciation is
+       right. The clones sound ok; **every other voice has a warble**, worse in later epochs — "like a bad loop
+       in a looped sample-based instrument", the right frequency profile with audible temporal seams — which
+       has replaced the smoke test's metallic few-millisecond echo, so it may go with more training. Voices
+       moved along a principal direction are audibly lower quality, which may be most of why ECAPA calls
+       them someone else. **Kokoro's voices carry over**: `af_heart`, `af_nova`, `af_sarah` have a very slight
+       warble and are otherwise "*perfect*" — Nova recognizably Nova, "now just pronouncing Finnish
+       perfectly"; `ff_siwis` ok-ish, with no French accent, as expected of a checkpoint that speaks only
+       Finnish; `am_echo` and `am_adam` a slight warble; `af_bella`, `bf_emma`, `am_michael`, `bm_george` a
+       strong one, not usable yet. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
