@@ -680,6 +680,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       the measure is informative (the lab's `perturb-epoch.sh`, `ecapa-retest.py`). Listening set: the lab's `samples/2026-12-12-perturbed-voices`. **No
       conclusions until later epochs** (Juha): the model is two epochs into Stage 2, and how distinctly it
       reproduces speakers, and so all of the above, may still change; the measurements are to be repeated.
+  - **A blog post on JAMK's platform** (Juha, 2026-12-13): the project, written up from this sketch and the lab's
+    listening notes, once v1 has a result to tell.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
     from the user's own clips. Plus, if feasible, a mode that makes a voice by adjusting parameters; if
     the principal directions turn out local, plain sliders along them may not be.
