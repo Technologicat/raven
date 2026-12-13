@@ -595,6 +595,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        *s*, `am_echo` warbly). The blends warble at all three epochs. Together with the per-epoch listening, the
        warble comes with the joint, adversarial stage, and the best v1 checkpoint is epoch 3, before it, for the
        Kokoro voices; the blends need something more than a choice of epoch.
+       **Harmonics in the *s*** (2026-12-14): in Audacity the female blend's *s* and *ss* ("kansa, kanssa") are
+       smooth noise at epoch 3 and sharp harmonic lines at epoch 10 (Juha). Kokoro's decoder drives a harmonic
+       source with the predicted pitch wherever it exceeds 10 Hz (`voiced_threshod=10`), and noise ten times
+       stronger below that, so a voiceless sound is pitched when the predictor gives it a pitch. Captured from
+       the model (the lab's `pitch-curve.py`): **for the women's voices the predicted pitch stays voiced through
+       the *s* sounds** (100–217 Hz at epochs 3 and 10; the blend voiced through all three at epoch 10), while
+       `am_echo`'s *s* is mostly unvoiced (3–7 Hz at epoch 3). It follows the ear in places — `af_heart`'s
+       epoch 3 warble at "ss" sits on a voiced 170 Hz, and its epoch 10, "surprisingly good", has the least
+       voiced *s* (33 Hz) — and fits the warble being heard more in women's voices throughout. Not known yet:
+       whether the pitch targets in training (StyleTTS 2's pitch extractor, in the checkpoint) mark *s* voiced
+       too; and this accounts for a pitched *s*, not for the vowels' warble ("Tuli").
        **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
        already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
        **Next** (as of 2026-12-14, night): epoch 3 is the v1 checkpoint for Kokoro's voices. Then (1) the warble,
