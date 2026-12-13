@@ -540,6 +540,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        wobble more in pitch at 4–20 Hz than real women's (60–78 cents against 46), the men's not (41–59
        against 62), and the warble is heard more in the women's clips. Two clips a Kokoro voice make the
        per-voice scores noisy (the control scatters to 0.7 dB).
+       **UTMOSv2** (Baba et al. 2024, a learned MOS predictor trained on English listening tests; MIT; the
+       lab's `utmos-score.py`) is not calibrated for this data — it scores the real recordings lowest of all
+       (2.35 women, 2.44 men) — and it orders Kokoro's voices against the ear (+0.40; `bf_emma`, heard as
+       strongly warbled, scores highest). It does follow the training: steady through epochs 1–3 (women
+       3.15–3.27, men 2.67–2.85), a drop as joint training starts (2.46, 1.80), then a recovery (epoch 6:
+       2.57, 2.52), in step with the ear's "may be getting slightly better" at epoch 6. Kept per epoch as a
+       general quality trace, a proxy; the warble itself still has no measure.
        **Next** (as of 2026-12-13, night): resume Stage 2 (paused at epoch 7, step 18, with `train-pause.sh`) for the two or three epochs a
        day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
        the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
