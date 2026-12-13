@@ -547,6 +547,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        3.15–3.27, men 2.67–2.85), a drop as joint training starts (2.46, 1.80), then a recovery (epoch 6:
        2.57, 2.52), in step with the ear's "may be getting slightly better" at epoch 6. Kept per epoch as a
        general quality trace, a proxy; the warble itself still has no measure.
+       **Looking instead of measuring** (2026-12-13): renders of one line from two epochs aligned by DTW (the
+       lab's `epoch-diff.py`) differ mostly in slow changes (below about 5 Hz, below 2 kHz), with no fast
+       fluctuation that tells epochs 3 against 5 from the ear's equal pair 2 against 4. Two other things
+       show. **The model has learned a band limit at about 7.7 kHz**, a cliff 30–40 dB deep that deepens over
+       the epochs, where a real LibriVox reader reaches 11.7 kHz; presumably from the training clips
+       band-limited at source (VoxPopuli's and some of Common Voice's), not checked. And **the band from 4
+       to 7.5 kHz gets rougher with joint training**: its long-term spectrum's ripple goes from about 2.4–3.0
+       dB at epochs 1 and 3 to 3.5–3.9 dB at 5 and 7, in both genders, against 2.5–2.8 dB in real speech;
+       no fixed spacing (so not a comb of the decoder's 80 frames a second). It fits the warble being heard
+       "at a much higher frequency" than the voice, on one clip an epoch so far.
        **Next** (as of 2026-12-13, night): resume Stage 2 (paused at epoch 7, step 18, with `train-pause.sh`) for the two or three epochs a
        day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
        the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
