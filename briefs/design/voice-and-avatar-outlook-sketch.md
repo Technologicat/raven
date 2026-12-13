@@ -532,7 +532,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        epoch 3 to 0.77 and 0.66 at 4 and 5; men 0.61 to 0.89 and 0.84), as the warble did by ear. Its rank
        agreement with the warble grades read from the verdicts is still weak (+0.29 over the ten epoch
        groups; epoch 4 above 5, where the ear has 5 the worse), on four clips a group. Harmonic and pitch
-       wobble at 4–20 Hz do not follow the grades at all. Not yet run on the graded Kokoro voices.
+       wobble at 4–20 Hz do not follow the grades at all. **On the graded voices of epoch 5** (the clones and
+       Kokoro's, 17 groups) no measure follows the grades either (seam +0.06, harmonic +0.13, pitch −0.20),
+       and at epoch 6 the seam score jumps to about 1.2 dB for both genders while the ear heard the warble
+       perhaps easing. So the frame-period seams are a real artifact that grows with joint training, but not
+       the warble heard; the warble still has no measure. Aside, not a result: the women's synthetic voices
+       wobble more in pitch at 4–20 Hz than real women's (60–78 cents against 46), the men's not (41–59
+       against 62), and the warble is heard more in the women's clips. Two clips a Kokoro voice make the
+       per-voice scores noisy (the control scatters to 0.7 dB).
        **Next** (as of 2026-12-13, night): resume Stage 2 (paused at epoch 7, step 18, with `train-pause.sh`) for the two or three epochs a
        day allows; each epoch heard as the epoch set plus the latest epoch's perturbed and blended voices;
        the warble measure run on epoch 5's renders against the graded Kokoro voices and clones, and on each
