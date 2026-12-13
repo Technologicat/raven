@@ -521,7 +521,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **Not the style encoder's drift**: a blind A/B at epoch 5 (the lab's `listening/encoder-ab.md`) of the
        blends' timbre from Stage 1's style encoder against epoch 5's co-trained one (half the speakers'
        spread apart) heard no difference for the men and at most a faint lean towards Stage 1's for the women;
-       the warble sits mostly in the vowels, and in one line at its start more than its end. Each epoch is heard as a female and a male
+       in the men's Lorentz line the warble is strongest in the vowels, and in their other line it is at the
+      start more than the end. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
