@@ -522,7 +522,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        blends' timbre from Stage 1's style encoder against epoch 5's co-trained one (half the speakers'
        spread apart) heard no difference for the men and at most a faint lean towards Stage 1's for the women;
        in the men's Lorentz line the warble is strongest in the vowels, and in their other line it is at the
-      start more than the end. Each epoch is heard as a female and a male
+      start more than the end.
+       **A warble measure, first look** (the lab's `warble.py`, 2026-12-13): spectral flux folded by position
+       within the decoder's 300-sample frame finds **seams at the frame period** in the synthetic audio
+       (peak over median 0.25–0.89 dB, against 0.15–0.17 for real recordings and about 0.2 for the same fold
+       at an unrelated period, the control), and they **grow when joint training starts** (women 0.25 at
+       epoch 3 to 0.77 and 0.66 at 4 and 5; men 0.61 to 0.89 and 0.84), as the warble did by ear. Its rank
+       agreement with the warble grades read from the verdicts is still weak (+0.29 over the ten epoch
+       groups; epoch 4 above 5, where the ear has 5 the worse), on four clips a group. Harmonic and pitch
+       wobble at 4–20 Hz do not follow the grades at all. Not yet run on the graded Kokoro voices. Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
