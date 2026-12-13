@@ -588,18 +588,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (presumably the vowels' formant spacing of about 1 kHz), not to the warble. What remains from that vowel:
        its spectrum lines up less well on a pitch-scaled axis at epochs 5 and 10 (frame-to-frame correlation
        0.970 at epoch 3, 0.945, 0.940) while the absolute axis holds (0.93): less harmonic, on one vowel.
+       **Which checkpoint** (Juha, 2026-12-14; the lab's `listening/checkpoint-voices.md`; the length test on epochs
+       3, 7 and 10): **epoch 3 is the best for Kokoro's voices** — `af_heart` "great, except slight warble at 'ss' of
+       'kanssa'", `af_nova` "great", `am_echo` "ok, slight warble during 'kansa, kanssa'" — while epoch 7 is rushed
+       and warbly in places, and epoch 10 mixed (`af_heart` "surprisingly good", `af_nova` ok but with lower-quality
+       *s*, `am_echo` warbly). The blends warble at all three epochs. Together with the per-epoch listening, the
+       warble comes with the joint, adversarial stage, and the best v1 checkpoint is epoch 3, before it, for the
+       Kokoro voices; the blends need something more than a choice of epoch.
        **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
        already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
-       **Next** (as of 2026-12-14, night; the run heard): (1) Kokoro's three usable voices and the blends
-       compared on epoch 3 against epoch 10, since the blends sound best at 3 and the Kokoro voices improved
-       through 10, to see whether one checkpoint serves both; (2) the warble below 4 kHz, at the places the ear
-       marked (the first "Tuli" and the *a* of "kansa" and "kanssa" in the women's length test, "jotka" in their
-       article line, the start of the men's), epoch 3 against 5: whether its spectrum holds still on an absolute
-       frequency axis (a resonance, or the comb of a short echo) or on one scaled by the pitch (harmonics), and a
-       cepstrum for an echo's delay, since the ear finds the high band's echo at the end of "tulli" to have the
-       warble's period (Juha); (3) depending on those, Stage 2 run again from
-       epoch 3 with the adversarial part changed (later, weaker, or off), or the v2 data mix (the 7.7 kHz band
-       limit). Each epoch is heard as a female and a male
+       **Next** (as of 2026-12-14, night): epoch 3 is the v1 checkpoint for Kokoro's voices. Then (1) the warble,
+       which comes with the joint stage: Stage 2 run again from epoch 3 with the adversarial part changed (later,
+       weaker, or off), heard against epoch 3; (2) the blends, which warble at every epoch: why a blend warbles
+       where Kokoro's voices do not, before or beside (1); (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
