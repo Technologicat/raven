@@ -633,7 +633,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        epoch 4 to 3.35 at 10 against a flat discriminator (3.95–3.98). Whether more training would cure the
        warble, or the generator follows a discriminator that has learned something else (a co-evolved
        basin), the losses cannot say; running epoch 10's discriminators on the graded clips can — if they score
-       warbly clips as more fake, in the ear's order, the pressure points at the warble. Then (2) why the blends warble where Kokoro's
+       warbly clips as more fake, in the ear's order, the pressure points at the warble.
+       **Done the same night** (the lab's `disc-score.py`, epoch 10's discriminators on epoch 10's renders, against
+       the ear's epoch 10 grades of Kokoro's voices, real recordings as the anchor): **the waveform discriminators
+       do not discriminate** — `mpd` and `msd` score real (0.51–0.52) and every synthetic voice (0.48–0.52) at the
+       least-squares "cannot tell" point, so their generator loss's rise was not them winning (an earlier reading
+       here had it so); **the SLM discriminator follows the warble grades the wrong way round** (Spearman +0.75):
+       it finds the warbly voices *more* real (`af_bella`, `af_sarah`, `bf_emma`, `am_adam`, `bm_george` 0.62–0.65,
+       against `af_heart`, `af_nova`, `am_echo` 0.54–0.59 and real recordings 0.57–0.60). A generator chasing it is
+       pushed towards the warble, a co-evolved basin that more epochs would not leave. Its generator step trains
+       BERT and the predictors, the pitch predictor among them, which fits the voiced pitch through the women's
+       *s*. Confound: different voices, ten groups of two clips; it may score voice character that lines up with
+       the grades. **Predicted before the runs**: run A (decoder frozen, adversaries on) still warbles, run B (no
+       adversary) does not. Then (2) why the blends warble where Kokoro's
        voices do not, and (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
