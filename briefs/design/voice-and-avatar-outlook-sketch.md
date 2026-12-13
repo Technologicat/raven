@@ -512,8 +512,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        F0 + 20·CE + norm + duration + adversarial + WavLM feature matching) is flat at about 10.1, its mel,
        F0 and norm terms still creeping down while the waveform adversarial term rises (3.03, 3.12, 3.18) with
        its discriminator steady at 3.97; the SLM adversarial pair moves the same way, the generator's loss
-       rising (0.33, 0.40, 0.45) and the discriminator's falling (0.47, 0.41, 0.38). Both discriminators are
-       gaining on the generator, so the adversarial part has not settled.
+       rising (0.33, 0.40, 0.45) and the discriminator's falling (0.47, 0.41, 0.38). The losses alone suggest
+       both discriminators gaining on the generator; measured directly (below, on epoch 10), the waveform ones
+       turn out not to discriminate at all, and only the SLM one has learned anything — the wrong thing.
        **Heard at epoch 5** (Juha, 2026-12-13; the lab's `listening/perturbed-voices.md`): the length test
        ("Tuuli tuli tulliin") passes "with flying colors across the board", and the Finnish pronunciation is
        right. The clones sound ok; **every other voice has a warble**, worse in later epochs — "like a bad loop
