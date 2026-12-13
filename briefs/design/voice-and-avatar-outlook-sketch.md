@@ -690,6 +690,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       the measure is informative (the lab's `perturb-epoch.sh`, `ecapa-retest.py`). Listening set: the lab's `samples/2026-12-12-perturbed-voices`. **No
       conclusions until later epochs** (Juha): the model is two epochs into Stage 2, and how distinctly it
       reproduces speakers, and so all of the above, may still change; the measurements are to be repeated.
+  - **One checkpoint for Kokoro's languages plus German and Finnish** (Juha, 2026-12-13, longer term): pack
+    kikiri's German and our Finnish onto Kokoro, since a 40M model (Phonon) already holds several languages
+    including Finnish, and Kokoro has 82M. Kokoro's training data is unreleased, so one way to keep its
+    languages is rehearsal on its own output: stock Kokoro generates the English, Japanese and the rest that
+    are mixed in beside the new languages' data (teacher-generated rehearsal; how well it works for TTS is not
+    checked). Also wanted: a rally-English checkpoint, English with a Finnish accent, as `ff_siwis` speaks
+    English with a French one.
   - **A blog post on JAMK's platform** (Juha, 2026-12-13): the project, written up from this sketch and the lab's
     listening notes, once v1 has a result to tell.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
