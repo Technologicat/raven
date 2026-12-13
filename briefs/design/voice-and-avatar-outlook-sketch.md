@@ -492,7 +492,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        epoch, with 22.5 GB; the training mel loss jumped from about 0.22 to 0.32 as it started, while the
        validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
        32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min. Epoch 6: 0.313, the first rise. By ear, a quick listen: the warble may be getting slightly better at epoch 6, especially near the
-       end of a shorter clip; more epochs and the measure to tell.
+       end of a shorter clip, and, as before, the difference is easier to hear in the women's clips than
+       the men's; more epochs and the measure to tell.
        **The training mel loss changes target at the joint epoch** (kikiri's `train_second.py`): before it, the
        decoder is frozen and the mel term compares its output with its own reconstruction from the true pitch;
        from then on, with the recording. So its jump from 0.22 to 0.32 is a new yardstick, not a regression;
