@@ -562,6 +562,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        dB at epochs 1 and 3 to 3.5–3.9 dB at 5 and 7, in both genders, against 2.5–2.8 dB in real speech;
        no fixed spacing (so not a comb of the decoder's 80 frames a second). It fits the warble being heard
        "at a much higher frequency" than the voice, on one clip an epoch so far.
+       **Not a subharmonic** (2026-12-14): zoomed in on the first "tuli" of the length test, where the warble
+       is strongest by ear, the later epochs show energy between the harmonics above about 1 kHz that epoch
+       3 does not; but the halfway point between harmonics is no stronger than the quarter points (−1 to
+       −6 dB, every epoch, as in real speech), so it is smearing, not period doubling. **Epochs 6–10 did
+       not fix the warble** (by ear), and **epochs 8–10 rush**: the everyday line is about 5% shorter
+       from epoch 8 (women 5.45–5.78 s through epoch 7, 5.17–5.28 s after), and the ear hears the pause
+       after "Hei!" go; Stage 2 trains the duration predictor, so timing can move between epochs. If
+       epochs 6–7 hold up elsewhere, one of them, not epoch 10, is the checkpoint to keep; all ten are kept.
        **Next** (as of 2026-12-14): hear the finished run (the epoch set through epoch 10, the latest perturbed
        voices, the 4 kHz split that says where the warble lives); then decide between more epochs, a v2 data
        mix (the 7.7 kHz band limit), and choosing the voices to ship. Each epoch is heard as a female and a male
