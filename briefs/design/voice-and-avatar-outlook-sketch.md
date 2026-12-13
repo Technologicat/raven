@@ -584,9 +584,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        through epoch 10: the best checkpoint may differ by voice.
        **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
        already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
-       **Next** (as of 2026-12-14): hear the finished run (the epoch set through epoch 10, the latest perturbed
-       voices, the 4 kHz split that says where the warble lives); then decide between more epochs, a v2 data
-       mix (the 7.7 kHz band limit), and choosing the voices to ship. Each epoch is heard as a female and a male
+       **Next** (as of 2026-12-14, night; the run heard): (1) Kokoro's three usable voices and the blends
+       compared on epoch 3 against epoch 10, since the blends sound best at 3 and the Kokoro voices improved
+       through 10, to see whether one checkpoint serves both; (2) the warble below 4 kHz, at the places the ear
+       marked (the first "Tuli" and the *a* of "kansa" and "kanssa" in the women's length test, "jotka" in their
+       article line, the start of the men's), epoch 3 against 5; (3) depending on those, Stage 2 run again from
+       epoch 3 with the adversarial part changed (later, weaker, or off), or the v2 data mix (the 7.7 kHz band
+       limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
