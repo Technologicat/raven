@@ -493,7 +493,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        validation loss went on falling. At epoch 4 the clones are as weakly distinct as at epoch 2 (13–14 of
        32 nearest their own speaker). Epoch 5: validation mel 0.306, 3 h 29 min. Epoch 6: 0.313, the first rise. **Stage 2 finished 2026-12-14 00:05** after its 10 epochs (paused
        overnight after epoch 6); validation mel 0.310, 0.313, 0.312, 0.310 for epochs 7–10, flat since epoch 5; at
-       epoch 10, 14 of 32 clones are nearest their own speaker, as before. **The validation mel loss is the wrong yardstick for
+       epoch 10, 14 of 32 clones are nearest their own speaker, as before. **Usable voices at epoch 10** (Juha, 2026-12-14; the lab's
+       `listening/perturbed-voices.md`): Kokoro's own `af_heart`, `af_nova` and `am_echo`, ported as they are, "usable
+       as-is", with no perceived warble — released voices, which the house rule allows, so v1 has shippable
+       voices of both genders. `ff_siwis` next, its warble very slight; `af_sarah` and `bf_emma` borderline;
+       `af_bella` warbles noticeably; `am_michael`, `am_adam`, `bm_george` strongly. **The validation mel loss is the wrong yardstick for
        Stage 2's joint part** (Juha, 2026-12-14, on the table): it measures reconstruction against the recording,
        and holds within ±0.004 from epoch 5 on, while the ear, UTMOS and the high band's ripple all move;
        what joint training optimizes (the adversarial and SLM terms) is not in it. By ear, a quick listen: the warble may be getting slightly better at epoch 6, especially near the
