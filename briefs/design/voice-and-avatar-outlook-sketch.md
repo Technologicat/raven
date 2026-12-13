@@ -575,6 +575,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        from epoch 8 (women 5.45–5.78 s through epoch 7, 5.17–5.28 s after), and the ear hears the pause
        after "Hei!" go; Stage 2 trains the duration predictor, so timing can move between epochs. If
        epochs 6–7 hold up elsewhere, one of them, not epoch 10, is the checkpoint to keep; all ten are kept.
+       **The warble lives below 4 kHz** (Juha, 2026-12-14; the lab's `listening/band-split.md`): split at 4 kHz,
+       epoch 5's low half keeps the warble where the whole clip has it (strongest in the first "Tuli", in the
+       *a* of "kansa" and "kanssa"), while the high half is treble noise in which the warble is not recognizable
+       (an echo at the end of the first sentence aside); epoch 3's low half has none. So the rougher 4–7.5 kHz
+       band is not the warble, and the search narrows to the voice's own band. **Epoch 3, the last before the
+       adversarial training, sounds the best overall** of the blends, while Kokoro's ported voices improved
+       through epoch 10: the best checkpoint may differ by voice.
+       **Speed** (Juha): Kokoro's speed parameter, which Raven exposes, skips words, apparently at random,
+       already at 1.2–1.3×, so Raven keeps it at 1.0; slowing down is untried.
        **Next** (as of 2026-12-14): hear the finished run (the epoch set through epoch 10, the latest perturbed
        voices, the 4 kHz split that says where the warble lives); then decide between more epochs, a v2 data
        mix (the 7.7 kHz band limit), and choosing the voices to ship. Each epoch is heard as a female and a male
