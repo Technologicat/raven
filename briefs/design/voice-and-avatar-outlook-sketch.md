@@ -618,7 +618,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        desktop in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
        A–B–C from 10:00 ends about 20:45); each judged by ear on the five-voice length test against v1's epochs 3
        and 10, with the predicted pitch through *s* and UTMOS beside. Hyperparameters come after: whichever
-       switch carries the warble is the one knob worth tuning. Then (2) why the blends warble where Kokoro's
+       switch carries the warble is the one knob worth tuning. **One epoch answers only which mechanism** (Juha): switching
+       terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
+       run goes; the clean variant then gets about three epochs to show its convergence (for the full
+       configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
+       the validation mel loss being blind to the joint part: the adversarial balance (`loss-curves.py`: steady
+       generator and discriminator losses for a settled GAN; v1's were still trending at epoch 10); the WavLM
+       feature distance on the validation set (computed only on training batches today; a small patch); the
+       validation pitch and duration losses; fixed renders per epoch measured (voiced pitch in fricatives,
+       UTMOS, ECAPA distinctness); and the ear. Then (2) why the blends warble where Kokoro's
        voices do not, and (3) the v2 data mix (the 7.7 kHz band limit). Each epoch is heard as a female and a male
        blend (twelve speakers each, the speakers weighted 1 or more, 20 clips apiece, kikiri's `extract_voicepack.py`
        with Stage 1's style encoder), in the lab's `samples/2026-12-12-v1-stage2-epochs/`.
