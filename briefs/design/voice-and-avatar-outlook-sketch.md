@@ -747,8 +747,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        adversary it turns metallic (B), with the waveform adversary it warbles (D, as v1's epochs 4–10 with both); a
        frozen decoder stays clean with the adversaries on (A, though brighter); and no joint training is cleanest (C,
        though it speaks faster each epoch). **The prediction from v1's discriminators fails**: the SLM adversary is not
-       needed for the warble, since D has it without one; the SLM discriminator's preference for the warbly voices was
-       a correlate, not the cause. **Where joint training's time goes**, from
+       needed for the warble, since D has it without one; the SLM discriminator's preference for the warbly voices is
+       at most a contributor. **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
        frozen) 3.4. So the SLM adversary, with its WavLM passes, costs about 1.2 s a step, more than half of the joint
