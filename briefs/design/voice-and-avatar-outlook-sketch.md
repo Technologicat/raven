@@ -72,8 +72,10 @@ Stanza), is in Raven's `TODO_DEFERRED.md`.
 paragraph, under one chunk, rendered whole and each sentence alone; stock English Kokoro with `af_heart`, `af_nova`,
 `am_echo`, and our Finnish v1 epoch 3 with those and the two blends). Juha's memory, from over a year back: Raven's
 lipsync was off when a whole paragraph was fed in, and a voice's speed depends on the text's length, a lone "Hello!"
-being the pathological case and a sentence at a time about right (Raven speaks a sentence at a time; its avatar has
-a hand-calibrated A/V delay of its own, about 800 ms, in `animator.json`). **The audio does not drift**: the decoder's
+being the pathological case and a sentence at a time about right. Raven speaks a sentence at a time, which, its
+settings editor notes, "gives much better lipsync and better latency than TTS'ing a long text in one go"; and its
+avatar shifts the video by a hand-calibrated `video_offset` (−0.8 s, `raven/librarian/config.py`, found with
+`raven-avatar-settings-editor`). **The audio does not drift**: the decoder's
 output runs a steady 35–68 ms ahead of the timeline the predicted durations give (fitted in 2.5 ms steps on each
 sentence's *s*), the same in a paragraph's last sentence as in its first, in every voice and both languages. Kokoro's
 own word timestamps assume 3 frames, 75 ms, about 15–25 ms more than measured. So a paragraph's lipsync, if it drifts,
