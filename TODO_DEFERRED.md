@@ -27,6 +27,29 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## Watch spaCy's maintenance; have a way off it
+
+*Cluster: dependencies · Cost: ? · Gate: Python 3.16's release (October 2027 by the usual cadence) · Filed: 2026-12-14 · See also: `briefs/design/voice-and-avatar-outlook-sketch.md`, *Speech synthesis**
+
+Raven follows the officially supported Python versions for as long as the maintainer develops it, so it cannot
+depend on components that fall behind them (the maintainer, 2026-12-14). spaCy is in maintenance mode, carried by
+one person: checked 2026-12-14, twelve 3.8.x patch releases since November 2025 (3.8.21 on 2026-12-09, Python 3.14
+wheels a month after 3.14 itself), 87 of 94 commits since June 2025 by Matthew Honnibal, no feature development
+(spaCy 4 stopped at pre-releases in 2024), and its models last trained for 3.8.0 in September 2024. Raven loads it
+through one place, `raven.common.nlptools.load_spacy_pipeline`; the voice work depends on it too (Finnish number
+expansion picks the grammatical case from `fi_core_news_sm`'s parse, which Kokkoro will need).
+
+- **The canary**: when Python 3.16 is out, do spaCy wheels for it follow within a month or two? If not, move.
+- **Already gone: spaCy's transformer models** (`en_core_web_trf`), treated as dead (the maintainer, 2026-12-14):
+  they need `spacy-curated-transformers <1.0`, whose 0.3.1 declares `requires-python <3.14` and whose compiled
+  `curated-tokenizers` 0.0.x has wheels to cp312 only; the plug-in's newer lines target the abandoned spaCy 4.
+  Raven does not use them today (`raven/librarian/config.py` defaults to `en_core_web_sm`). If transformer-grade
+  parsing is ever wanted: spaCy's large non-transformer pipeline (`*_lg`, pure data, installs anywhere), or a
+  transformer from elsewhere for the task at hand.
+- **Ways off spaCy, to look into** (names, not yet checked for maintenance): Stanford's Stanza (PyTorch, many
+  languages, Finnish among them), and the University of Turku's Finnish NLP (Turku-NLP, whose Finnish work is
+  generally good).
+
 ## A hotkey for the figure windows' background button
 
 *Cluster: visualizer · Cost: S · Gate: none · Filed: 2026-12-10*

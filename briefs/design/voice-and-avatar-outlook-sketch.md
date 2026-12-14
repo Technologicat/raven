@@ -62,7 +62,12 @@ is 0.x, which spaCy's own `en_core_web_trf` 3.8 requires (`<1.0`) and Raven has 
 misaki's unpinned dependency simply resolves to the wrong line. The 0.x line stops at Python 3.13 (0.3.1 says
 `<3.14`; its `curated-tokenizers` 0.0.x has wheels to cp312 only). **For Raven's own 3.14/3.15 port**: the
 librarian can use `en_core_web_trf` (`raven/librarian/config.py`, the small model being the default), and that path
-meets these pins and missing wheels; Kokkoro does not. **Open**: whether upstream
+meets these pins and missing wheels; Kokkoro does not. **The NLP stack** (2026-12-14): Kokkoro needs Finnish number
+expansion too, which picks the grammatical case from a parse, so it depends on an NLP stack, spaCy today
+(`fi_core_news_sm`). spaCy is in maintenance mode, carried by one person; its transformer branch is treated as dead
+(Juha), and since Raven follows the officially supported Pythons it cannot rest on components that fall behind
+them. The watch item, with the canary (spaCy's wheels for Python 3.16) and the leads for Finnish (Turku-NLP,
+Stanza), is in Raven's `TODO_DEFERRED.md`. **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
