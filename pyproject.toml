@@ -74,9 +74,9 @@ dependencies = [
     "psutil>=7.2.2",  # vendored file_dialog
     "scikit-learn>=1.9.1",  # BibTeX importer: high-dimensional clustering (HDBSCAN)
     "scipy>=1.17.1",  # visualizer: KDTree
-    "sentence_transformers>=6.2.0",  # BibTeX importer: vector embeddings for visualization and semantic search. Also many of the server's AI modules use this.
-    "spacy>=3.8.18",  # BibTeX importer: NLP analysis. Its language models are downloaded on first use (`nlptools.load_spacy_pipeline`), not declared here: PyPI refuses a direct URL dependency.
-    "sseclient-py>=2.1.0",  # librarian: streaming transport for receiving data from LLM
+    "sentence_transformers>=6.3.0",  # BibTeX importer: vector embeddings for visualization and semantic search. Also many of the server's AI modules use this.
+    "spacy>=3.8.21",  # BibTeX importer: NLP analysis. Its language models are downloaded on first use (`nlptools.load_spacy_pipeline`), not declared here: PyPI refuses a direct URL dependency.
+    "sseclient-py>=2.1.2",  # librarian: streaming transport for receiving data from LLM
     # The torch trio is version-pinned (not floored) and sourced from the `pytorch-gpu` index declared under
     # `[[tool.pdm.source]]` below — so a re-lock keeps the validated `+cu128` build set instead of drifting the
     # versions (and, worse, the audio wheel's CUDA runtime) on its own. Bump these three together, deliberately.
@@ -90,18 +90,18 @@ dependencies = [
     "matplotlib>=3.11.2",
     "wosfile>=0.7.0",  # wos2bib
     "chromadb>=1.5.9",  # RAG semantic search
-    "bm25s>=0.3.16",  # RAG keyword search
-    "watchdog>=7.0.0",  # RAG document directory monitoring
-    "selenium>=4.52.0",  # server.websearch
+    "bm25s>=0.3.17",  # RAG keyword search
+    "watchdog>=7.1.1",  # RAG document directory monitoring
+    "selenium>=4.55.0",  # server.websearch
     "colorama>=0.4.6",  # server (though we use it also through `mcpyrate` elsewhere)
-    "markdown>=3.11.2",  # server (for rendering readme/docs)
+    "markdown>=3.11.4",  # server (for rendering readme/docs)
     "flask>=3.1.3",  # server
     "flask-cors>=6.0.5",  # server
     "flask-compress>=1.26",  # server
-    "huggingface-hub>=2.4.0",  # server (AI models autodownloader)
+    "huggingface-hub>=2.7.0",  # server (AI models autodownloader)
     "waitress>=3.0.2",  # server
     "kokoro>=0.9.4",  # server.tts; brings `espeak-ng` with it, as the `espeakng-loader` package
-    "av>=18.1.0",  # TTS audio encoder (for network transport)
+    "av>=18.1.1",  # TTS audio encoder (for network transport)
     "pygame>=2.6.1",  # TTS audio playback (client side)
     "qoi>=0.8.0",  # server, fast lossless image format for streaming
     # raven.common.image.codec, client.avatar_renderer, server.modules.avatar, librarian.imagestore. Already in
@@ -121,7 +121,7 @@ dependencies = [
     # 0.3.4 on a GPU, in one small sample, which is too much for a bulk import. See also `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD`
     # in `load_dehyphenator`, which the port would get to delete.
     "dehyphen>=0.3.4,<0.4",  # server, `sanitize` module
-    "sentencepiece>=0.2.2",  # server, `translate` module, needed by some transformers models
+    "sentencepiece>=0.2.3",  # server, `translate` module, needed by some transformers models
     "sacremoses>=0.2.0",  # server, `translate` module, needed by some transformers models
     "strip-markdown>=1.3",  # TTS and subtitles; and the chat graph's node labels, which draw plain glyphs
     # client: strips HTML out of Raven-server's error messages. Already in the tree through `strip-markdown`;
@@ -129,7 +129,7 @@ dependencies = [
     # `scripts/check_dependency_versions.py` expects every CI pin to be declared here.
     "beautifulsoup4>=4.15.0",
     "emoji>=2.16.0",  # TTS, emoji stripping
-    "accelerate>=1.15.0",  # faster loading of `whisper-large-v3-turbo`, according to model card
+    "accelerate>=1.16.0",  # faster loading of `whisper-large-v3-turbo`, according to model card
     "pvrecorder>=1.2.7",
     # The ceiling is about the *system* library, which pip cannot see: PyTurboJPEG 2.0 moved to the
     # function-based TurboJPEG 3 API and needs libjpeg-turbo 3.0+, while distributions this decade still
@@ -140,9 +140,9 @@ dependencies = [
     "requests>=2.34.2",  # client, librarian, papers (arXiv tools)
     "urllib3>=2.8.0",  # `raven.common.netutil` tells a request that never reached its server by `urllib3`'s exception; also a dependency of `requests`
     "tqdm>=4.70.1",  # server.stt, papers (arXiv download)
-    "trafilatura>=2.3.1",  # readability extraction (HTML -> clean text/markdown): server.webfetch for fetched pages, raven.common.docextract for saved ones. `html2txt`, which docextract needs to tell a truncated extraction from a clean one, arrived in 2.1
-    "youtube-transcript-api>=1.2.4",  # server.webfetch; transcript extraction for YouTube URLs
-    "pypdf>=7.3.0",  # raven.common.docextract: PDF text layer
+    "trafilatura>=2.4.0",  # readability extraction (HTML -> clean text/markdown): server.webfetch for fetched pages, raven.common.docextract for saved ones. `html2txt`, which docextract needs to tell a truncated extraction from a clean one, arrived in 2.1; a `<thead>` of `<td>` cells became a Markdown table, delimiter row and all, in 2.4.0
+    "youtube-transcript-api>=1.2.6",  # server.webfetch; transcript extraction for YouTube URLs
+    "pypdf>=7.3.1",  # raven.common.docextract: PDF text layer
     # The rest of `raven.common.docextract`'s backends. Office formats are all zipped XML, but each family needs
     # its own reader; `odfpy` covers both OpenDocument formats we accept. `python-docx` needs at least 1.1 for
     # `iter_inner_content`, which walks a body's paragraphs and tables in document order — without it, table
@@ -191,14 +191,14 @@ dev = [
     # `pip install` directly. `pytest-cov` is declared here anyway so a
     # local `pdm install` for development matches what CI exercises.
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.3",
+    "ruff>=0.17.7",
     # The Emacs integration tools, deliberately unbounded: none of them has any bearing on what Raven
     # does, so any version anyone happens to have is the right one.
     "flake8",
     "autopep8",
     "importmagic",
     "epc",
-    "jedi>=0.20.1",
+    "jedi>=0.20.2",
     # For local pre-release sanity checks: `python -m build --sdist`
     # exercises the same sdist path that CI runs on tag push.
     "build>=1.6.1",
@@ -211,7 +211,7 @@ dev = [
     #
     # NOTE: `pdm add` rewrites this table and drops every comment in it. Add
     # dependencies here by hand, or restore the comments afterwards.
-    "py-spy>=0.4.3",
+    "py-spy>=0.4.4",
 ]
 
 [project.optional-dependencies]
