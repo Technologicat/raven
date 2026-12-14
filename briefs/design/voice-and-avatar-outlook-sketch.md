@@ -745,8 +745,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        v1's epoch 3 with `af_heart` ("especially in 'kansa, kanssa'") and than run A with `af_nova` (perhaps slightly).
        **So the 2×2 answers**, for one epoch each and Kokoro's voices: training the decoder is what goes wrong — with no
        adversary it turns metallic (B), with the waveform adversary it warbles (D, as v1's epochs 4–10 with both); a
-       frozen decoder stays clean with the adversaries on (A, though brighter); and no joint training is cleanest (C,
-       though it speaks faster each epoch). **The prediction from v1's discriminators fails**: the SLM adversary is not
+       frozen decoder with the adversaries on warbles less (A: heard clean at first, but already warbling with `af_heart`
+       and `am_echo` on a later listen, Juha, so not worth training further); and no joint training is cleanest (C,
+       though it speaks faster each epoch), so C is continued, as run C2, for epochs 6–8 (Juha: "about the last thing
+       we can do without catching the warble"). **The prediction from v1's discriminators fails**: the SLM adversary is not
        needed for the warble, since D has it without one; the SLM discriminator's preference for the warbly voices is
        at most a contributor. **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
