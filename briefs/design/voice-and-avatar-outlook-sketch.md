@@ -619,7 +619,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        desktop in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
        A–B–C from 10:00 ends about 20:45); each judged by ear on the five-voice length test against v1's epochs 3
        and 10, with the predicted pitch through *s* and UTMOS beside. Hyperparameters come after: whichever
-       switch carries the warble is the one knob worth tuning. **One epoch answers only which mechanism** (Juha): switching
+       switch carries the warble is the one knob worth tuning. **Run A's first start** (2026-12-14) silently loaded none of epoch 3's
+       weights but the discriminators': Stage 2's epoch checkpoints store each module with DataParallel's `module.`
+       prefix, and kikiri's loader, run before the wrapping with `strict=False`, skipped every key; the losses gave
+       it away (duration CE 0.10 against epoch 3's 0.025). Fixed in the lab's patch, which now also reports keys it
+       cannot load, and the queue checks the first steps' CE. **Freezing the decoder saves no time**: run A trains
+       at about 3.5 s a step, as v1's joint epochs did, so the decoder's own update is not what makes joint
+       training slow (night mode). **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
        configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
