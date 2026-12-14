@@ -379,7 +379,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        Whether 5.5 h (or about 10 h with *Ruhtinas*) of male data is enough is to be seen from short comparison
        runs on the external RTX 4090.
     - **Training speed, measured 2026-12-10** (the lab's `scripts/train-bench.sh`: Stage 1 on the smoke data, batch 4,
-      the same torch 2.11 and packages): **the desktop's external RTX 4090, in its clock-limited night mode, takes
+      the same torch 2.11 and packages): **the personal machine's external RTX 4090, in its clock-limited night mode, takes
       0.89 s per step against the local AI server's 18.5 s, about 21× faster**, against an estimate of 3–5×. And no
       warm-up: 53 s from launch to step 10, steps 10–30 at the settled speed, where the server's first run spent
       about 20 minutes as MIOpen compiled and tuned kernels. In that run the 4090 idled between bursts while the
@@ -388,18 +388,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
       off in StyleTTS 2, makes training about 9× slower**: 8.2 s per step against 0.89, and 20.5 minutes to step 10
       against 53 s, since it tunes once per input shape and every new utterance length is a new shape; it never
       settles. Its warm-up (12, then 21 s per step) resembles the server's MIOpen warm-up (25, then 50). So StyleTTS
-      2's default is right, and the comparison of the two GPUs with it off is fair. **So the real run may belong on the desktop, in its evening windows**, a run moving
+      2's default is right, and the comparison of the two GPUs with it off is fair. **So the real run may belong on the personal machine, in its evening windows**, a run moving
       between the two machines by its resume checkpoint (CUDA to ROCm and back, untested; at 21×, a night on the
-      server buys about half an hour of the desktop, so training on the desktop alone is the simpler plan, Juha:
+      server buys about half an hour of the personal machine, so training on the personal machine alone is the simpler plan, Juha:
       "a possibility it is, at this point"). **Batch 4 is the limit on the 24 GB card**: 8 and 16 run out of
       memory in the decoder, which works on 24 kHz audio; batch 4 gives 4.5 clips per second. Mixed precision is
       the lever left, to judge by ear. **The resume patch passes on CUDA too**, both stages. And **training must
-      see one GPU**: Stage 2's DataParallel split each batch over the 4090 and the desktop's 8 GB laptop GPU and
+      see one GPU**: Stage 2's DataParallel split each batch over the 4090 and the personal machine's 8 GB laptop GPU and
       ran out of memory; the lab's launcher now exposes only the GPU with the most memory, by UUID.
     - **Where the real run's files live** (agreed 2026-12-10):
       - **The products go to every machine**: the Kokoro-format model file (about 330 MB) and the voicepacks, which
         listening and Raven need.
-      - **The full training checkpoints get one backup copy, on the desktop machine with the external GPU**: the
+      - **The full training checkpoints get one backup copy, on the personal machine, with the external GPU**: the
         latest resume checkpoint and the best epoch, 1–2 GB each, so a multi-day run does not exist only on the
         local AI server's disk. **Kept outside that machine's incremental backup** (Juha): files of 1–2 GB saved
         and deleted daily are close to the worst case for a backup whose retention keeps a yearly copy
@@ -494,7 +494,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        letter. A final *t*'s burst is a click to any detector looking at the sound alone; **the transcript can
        tell them apart** (Juha): an NLP model, given a mostly correct text, can say whether the word should end
        in a *t*.
-       **v1 trains on the desktop's external RTX 4090** (Juha, 2026-12-11), in windows of about 1.5 h, which are
+       **v1 trains on the personal machine's external RTX 4090** (Juha, 2026-12-11), in windows of about 1.5 h, which are
        easy to find; the maintainer pings when the machine is needed interactively. **The mix is chosen for the
        best training quality the datasets allow** (Juha), from the table on the final hours and a sample of every
        eligible speaker heard side by side.
@@ -543,7 +543,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        would be about 7 h and 35–40 h. **Loudness for v2** (Juha): the loud oratory samples, and a soft/loud pair from
        one woman in LibriVox or Common Voice, could teach the model different loudnesses; useful once the style
        vector can be varied in real time from the LLM's activations, v3 at the earliest.
-       **v1 Stage 1: 2026-12-11 18:20 to 2026-12-12 01:38, 7 h 17 min** for its 10 epochs, on the desktop's
+       **v1 Stage 1: 2026-12-11 18:20 to 2026-12-12 01:38, 7 h 17 min** for its 10 epochs, on the personal machine's
        4090 in night mode (1.5 GHz): 2,725 steps an epoch at batch 4, about 44 min an epoch, about 1.0 s a step;
        18.2–18.7 GB. **Validation mel loss** by epoch: 0.282, 0.279, 0.272, 0.274, 0.272, 0.271, 0.264, 0.265,
        0.264, 0.269 — flat from epoch 7, so ten were enough, seven nearly so. Against kikiri's training guide
@@ -688,7 +688,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (added 2026-12-14), joint training as v1's but with the SLM adversary off, the direct test of the prediction
        from v1's discriminators, and the likeliest v1 candidate if it holds; each epoch's own discriminators are
        measured too (the lab's `variant-disc.sh`). The queue A, B, C, D ends about 23:30. On the
-       desktop in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
+       personal machine in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
        A–B–C from 10:00 ends about 20:45); each judged by ear on the five-voice length test against v1's epochs 3
        and 10, with the predicted pitch through *s* and UTMOS beside. Hyperparameters come after: whichever
        switch carries the warble is the one knob worth tuning. **Run A's first start** (2026-12-14) silently loaded none of epoch 3's
@@ -818,7 +818,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **Stage 2 on the local AI server, measured 2026-12-11** (the lab's `scripts/train-bench.sh STAGE=2`, the v1
        set, joint training on): 74 s a step at batch 3, against 3.9 s on the 4090, so about 19× slower; batch 6 did
        not hang (kikiri's ROCm warning) but took about 115 s a step, 0.05 clips a second against 0.04, so a larger
-       batch buys little there. Stage 2 stays on the desktop.
+       batch buys little there. Stage 2 stays on the personal machine.
        **Stutters and fillers for v1**: trained untranscribed, with VoxPopuli, the oratory, weighted down
        through the mix rather than detected (wav2vec2 hears a filler in 3% of its clips, against most of the 16
        heard), and v1's samples listened to for stray *öö* before anything more.
