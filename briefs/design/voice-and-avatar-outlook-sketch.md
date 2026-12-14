@@ -17,7 +17,10 @@ item with its forced-alignment note (2026-07-28), the bilingual-chat item, and t
 
 **Decided** (Juha): Kokoro is kept alive whatever else happens — through upstream if it releases, by
 vendoring if it does not; other engines are added beside it, never in its place. **Tentatively scheduled
-for early January 2027**: the 3.14/3.15 port, and testing other engines. **Open**: whether upstream
+for early January 2027**: the 3.14/3.15 port, and testing other engines. **Vendoring looks likely soon** (Juha, 2026-12-14): at the
+pace of the Finnish work a Kokoro variant of our own will be needed anyway, and it might as well support Finnish and
+German too — the vendored copy being where the per-language checkpoints (below, *If it works*) and the fixes
+upstream has not taken would live. **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
