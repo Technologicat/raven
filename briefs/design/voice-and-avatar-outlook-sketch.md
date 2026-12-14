@@ -26,7 +26,19 @@ fork of Kokoro or kikiri ("Fikiri" or "Kikifi"), carrying the checkpoint loader 
 first-class part beside the language switch, Python 3.13 to 3.15 support, and no more of the warning about a dropout
 that published Kokoro builds into an inference-time LSTM where it does nothing. To check for the model card: the
 datasets' terms as they bear on weights (Common Voice forbids re-sharing the dataset, VoxPopuli wants a credit
-line), and that only released voices, or ones passing the single-person rule, ship with it. **Open**: whether upstream
+line), and that only released voices, or ones passing the single-person rule, ship with it.
+**What to fork** (Juha, 2026-12-14, from what the repositories show): kikiri changed no inference architecture —
+its Kokoro fork, `semidark/kokoro`, is upstream Kokoro (with its Python 3.13 support) plus two commits, 26 lines,
+registering German; its real work is the training side, a StyleTTS 2 fork rebuilt to train Kokoro's architecture
+(17 commits, about 2,800 lines), and its German weights. Upstream Kokoro (`hexgrad/kokoro`) has been quiet since
+August 2025. So: **the inference fork is based on `semidark/kokoro`**, German coming with its lineage, and adds
+Finnish as a language, the checkpoint loader, Python 3.14 and 3.15, and the dropout fix; offering the Finnish
+commit back to kikiri can be asked, though Kokoro, not kikiri, is the name people know. **The training side**:
+bug fixes go to kikiri as pull requests (the first, the silent non-load, posted 2026-12-14); if kikiri never
+answers, we publish our patched StyleTTS 2 too, since we cannot know that no user will ever want to train, and
+the patched code already exists. **The name** must be Kokoro-shaped, with a small edit distance to "Kokoro" so
+people make the connection, and type on any keyboard (no *ä*); failing a pun that meets those, a plain
+`kokoro-finnish`, for discoverability. **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
