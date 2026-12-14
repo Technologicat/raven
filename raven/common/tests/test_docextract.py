@@ -267,6 +267,26 @@ def test_html_extracts_body_and_drops_chrome(tmp_path):
     assert "Copyright 2026" not in text          # footer
 
 
+def test_html_table_becomes_a_markdown_table(tmp_path):
+    # The header is a `<thead>` of `<td>` cells rather than `<th>`, as Bootstrap-styled pages write it.
+    # Before trafilatura 2.4.0 that came out as pipe rows with no delimiter row under the header, which a
+    # Markdown reader does not take for a table at all, only for paragraphs with bars in them.
+    p = tmp_path / "table.html"
+    p.write_bytes(b"""<!DOCTYPE html><html><head><title>Sizes</title></head><body><article>
+<h1>Sizes</h1>
+<p>The table below compares the model variants, and this paragraph is long enough to be scored as real
+body content by a readability extractor rather than discarded as page chrome.</p>
+<table><thead><tr><td>Variant</td><td>Size in MB</td></tr></thead>
+<tr><td>standard-float</td><td>517.56</td></tr>
+<tr><td>separable-half</td><td>27.74</td></tr></table>
+</article></body></html>""")
+    lines = [line.strip() for line in docextract.extract_text(p).splitlines()]
+    header = next((i for i, line in enumerate(lines) if "Variant" in line and "Size in MB" in line), None)
+    assert header is not None, f"the header row was lost: {lines}"
+    assert lines[header + 1].replace(" ", "") == "|---|---|", f"no delimiter row under the header: {lines}"
+    assert any("standard-float" in line and "517.56" in line for line in lines[header + 2:])
+
+
 # Each article has to be *big* for this to test anything. Readability extraction keeps every article on a
 # page of short ones and switches to picking a single block once they pass roughly 5000 characters — which is
 # the size a real chapter is, and why the defect shows up on saved fiction and not on a hand-written fixture.
