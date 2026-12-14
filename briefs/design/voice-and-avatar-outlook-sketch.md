@@ -67,7 +67,24 @@ expansion too, which picks the grammatical case from a parse, so it depends on a
 (`fi_core_news_sm`). spaCy is in maintenance mode, carried by one person; its transformer branch is treated as dead
 (Juha), and since Raven follows the officially supported Pythons it cannot rest on components that fall behind
 them. The watch item, with the canary (spaCy's wheels for Python 3.16) and the leads for Finnish (Turku-NLP,
-Stanza), is in Raven's `TODO_DEFERRED.md`. **Open**: whether upstream
+Stanza), is in Raven's `TODO_DEFERRED.md`.
+**Timing, sentence by sentence against a paragraph** (the lab's `kokoro-timing.py`, 2026-12-14; a seven-sentence
+paragraph, under one chunk, rendered whole and each sentence alone; stock English Kokoro with `af_heart`, `af_nova`,
+`am_echo`, and our Finnish v1 epoch 3 with those and the two blends). Juha's memory, from over a year back: Raven's
+lipsync was off when a whole paragraph was fed in, and a voice's speed depends on the text's length, a lone "Hello!"
+being the pathological case and a sentence at a time about right (Raven speaks a sentence at a time; its avatar has
+a hand-calibrated A/V delay of its own, about 800 ms, in `animator.json`). **The audio does not drift**: the decoder's
+output runs a steady 35–68 ms ahead of the timeline the predicted durations give (fitted in 2.5 ms steps on each
+sentence's *s*), the same in a paragraph's last sentence as in its first, in every voice and both languages. Kokoro's
+own word timestamps assume 3 frames, 75 ms, about 15–25 ms more than measured. So a paragraph's lipsync, if it drifts,
+drifts downstream of the audio — in the timestamps' bookkeeping, or the playback — not checked. **The speed does
+change**: inside the paragraph `af_nova` and `am_echo` speak 18–34% faster than the same sentences alone in English
+(8–13% in Finnish), the blends 11–21% in Finnish; `af_heart` is the exception, about the same in English and 3–14%
+slower in Finnish. The last sentence comes closest to its pace alone in every voice (a sentence alone is always the
+input's last, which may be why; a guess). A lone "Hello!" lasts 0.8–0.9 s, about 2.5 times its length inside the
+paragraph ("Hei!": 0.6 s). Which pace sounds right is for the ear; what it means for Kokkoro is that a sentence at a
+time is the pace the voices have alone, and a paragraph reads faster, by an amount that depends on the voice.
+**Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
