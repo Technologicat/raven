@@ -615,7 +615,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        each one epoch from v1's epoch 3 with its optimizer state (the lab's `configs/styletts-fi-v1{A,B,C}-stage2.yml`,
        `patches/kikiri-joint-switches.patch`): **run A**, decoder and style encoder frozen, adversaries on; **run
        B**, decoder trained, no adversary (SLM off by the patch, waveform by `lambda_gen: 0`). Plus **run C**, two
-       more epochs with no joint training at all, in case epoch 3's kind of training keeps improving. On the
+       more epochs with no joint training at all, in case epoch 3's kind of training keeps improving. And **run D**
+       (added 2026-12-14), joint training as v1's but with the SLM adversary off, the direct test of the prediction
+       from v1's discriminators, and the likeliest v1 candidate if it holds; each epoch's own discriminators are
+       measured too (the lab's `variant-disc.sh`). The queue A, B, C, D ends about 23:30. On the
        desktop in the daytime too, while the maintainer writes (about 3.5 h for A and for B, 3.7 h for C, so
        A–B–C from 10:00 ends about 20:45); each judged by ear on the five-voice length test against v1's epochs 3
        and 10, with the predicted pitch through *s* and UTMOS beside. Hyperparameters come after: whichever
