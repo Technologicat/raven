@@ -726,6 +726,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        adversary breaks the sound within an epoch; the adversaries, at least for that long, do not add the warble
        to a frozen decoder. Run D (decoder trained, waveform adversary on, SLM off) is now the informative one.
        The lab's `listening/joint-variants.md`.
+       **Run C's measures** (no joint training, two more epochs of epoch 3's kind): **UTMOS 3.06 at epoch 4 and 3.28
+       at 5, the highest of any checkpoint** (v1's epoch 3 3.02, run A 3.11); voiced pitch through *s* 0.83 and 0.79
+       of frames, the most of any (epoch 3 0.72); 16 and 14 of 32 clones nearest their own speaker. Validation at
+       epoch 5: mel 0.323, duration 0.611, pitch 2.681 (epoch 3: 0.320, 0.620, 2.552). Its discriminators never train,
+       as B's. About 1.85 s a step, as B. Not yet heard.
        **What kind of sound the warble is** (2026-12-14; the lab's `warble-effects.py`, verdicts in the same file):
        twelve known effects on `af_heart` at epoch 3 gave partial matches only for the strong fixed resonance, the
        strong static echo, a flanger (but the warble has no sweep), ring modulation and amplitude modulation at the
