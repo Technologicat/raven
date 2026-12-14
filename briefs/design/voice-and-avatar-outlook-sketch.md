@@ -734,6 +734,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        faster than ep 4 - on af_nova, a bit too fast. Blends still warble, but fair, since that happened already during
        ep 3." The clip lengths agree: `af_nova` reads the length test in 4.12 s at epoch 3, 4.00 at C's epoch 4 and 3.85
        at 5 (7% faster); `af_heart` 4.50 → 4.28 → 4.22; the blends about 5% faster at both.
+       **Run D's measures** (decoder trained, the waveform adversary on, the SLM adversary off; one epoch): UTMOS 2.52,
+       the lowest but B's (v1's epoch 10 2.72); voiced pitch through *s* 0.73; 15 of 32 clones; validation mel 0.309,
+       duration 0.618, pitch 2.580. Its waveform discriminators score real and synthetic alike at about 0.49, as v1's
+       epoch 10 did; the SLM discriminator never trains. Its clips are about as long as epoch 3's (`af_nova` 4.12 s).
+       Not yet heard: the blind pairs `samples/2026-12-14-variant-pairs`. **Where joint training's time goes**, from
+       the four runs' full epochs, all on the 4090 on 2026-12-14 (its clock mode not recorded): B (decoder only)
+       1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
+       frozen) 3.4. So the SLM adversary, with its WavLM passes, costs about 1.2 s a step, more than half of the joint
+       stage's extra time; the waveform adversary about 0.5.
        **What kind of sound the warble is** (2026-12-14; the lab's `warble-effects.py`, verdicts in the same file):
        twelve known effects on `af_heart` at epoch 3 gave partial matches only for the strong fixed resonance, the
        strong static echo, a flanger (but the warble has no sweep), ring modulation and amplitude modulation at the
