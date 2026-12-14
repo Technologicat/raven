@@ -689,7 +689,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        pitch 2.852, WavLM distance 1.647) is biased: the new WavLM term raised on the validation set's last batch,
        a single clip, after that batch's other losses were summed but before it was counted, so mel, duration and
        pitch read about 22/21 high (about 0.321, 0.622, 2.72); the WavLM figure is not affected. Fixed for B on
-       (`squeeze(1)`). Not yet heard.
+       (`squeeze(1)`). **Heard** (Juha, a very quick listen, 2026-12-14): on Kokoro's voices "clean, but brighter
+       than ep 3"; the blends "warble and echo" (as epoch 3's warble too).
        **Run B's measures** (decoder trained, no adversary; one epoch from Stage 2 epoch 3): **UTMOS collapses
        to a median 1.19**, against 2.72–3.11 for every other checkpoint measured, while its validation mel loss,
        0.294, is the lowest of any Stage 2 epoch (v1's ran 0.306–0.330; duration 0.619, pitch 2.548, WavLM
@@ -699,7 +700,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        run A do not have. So a decoder trained on the recordings' mel alone moves the mel loss the right way
        and UTMOS the wrong way: if the ear agrees, a concrete case of the mel loss not measuring what is wanted.
        Its discriminator check says nothing: with `lambda_gen: 0` and the SLM off, no discriminator trains, so
-       B's score as epoch 3's did (about 0 throughout); the same holds for run C. Not yet heard. **One epoch answers only which mechanism** (Juha): switching
+       B's score as epoch 3's did (about 0 throughout); the same holds for run C. **Heard** (Juha, 2026-12-14):
+       "unusable - strong metallic echo", on Kokoro's voices and the blends alike; the ear agrees with UTMOS.
+       **So the prediction fails in both cells, for one epoch**: A, with the adversaries on, is clean on Kokoro's
+       voices, and B, with none, is not clean but unusable in another way. The decoder trained without an
+       adversary breaks the sound within an epoch; the adversaries, at least for that long, do not add the warble
+       to a frozen decoder. Run D (decoder trained, waveform adversary on, SLM off) is now the informative one.
+       The lab's `listening/joint-variants.md`. **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
        configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
