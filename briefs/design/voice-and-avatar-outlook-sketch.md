@@ -42,7 +42,17 @@ people make the connection, and type on any keyboard (no *ä*); failing a pun th
 being the Finnish length contrast our length test checks (*tuli*, *tulli*), with *kokko*, the midsummer bonfire,
 inside it. Searching it finds mostly an anime character of that name; Kokoro and its G2P Misaki are named after
 anime characters too (their documentation says so), so it keeps the family's convention. A fork can carry its own
-name (`gh repo fork semidark/kokoro --fork-name kokkoro`). **Open**: whether upstream
+name (`gh repo fork semidark/kokoro --fork-name kokkoro`).
+**Python 3.13, 3.14 and 3.15, scouted** (2026-12-14; the lab's `kokoro-python-scout.sh`, throwaway venvs, CPU torch
+2.15): Kokoro installs, imports, speaks English and phonemizes Finnish through espeak on all three alike. Nothing in
+it breaks on the newer Pythons; three packaging matters stand in the way, the same for 3.13 as for 3.15: Kokoro's
+own `requires-python <3.14`; misaki's — PyPI's 0.9.4 says `<3.13`, and the repository's `main`, which allows 3.13,
+was never released and still says `<3.14`, so Kokkoro needs misaki from git or vendored, pin raised; and
+`spacy-curated-transformers` in misaki's English extras, which pins thinc 9 while current spaCy excludes it, so pip
+backtracks into an old spaCy without wheels — it serves only spaCy's transformer model (`trf=True`), not the default
+English path or the Finnish one, so it becomes an optional extra. The rest (spaCy 3.8.21, thinc, blis, torch,
+transformers) has wheels for all three. So "Kokoro supports 3.13" upstream holds only with an unreleased misaki.
+The dropout warning did not show in the probe on torch 2.15, though Raven's venv shows it: to look at directly. **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
