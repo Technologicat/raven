@@ -38,7 +38,11 @@ bug fixes go to kikiri as pull requests (the first, the silent non-load, posted 
 answers, we publish our patched StyleTTS 2 too, since we cannot know that no user will ever want to train, and
 the patched code already exists. **The name** must be Kokoro-shaped, with a small edit distance to "Kokoro" so
 people make the connection, and type on any keyboard (no *ä*); failing a pun that meets those, a plain
-`kokoro-finnish`, for discoverability. **Open**: whether upstream
+`kokoro-finnish`, for discoverability. **Chosen: Kokkoro** (Juha, 2026-12-14): one edit from Kokoro, the doubled consonant
+being the Finnish length contrast our length test checks (*tuli*, *tulli*), with *kokko*, the midsummer bonfire,
+inside it. Searching it finds mostly an anime character of that name; Kokoro and its G2P Misaki are named after
+anime characters too (their documentation says so), so it keeps the family's convention. A fork can carry its own
+name (`gh repo fork semidark/kokoro --fork-name kokkoro`). **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
