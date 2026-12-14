@@ -706,7 +706,21 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        voices, and B, with none, is not clean but unusable in another way. The decoder trained without an
        adversary breaks the sound within an epoch; the adversaries, at least for that long, do not add the warble
        to a frozen decoder. Run D (decoder trained, waveform adversary on, SLM off) is now the informative one.
-       The lab's `listening/joint-variants.md`. **One epoch answers only which mechanism** (Juha): switching
+       The lab's `listening/joint-variants.md`.
+       **What kind of sound the warble is** (2026-12-14; the lab's `warble-effects.py`, verdicts in the same file):
+       twelve known effects on `af_heart` at epoch 3 gave partial matches only for the strong fixed resonance, the
+       strong static echo, a flanger (but the warble has no sweep), ring modulation and amplitude modulation at the
+       frame rate (but with a longer period). Swept across delays, the closest is an echo fed back, at 25–35 ms
+       (Juha: "But still pretty far from the warble sound"). His next thought: an echo, plus voicing in the
+       consonants with a wide spectrum. **The predicted pitch is voiced through nearly every short voiceless
+       consonant**, in every voice at epochs 3 and 10 (`pitch-curve.py --phonemes ptkshf` on the length test):
+       every single *t*, *k* and *s*, word-initial ones included, at the voice's own pitch; only the long
+       ones (the *tt* of "mutta", the *ss* of "kanssa") go unvoiced, and not always. So the decoder's harmonic
+       source runs through them in the clean voices too (`af_heart` at epoch 3: 0.93 of those frames voiced; the
+       women's blend 0.86), and the predicted voicing alone does not tell a clean voice from a warbly one; at the
+       extreme, the women's blend at epoch 10 voices all of them, the long ones included (1.00). Whether the
+       *output* is harmonic there, which the ear would hear, is the next measure.
+       **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
        configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
