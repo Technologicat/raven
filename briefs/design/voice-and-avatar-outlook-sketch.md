@@ -765,6 +765,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        schedule cannot afford; Juha). Accumulation is not quite a larger batch for adversarial training — the
        generator and discriminators still alternate per update — and needs a patch to `train_second.py`. The data
        follows: a joint stage on the cleanest subset (LibriVox only, say).
+       **Next, agreed for 2026-12-15** (Juha): the accumulation patch first, then one epoch of full joint training
+       from v1's epoch 3 at an effective batch of 12, against v1's warbly epoch 4; then as much of run C2 (run C
+       continued, epochs 6–8, no joint training; config and queue entry ready) as the window holds.
        **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
