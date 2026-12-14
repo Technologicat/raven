@@ -680,7 +680,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        at about 3.5 s a step, as v1's joint epochs did, so the decoder's own update is not what makes joint
        training slow (night mode). **Run B, with no adversary, trains at about 1.5 s a step** against run A's 3.5 (night
        mode): A trains all that B does but the decoder, plus the adversaries, so the SLM adversary — its WavLM
-       passes — looks to be what makes joint training slow; run D, which drops only the SLM, will settle it. **One epoch answers only which mechanism** (Juha): switching
+       passes — looks to be what makes joint training slow; run D, which drops only the SLM, will settle it.
+       **Run A's measures** (decoder frozen, adversaries on; one epoch from Stage 2 epoch 3): voiced pitch through
+       the length test's *s* 0.68 of frames (v1 epoch 3 0.72, epoch 10 0.66), UTMOS median 3.11 (3.02, 2.72), 15 of
+       32 clones nearest their own speaker (15, 14); its own SLM discriminator still leans towards the voices that
+       warbled in v1, but weakly (Spearman +0.16 against v1 epoch 10's +0.75; at epoch 3, before any adversarial
+       training, the discriminators output about 0 throughout). Its validation line (mel 0.336, duration 0.652,
+       pitch 2.852, WavLM distance 1.647) is biased: the new WavLM term raised on the validation set's last batch,
+       a single clip, after that batch's other losses were summed but before it was counted, so mel, duration and
+       pitch read about 22/21 high (about 0.321, 0.622, 2.72); the WavLM figure is not affected. Fixed for B on
+       (`squeeze(1)`). Not yet heard. **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
        configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
