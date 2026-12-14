@@ -46,9 +46,15 @@ expansion picks the grammatical case from `fi_core_news_sm`'s parse, which Kokko
   Raven does not use them today (`raven/librarian/config.py` defaults to `en_core_web_sm`). If transformer-grade
   parsing is ever wanted: spaCy's large non-transformer pipeline (`*_lg`, pure data, installs anywhere), or a
   transformer from elsewhere for the task at hand.
-- **Ways off spaCy, to look into** (names, not yet checked for maintenance): Stanford's Stanza (PyTorch, many
-  languages, Finnish among them), and the University of Turku's Finnish NLP (Turku-NLP, whose Finnish work is
-  generally good).
+- **Ways off spaCy** (checked 2026-12-14):
+  - **Stanford's Stanza is actively maintained**: releases 1.14.0 (2026-07), 1.15.0 (2026-10) and 1.15.1 (2026-11-14),
+    commits to the day of checking, Apache-2.0. A pure-Python wheel resting on torch, so no per-Python wheels to wait
+    for. Its Finnish pipeline is complete — tokenizer, lemmatizer, morphological tagging (the grammatical case
+    number expansion needs is a UD feature), dependency parser, and named entities trained on Turku's NER data.
+    The first candidate.
+  - **Turku-NLP**, whose Finnish work is generally good, is active as a group (repositories pushed the same month),
+    but on LLMs and corpus work: its Finnish dependency parser pipeline was last pushed in May 2024, and FinBERT
+    in 2021. A source of Finnish data and models more than a maintained parser to depend on.
 
 ## A hotkey for the figure windows' background button
 
