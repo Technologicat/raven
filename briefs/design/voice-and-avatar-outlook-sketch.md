@@ -824,7 +824,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
     looking for": `af_nova` with "a recognizably Finnish accent", if a bit fast. So the English phoneme
     embeddings survived the Finnish fine-tune that never used them, and the Finnish training shows as the accent.
   - **A blog post on JAMK's platform** (Juha, 2026-12-13): the project, written up from this sketch and the lab's
-    listening notes, once v1 has a result to tell.
+    listening notes, once v1 has a result to tell. **Naming in the writeup** (the maintainer asked for it clear,
+    2026-12-14): say the stage every time, *Stage 1 epoch N* and *Stage 2 epoch N*, counted from 1 as the training
+    log shows them; the checkpoint files count from 0 (Stage 2's epoch 3 is `epoch_2nd_00002.pth`), and Stage 1's
+    result is `first_stage.pth`. In this sketch an epoch with no stage named is Stage 2's, and runs A–D continue
+    from Stage 2 epoch 3, the last before joint training.
   - **A voicepack extractor for users** (Juha, 2026-12-12): once this works, an app that makes a voice
     from the user's own clips. Plus, if feasible, a mode that makes a voice by adjusting parameters; if
     the principal directions turn out local, plain sliders along them may not be.
