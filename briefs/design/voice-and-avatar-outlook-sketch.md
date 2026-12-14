@@ -754,6 +754,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        and −0.37. So at best a measure of a voice against itself — over epochs, or between runs, which is the use the
        joint-variant runs need. **Its test, written down before the listen**: the predicted warblier clip of each of
        the eight blind pairs in `samples/2026-12-14-warble-pairs`, kept away from the listener until the verdicts.
+       **It failed** (verdicts in the lab's `listening/joint-variants.md`): right on all four pairs of the women's
+       blend, but two of those reuse the very clips the contrasts were measured on, and on the other voices right on
+       one of four; `af_nova`'s pair, the largest difference measured (0.27 against 0.30), was the ear's closest to a
+       tie. So it follows something in the women's blend over its epochs, not the warble. **What the pairs did
+       settle, by ear**: epoch 3 is the less warbly in all five pairs it is in (both blends, `af_heart`, `af_nova`);
+       the women's blend warbles more at epoch 5 than at 10, and more at run A's epoch 4 than at v1's epoch 3;
+       `af_heart` perhaps more at v1's epoch 10 than at run A's epoch 4. A pair asking only "which warbles more"
+       took the ear a short listen and gave firm answers where the grades per voice were coarse.
        Aside: a modulation spectrum (the band envelopes' spectrum, for a periodic component too fast for a
        spectrogram's 40 ms window) finds a known 80 Hz modulation at once, but a voice's own pitch, coming through as
        modulation at F0, swamps the difference between epochs.
