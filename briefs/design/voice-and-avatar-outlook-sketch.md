@@ -750,7 +750,22 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        though it speaks faster each epoch), so C is continued, as run C2, for epochs 6–8 (Juha: "about the last thing
        we can do without catching the warble"). **The prediction from v1's discriminators fails**: the SLM adversary is not
        needed for the warble, since D has it without one; the SLM discriminator's preference for the warbly voices is
-       at most a contributor. **Where joint training's time goes**, from
+       at most a contributor.
+       **How did kikiri get its joint training to work?** (Juha's question, 2026-12-14, worth investigating.) Kikiri's
+       German fine-tune (`configs/config_german_ft.yml` in kikiri-tts) is our recipe in all but two things: its batch is
+       12, ours 3 (what fits the 4090's 24 GB at our clip lengths), and its Stage 2 voices trained on clean synthetic
+       audio, one voice each, ours on real recordings of many speakers; both start joint training at epoch 4 of 10, with
+       style diffusion off. (StyleTTS 2's own LibriTTS recipe is gentler still: batch 16, joint training from epoch 16
+       of 30, after five epochs of diffusion.) **Its checkpoint barely warbles**: Victoria's epoch 10 reading German
+       with four voices (`samples/2026-12-14-kikiri-german-warble`) — Victoria, `af_heart`, `am_echo` "ok", `af_nova`
+       "maybe a slight warble in 'still'", Victoria with "a slight background hiss" (Juha). So the joint stage itself
+       can work; what breaks it here is the batch size, the data, or both. **The batch is the cheaper to test**:
+       gradient accumulation on the 4090, four batches of 3 to an update, for kikiri's 12 at about the same time per
+       epoch (the local AI server's memory would allow a real batch of 12, but at about 19× the time, which the
+       schedule cannot afford; Juha). Accumulation is not quite a larger batch for adversarial training — the
+       generator and discriminators still alternate per update — and needs a patch to `train_second.py`. The data
+       follows: a joint stage on the cleanest subset (LibriVox only, say).
+       **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
        frozen) 3.4. So the SLM adversary, with its WavLM passes, costs about 1.2 s a step, more than half of the joint
