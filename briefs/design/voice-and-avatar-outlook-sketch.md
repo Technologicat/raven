@@ -20,7 +20,13 @@ vendoring if it does not; other engines are added beside it, never in its place.
 for early January 2027**: the 3.14/3.15 port, and testing other engines. **Vendoring looks likely soon** (Juha, 2026-12-14): at the
 pace of the Finnish work a Kokoro variant of our own will be needed anyway, and it might as well support Finnish and
 German too — the vendored copy being where the per-language checkpoints (below, *If it works*) and the fixes
-upstream has not taken would live. **Open**: whether upstream
+upstream has not taken would live. **How it gets published** (Juha, 2026-12-14): the checkpoints on Hugging Face, where people look for
+weights (an account to create), with a model card, starting with v1 once we are satisfied with it; the code on GitHub, a
+fork of Kokoro or kikiri ("Fikiri" or "Kikifi"), carrying the checkpoint loader (now the lab's `kokoro-xckpt.py`) as a
+first-class part beside the language switch, Python 3.13 to 3.15 support, and no more of the warning about a dropout
+that published Kokoro builds into an inference-time LSTM where it does nothing. To check for the model card: the
+datasets' terms as they bear on weights (Common Voice forbids re-sharing the dataset, VoxPopuli wants a credit
+line), and that only released voices, or ones passing the single-person rule, ship with it. **Open**: whether upstream
 releases; which other engines, and how Raven picks between them.
 
 ### Kokoro is kept alive
