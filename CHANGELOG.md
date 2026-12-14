@@ -42,6 +42,9 @@
 #### Constellation-wide
 
 - **Installing Raven needs no admin rights, and no separate `espeak-ng`.** The TTS's fallback phonemizer comes bundled with its Python dependencies; the docs telling you to install it system-wide were out of date.
+- **Web pages come out as better Markdown**: tables as real Markdown tables, quotations as blockquotes, and LaTeX math without escaped brackets.
+  - Applies to HTML documents Raven-librarian indexes, and to pages the LLM fetches from the web.
+  - From trafilatura 2.4.0, which is now the minimum version.
 
 ### Fixed
 
