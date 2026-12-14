@@ -738,6 +738,25 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        grades every clone 0, so anything that tells the clones from Kokoro's voices correlates there (the 300-sample
        fold's control did, +0.70). A measure is believed when it holds across the families; the SLM discriminator's
        +0.75, on one family of ten, clears the bar alone but not by much.
+       **A lead: the spectrum's peakiness at 2–4 kHz, within one voice** (the lab's `warble-contrast.py`, 2026-12-14).
+       Juha's thought, from the spectrograms: the warble may be more audible as the spectrum collapses from diffuse
+       smears into sharp peaks (by epoch 10, against epoch 3), though less hiss would look the same. Measured as the
+       spectral flatness of a band (geometric over arithmetic mean of the power, over speech frames), paired clip by
+       clip within the blends (the same voice and text at two epochs, both genders, four texts, eight pairs): **at
+       2–4 kHz it fell wherever the ear heard the warble grow** — epoch 3 → 5 in 8 of 8 pairs, 3 → 1 in 7 of 8,
+       4 → 5 in 8 of 8 — and rose where it eased, 2 → 3 in 6 of 8. That follows the ear's non-monotonic order (1
+       worse than 3, 5 the worst), not the training's progress, so steadily falling hiss would not explain it; two of
+       the four contrasts lie within one training stage (1 → 3 before the joint epoch, 4 → 5 after it). The pairs of
+       one contrast share a checkpoint, so it is four agreeing contrasts, not 29 independent pairs. The other bands do
+       not hold a sign (0–1 kHz grows flatter from 3 to 5 and 10, but also from 2 to 3). **Across voices it fails**:
+       against the grades of Kokoro's voices and the clones, +0.13 and +0.18 (the warble predicts negative), since a
+       voice's own spectrum (0.18–0.33 between voices) outweighs the change (0.01–0.02); over the blends' epochs −0.40
+       and −0.37. So at best a measure of a voice against itself — over epochs, or between runs, which is the use the
+       joint-variant runs need. **Its test, written down before the listen**: the predicted warblier clip of each of
+       the eight blind pairs in `samples/2026-12-14-warble-pairs`, kept away from the listener until the verdicts.
+       Aside: a modulation spectrum (the band envelopes' spectrum, for a periodic component too fast for a
+       spectrogram's 40 ms window) finds a known 80 Hz modulation at once, but a voice's own pitch, coming through as
+       modulation at F0, swamps the difference between epochs.
        **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
