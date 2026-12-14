@@ -678,7 +678,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        it away (duration CE 0.10 against epoch 3's 0.025). Fixed in the lab's patch, which now also reports keys it
        cannot load, and the queue checks the first steps' CE. **Freezing the decoder saves no time**: run A trains
        at about 3.5 s a step, as v1's joint epochs did, so the decoder's own update is not what makes joint
-       training slow (night mode). **One epoch answers only which mechanism** (Juha): switching
+       training slow (night mode). **Run B, with no adversary, trains at about 1.5 s a step** against run A's 3.5 (night
+       mode): A trains all that B does but the decoder, plus the adversaries, so the SLM adversary — its WavLM
+       passes — looks to be what makes joint training slow; run D, which drops only the SLM, will settle it. **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
        configuration, v1's seven joint epochs already did, and the warble stayed). **What to watch in Stage 2**,
