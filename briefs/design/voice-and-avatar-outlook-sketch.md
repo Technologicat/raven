@@ -738,7 +738,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        the lowest but B's (v1's epoch 10 2.72); voiced pitch through *s* 0.73; 15 of 32 clones; validation mel 0.309,
        duration 0.618, pitch 2.580. Its waveform discriminators score real and synthetic alike at about 0.49, as v1's
        epoch 10 did; the SLM discriminator never trains. Its clips are about as long as epoch 3's (`af_nova` 4.12 s).
-       Not yet heard: the blind pairs `samples/2026-12-14-variant-pairs`. **Where joint training's time goes**, from
+       **Heard in blind pairs** (`samples/2026-12-14-variant-pairs`, Juha, 2026-12-14; verdicts in the lab's
+       `listening/joint-variants.md`): **D warbles** — more than run A and v1's epoch 10 with `af_heart` (both "a bit
+       overly bright"), more than v1's epoch 3 and, a bit, epoch 10 with `af_nova`; less than epoch 3 only with
+       `af_heart`; and the women's blend is "about as bad" as at epoch 10. **Run C is the cleanest**: less warbly than
+       v1's epoch 3 with `af_heart` ("especially in 'kansa, kanssa'") and than run A with `af_nova` (perhaps slightly).
+       **So the 2×2 answers**, for one epoch each and Kokoro's voices: training the decoder is what goes wrong — with no
+       adversary it turns metallic (B), with the waveform adversary it warbles (D, as v1's epochs 4–10 with both); a
+       frozen decoder stays clean with the adversaries on (A, though brighter); and no joint training is cleanest (C,
+       though it speaks faster each epoch). **The prediction from v1's discriminators fails**: the SLM adversary is not
+       needed for the warble, since D has it without one; the SLM discriminator's preference for the warbly voices was
+       a correlate, not the cause. **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
        frozen) 3.4. So the SLM adversary, with its WavLM passes, costs about 1.2 s a step, more than half of the joint
