@@ -720,6 +720,24 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        women's blend 0.86), and the predicted voicing alone does not tell a clean voice from a warbly one; at the
        extreme, the women's blend at epoch 10 voices all of them, the long ones included (1.00). Whether the
        *output* is harmonic there, which the ear would hear, is the next measure.
+       **Measured the same day, and it does not track the warble** (the lab's `consonant-harmonics.py`, over every
+       voice the warble grades cover: four texts, fresh renders, the consonants' spans from the predicted durations).
+       Per clip: how periodic the output is below 4 kHz through the voiceless consonants, the share of them that are,
+       their level against the vowels', and the vowels' periodicity as the instrument's own check (about 0.9). A
+       harmonic tone injected into the consonants raises the periodicity (0.41 → 0.45 → 0.59 at −10 and 0 dB), so the
+       measure can see one. Against the grades, no measure holds its sign across the three graded families (consonant
+       level +0.67 for Kokoro's voices at epoch 10 and for the blends' epochs, −0.32 for epoch 5's voices; periodicity
+       −0.33 to +0.42). The audio, found on the way, runs 2 duration frames (50 ms) ahead of the timeline the durations
+       give, fitted on the *s* of every clip that has one (107 of 111 clips; Kokoro's own word timestamps start 3
+       frames early); a duration frame is 600 samples, 25 ms, twice the decoder's. **A fold at that 25 ms frame**
+       (`warble.py --period 600`, since the echo set's 25–35 ms and the 40 Hz ring modulation pointed near it) finds
+       no structure beyond its control (0.94 dB against 0.75) and no consistent agreement with the grades (+0.34,
+       −0.61, 0.00). **How much these correlations can say**: with 10 and 17 groups a Spearman needs about 0.65 and
+       0.49 to clear chance at the 5% level, and over a few dozen measure-and-family pairs some will clear it by
+       chance; rendering the same voices again moved the consonant periodicity's by up to 0.3; and epoch 5's family
+       grades every clone 0, so anything that tells the clones from Kokoro's voices correlates there (the 300-sample
+       fold's control did, +0.70). A measure is believed when it holds across the families; the SLM discriminator's
+       +0.75, on one family of ten, clears the bar alone but not by much.
        **One epoch answers only which mechanism** (Juha): switching
        terms on moves the optimum, so the first epoch or two after a switch show the transition, not where the
        run goes; the clean variant then gets about three epochs to show its convergence (for the full
