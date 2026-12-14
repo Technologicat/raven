@@ -739,7 +739,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        duration 0.618, pitch 2.580. Its waveform discriminators score real and synthetic alike at about 0.49, as v1's
        epoch 10 did; the SLM discriminator never trains. Its clips are about as long as epoch 3's (`af_nova` 4.12 s).
        Not yet heard: the blind pairs `samples/2026-12-14-variant-pairs`. **Where joint training's time goes**, from
-       the four runs' full epochs, all on the 4090 on 2026-12-14 (its clock mode not recorded): B (decoder only)
+       the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
        frozen) 3.4. So the SLM adversary, with its WavLM passes, costs about 1.2 s a step, more than half of the joint
        stage's extra time; the waveform adversary about 0.5.
