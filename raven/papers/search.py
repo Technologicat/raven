@@ -152,7 +152,8 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover
         "-q", "--query",
         type=str,
         default=None,
-        help='Boolean search expression, e.g. \'"LLM" AND "AI"\'. Alternative with query file.',
+        help=('Boolean search expression, e.g. \'"LLM" AND "AI"\'; a term may name an arXiv field, '
+              'e.g. \'au:Keskar AND ti:"sharp minima"\'. Alternative with query file.'),
     )
     ap.add_argument(
         "-o", "--output",

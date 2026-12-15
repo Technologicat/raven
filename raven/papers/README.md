@@ -74,6 +74,16 @@ Thirteen command-line tools for the part of a literature review that happens bef
 
 `raven-arxiv-search` finds papers, `raven-arxiv2id` reads identifiers out of the filenames you already have, `raven-arxiv2bib` turns identifiers into BibTeX, and `raven-arxiv-download` fetches the PDFs. The main README says what each one does; what follows is what they decide.
 
+### The query
+
+`raven-arxiv-search` takes a boolean expression: words and `"quoted phrases"`, joined by `AND`, `OR` and `ANDNOT`, grouped with parentheses. A bare term searches the title and the abstract. A term can name one of arXiv's fields instead — `ti:` title, `au:` author, `abs:` abstract, `co:` comment, `jr:` journal reference, `cat:` subject category, `rn:` report number, `all:` all of them:
+
+```bash
+raven-arxiv-search -q 'au:Keskar AND ti:"sharp minima"'
+```
+
+That finds one paper by its author and a phrase of its title, which is how a citation remembered loosely gets checked. Identifiers are not searched; `raven-arxiv2bib` and `raven-arxiv-download` take them directly.
+
 ### Identifiers and versions
 
 **A bare identifier means "whatever is current".** `2410.07866` asks for the newest version; `2410.07866v5` pins that one.

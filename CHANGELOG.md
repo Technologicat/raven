@@ -20,6 +20,12 @@
 
 ### Added
 
+#### Raven-arxiv-search
+
+- **A search term can name an arXiv field**: `au:Keskar AND ti:"sharp minima"` finds a paper by its author and a
+  phrase of its title. The fields are arXiv's own (`ti`, `au`, `abs`, `co`, `jr`, `cat`, `rn`, `all`); a bare term
+  searches the title and the abstract, as before.
+
 #### Raven-visualizer
 
 - **The table export covers the selection, when there is one**, as the word cloud and the histogram do: only the clusters, years or authors it reaches, with their counts and titles from the selection, and a line under the heading saying how many of the dataset's records it holds. With nothing selected, it exports the whole dataset as before.

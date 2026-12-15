@@ -203,3 +203,46 @@ class TestNodeToQuery:
             'AND (ti:"error correction" OR abs:"error correction"))'
         )
         assert q == expected
+
+
+# ---------------------------------------------------------------------------
+# Field prefixes
+# ---------------------------------------------------------------------------
+
+class TestFields:
+    def test_fielded_phrase_keeps_its_words_together(self):
+        query = node_to_query(parse_query('ti:"a phrase with multiple words"'))
+        assert query == 'ti:"a phrase with multiple words"'
+
+    def test_fielded_word(self):
+        assert tokenize("au:Keskar") == [Token(TT.WORD, "Keskar", "au")]
+
+    def test_prefix_is_case_insensitive(self):
+        assert tokenize('TI:"sharp minima"') == [Token(TT.PHRASE, "sharp minima", "ti")]
+
+    def test_fields_combine_with_operators(self):
+        query = node_to_query(parse_query('au:Keskar AND ti:"sharp minima" ANDNOT cat:cs.CV'))
+        assert query == '((au:Keskar AND ti:"sharp minima") ANDNOT cat:cs.CV)'
+
+    def test_unfielded_terms_still_search_title_and_abstract(self):
+        query = node_to_query(parse_query('au:Keskar AND "sharp minima"'))
+        assert query == '(au:Keskar AND (ti:"sharp minima" OR abs:"sharp minima"))'
+
+    def test_unknown_prefix_before_a_word_stays_part_of_it(self):
+        assert tokenize("foo:bar") == [Token(TT.WORD, "foo:bar")]
+
+    def test_unknown_prefix_before_a_phrase_is_an_error_naming_the_fields(self):
+        with pytest.raises(ValueError, match="Unknown field prefix 'tl:'.*ti: \\(title\\)"):
+            tokenize('tl:"sharp minima"')
+
+    def test_prefix_needs_something_after_it(self):
+        with pytest.raises(ValueError, match="needs a word or a quoted phrase"):
+            tokenize("au: Keskar")
+
+    def test_identifiers_are_pointed_elsewhere(self):
+        with pytest.raises(ValueError, match="raven-arxiv2bib"):
+            tokenize("id:1609.04836")
+
+    def test_unterminated_fielded_phrase(self):
+        with pytest.raises(ValueError, match="Unterminated"):
+            tokenize('ti:"sharp minima')
