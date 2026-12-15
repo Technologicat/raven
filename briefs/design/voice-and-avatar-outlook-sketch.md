@@ -796,7 +796,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        however it is fine-tuned. Stage 1 has the same batch-norm question: it computes the pitch target under
        `no_grad`, so the extractor's weights never change (its optimizer step finds no gradients), but in train mode
        at batch 4, so its statistics follow each batch. If F helps, the full test is a retrain from Stage 1 with the
-       extractor held in eval mode there too. **C2's question is quality, not only degradation** (Juha): whether
+       extractor held in eval mode there too — **worth running whatever F shows** (Juha): a known, easily fixed bug
+       should at least be tried fixed, as a matter of correctness, even if the networks learn around it. About
+       a day and a half of the 4090 (Stage 1 about 7.5 h, Stage 2 to epoch 3 about 5.7 h, a joint epoch 3.4 h);
+       the switch is in both stages (the lab's `kikiri-pitch-eval.patch`), and the fix is a pull request to kikiri
+       in its own right. **C2's question is quality, not only degradation** (Juha): whether
        anything about the Kokoro voices improves over epoch 3 as the no-joint-training path continues, which is for
        the ear, beside its pace (`soxi`). **Why it matters**: rid of the warble to a reasonable degree, Kokoro's own
        voices speaking Finnish could ship (Juha).
