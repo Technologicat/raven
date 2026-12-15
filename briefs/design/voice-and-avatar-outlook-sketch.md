@@ -807,6 +807,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        4.12; `af_heart` 4.47 against 4.22 and 4.50), so the speed drifts both ways from epoch to epoch rather than
        only faster. **Heard** (Juha, a quick listen): "C2 ep 6 doesn't sound as hurried as the previous one"; the
        warble not worse; the men's blend clearly less warbly than at v1's epoch 10, "arguably apples to oranges".
+       **Against epoch 3, its starting point** (Juha, 2026-12-16): the warble gone from `af_heart`'s "kanssa" and
+       `am_echo`'s opening "Tuli", `af_nova` about identical, the men's blend's unwanted echo gone though its
+       warble remains, the women's blend hard to say (its *s* in "kansa, kanssa" overly loud, like clipping). So
+       three epochs without joint training did improve on epoch 3 a little — which makes the no-joint-training
+       branch pN worth its place in v1p's comparison.
        **v1p's Stage 2, planned** (agreed 2026-12-15): every earlier variant sat on a decoder trained in Stage 1 with
        the bug, and F changed only the pitch target (it removed E's metallic sound but did not clearly remove the
        warble), so which parts to train is reopened on the fixed base, cheaply: v1p's Stage 2 epochs 1–3 once,
