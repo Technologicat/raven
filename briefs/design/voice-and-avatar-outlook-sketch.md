@@ -783,6 +783,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        every continued run speeds up, E the most. Measures: UTMOS 1.94 (against the ear, again), voiced pitch
        through *s* 0.78; its SLM discriminator finds its own clips more real than the recordings (0.68 against
        0.65) and again prefers the warbly voices (+0.65).
+       **Kokoro's speed factor fixes E's pace** (Juha, `samples/2026-12-15-kokoro-speed`): slowed to epoch 3's
+       length, the pace sounds right, but the pause after a full stop stays short. E predicts the full stops
+       shorter (several from 2 frames to 1, 25 ms each), and Kokoro divides each token's continuous duration by
+       the factor before rounding it to at least 1 frame (`kokoro/model.py`), so a pause predicted under about
+       1.3 frames stays at 1 for factors down to 0.87; the commas kept their 4 frames. Raven speaks a sentence at a
+       time, so the pause between sentences is mostly its own gap; inside a sentence the commas carry the pauses.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
