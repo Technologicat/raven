@@ -768,6 +768,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **Next, agreed for 2026-12-15** (Juha): the accumulation patch first, then one epoch of full joint training
        from v1's epoch 3 at an effective batch of 12, against v1's warbly epoch 4; then as much of run C2 (run C
        continued, epochs 6–8, no joint training; config and queue entry ready) as the window holds.
+       The comparison is on Kokoro's voices: the blends warble from epoch 3 already, before any joint training
+       (Juha). If accumulation helps, it goes to kikiri as a pull request (Juha): the lab's
+       `patches/kikiri-grad-accum.patch`, run E (`configs/styletts-fi-v1E-stage2.yml`), started 2026-12-15 09:10.
        **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
