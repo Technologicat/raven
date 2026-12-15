@@ -787,6 +787,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        [arXiv:1506.01186](https://arxiv.org/abs/1506.01186)), which improved randomthought's CVAE on MNIST
        (`clr.py`'s exponential variant, γ 0.9, half-cycles of 2 epochs, the infinitely smooth profile); its cycles
        span several epochs, so a test costs a day of training.
+       **What today's runs can and cannot say** (2026-12-15): E tests the optimizer's batch (updates on 12 clips'
+       mean gradient; larger batches are known to steady adversarial training), F the pitch extractor's batch norm
+       alone; if only one cures the warble on Kokoro's voices, that is the cause or a necessary part of it, if each
+       helps partly the next run combines them, if neither does the remaining difference from kikiri is the data.
+       Both speak only to the warble joint training brings to Kokoro's voices: **the blends warble at epoch 3
+       already** (Juha), before any joint training, and a checkpoint that has learned a warble may not unlearn it
+       however it is fine-tuned. Stage 1 has the same batch-norm question: it computes the pitch target under
+       `no_grad`, so the extractor's weights never change (its optimizer step finds no gradients), but in train mode
+       at batch 4, so its statistics follow each batch. If F helps, the full test is a retrain from Stage 1 with the
+       extractor held in eval mode there too. **C2's question is quality, not only degradation** (Juha): whether
+       anything about the Kokoro voices improves over epoch 3 as the no-joint-training path continues, which is for
+       the ear, beside its pace (`soxi`). **Why it matters**: rid of the warble to a reasonable degree, Kokoro's own
+       voices speaking Finnish could ship (Juha).
        **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
