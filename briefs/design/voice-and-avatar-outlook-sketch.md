@@ -771,6 +771,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        The comparison is on Kokoro's voices: the blends warble from epoch 3 already, before any joint training
        (Juha). If accumulation helps, it goes to kikiri as a pull request (Juha): the lab's
        `patches/kikiri-grad-accum.patch`, run E (`configs/styletts-fi-v1E-stage2.yml`), started 2026-12-15 09:10.
+       **Run E, heard** (2026-12-15; ten Kokoro voices, `samples/2026-12-15-kokoro-voices`, verdicts in the lab's
+       `listening/kokoro-voices.md`): no warble in `af_heart` ("cleaner" than epoch 3, "no warble in 'kanssa'"),
+       `af_nova`, `af_sarah`, `ff_siwis` ("nice accent"), `am_echo` and `am_adam`; a slight one in `am_michael`, perhaps
+       in `af_bella`, one in `bm_george` — where v1's joint epochs had graded `ff_siwis`, `am_echo` and `am_adam` slightly
+       warbly at epoch 5 and `am_michael`, `am_adam`, `bm_george` strongly so at epoch 10. But several are "slightly
+       metallic" (`af_heart` at epoch 3 too), `af_bella` "clearly", `bm_george` "strongly". So the larger batch
+       looks to ease the warble; the like-for-like check, E against v1's own epoch 4 (never graded on Kokoro's
+       voices), is not yet heard. **It speaks faster** (Juha): 4–18% shorter than epoch 3 in every voice (`af_nova`
+       4.12 s → 3.58, `am_echo` 4.43 → 3.78), faster than C's epoch 5 in most, and in several than v1's epoch 10 —
+       every continued run speeds up, E the most. Measures: UTMOS 1.94 (against the ear, again), voiced pitch
+       through *s* 0.78; its SLM discriminator finds its own clips more real than the recordings (0.68 against
+       0.65) and again prefers the warbly voices (+0.65).
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
