@@ -804,6 +804,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        anything about the Kokoro voices improves over epoch 3 as the no-joint-training path continues, which is for
        the ear, beside its pace (`soxi`). **Why it matters**: rid of the warble to a reasonable degree, Kokoro's own
        voices speaking Finnish could ship (Juha).
+       **Which of Kokoro's voices ship** (Juha, 2026-12-15): all of them get heard, not only the ten tracked so far
+       (the American and British ones and `ff_siwis`): Kokoro v1.0 has 54, in nine accents, `jf_alpha`'s Japanese
+       accent among those worth hearing. First a triage pass, all 54 reading the length test at one checkpoint,
+       "usable for Finnish or not"; then the voices that pass against the checkpoints in question. **Deferred until
+       there is a candidate checkpoint for shipping**, since a triage against anything else would be wasted on
+       the wrong model — though a pass at v1's epoch 3 might still widen the shortlist (Juha).
        **What the literature says on batch size, checked**: Keskar et al. (2016,
        [arXiv:1609.04836](https://arxiv.org/abs/1609.04836)) find large batches converging to sharp minima that
        generalize worse, small ones (their "small" is 32–512) to flat ones, which they attribute to gradient
