@@ -822,6 +822,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        "usable for Finnish or not"; then the voices that pass against the checkpoints in question. **Deferred until
        there is a candidate checkpoint for shipping**, since a triage against anything else would be wasted on
        the wrong model — though a pass at v1's epoch 3 might still widen the shortlist (Juha).
+       **A first release can ship Kokoro's own voices speaking Finnish** (Juha, 2026-12-15): new voices are not
+       required if the existing ones work well. **Accents** (Juha's observation, 2026-12-15): `ff_siwis` speaks
+       Finnish with a French accent, while the American voices sound native. Why is not known; a test goes with the
+       triage, "worth doing in the name of curiosity, if nothing else", and it may say how to prepare the voices that
+       ship: swap a voicepack's halves between `ff_siwis` and an American voice — Kokoro gives the decoder the first
+       128 values (timbre) and the predictor the last 128 (prosody; `kokoro/model.py`) — and hear whether the accent
+       follows the rhythm and pitch or the timbre.
        **What the literature says on batch size, checked**: Keskar et al. (2016,
        [arXiv:1609.04836](https://arxiv.org/abs/1609.04836)) find large batches converging to sharp minima that
        generalize worse, small ones (their "small" is 32–512) to flat ones, which they attribute to gradient
