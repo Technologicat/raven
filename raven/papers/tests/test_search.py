@@ -245,3 +245,27 @@ class _FakeHttpfetch:
 def test_constants_sane():
     assert papers_config.arxiv_page_size > 0
     assert papers_config.arxiv_max_results >= papers_config.arxiv_page_size
+
+
+# ---- main: where the BibTeX goes ---------------------------------------------
+
+def _run_main(argv, entries, monkeypatch, tmp_path):
+    """Run `main` with the arXiv query replaced by `entries`, in `tmp_path` as the working directory."""
+    monkeypatch.chdir(tmp_path)
+    with patch.object(search_module, "search", return_value=entries), \
+         patch.object(search_module, "entries_to_bibtex", return_value="@article{x,\n}\n"):
+        search_module.main(argv)
+
+
+def test_main_writes_to_stdout_with_dash(monkeypatch, tmp_path, capsys):
+    _run_main(["-q", "ti:anything", "-o", "-"], [{"id": "1"}], monkeypatch, tmp_path)
+    assert "@article{x," in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == [], "with `-o -`, no file is written"
+
+
+def test_main_writes_the_file_and_agrees_the_noun(monkeypatch, tmp_path, capsys):
+    _run_main(["-q", "ti:anything"], [{"id": "1"}], monkeypatch, tmp_path)
+    assert (tmp_path / "results.bib").read_text(encoding="utf-8") == "@article{x,\n}\n"
+    assert "Wrote 1 entry to results.bib" in capsys.readouterr().err
+    _run_main(["-q", "ti:anything", "-o", "two.bib"], [{"id": "1"}, {"id": "2"}], monkeypatch, tmp_path)
+    assert "Wrote 2 entries to two.bib" in capsys.readouterr().err

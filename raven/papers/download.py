@@ -385,7 +385,7 @@ def _write_bibtex(metadata_by_id: Dict[str, Dict[str, str]],
     # wrong direction for a message whose whole job is to say what was written.
     written = len(re.findall(r"^@", text, re.MULTILINE))
     print(f"{colorizer.colorize(CHECKMARK, colorizer.Style.BRIGHT, colorizer.Fore.GREEN)} "
-          f"wrote {written} BibTeX entries to '{path}'")
+          f"wrote {written} BibTeX {'entry' if written == 1 else 'entries'} to '{path}'")  # plural
 
 
 def download_papers(arxiv_ids: List[str],

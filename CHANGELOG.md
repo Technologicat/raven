@@ -25,6 +25,7 @@
 - **A search term can name an arXiv field**: `au:Keskar AND ti:"sharp minima"` finds a paper by its author and a
   phrase of its title. The fields are arXiv's own (`ti`, `au`, `abs`, `co`, `jr`, `cat`, `rn`, `all`); a bare term
   searches the title and the abstract, as before.
+- **`-o -` prints the BibTeX to stdout**, for a look at the results without a file, as `raven-arxiv2bib` already did.
 
 #### Raven-visualizer
 

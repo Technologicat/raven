@@ -131,7 +131,7 @@ def search(query: str, max_results: int | None = None) -> list[dict]:
 
 # ---- CLI -------------------------------------------------------------------
 
-def main(argv: list[str] | None = None) -> None:  # pragma: no cover
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(
         description="Search arXiv with a boolean expression and export results as BibTeX.",
     )
@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover
         "-o", "--output",
         type=Path,
         default=None,
-        help="Output BibTeX file (default: <query_file>.bib, or results.bib with -q)",
+        help="Output BibTeX file (default: <query_file>.bib, or results.bib with -q). Use - for stdout.",
     )
     ap.add_argument(
         "--max-results",
@@ -195,8 +195,12 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover
 
     bibtex = entries_to_bibtex(entries)
     output_path = determine_output_path(args.output, args.query_file)
-    output_path.write_text(bibtex, encoding="utf-8")
-    print(f"Wrote {len(entries)} entries to {output_path}", file=sys.stderr)
+    if str(output_path) == "-":
+        print(bibtex)
+    else:
+        output_path.write_text(bibtex, encoding="utf-8")
+        n = len(entries)
+        print(f"Wrote {n} {'entry' if n == 1 else 'entries'} to {output_path}", file=sys.stderr)  # plural
 
 
 if __name__ == "__main__":

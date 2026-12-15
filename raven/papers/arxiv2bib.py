@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover
     if not identifiers:
         print("No identifiers given. Pass them as arguments, in a file, or on stdin.", file=sys.stderr)
         sys.exit(1)
-    print(f"Fetching metadata for {len(identifiers)} identifiers.", file=sys.stderr)
+    print(f"Fetching metadata for {len(identifiers)} identifier{textutil.plural_s(len(identifiers))}.", file=sys.stderr)
 
     try:
         entries = fetch_metadata(identifiers)
@@ -217,7 +217,8 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover
         print(bibtex)
     else:
         args.output.write_text(bibtex, encoding="utf-8")
-        print(f"Wrote {len(entries)} entries to {args.output}", file=sys.stderr)
+        n = len(entries)
+        print(f"Wrote {n} {'entry' if n == 1 else 'entries'} to {args.output}", file=sys.stderr)  # plural
 
 
 if __name__ == "__main__":
