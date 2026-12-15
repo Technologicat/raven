@@ -802,6 +802,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        German base with the pitch extractor held in eval mode in both stages (the lab's
        `configs/styletts-fi-v1p.yml`), started after run C2 was stopped at the end of its epoch 6, "one more data
        point" for the no-joint-training path, its later epochs not worth the time.
+       **v1p's Stage 2, planned** (agreed 2026-12-15): every earlier variant sat on a decoder trained in Stage 1 with
+       the bug, and F changed only the pitch target (it removed E's metallic sound but did not clearly remove the
+       warble), so which parts to train is reopened on the fixed base, cheaply: v1p's Stage 2 epochs 1–3 once,
+       without joint training (about 5.7 h), then one epoch each branched from its epoch 3 — **pJ**, the recipe as
+       intended (full joint training, the fix on; about 3.4 h, the likely shipping path if clean), **pK**, the same at
+       an effective batch of 12 (E's half-good result retested), and **pN**, no joint training (C's path; about
+       1.9 h) — heard on the ten Kokoro voices against v1p's epoch 3; the best continues a few epochs. Freezing the
+       decoder or dropping the SLM adversary waits unless pJ and pK still warble.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
