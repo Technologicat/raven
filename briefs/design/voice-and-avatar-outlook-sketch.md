@@ -792,6 +792,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        the factor before rounding it to at least 1 frame (`kokoro/model.py`), so a pause predicted under about
        1.3 frames stays at 1 for factors down to 0.87; the commas kept their 4 frames. Raven speaks a sentence at a
        time, so the pause between sentences is mostly its own gap; inside a sentence the commas carry the pauses.
+       **Run F, heard** (2026-12-15; `samples/2026-12-15-kokoro-f`, ten voices at v1's epochs 3 and 4, E's and F's):
+       "In set F, the metallic sound of set E is gone. Still speaking fast. Hard to say about warble - at least it
+       didn't get worse" (Juha). F's pace is about v1's own first joint epoch's: slower than E in eight voices,
+       still 4–9% faster than epoch 3 in all ten, so every continued run speeds up, with or without joint training.
+       Its validation pitch loss, 2.49 against v1's epoch 4's 2.60, is not comparable: validation runs the extractor
+       on its stored statistics, drifted in the other runs and pretrained in F. Measures: UTMOS 2.22, voiced pitch
+       through *s* 0.69. **So the pitch fix earned its retrain** (Juha, the same day): **v1p**, v1 retrained from the
+       German base with the pitch extractor held in eval mode in both stages (the lab's
+       `configs/styletts-fi-v1p.yml`), started after run C2 was stopped at the end of its epoch 6, "one more data
+       point" for the no-joint-training path, its later epochs not worth the time.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
