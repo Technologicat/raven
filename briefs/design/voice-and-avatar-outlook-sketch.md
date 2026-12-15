@@ -788,7 +788,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (`clr.py`'s exponential variant, γ 0.9, half-cycles of 2 epochs, the infinitely smooth profile); its cycles
        span several epochs, so a test costs a day of training.
        **What today's runs can and cannot say** (2026-12-15): E tests the optimizer's batch (updates on 12 clips'
-       mean gradient; larger batches are known to steady adversarial training), F the pitch extractor's batch norm
+       mean gradient), F the pitch extractor's batch norm
        alone; if only one cures the warble on Kokoro's voices, that is the cause or a necessary part of it, if each
        helps partly the next run combines them, if neither does the remaining difference from kikiri is the data.
        Both speak only to the warble joint training brings to Kokoro's voices: **the blends warble at epoch 3
