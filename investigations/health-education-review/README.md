@@ -134,6 +134,9 @@ maintainer's hunch about how fast the Qwen family's capability progresses (2026-
 The search is reported as the manuscript has it, which is all that was recorded of it: not a full PRISMA report, and
 not needing one (the authors, 2026-11-17).
 
+- **The language pass was made on 2026-12-15**, on the 11 Dec manuscript: a `…-language-review.odt` copy beside it,
+  with 360 fixes as tracked changes and 62 margin notes, for the authors to review. The edit lists and the
+  apparatus are in `tools/language_review/` in the figures repository. The plan as it stood:
 - **The language pass** (planned 2026-12-10, once the authors' contributions are in the manuscript): English
   corrections and tags on whatever cannot be understood, in a copy of the `.odt`, as LibreOffice tracked changes
   attributed to Claude, the tags as margin comments, for the authors to accept or reject. Made with headless
