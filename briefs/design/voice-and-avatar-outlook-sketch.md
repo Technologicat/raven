@@ -98,6 +98,9 @@ alone is reason enough to keep it alive (Juha). The voices that matter most:
   performs better comes along.
 - **`ff_siwis`** and **`jf_alpha`** — the French and Japanese voices, especially worth preserving for how
   they sound reading English.
+  **The same goes for Finnish** (Juha, 2026-12-15): a variant or a few that speak Finnish with an accent are an
+  aim of the Finnish release, a feature worth preserving. The accent lives in a voicepack's timbre half (see
+  *Speech synthesis*), so these voices ship with their own timbre.
 - **`am_echo`** — the voice of Juha's DT character, so part of that character's definition.
 
 **Upstream, as checked on 2026-12-07.** Both `hexgrad/kokoro` and `hexgrad/misaki` merged "Enable Python 3.13"
