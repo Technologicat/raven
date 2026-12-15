@@ -804,6 +804,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        anything about the Kokoro voices improves over epoch 3 as the no-joint-training path continues, which is for
        the ear, beside its pace (`soxi`). **Why it matters**: rid of the warble to a reasonable degree, Kokoro's own
        voices speaking Finnish could ship (Juha).
+       **What the literature says on batch size, checked**: Keskar et al. (2016,
+       [arXiv:1609.04836](https://arxiv.org/abs/1609.04836)) find large batches converging to sharp minima that
+       generalize worse, small ones (their "small" is 32–512) to flat ones, which they attribute to gradient
+       noise; both our batches, 3 and 12, are far below that range. BigGAN (Brock, Donahue & Simonyan 2018,
+       [arXiv:1809.11096](https://arxiv.org/abs/1809.11096), section 3): an eightfold batch improved their
+       Inception Score by 46%, "each batch covering more modes, providing better gradients for both networks"
+       (their conjecture), but the same models became unstable and collapsed — better results, not steadier
+       training, at batches of 256 to 2048.
        **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
