@@ -805,7 +805,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **C2's epoch 6**, the one it got: UTMOS 3.06, voiced pitch through *s* 0.84, 16 of 32 clones (C's epoch 5:
        3.28, 0.79, 14) — and its pace back near epoch 3's (`af_nova` 4.07 s against C's epoch 5's 3.85 and epoch 3's
        4.12; `af_heart` 4.47 against 4.22 and 4.50), so the speed drifts both ways from epoch to epoch rather than
-       only faster. Not yet heard.
+       only faster. **Heard** (Juha, a quick listen): "C2 ep 6 doesn't sound as hurried as the previous one"; the
+       warble not worse; the men's blend clearly less warbly than at v1's epoch 10, "arguably apples to oranges".
        **v1p's Stage 2, planned** (agreed 2026-12-15): every earlier variant sat on a decoder trained in Stage 1 with
        the bug, and F changed only the pitch target (it removed E's metallic sound but did not clearly remove the
        warble), so which parts to train is reopened on the fixed base, cheaply: v1p's Stage 2 epochs 1–3 once,
