@@ -772,13 +772,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (Juha). If accumulation helps, it goes to kikiri as a pull request (Juha): the lab's
        `patches/kikiri-grad-accum.patch`, run E (`configs/styletts-fi-v1E-stage2.yml`), started 2026-12-15 09:10.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
-       norm, AdaIN, weight and spectral norm), but the two frozen networks that make training's targets do — the pitch
-       extractor (`Utils/JDC`, five `BatchNorm2d`; its output is the pitch loss's target) and the text aligner (one
-       `BatchNorm1d`; the duration targets). Neither is ever stepped, yet Stage 2 puts every module in train mode, so both
-       normalize each batch of 3 by its own statistics and keep updating their running ones: in v1's epoch 3 the
-       pitch extractor's running statistics have moved 2–31% from the pretrained ones, the first layer's mean 112%,
-       while its weights are unchanged (0, the control). Accumulation does not reach this, the norm still seeing
-       3 clips; holding the two frozen networks in eval mode would, a two-line patch. Whether it has anything to do
+       norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
+       statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
+       five `BatchNorm2d`), and its output is the pitch loss's target. It is never stepped, yet Stage 2 puts every
+       module in train mode, so it normalizes each batch of 3 by its own statistics and keeps updating its running
+       ones: in v1's epoch 3 they have moved 2–31% from the pretrained ones, the first layer's mean 112%, while its
+       weights are unchanged (0, the control). Accumulation does not reach this, the norm still seeing 3 clips. No
+       norm needs replacing (Juha asked whether group norm would do): a frozen network's batch norm in eval mode is a
+       fixed per-channel map, the same at any batch size, so the fix is to reload its pretrained statistics and hold
+       it in eval mode, a patch of a few lines. Whether it has anything to do
        with the warble is untested. **The learning rate is constant**: kikiri's OneCycle schedulers have
        `div_factor` and `final_div_factor` 1 and are never stepped in Stage 2, so each module trains at its fixed rate
        throughout, as kikiri's German fine-tune did. Juha's lead: a multi-cycle cyclical rate (Smith 2017,
