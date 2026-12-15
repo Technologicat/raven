@@ -817,8 +817,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        the learning process. Generalization error is often best for a batch size of 1. Training with such a small
        batch size might require a small learning rate to maintain stability because of the high variance in the
        estimate of the gradient." So the trade at our end of the scale is regularization against stability, and
-       the book's remedy for the instability is a smaller learning rate — ours is kikiri's, constant, set for its
-       batch of 12.
+       the book's remedy for the instability is a smaller learning rate — ours is kikiri's (the same in both configs),
+       constant, used there with a batch of 12.
        **Where joint training's time goes**, from
        the four runs' full epochs, all on the 4090 on 2026-12-14 (in night mode, clock-limited to 1.5 GHz; Juha): B (decoder only)
        1.65 s a step, C (neither) 1.85, D (decoder and the waveform adversary) 2.19, A (both adversaries, decoder
