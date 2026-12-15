@@ -839,8 +839,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        `voicepack-splice.py`). `ff_siwis` and `jf_alpha` against `af_heart` and `af_nova`: "taking the timbre from the
        non-English voice has the accent … using the timbre from the English voice loses the accent" (Juha). The
        heard pace went with the timbre too, while the clips' lengths follow the prosody half, as the code has it
-       (`jf_alpha`'s timbre on `af_heart`'s prosody takes `af_heart`'s 4.50 s, the reverse `jf_alpha`'s 4.75): the
-       decoder shapes how fast the same timing sounds. **For the voices that ship**: an accent is a property of the
+       (`jf_alpha`'s timbre on `af_heart`'s prosody takes `af_heart`'s 4.50 s, the reverse `jf_alpha`'s 4.75): at the
+       same timing, how fast a voice sounds goes with its timbre. **For the voices that ship**: an accent is a property of the
        timbre, so an accented voice's sound cannot be kept without its accent by swapping its delivery; and the
        American voices' timbres are the ones that speak Finnish natively.
        **What the literature says on batch size, checked**: Keskar et al. (2016,
