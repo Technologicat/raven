@@ -170,15 +170,17 @@ def group_table(ds, grouping: str, *, every_title: bool = False,
     author being in theirs), and example titles from the group, as an author has no keywords. The counts are the whole
     dataset's, or the selection's, whatever the display filters show.
     """
-    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
+    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, with_links=every_title,
+                                          maybe_record_idxs=maybe_record_idxs)
     return comments, columns, [[*row[:-1], "\n".join(_describe(entry, with_link=every_title) for entry in row[-1])]
                                for row in rows]
 
 
-def _group_rows(ds, grouping: str, *, every_title: bool,
+def _group_rows(ds, grouping: str, *, every_title: bool, with_links: bool,
                 maybe_record_idxs: Collection[int] | None) -> tuple[list[str], list[str], list[list[object]]]:
     """`group_table`'s table, its last cell the list of records to list rather than their text, so that a document
-    can give each its link."""
+    can give each its link. `with_links`: whether the titles will be listed with their links, which the comments
+    say."""
     file_content = ds.file_content
     display = getattr(file_content, "keyphrase_display", None) or {}
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
@@ -189,7 +191,8 @@ def _group_rows(ds, grouping: str, *, every_title: bool,
                 ("Records: how many of the selected records are in it." if selected else
                  "Records: how many records of the dataset are in it, whatever the display filters show."),
                 "Themes, Quoted: the keywords as the info panel shows them. More themes: the LLM's other keywords for it.",
-                f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line."]
+                f"Example titles: {N_EXAMPLES} of its records, from its core outwards, one per line"
+                f"{', each with its DOI or URL where the dataset has it' if with_links else ''}."]
     if every_title:
         comments[-1] = ("Titles: every one of its records, as a reference list orders them, one per line, each with its "
                         "DOI or URL where the dataset has it.")
@@ -248,13 +251,15 @@ def _group_rows(ds, grouping: str, *, every_title: bool,
 def group_document(ds, grouping: str, *, every_title: bool = False,
                    maybe_record_idxs: Collection[int] | None = None) -> list[tuple]:
     """The same as `group_table`, as a document for `docwrite.write_document`: a section per cluster, year or author,
-    its figures and keywords as labelled lines, and its example titles as a list.
+    its figures and keywords as labelled lines, and its example titles as a list, each with its link (`_link`).
 
     `every_title`: list every record of each group, and close with a section for the rest (Misc, no year, or Others),
     so that the document holds every record of the dataset, or of the selection.
     `maybe_record_idxs`: as for `group_table`.
     """
-    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
+    # A document links every title it lists, where a spreadsheet's cell of example titles cannot.
+    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, with_links=True,
+                                          maybe_record_idxs=maybe_record_idxs)
     kind = "Years" if grouping == displaystate.YEAR else "Authors" if displaystate.groups_are_authors(grouping) else "Clusters"
     maybe_summary = _dataset_summary(ds, maybe_record_idxs)
     explanations = comments[2:] if maybe_summary is not None else comments[1:]  # the summary is the first after the title
@@ -275,7 +280,7 @@ def group_document(ds, grouping: str, *, every_title: bool = False,
                 blocks.append(docwrite.paragraph(docwrite.bold(f"{label}:"), f" {cells[label]}"))
         records = cells[columns[-1]]
         if records:
-            blocks.append(docwrite.bullets([_describe_parts(entry, with_link=every_title) for entry in records]))
+            blocks.append(docwrite.bullets([_describe_parts(entry, with_link=True) for entry in records]))
     if every_title:
         maybe_rest = _members(ds.file_content, grouping, with_misc=True, maybe_record_idxs=maybe_record_idxs).get(-1)
         if maybe_rest:

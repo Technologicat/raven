@@ -257,8 +257,10 @@ class TestLinks:
         links = [h.address for p in docx.Document(str(path)).paragraphs for h in p.hyperlinks]
         assert links == ["https://doi.org/10.1000/xyz"]
         tables.save(ds, displaystate.CLUSTER, path)
-        assert not [h for p in docx.Document(str(path)).paragraphs for h in p.hyperlinks], \
-            "control: the example titles carry no links, so the check can tell"
+        document = docx.Document(str(path))
+        assert [h.address for p in document.paragraphs for h in p.hyperlinks] == ["https://doi.org/10.1000/xyz"], \
+            "the example titles link too"
+        assert any("each with its DOI or URL" in p.text for p in document.paragraphs)
         path = tmp_path / "every.xlsx"
         tables.save(ds, displaystate.CLUSTER, path, every_title=True)
         sheet = openpyxl.load_workbook(str(path)).worksheets[0]

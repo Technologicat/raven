@@ -602,8 +602,19 @@ app_state.filedialog_export_table = None
 # The export's formats, once with a sample of each group's papers and once with all of them: the type selector is
 # where that choice is looked for.
 _TABLE_FORMATS = (".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md")
-_SAMPLE = "Representative sample"
-_EVERY_PAPER = "All papers in selection"
+
+
+def _table_filters(*, selected: bool) -> list[tuple[str, list[str]]]:
+    """The export dialog's file types: each format with a sample of each group's papers, then each with all of them,
+    worded for whether the export covers a selection or the whole dataset."""
+    every = "All papers in selection" if selected else "All papers"
+    return [*((f"Representative sample, {ext}", [ext]) for ext in _TABLE_FORMATS),
+            *((f"{every}, {ext}", [ext]) for ext in _TABLE_FORMATS)]
+
+
+def _table_filter_index(label: str) -> int:
+    """Where `label` sits in the export dialog's current file types; the same place in either wording."""
+    return [entry_label for entry_label, _extensions in app_state.filedialog_export_table.filter_list].index(label)
 
 
 def initialize_filedialogs(default_path):  # called at app startup, once we parse the default path from cmdline args (or set a default if not specified).
@@ -633,9 +644,8 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                    themes_and_fonts=app_state.themes_and_fonts,
                                                    tag="export_table_dialog",
                                                    callback=_export_table_callback,
-                                                   filter_list=[*((f"{_SAMPLE}, {ext}", [ext]) for ext in _TABLE_FORMATS),
-                                                                *((f"{_EVERY_PAPER}, {ext}", [ext]) for ext in _TABLE_FORMATS)],
-                                                   file_filter=f"{_SAMPLE}, .docx",  # a document reads more easily than a spreadsheet
+                                                   filter_list=_table_filters(selected=False),
+                                                   file_filter="Representative sample, .docx",  # a document reads more easily than a spreadsheet
                                                    save_mode=True,
                                                    default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)
@@ -645,7 +655,12 @@ def show_export_table_dialog():
     """Button callback. Ask for a file to export the table of the clusters or the years to."""
     if app_state.dataset is None:
         return
-    app_state.filedialog_export_table.show_file_dialog()
+    dialog = app_state.filedialog_export_table
+    # Reword the types for what this export will cover. The new list's first type would replace the one chosen last
+    # time, so carry that over by its place, which both wordings share.
+    filters = _table_filters(selected=bool(len(unbox(app_state.selection_data_idxs_box))))
+    dialog.set_filter_list(filters, file_filter=filters[_table_filter_index(dialog.file_filter)][0])
+    dialog.show_file_dialog()
     app_state.enter_modal_mode()
 
 
@@ -662,7 +677,7 @@ def _export_table_callback(selected_files):
     if not selected_files or app_state.dataset is None:
         return
     filename, ds, grouping = selected_files[0], app_state.dataset, app_state.grouping
-    every_title = app_state.filedialog_export_table.file_filter.startswith(_EVERY_PAPER)
+    every_title = _table_filter_index(app_state.filedialog_export_table.file_filter) >= len(_TABLE_FORMATS)
     # The selection indexes the plotter's sorted order; the export indexes the records as the dataset stores them.
     selection_data_idxs = unbox(app_state.selection_data_idxs_box)
     maybe_record_idxs = ({int(ds.sorted_orig_data_idxs[data_idx]) for data_idx in selection_data_idxs}
