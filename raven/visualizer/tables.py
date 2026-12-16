@@ -66,6 +66,13 @@ def _describe(entry, *, with_link: bool = False) -> str:
     return f"{text} {maybe_link}" if maybe_link else text
 
 
+def _describe_parts(entry, *, with_link: bool = False) -> list:
+    """`_describe` as parts for `docwrite.bullets`, the link one a reader can click."""
+    text = _describe(entry)
+    maybe_link = _link(entry) if with_link else None
+    return [text, " ", docwrite.link(maybe_link)] if maybe_link else [text]
+
+
 def _link(entry) -> str | None:
     """Where a record can be found: its DOI as a resolver URL, else its URL; `None` where the dataset has neither, as
     one imported before they were kept."""
@@ -163,6 +170,15 @@ def group_table(ds, grouping: str, *, every_title: bool = False,
     author being in theirs), and example titles from the group, as an author has no keywords. The counts are the whole
     dataset's, or the selection's, whatever the display filters show.
     """
+    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
+    return comments, columns, [[*row[:-1], "\n".join(_describe(entry, with_link=every_title) for entry in row[-1])]
+                               for row in rows]
+
+
+def _group_rows(ds, grouping: str, *, every_title: bool,
+                maybe_record_idxs: Collection[int] | None) -> tuple[list[str], list[str], list[list[object]]]:
+    """`group_table`'s table, its last cell the list of records to list rather than their text, so that a document
+    can give each its link."""
     file_content = ds.file_content
     display = getattr(file_content, "keyphrase_display", None) or {}
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
@@ -182,10 +198,9 @@ def group_table(ds, grouping: str, *, every_title: bool = False,
     # Without a selection every group gets a row, an empty one included; with one, only those it reaches.
     order = [group for group in _group_order(ds, grouping) if not selected or members.get(group)]
 
-    def examples(group: int) -> str:
-        records = (_in_reference_order(file_content, members.get(group, [])) if every_title
-                   else example_records(file_content, members.get(group, [])))
-        return "\n".join(_describe(entry, with_link=every_title) for entry in records)
+    def examples(group: int) -> list:
+        return (_in_reference_order(file_content, members.get(group, [])) if every_title
+                else example_records(file_content, members.get(group, [])))
 
     def keyword_cells(group: int, maybe_all_themes) -> list[object]:
         lines = entry_renderer.format_group_keywords(file_content, grouping, group)
@@ -239,7 +254,7 @@ def group_document(ds, grouping: str, *, every_title: bool = False,
     so that the document holds every record of the dataset, or of the selection.
     `maybe_record_idxs`: as for `group_table`.
     """
-    comments, columns, rows = group_table(ds, grouping, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
+    comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
     kind = "Years" if grouping == displaystate.YEAR else "Authors" if displaystate.groups_are_authors(grouping) else "Clusters"
     maybe_summary = _dataset_summary(ds, maybe_record_idxs)
     explanations = comments[2:] if maybe_summary is not None else comments[1:]  # the summary is the first after the title
@@ -258,15 +273,15 @@ def group_document(ds, grouping: str, *, every_title: bool = False,
         for label in ("Themes", "Quoted", "More themes"):
             if cells.get(label):
                 blocks.append(docwrite.paragraph(docwrite.bold(f"{label}:"), f" {cells[label]}"))
-        titles = cells[columns[-1]]
-        if titles:
-            blocks.append(docwrite.bullets(titles.split("\n")))
+        records = cells[columns[-1]]
+        if records:
+            blocks.append(docwrite.bullets([_describe_parts(entry, with_link=every_title) for entry in records]))
     if every_title:
         maybe_rest = _members(ds.file_content, grouping, with_misc=True, maybe_record_idxs=maybe_record_idxs).get(-1)
         if maybe_rest:
             blocks.append(docwrite.heading(2, entry_renderer.format_group_title(-1, grouping, dataset=ds)))
             blocks.append(docwrite.paragraph(f"{len(maybe_rest)} record{'s' if len(maybe_rest) != 1 else ''}"))
-            blocks.append(docwrite.bullets([_describe(entry, with_link=True)
+            blocks.append(docwrite.bullets([_describe_parts(entry, with_link=True)
                                             for entry in _in_reference_order(ds.file_content, maybe_rest)]))
     return blocks
 
@@ -301,7 +316,7 @@ def paper_table(ds, grouping: str, *,
             authors = "; ".join(getattr(entry, "author_full_names", None) or []) or entry.author
             rows.append([group_cell(group), emphasis.strip(entry.title), authors,
                          maybe_year if (maybe_year := displaystate.year_of(entry)) is not None else None,
-                         _link(entry)])
+                         tabular.link(maybe_url) if (maybe_url := _link(entry)) else None])
     return comments, [kind, "Title", "Authors", "Year", "Link"], rows
 
 

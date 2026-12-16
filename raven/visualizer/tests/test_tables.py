@@ -172,7 +172,6 @@ class TestEveryTitle:
         assert "Stray" in path.read_text(encoding="utf-8")
 
 
-
 class TestSelection:
     """The export of a selection: only the groups it reaches, counted and listed by it."""
 
@@ -242,3 +241,25 @@ class TestLinks:
         assert tables._link(neither) is None, "a dataset imported before they were kept"
         assert tables._describe(with_doi, with_link=True) == "A (2021): t https://doi.org/10.1000/xyz"
         assert tables._describe(neither, with_link=True) == "A (2021): t"
+
+    def test_the_exports_of_every_paper_make_the_links_clickable(self, tmp_path):
+        docx = pytest.importorskip("docx")
+        import openpyxl
+        entries = [env(cluster_id=np.int64(0), current_label_id=np.int64(0), year="2021", title="Linked",
+                       author="Author", doi="10.1000/xyz"),
+                   env(cluster_id=np.int64(0), current_label_id=np.int64(0), year="2022", title="Unlinked",
+                       author="Author")]
+        file_content = env(vis_keywords_by_cluster=[["a"]], cluster_purities=[0.5], keyphrase_display={},
+                           vis_data=entries)
+        ds = env(file_content=file_content, sorted_entries=entries, filename="/data/linked.pickle")
+        path = tmp_path / "every.docx"
+        tables.save(ds, displaystate.CLUSTER, path, every_title=True)
+        links = [h.address for p in docx.Document(str(path)).paragraphs for h in p.hyperlinks]
+        assert links == ["https://doi.org/10.1000/xyz"]
+        tables.save(ds, displaystate.CLUSTER, path)
+        assert not [h for p in docx.Document(str(path)).paragraphs for h in p.hyperlinks], \
+            "control: the example titles carry no links, so the check can tell"
+        path = tmp_path / "every.xlsx"
+        tables.save(ds, displaystate.CLUSTER, path, every_title=True)
+        sheet = openpyxl.load_workbook(str(path)).worksheets[0]
+        assert sheet["E2"].hyperlink.target == "https://doi.org/10.1000/xyz" and not sheet["E3"].value

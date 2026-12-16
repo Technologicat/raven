@@ -115,6 +115,33 @@ class TestSpreadsheets:
                                             {"key": "x", "verdict": "x"}]
 
 
+class TestLinks:
+    ROWS = [["a", tabular.link("https://doi.org/10.1000/xyz")], ["b", "https://example.org"]]
+
+    def test_xlsx_writes_a_link_as_a_hyperlink(self, tmp_path):
+        import openpyxl
+        path = tmp_path / "t.xlsx"
+        tabular.write_table(path, [], ["Title", "Link"], self.ROWS)
+        sheet = openpyxl.load_workbook(str(path)).worksheets[0]
+        assert sheet["B2"].hyperlink.target == "https://doi.org/10.1000/xyz"
+        assert sheet["B2"].value == "https://doi.org/10.1000/xyz"
+        assert sheet["B3"].hyperlink is None, "control: an address given as plain text stays text"
+
+    def test_ods_writes_a_link_as_a_hyperlink(self, tmp_path):
+        from odf.opendocument import load
+        from odf.text import A
+        path = tmp_path / "t.ods"
+        tabular.write_table(path, [], ["Title", "Link"], self.ROWS)
+        anchors = load(str(path)).spreadsheet.getElementsByType(A)
+        assert [a.getAttribute("href") for a in anchors] == ["https://doi.org/10.1000/xyz"]
+
+    @pytest.mark.parametrize("fmt", tabular.FORMATS)
+    def test_a_link_reads_back_as_its_address(self, fmt, tmp_path):
+        path = tmp_path / f"t.{fmt}"
+        tabular.write_table(path, [], ["Title", "Link"], self.ROWS)
+        assert tabular.read_table(path)[0]["Link"] == "https://doi.org/10.1000/xyz"
+
+
 class TestHighlight:
     """A highlighted row is bold on a fill in a spreadsheet; the others are left plain."""
 

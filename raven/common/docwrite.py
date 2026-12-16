@@ -1,20 +1,20 @@
-"""Write a simple document — headings, paragraphs, bullet lists — as Markdown, Word or OpenDocument text.
+"""Write a simple document — headings, paragraphs, bullet lists, links — as Markdown, Word or OpenDocument text.
 
 The document is a list of blocks, and the format is the file's extension, as `raven.common.tabular` takes a table:
 
     blocks = [heading(1, "Clusters"),
               paragraph(bold("Themes:"), " chatbots, LLMs"),
-              bullets(["A title", "Another title"])]
+              bullets(["A title", ["Another title ", link("https://doi.org/10.1000/xyz")]])]
     write_document("report.docx", blocks)
 
 `.md` is written by hand; `.docx` by `python-docx` and `.odt` by `odfpy`, the libraries `raven.common.docextract`
-reads them with. That covers what a report needs and nothing more: no tables, images or links.
+reads them with. That covers what a report needs and nothing more: no tables or images.
 
 This module is licensed under the 2-clause BSD license, to facilitate integration anywhere.
 """
 
 __all__ = ["FORMATS", "format_of",
-           "heading", "bold", "paragraph", "bullets",
+           "heading", "bold", "link", "paragraph", "bullets",
            "write_document"]
 
 import pathlib
@@ -31,24 +31,30 @@ def format_of(path: str | pathlib.Path) -> str:
     return fmt
 
 
-# A block is a tuple whose first item says what it is; a run, a piece of a paragraph, is `(text, is_bold)`.
+# A block is a tuple whose first item says what it is; a run, a piece of a paragraph, is `(text, is_bold, maybe_url)`.
 
 def heading(level: int, text: str) -> tuple:
     """A heading, `level` 1 for the top."""
     return ("heading", level, text)
 
 
-def bold(text: str) -> tuple[str, bool]:
+def bold(text: str) -> tuple[str, bool, None]:
     """A bold run, for `paragraph`."""
-    return (text, True)
+    return (text, True, None)
 
 
-def _runs(parts) -> list[tuple[str, bool]]:
-    return [(part, False) if isinstance(part, str) else part for part in parts]
+def link(url: str, *, text: str | None = None) -> tuple[str, bool, str]:
+    """A run that links to `url`, for `paragraph`: a reader clicks it to open `url`. Shown as `text`, or as `url`
+    itself when `text` is `None`, which keeps the address readable on paper."""
+    return (url if text is None else text, False, url)
+
+
+def _runs(parts) -> list[tuple[str, bool, str | None]]:
+    return [(part, False, None) if isinstance(part, str) else part for part in parts]
 
 
 def paragraph(*parts) -> tuple:
-    """A paragraph of `parts`, each a string or a `bold` run."""
+    """A paragraph of `parts`, each a string, a `bold` run or a `link`."""
     return ("paragraph", _runs(parts))
 
 
@@ -64,8 +70,18 @@ def write_document(path: str | pathlib.Path, blocks: Iterable[tuple]) -> None:
     {"md": _write_md, "docx": _write_docx, "odt": _write_odt}[fmt](pathlib.Path(path), blocks)
 
 
+def _md_run(text: str, is_bold: bool, maybe_url: str | None) -> str:
+    if maybe_url is not None:
+        # An autolink where the text is the address; otherwise an inline link, its text escaped where it would end early.
+        if text == maybe_url:
+            return f"<{maybe_url}>"
+        escaped = text.replace("[", "\\[").replace("]", "\\]")
+        return f"[{escaped}]({maybe_url})"
+    return f"**{text}**" if is_bold else text
+
+
 def _md_runs(runs) -> str:
-    return "".join(f"**{text}**" if is_bold else text for text, is_bold in runs)
+    return "".join(_md_run(*run) for run in runs)
 
 
 def _write_md(path: pathlib.Path, blocks) -> None:
@@ -82,6 +98,32 @@ def _write_md(path: pathlib.Path, blocks) -> None:
 
 def _write_docx(path: pathlib.Path, blocks) -> None:
     import docx  # here rather than at the top: only this format needs it
+    from docx.opc.constants import RELATIONSHIP_TYPE
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    def add_link(para, text: str, url: str) -> None:
+        # python-docx has no call for writing a hyperlink, so build the element: a `w:hyperlink` pointing at an
+        # external relationship, around a run drawn as a link conventionally is. Drawn directly rather than through
+        # the "Hyperlink" character style, which python-docx's default template does not define.
+        rel_id = para.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+        hyperlink = OxmlElement("w:hyperlink")
+        hyperlink.set(qn("r:id"), rel_id)
+        run = OxmlElement("w:r")
+        props = OxmlElement("w:rPr")
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "0563C1")
+        underline = OxmlElement("w:u")
+        underline.set(qn("w:val"), "single")
+        props.append(color)
+        props.append(underline)
+        run.append(props)
+        run_text = OxmlElement("w:t")
+        run_text.text = text
+        run_text.set(qn("xml:space"), "preserve")
+        run.append(run_text)
+        hyperlink.append(run)
+        para._p.append(hyperlink)
 
     document = docx.Document()
     for block in blocks:
@@ -91,15 +133,18 @@ def _write_docx(path: pathlib.Path, blocks) -> None:
         for runs, style in ([(block[1], None)] if block[0] == "paragraph" else
                             [(item, "List Bullet") for item in block[1]]):
             para = document.add_paragraph(style=style)
-            for text, is_bold in runs:
-                para.add_run(text).bold = is_bold
+            for text, is_bold, maybe_url in runs:
+                if maybe_url is not None:
+                    add_link(para, text, maybe_url)
+                else:
+                    para.add_run(text).bold = is_bold
     document.save(str(path))
 
 
 def _write_odt(path: pathlib.Path, blocks) -> None:
     from odf.opendocument import OpenDocumentText  # here rather than at the top: only this format needs it
     from odf.style import ListLevelProperties, ParagraphProperties, Style, TextProperties
-    from odf.text import H, List, ListItem, ListLevelStyleBullet, ListStyle, P, Span
+    from odf.text import A, H, List, ListItem, ListLevelStyleBullet, ListStyle, P, Span
 
     document = OpenDocumentText()
     bold_style = Style(name="Bold", family="text")
@@ -119,8 +164,10 @@ def _write_odt(path: pathlib.Path, blocks) -> None:
     document.automaticstyles.addElement(bullet_style)
 
     def fill(element, runs):
-        for text, is_bold in runs:
-            if is_bold:
+        for text, is_bold, maybe_url in runs:
+            if maybe_url is not None:
+                element.addElement(A(type="simple", href=maybe_url, text=text))
+            elif is_bold:
                 element.addElement(Span(stylename=bold_style, text=text))
             else:
                 element.addText(text)

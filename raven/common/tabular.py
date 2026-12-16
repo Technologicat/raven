@@ -13,7 +13,7 @@ which is what sorting and filtering expect.
 from __future__ import annotations
 
 __all__ = ["FORMATS", "format_of",
-           "tsv_cell", "write_table", "read_table"]
+           "link", "tsv_cell", "write_table", "read_table"]
 
 import csv
 import pathlib
@@ -45,6 +45,17 @@ def format_of(path: str | pathlib.Path) -> str:
     return suffix
 
 
+class _Link(str):
+    """A cell's text that is also the address it links to. A `str`, so that whatever does not know about links
+    — a TSV, a column's width, a comparison in a test — sees the address."""
+
+
+def link(url: str) -> str:
+    """A cell for `write_table` holding `url` as a link a reader clicks to open, in a spreadsheet. In a TSV, which
+    has no links, it is `url` as text."""
+    return _Link(url)
+
+
 def tsv_cell(value: object) -> str:
     """`value` as one TSV cell: every run of whitespace, tabs and newlines included, collapsed to a space.
 
@@ -64,7 +75,8 @@ def write_table(path: str | pathlib.Path,
                 a *Notes* sheet in a spreadsheet.
     `columns`: the column names, written as the header row.
     `rows`: one iterable of cells per row. A cell that is `None` is written empty. In a spreadsheet, an
-            `int` or a `float` is written as a number, so that it sorts as one; anything else as text.
+            `int` or a `float` is written as a number, so that it sorts as one, and a `link` as a link;
+            anything else as text.
     `highlight`: indices into `rows` of the rows a reader must not miss, drawn bold on a pale fill in a
                  spreadsheet. A TSV has no styling, so there it changes nothing: put what such a row needs
                  to say in its cells as well.
@@ -160,6 +172,7 @@ def _write_xlsx(path, comments, columns, rows, highlight) -> None:
     try:
         bold = workbook.add_format({"bold": True})
         marked = workbook.add_format({"bold": True, "bg_color": _HIGHLIGHT_FILL})
+        link_style = workbook.get_default_url_format()
         sheet = workbook.add_worksheet(_DATA_SHEET)
         sheet.write_row(0, 0, columns, bold)
         for i, row in enumerate(rows, start=1):
@@ -167,6 +180,8 @@ def _write_xlsx(path, comments, columns, rows, highlight) -> None:
             for j, cell in enumerate(row):
                 if _is_number(cell):
                     sheet.write_number(i, j, cell, style)
+                elif isinstance(cell, _Link):
+                    sheet.write_url(i, j, str(cell), style or link_style, string=str(cell))
                 else:
                     sheet.write_string(i, j, str(cell), style)
         for j, width in enumerate(_column_widths(columns, rows)):
@@ -198,7 +213,7 @@ def _write_ods(path, comments, columns, rows, highlight) -> None:
     from odf.opendocument import OpenDocumentSpreadsheet
     from odf.style import Style, TableCellProperties, TableColumnProperties, TextProperties
     from odf.table import Table, TableCell, TableColumn, TableRow
-    from odf.text import P
+    from odf.text import A, P
 
     document = OpenDocumentSpreadsheet()
     bold = Style(name="header", family="table-cell")
@@ -236,6 +251,12 @@ def _write_ods(path, comments, columns, rows, highlight) -> None:
                 table_cell = (TableCell(valuetype="float", value=cell, stylename=style) if style
                               else TableCell(valuetype="float", value=cell))
                 table_cell.addElement(P(text=str(cell)))
+            elif isinstance(cell, _Link):
+                table_cell = (TableCell(valuetype="string", stylename=style) if style
+                              else TableCell(valuetype="string"))
+                paragraph = P()
+                paragraph.addElement(A(type="simple", href=str(cell), text=str(cell)))
+                table_cell.addElement(paragraph)
             else:
                 table_cell = text_cell(str(cell), style)
             table_row.addElement(table_cell)

@@ -38,6 +38,40 @@ def test_docx_has_real_headings_and_bold(tmp_path):
     assert themes.runs[0].bold and not themes.runs[1].bold, "control: the plain run is not bold"
 
 
+LINKED = [docwrite.paragraph("See ", docwrite.link("https://doi.org/10.1000/xyz"), " and ",
+                             docwrite.link("https://example.org", text="the [site]"))]
+
+
+def test_markdown_links_are_autolinks_or_inline_links(tmp_path):
+    path = tmp_path / "links.md"
+    docwrite.write_document(path, LINKED)
+    text = path.read_text(encoding="utf-8")
+    assert "See <https://doi.org/10.1000/xyz> and [the \\[site\\]](https://example.org)" in text
+
+
+def test_docx_links_are_hyperlinks(tmp_path):
+    docx = pytest.importorskip("docx")
+    path = tmp_path / "links.docx"
+    docwrite.write_document(path, LINKED)
+    paragraph = docx.Document(str(path)).paragraphs[0]
+    assert [(h.address, h.text) for h in paragraph.hyperlinks] == [("https://doi.org/10.1000/xyz",
+                                                                    "https://doi.org/10.1000/xyz"),
+                                                                   ("https://example.org", "the [site]")]
+    assert paragraph.text == "See https://doi.org/10.1000/xyz and the [site]", "the text around them stays in place"
+
+
+def test_odt_links_are_hyperlinks(tmp_path):
+    pytest.importorskip("odf")
+    from odf.opendocument import load
+    from odf.text import A
+    path = tmp_path / "links.odt"
+    docwrite.write_document(path, LINKED)
+    anchors = load(str(path)).text.getElementsByType(A)
+    assert [(a.getAttribute("href"), str(a)) for a in anchors] == [("https://doi.org/10.1000/xyz",
+                                                                    "https://doi.org/10.1000/xyz"),
+                                                                   ("https://example.org", "the [site]")]
+
+
 def test_an_unknown_extension_is_refused(tmp_path):
     with pytest.raises(ValueError):
         docwrite.write_document(tmp_path / "report.pdf", BLOCKS)
