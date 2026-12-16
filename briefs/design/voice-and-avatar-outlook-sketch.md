@@ -846,6 +846,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
        clean reference, warble and metallic alike, and not a voice's warble; a screen for runs at most.
+       **The lag scan** (2026-12-17; `frame-echo.py --scan`, every 0.5 ms from 1 to 30 ms, five voices, 140 *s* spans
+       per checkpoint), asked by Juha whether 25 ms is a multiple of a shorter metallic period: in pJ and pK the only
+       lag that stands out is **25 ms itself** (+0.126, +0.163, against v1p's +0.020), and only that half-millisecond:
+       24.5 and 25.5 ms stay within ±0.006 in all three. So a copy exactly one duration frame (600 samples) back,
+       not a broad acoustic echo. No peak at 12.5, 8.3 or 6.25 ms; pK alone is mildly up at 5, 10 and 15 ms (+0.048,
+       +0.052, +0.079, where v1p ranges about ±0.06 across lags), too weak to call a 5 ms comb. The measure reads only
+       the *s*, and the metallic sound may live elsewhere, in the vowels.
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
