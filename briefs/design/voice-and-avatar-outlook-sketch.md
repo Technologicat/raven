@@ -834,7 +834,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        (`samples/2026-12-16-ss-effects`), the closest is a decaying echo at 25 ms — the duration frame, and the
        25–35 ms the earlier echo set pointed at. Measured, every voice's *ss* correlates with itself at 25 ms
        (positive in seven of eight, clean ones included; negative at 12.5 ms in all), so the structure is
-       frame-locked and everywhere, and what makes it audible in some voices is not known.
+       frame-locked and in all our checkpoints' voices, and what makes it audible in some is not known.
+       **Not the architecture alone** (2026-12-16; Juha asked whether the base could have learned it from
+       synthetic training data): the same measure, three voices per checkpoint on the same phonemes, gives at
+       25 ms −0.04, −0.06, −0.07 for stock English Kokoro — the same architecture and frame grid, and nothing —
+       +0.09, +0.01, +0.04 for kikiri's German base, +0.09, +0.18, +0.08 for kikiri's Victoria (its Stage 2), −0.02,
+       +0.05, +0.09 for v1's epoch 3 and +0.18, +0.23, +0.04 for v1p's (controls: white noise −0.03, a clean *ss*
+       with a 25 ms echo +0.71). So it is in the kikiri lineage and not in Kokoro's own, faint in the German
+       base and clearer after further training in kikiri's recipe; single renders, about ±0.05 of noise, so
+       whether the base's synthetic data or the recipe brings it is not settled.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
