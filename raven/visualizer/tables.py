@@ -15,6 +15,7 @@ __all__ = ["FORMATS", "N_EXAMPLES", "example_records", "group_table", "group_doc
 import collections
 from collections.abc import Collection
 import pathlib
+import re
 
 import numpy as np
 
@@ -67,10 +68,18 @@ def _describe(entry, *, with_link: bool = False) -> str:
 
 
 def _describe_parts(entry, *, with_link: bool = False) -> list:
-    """`_describe` as parts for `docwrite.bullets`, the link one a reader can click."""
+    """`_describe` as parts for `docwrite.bullets`, the link one a reader can click where it is a web address."""
     text = _describe(entry)
     maybe_link = _link(entry) if with_link else None
-    return [text, " ", docwrite.link(maybe_link)] if maybe_link else [text]
+    if not maybe_link:
+        return [text]
+    return [text, " ", docwrite.link(maybe_link) if _is_web_address(maybe_link) else maybe_link]
+
+
+def _is_web_address(link: str) -> bool:
+    """Whether `link` opens in a browser as it stands. A URL field holds what the `.bib` had, which can lack its
+    scheme ("www.example.org"); as a link that would go nowhere, so it stays text."""
+    return re.match(r"https?://", link, flags=re.IGNORECASE) is not None
 
 
 def _link(entry) -> str | None:
@@ -291,6 +300,13 @@ def group_document(ds, grouping: str, *, every_title: bool = False,
     return blocks
 
 
+def _cell_link(maybe_link: str | None) -> str | None:
+    """`maybe_link` as a spreadsheet cell: a link where it is a web address (`_is_web_address`), else its text."""
+    if maybe_link and _is_web_address(maybe_link):
+        return tabular.link(maybe_link)
+    return maybe_link
+
+
 def paper_table(ds, grouping: str, *,
                 maybe_record_idxs: Collection[int] | None = None) -> tuple[list[str], list[str], list[list[object]]]:
     """Every record of `ds`, a row each, as `(comments, columns, rows)` for `tabular.write_table`: its group under
@@ -321,7 +337,7 @@ def paper_table(ds, grouping: str, *,
             authors = "; ".join(getattr(entry, "author_full_names", None) or []) or entry.author
             rows.append([group_cell(group), emphasis.strip(entry.title), authors,
                          maybe_year if (maybe_year := displaystate.year_of(entry)) is not None else None,
-                         tabular.link(maybe_url) if (maybe_url := _link(entry)) else None])
+                         _cell_link(_link(entry))])
     return comments, [kind, "Title", "Authors", "Year", "Link"], rows
 
 

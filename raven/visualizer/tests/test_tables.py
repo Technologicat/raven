@@ -265,3 +265,24 @@ class TestLinks:
         tables.save(ds, displaystate.CLUSTER, path, every_title=True)
         sheet = openpyxl.load_workbook(str(path)).worksheets[0]
         assert sheet["E2"].hyperlink.target == "https://doi.org/10.1000/xyz" and not sheet["E3"].value
+
+    def test_only_a_web_address_is_made_a_link(self, tmp_path):
+        docx = pytest.importorskip("docx")
+        import openpyxl
+        urls = ["http://example.org/old", "HTTPS://example.org/loud", "www.example.org/no-scheme"]
+        entries = [env(cluster_id=np.int64(0), current_label_id=np.int64(0), year="2021", title=f"Paper {k}",
+                       author="Author", doi=None, url=url) for k, url in enumerate(urls)]
+        file_content = env(vis_keywords_by_cluster=[["a"]], cluster_purities=[0.5], keyphrase_display={},
+                           vis_data=entries)
+        ds = env(file_content=file_content, sorted_entries=entries, filename="/data/urls.pickle")
+        path = tmp_path / "every.docx"
+        tables.save(ds, displaystate.CLUSTER, path, every_title=True)
+        document = docx.Document(str(path))
+        assert [h.address for p in document.paragraphs for h in p.hyperlinks] == urls[:2]
+        assert any(p.text.endswith("www.example.org/no-scheme") for p in document.paragraphs), \
+            "the address without a scheme is still there, as text"
+        path = tmp_path / "every.xlsx"
+        tables.save(ds, displaystate.CLUSTER, path, every_title=True)
+        sheet = openpyxl.load_workbook(str(path)).worksheets[0]
+        assert [(c.value, c.hyperlink.target if c.hyperlink else None) for c in sheet["E"][1:]] == [
+            (urls[0], urls[0]), (urls[1], urls[1]), (urls[2], None)]
