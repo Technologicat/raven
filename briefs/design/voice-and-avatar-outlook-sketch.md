@@ -821,6 +821,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        an effective batch of 12 (E's half-good result retested), and **pN**, no joint training (C's path; about
        1.9 h) — heard on the ten Kokoro voices against v1p's epoch 3; the best continues a few epochs. Freezing the
        decoder or dropping the SLM adversary waits unless pJ and pK still warble.
+       **pK against pJ is compared at equal data** (agreed 2026-12-16): one epoch each, so with a constant learning
+       rate pK makes a quarter of pJ's optimizer steps, as kikiri's batch of 12 does per epoch. If pK sounds
+       cleaner but less trained, it continues a few epochs from its own checkpoint, which gives the
+       equal-updates comparison at its epoch 4; scaling the learning rate with the batch is not the first
+       comparison, GAN training being touchy about it. If pK turns metallic and pJ does not, gradient
+       accumulation brought E's metallic sound, and its PR is dropped; if pK is no worse than pJ, the PR is
+       worth posting as running kikiri's recipe at its own batch size on 24 GB.
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
