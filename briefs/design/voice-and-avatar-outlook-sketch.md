@@ -853,6 +853,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        not a broad acoustic echo. No peak at 12.5, 8.3 or 6.25 ms; pK alone is mildly up at 5, 10 and 15 ms (+0.048,
        +0.052, +0.079, where v1p ranges about ±0.06 across lags), too weak to call a 5 ms comb. The measure reads only
        the *s*, and the metallic sound may live elsewhere, in the vowels.
+       **Next, the vowels** (agreed 2026-12-17): their autocorrelation is dominated by the pitch, so the measure there
+       is the cepstrum of vowel frames averaged across voices, where a fixed digital echo keeps a sharp peak at its
+       delay while the pitch peaks (at 1/F0) smear out; with a clean vowel given an injected echo as the control
+       that the peak can show. pK against pJ and v1p, for a metallic period. ("Echo" in this sketch means the
+       digital effect, a delayed copy, as Juha has used it throughout; the acoustic kind is reverb.)
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
