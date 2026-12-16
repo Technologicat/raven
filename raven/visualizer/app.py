@@ -683,10 +683,12 @@ def _export_table_callback(selected_files):
     selection_data_idxs = unbox(app_state.selection_data_idxs_box)
     maybe_record_idxs = ({int(ds.sorted_orig_data_idxs[data_idx]) for data_idx in selection_data_idxs}
                          if len(selection_data_idxs) else None)
+    cutoffs = dict(min_purity=dpg.get_value("purity_cutoff_slider") / 100,  # tag
+                   min_size=dpg.get_value("size_cutoff_slider"))  # tag
 
     def write_task():
         try:
-            tables.save(ds, grouping, filename, every_title=every_title, maybe_record_idxs=maybe_record_idxs)
+            tables.save(ds, grouping, filename, every_title=every_title, maybe_record_idxs=maybe_record_idxs, **cutoffs)
         except Exception as exc:
             logger.error(f"_export_table_callback.write_task: could not write '{filename}': {type(exc)}: {exc}")
             gui_animation.flash_button(button="export_table_button", message=f"Could not write '{filename}'",  # tag

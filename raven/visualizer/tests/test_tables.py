@@ -41,6 +41,25 @@ class TestDatasetSummary:
         blocks = tables.group_document(ds, displaystate.CLUSTER)
         assert any(line in str(block) for block in blocks[:3]), "the document's intro"
 
+    def test_the_cutoffs_set_are_named(self, ds, tmp_path):
+        line = ("The dataset: 6 records. The selection: 2 of them. Cutoffs set in the map, which shows the clusters "
+                "below them as Misc: purity at least 60%, size at least 3 records.")
+        cutoffs = dict(maybe_record_idxs={0, 1}, min_purity=0.6, min_size=3)
+        assert tables.group_table(ds, displaystate.CLUSTER, **cutoffs)[0][1] == line
+        assert tables.paper_table(ds, displaystate.CLUSTER, **cutoffs)[0][1] == line
+        path = tmp_path / "cut.md"
+        tables.save(ds, displaystate.YEAR, path, **cutoffs)
+        assert "purity at least 60%, size at least 3 records." in path.read_text(encoding="utf-8")
+
+    def test_a_cutoff_that_moves_nothing_is_not_named(self, ds):
+        at_rest = tables.group_table(ds, displaystate.CLUSTER, min_purity=0.0, min_size=1)[0]
+        assert not any("Cutoffs" in line for line in at_rest)
+        set_ = tables.group_table(ds, displaystate.CLUSTER, min_size=2)[0]
+        assert any(line.endswith("Misc: size at least 2 records.") for line in set_), "control: one that does is"
+        ds.file_content.cluster_purities = None
+        unrecorded = tables.group_table(ds, displaystate.CLUSTER, min_purity=0.6)[0]
+        assert not any("Cutoffs" in line for line in unrecorded), "a purity cutoff on a dataset without purities"
+
     def test_a_dataset_recording_neither_gets_no_line(self, ds):
         assert not any(c.startswith("The dataset:") for c in tables.group_table(ds, displaystate.CLUSTER)[0])
 

@@ -139,10 +139,12 @@ def _in_reference_order(file_content, member_idxs) -> list:
     return sorted((file_content.vis_data[k] for k in member_idxs), key=entry_renderer.reference_order)
 
 
-def _dataset_summary(ds, maybe_record_idxs: Collection[int] | None = None) -> str | None:
+def _dataset_summary(ds, maybe_record_idxs: Collection[int] | None = None, *,
+                     min_purity: float = 0.0, min_size: int = 0) -> str | None:
     """A line on `ds` as a whole: its records, its cluster purity, and how concentrated its authorship is, those it
-    records; and how many of its records are exported, when `maybe_record_idxs` names a selection. `None` for a whole
-    dataset that records neither purity nor concentration."""
+    records; how many of its records are exported, when `maybe_record_idxs` names a selection; and the cutoffs set in
+    the map, those that are set (`_describe_cutoffs`). `None` for a whole dataset that records neither purity nor
+    concentration, with no cutoff set."""
     file_content = ds.file_content
     parts = []
     maybe_purity = getattr(file_content, "dataset_purity", None)
@@ -151,17 +153,35 @@ def _dataset_summary(ds, maybe_record_idxs: Collection[int] | None = None) -> st
     maybe_concentration = authors.format_concentration(getattr(ds, "author_concentration", None))
     if maybe_concentration is not None:
         parts.append(maybe_concentration)
-    if not parts and maybe_record_idxs is None:
+    maybe_cutoffs = _describe_cutoffs(ds, min_purity=min_purity, min_size=min_size)
+    if not parts and maybe_record_idxs is None and maybe_cutoffs is None:
         return None
     n = len(file_content.vis_data)
     line = f"The dataset: {n:,} record{'s' if n != 1 else ''}{''.join(f'; {part}' for part in parts)}."
     if maybe_record_idxs is not None:
         line += f" The selection: {len(maybe_record_idxs):,} of them."
+    if maybe_cutoffs is not None:
+        line += f" {maybe_cutoffs}"
     return line
 
 
+def _describe_cutoffs(ds, *, min_purity: float, min_size: int) -> str | None:
+    """A sentence naming the cutoffs set in the map, or `None` where none is. A cutoff that moves no cluster is not
+    set: a purity cutoff of 0, or on a dataset that records no purities, and a size cutoff of 1 or less, as in
+    `displaystate.relabel_by_cutoffs`."""
+    parts = []
+    if min_purity > 0 and getattr(ds.file_content, "cluster_purities", None) is not None:
+        parts.append(f"purity at least {min_purity:.0%}")
+    if min_size > 1:
+        parts.append(f"size at least {min_size:,} records")
+    if not parts:
+        return None
+    return f"Cutoffs set in the map, which shows the clusters below them as Misc: {', '.join(parts)}."
+
+
 def group_table(ds, grouping: str, *, every_title: bool = False,
-                maybe_record_idxs: Collection[int] | None = None) -> tuple[list[str], list[str], list[list[object]]]:
+                maybe_record_idxs: Collection[int] | None = None,
+                min_purity: float = 0.0, min_size: int = 0) -> tuple[list[str], list[str], list[list[object]]]:
     """The table of `ds`'s clusters, years or prolific authors under `grouping`, as `(comments, columns, rows)` for
     `tabular.write_table`.
 
@@ -171,6 +191,9 @@ def group_table(ds, grouping: str, *, every_title: bool = False,
     `maybe_record_idxs`: indices into `ds.file_content.vis_data` of the records to export, such as the selection, or
                          `None` for the whole dataset. With a selection, only the groups it reaches get a row, and
                          their counts and titles are the selection's; purity stays the cluster's.
+    `min_purity`, `min_size`: the cutoffs set in the map, as `displaystate.relabel_by_cutoffs` takes them, for the
+                              export to name. They change no group, which stays the importer's: what they act on is
+                              the selection, when it is made of what they leave visible.
 
     A cluster's row: its number, how many records the importer put in it, its purity in percent, its Themes and Quoted
     lines as the info panel shows them, and all of the LLM's themes for it. A year's row: the year, its records, and
@@ -180,13 +203,14 @@ def group_table(ds, grouping: str, *, every_title: bool = False,
     dataset's, or the selection's, whatever the display filters show.
     """
     comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, with_links=every_title,
-                                          maybe_record_idxs=maybe_record_idxs)
+                                          maybe_record_idxs=maybe_record_idxs, min_purity=min_purity, min_size=min_size)
     return comments, columns, [[*row[:-1], "\n".join(_describe(entry, with_link=every_title) for entry in row[-1])]
                                for row in rows]
 
 
 def _group_rows(ds, grouping: str, *, every_title: bool, with_links: bool,
-                maybe_record_idxs: Collection[int] | None) -> tuple[list[str], list[str], list[list[object]]]:
+                maybe_record_idxs: Collection[int] | None,
+                min_purity: float, min_size: int) -> tuple[list[str], list[str], list[list[object]]]:
     """`group_table`'s table, its last cell the list of records to list rather than their text, so that a document
     can give each its link. `with_links`: whether the titles will be listed with their links, which the comments
     say."""
@@ -196,7 +220,7 @@ def _group_rows(ds, grouping: str, *, every_title: bool, with_links: bool,
     kind = "year" if grouping == displaystate.YEAR else "author" if displaystate.groups_are_authors(grouping) else "cluster"
     selected = maybe_record_idxs is not None
     comments = [f"Raven-visualizer: {name}, one row per {kind}.",
-                *filter(None, [_dataset_summary(ds, maybe_record_idxs)]),
+                *filter(None, [_dataset_summary(ds, maybe_record_idxs, min_purity=min_purity, min_size=min_size)]),
                 ("Records: how many of the selected records are in it." if selected else
                  "Records: how many records of the dataset are in it, whatever the display filters show."),
                 "Themes, Quoted: the keywords as the info panel shows them. More themes: the LLM's other keywords for it.",
@@ -258,19 +282,20 @@ def _group_rows(ds, grouping: str, *, every_title: bool, with_links: bool,
 
 
 def group_document(ds, grouping: str, *, every_title: bool = False,
-                   maybe_record_idxs: Collection[int] | None = None) -> list[tuple]:
+                   maybe_record_idxs: Collection[int] | None = None,
+                   min_purity: float = 0.0, min_size: int = 0) -> list[tuple]:
     """The same as `group_table`, as a document for `docwrite.write_document`: a section per cluster, year or author,
     its figures and keywords as labelled lines, and its example titles as a list, each with its link (`_link`).
 
     `every_title`: list every record of each group, and close with a section for the rest (Misc, no year, or Others),
     so that the document holds every record of the dataset, or of the selection.
-    `maybe_record_idxs`: as for `group_table`.
+    `maybe_record_idxs`, `min_purity`, `min_size`: as for `group_table`.
     """
     # A document links every title it lists, where a spreadsheet's cell of example titles cannot.
     comments, columns, rows = _group_rows(ds, grouping, every_title=every_title, with_links=True,
-                                          maybe_record_idxs=maybe_record_idxs)
+                                          maybe_record_idxs=maybe_record_idxs, min_purity=min_purity, min_size=min_size)
     kind = "Years" if grouping == displaystate.YEAR else "Authors" if displaystate.groups_are_authors(grouping) else "Clusters"
-    maybe_summary = _dataset_summary(ds, maybe_record_idxs)
+    maybe_summary = _dataset_summary(ds, maybe_record_idxs, min_purity=min_purity, min_size=min_size)
     explanations = comments[2:] if maybe_summary is not None else comments[1:]  # the summary is the first after the title
     blocks = [docwrite.heading(1, f"{kind}: {comments[0].removeprefix('Raven-visualizer: ').split(',')[0]}"),
               *([docwrite.paragraph(maybe_summary)] if maybe_summary is not None else []),
@@ -308,20 +333,22 @@ def _cell_link(maybe_link: str | None) -> str | None:
 
 
 def paper_table(ds, grouping: str, *,
-                maybe_record_idxs: Collection[int] | None = None) -> tuple[list[str], list[str], list[list[object]]]:
+                maybe_record_idxs: Collection[int] | None = None,
+                min_purity: float = 0.0, min_size: int = 0) -> tuple[list[str], list[str], list[list[object]]]:
     """Every record of `ds`, a row each, as `(comments, columns, rows)` for `tabular.write_table`: its group under
     `grouping`, its title, authors, year, and where to find it (`_link`). The groups in the order `group_table` lists them, the rest (Misc, no
     year, or Others) last; the records in each as a reference list orders them.
 
     `maybe_record_idxs`: indices into `ds.file_content.vis_data` of the records to list, such as the selection, or
                          `None` for every record.
+    `min_purity`, `min_size`: as for `group_table`.
     """
     file_content = ds.file_content
     name = pathlib.Path(ds.filename).name if getattr(ds, "filename", None) else "the dataset"
     kind = "Year" if grouping == displaystate.YEAR else "Author" if displaystate.groups_are_authors(grouping) else "Cluster"
     which = "every record" if maybe_record_idxs is None else "the selected records"
     comments = [f"Raven-visualizer: {name}, {which}, one row each, grouped by {kind.lower()}.",
-                *filter(None, [_dataset_summary(ds, maybe_record_idxs)]),
+                *filter(None, [_dataset_summary(ds, maybe_record_idxs, min_purity=min_purity, min_size=min_size)]),
                 "Link: the record's DOI as a link, else its URL, where the dataset has either."]
     members = _members(file_content, grouping, with_misc=True, maybe_record_idxs=maybe_record_idxs)
 
@@ -342,7 +369,7 @@ def paper_table(ds, grouping: str, *,
 
 
 def save(ds, grouping: str, path: str | pathlib.Path, *, every_title: bool = False,
-         maybe_record_idxs: Collection[int] | None = None) -> None:
+         maybe_record_idxs: Collection[int] | None = None, min_purity: float = 0.0, min_size: int = 0) -> None:
     """Write the table of `ds`'s clusters, years or prolific authors under `grouping` to `path`, in the format its
     extension names (`FORMATS`): a spreadsheet (`group_table`) or a document (`group_document`).
 
@@ -350,11 +377,14 @@ def save(ds, grouping: str, path: str | pathlib.Path, *, every_title: bool = Fal
     section; in a spreadsheet, a row per record (`paper_table`).
     `maybe_record_idxs`: indices into `ds.file_content.vis_data` of the records to export, such as the selection, or
                          `None` for the whole dataset.
+    `min_purity`, `min_size`: the cutoffs set in the map, for the export to name (`group_table`).
     """
+    cutoffs = dict(min_purity=min_purity, min_size=min_size)
     if pathlib.Path(path).suffix.lower().lstrip(".") in docwrite.FORMATS:
         docwrite.write_document(path, group_document(ds, grouping, every_title=every_title,
-                                                     maybe_record_idxs=maybe_record_idxs))
+                                                     maybe_record_idxs=maybe_record_idxs, **cutoffs))
     else:
-        comments, columns, rows = (paper_table(ds, grouping, maybe_record_idxs=maybe_record_idxs) if every_title
-                                   else group_table(ds, grouping, maybe_record_idxs=maybe_record_idxs))
+        comments, columns, rows = (paper_table(ds, grouping, maybe_record_idxs=maybe_record_idxs, **cutoffs)
+                                   if every_title
+                                   else group_table(ds, grouping, maybe_record_idxs=maybe_record_idxs, **cutoffs))
         tabular.write_table(path, comments, columns, rows)

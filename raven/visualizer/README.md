@@ -876,7 +876,8 @@ select what is visible (**F9**). With nothing selected, the export covers the wh
 
 **The export opens with a line on the dataset as a whole**: its records, its cluster purity, and how concentrated its
 authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading. An export
-of a selection adds how many of the dataset's records it holds.
+of a selection adds how many of the dataset's records it holds, and an export with a purity or size cutoff set names
+the cutoffs.
 
 **The example titles are picked from the group's core outwards**: its records ranked by how close each is to their
 average in meaning, and taken at even steps along that ranking, so the most typical comes first and the edges get a
