@@ -828,6 +828,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        comparison, GAN training being touchy about it. If pK turns metallic and pJ does not, gradient
        accumulation brought E's metallic sound, and its PR is dropped; if pK is no worse than pJ, the PR is
        worth posting as running kikiri's recipe at its own batch size on 24 GB.
+       **pJ, heard** (2026-12-16; `samples/2026-12-16-v1p-branches`, twelve voices at v1p's epoch 3 and pJ's
+       epoch 4): "I think pJ warbles more" (Juha). So the pitch fix does not save joint training as the recipe
+       has it, at batch 3. **The 25 ms measure's first prediction held**: recorded before the listen and not
+       shown to the listener, pJ +0.126 ± 0.005 against v1p's +0.020 (control lag 17.5 ms −0.022 and +0.013);
+       UTMOS 2.88 → 1.90 and voiced pitch through *s* 0.64 → 0.47 point the same way. One prediction, so the
+       measure is promising across checkpoints, not yet trusted; pK and pN test it again.
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
