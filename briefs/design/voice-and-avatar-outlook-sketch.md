@@ -829,7 +829,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        accumulation brought E's metallic sound, and its PR is dropped; if pK is no worse than pJ, the PR is
        worth posting as running kikiri's recipe at its own batch size on 24 GB.
        **pJ, heard** (2026-12-16; `samples/2026-12-16-v1p-branches`, twelve voices at v1p's epoch 3 and pJ's
-       epoch 4): "I think pJ warbles more" (Juha). So the pitch fix does not save joint training as the recipe
+       epoch 4): "I think pJ warbles more" (Juha, a quick listen, across the board). So the pitch fix does not save joint training as the recipe
        has it, at batch 3. **The 25 ms measure's first prediction held**: recorded before the listen and not
        shown to the listener, pJ +0.126 ± 0.005 against v1p's +0.020 (control lag 17.5 ms −0.022 and +0.013);
        UTMOS 2.88 → 1.90 and voiced pitch through *s* 0.64 → 0.47 point the same way. One prediction, so the
