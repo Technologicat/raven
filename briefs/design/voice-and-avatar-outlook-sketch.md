@@ -834,6 +834,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        shown to the listener, pJ +0.126 ± 0.005 against v1p's +0.020 (control lag 17.5 ms −0.022 and +0.013);
        UTMOS 2.88 → 1.90 and voiced pitch through *s* 0.64 → 0.47 point the same way. One prediction, so the
        measure is promising across checkpoints, not yet trusted; pK and pN test it again.
+       **pK, heard** (2026-12-17; the same set, per voice against v1p's epoch 3): "clearly metallic in most of the
+       samples"; warblier in `af_heart`, `af_bella` and `bf_emma`, not clearly warbly in `af_sarah`, `ff_siwis` and
+       `bm_george`, slightly in `am_michael` and maybe `am_adam`, and `am_echo` "remarkably clean compared to other
+       voices'" (Juha; pJ tagged warblier than v1p's epoch 3 in every voice and both blends). So **gradient
+       accumulation brought E's metallic sound**, and its pull request is dropped; the larger batch does not cure
+       the warble either. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
+       worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
+       the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
+       clean reference, warble and metallic alike, and not a voice's warble; a screen for runs at most.
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
