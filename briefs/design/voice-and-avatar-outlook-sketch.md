@@ -813,8 +813,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        three epochs without joint training did improve on epoch 3 a little — which makes the no-joint-training
        branch pN worth its place in v1p's comparison.
        **v1p's Stage 2, planned** (agreed 2026-12-15): every earlier variant sat on a decoder trained in Stage 1 with
-       the bug, and F changed only the pitch target (it removed E's metallic sound but did not clearly remove the
-       warble), so which parts to train is reopened on the fixed base, cheaply: v1p's Stage 2 epochs 1–3 once,
+       the bug, and F changed only the pitch target against D (the warble not clearly less; against E, F also
+       drops the gradient accumulation, so E's metallic sound being gone in F does not tell which change
+       removed it), so which parts to train is reopened on the fixed base, cheaply: v1p's Stage 2 epochs 1–3 once,
        without joint training (about 5.7 h), then one epoch each branched from its epoch 3 — **pJ**, the recipe as
        intended (full joint training, the fix on; about 3.4 h, the likely shipping path if clean), **pK**, the same at
        an effective batch of 12 (E's half-good result retested), and **pN**, no joint training (C's path; about
