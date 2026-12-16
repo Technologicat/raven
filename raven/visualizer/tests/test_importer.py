@@ -205,6 +205,26 @@ def test_parse_input_files_keeps_the_doi_bare_and_the_url(tmp_path, monkeypatch)
     assert (entries[1].doi, entries[1].url) == (None, "https://example.org/paper")
 
 
+def test_parse_input_files_undoes_latex_in_a_doi_and_a_url(tmp_path, monkeypatch):
+    # A `.bib` may wrap a URL in `\url{...}` and escape its special characters, which a browser does not undo.
+    path = tmp_path / "escaped.bib"
+    path.write_text(
+        "@article{a,\n  title = {Escaped},\n  author = {Bloggs, Joan},\n  year = {2021},\n"
+        "  doi = {10.1000/abc\\_def},\n"
+        "  url = {https://example.org/a\\_b/c\\%20d?x=1\\&y=2\\#top},\n}\n"
+        "@article{b,\n  title = {Wrapped},\n  author = {Bloggs, Joan},\n  year = {2021},\n"
+        "  url = {\\url{http://example.org/en\\_GX/\\~{}x/{y}}},\n}\n"
+        "@article{c,\n  title = {Linked},\n  author = {Bloggs, Joan},\n  year = {2021},\n"
+        "  url = {\\href{https://example.org/h}{the page}},\n}\n",
+        encoding="utf-8")
+    monkeypatch.setattr(importer.visualizer_config, "dehyphenate", False)
+    entries = parsed_entries(importer._parse_input_files(str(path)))
+    assert entries[0].doi == "10.1000/abc_def"
+    assert entries[0].url == "https://example.org/a_b/c%20d?x=1&y=2#top"
+    assert entries[1].url == "http://example.org/en_GX/~x/{y}", "a brace group inside the wrapper is part of it"
+    assert entries[2].url == "https://example.org/h"
+
+
 def test_parse_input_files_survives_a_failing_dehyphenator(two_record_bib, monkeypatch, caplog):
     # One malformed abstract used to abort the whole import, discarding every record already processed --
     # an hour's work on a large bibliography, with no way to skip the offending record. Dehyphenation is

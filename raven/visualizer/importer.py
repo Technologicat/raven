@@ -583,7 +583,7 @@ def _parse_input_files(*filenames):
                                                                  title=title,
                                                                  abstract=abstract,
                                                                  doi=_doi_of(fields),
-                                                                 url=_field_text(fields, "url")))
+                                                                 url=_url_of(fields)))
                 except Exception as exc:
                     logger.warning(f"_parse_input_files: skipping entry '{entry.key}' of {filename}, "
                                    f"which failed to parse. {type(exc)}: {exc}")
@@ -607,12 +607,53 @@ def _field_text(fields, name: str) -> str | None:
 
 
 def _doi_of(fields) -> str | None:
-    """A record's DOI, bare, as "10.1000/xyz123": without a resolver prefix the field may carry. `None` where it has
-    none."""
+    """A record's DOI, bare, as "10.1000/xyz123": without a resolver prefix the field may carry, and with LaTeX's
+    escapes undone (`_unescape_address`). `None` where it has none."""
     maybe_doi = _field_text(fields, "doi")
     if maybe_doi is None:
         return None
-    return re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", maybe_doi, flags=re.IGNORECASE) or None
+    doi = _unescape_address(maybe_doi)
+    return re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.IGNORECASE) or None
+
+
+def _url_of(fields) -> str | None:
+    """A record's URL, as a browser takes it: out of a `\\url{...}` or `\\href{...}{...}` the field may wrap it in,
+    and with LaTeX's escapes undone (`_unescape_address`). `None` where it has none."""
+    if "url" not in fields:
+        return None
+    # The raw value rather than `_field_text`'s, whose stripping takes every brace off the end, a closing one of a
+    # group inside the URL with them. Here only whole groups go: the field's grouping braces, then the wrapper.
+    url = str(fields["url"].value).strip()
+    while url.startswith("{"):
+        url = _braced_group(url, 1).strip()
+    maybe_wrapped = re.match(r"\\(?:url|href)\s*\{", url)
+    if maybe_wrapped:
+        url = _braced_group(url, maybe_wrapped.end())
+    return _unescape_address(url).strip() or None
+
+
+def _braced_group(text: str, start: int) -> str:
+    """The contents of the brace group whose opening brace is just before `start` in `text`: up to its matching
+    closing brace, an escaped brace (`\\{`) not counting, or to the end where it is not closed."""
+    depth, k = 1, start
+    while k < len(text):
+        if text[k] == "\\":
+            k += 2
+            continue
+        if text[k] == "{":
+            depth += 1
+        elif text[k] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:k]
+        k += 1
+    return text[start:]
+
+
+def _unescape_address(text: str) -> str:
+    """`text`, a DOI or a URL from a `.bib`, with LaTeX's escapes of its special characters undone: `\\%` as `%`,
+    `\\_` as `_`, and so on for `& # $ ~ { }`, an empty group after one (`\\~{}`) included."""
+    return re.sub(r"\\([%_&#$~{}])(?:\{\})?", r"\1", text)
 
 
 def _inputs_digest(texts: list[str]) -> str:
