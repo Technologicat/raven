@@ -837,9 +837,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **pK, heard** (2026-12-17; the same set, per voice against v1p's epoch 3): "clearly metallic in most of the
        samples"; warblier in `af_heart`, `af_bella` and `bf_emma`, not clearly warbly in `af_sarah`, `ff_siwis` and
        `bm_george`, slightly in `am_michael` and maybe `am_adam`, and `am_echo` "remarkably clean compared to other
-       voices'" (Juha; pJ tagged warblier than v1p's epoch 3 in every voice and both blends). So **gradient
-       accumulation brought E's metallic sound**, and its pull request is dropped; the larger batch does not cure
-       the warble either. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       voices'" (Juha; pJ tagged warblier than v1p's epoch 3 in every voice and both blends). So **our effective
+       batch of 12 brought E's metallic sound**: either batch 12 itself does, on this data, or the accumulation is
+       not equivalent to a real batch of 12, which a one-step gradient check on the local AI server is to tell
+       (the pull request waits on it, and goes either way if the patch is exact: Juha, 2026-12-17). The larger batch
+       does not cure the warble either. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
