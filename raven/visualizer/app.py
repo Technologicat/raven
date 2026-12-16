@@ -599,9 +599,11 @@ app_state.filedialog_save = None
 app_state.filedialog_save_histogram = None
 app_state.filedialog_export_table = None
 
-# The export's formats, and the same again listing every paper: the type selector is where that choice is looked for.
+# The export's formats, once with a sample of each group's papers and once with all of them: the type selector is
+# where that choice is looked for.
 _TABLE_FORMATS = (".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md")
-_EVERY_PAPER = "Every paper"
+_SAMPLE = "Representative sample"
+_EVERY_PAPER = "All papers in selection"
 
 
 def initialize_filedialogs(default_path):  # called at app startup, once we parse the default path from cmdline args (or set a default if not specified).
@@ -631,9 +633,9 @@ def initialize_filedialogs(default_path):  # called at app startup, once we pars
                                                    themes_and_fonts=app_state.themes_and_fonts,
                                                    tag="export_table_dialog",
                                                    callback=_export_table_callback,
-                                                   filter_list=[*_TABLE_FORMATS,
+                                                   filter_list=[*((f"{_SAMPLE}, {ext}", [ext]) for ext in _TABLE_FORMATS),
                                                                 *((f"{_EVERY_PAPER}, {ext}", [ext]) for ext in _TABLE_FORMATS)],
-                                                   file_filter=".docx",  # a document reads more easily than a spreadsheet
+                                                   file_filter=f"{_SAMPLE}, .docx",  # a document reads more easily than a spreadsheet
                                                    save_mode=True,
                                                    default_path=default_path)
     importer_gui.initialize_filedialogs(default_path)

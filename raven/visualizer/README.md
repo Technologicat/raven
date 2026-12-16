@@ -883,11 +883,13 @@ average in meaning, and taken at even steps along that ranking, so the most typi
 say too. That needs the records' embeddings, which a dataset keeps since 2026-11-30; in an older one, import it again,
 or the titles are even steps through its records in order.
 
-**Every paper, not five examples**: the "Every paper" types in the save-as dialog list every record. A document lists
-every title in each group's section, as a reference list orders them, and closes with a section for the rest (Misc, no
-year, or Others), so that it holds the whole dataset, for reading or for mining with an AI. A spreadsheet becomes a row
-per paper: its group, title, authors, year and link. Each paper carries its DOI as a link, or its URL where it has no
-DOI, in a dataset imported since 2026-12-02, which keeps them.
+**Every paper, not five examples**: the save-as dialog's file types come in two kinds. *Representative sample* gives
+the example titles above; *All papers in selection* lists every record. A document then lists every title in each
+group's section, as a reference list orders them, and closes with a section for the rest (Misc, no year, or Others), so
+that it holds the whole selection, or the whole dataset, for reading or for mining with an AI. A spreadsheet becomes a
+row per paper: its group, title, authors, year and link. Each paper carries its DOI as a link, or its URL where it has
+no DOI, in a dataset imported since 2026-12-02, which keeps them. The link is clickable in every format but `.tsv`,
+which has no links.
 
 
 ## Keyboard reference

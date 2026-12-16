@@ -130,8 +130,8 @@
   - As a document with a section per cluster or year (`.docx`, the default, `.odt`, `.md`) or a spreadsheet (`.xlsx`, `.ods`, `.tsv`).
   - It follows the colouring: by size or purity, the clusters are ranked, the largest or the purest first.
   - The example titles are picked from the cluster's core outwards, in meaning, from the records' embeddings, which a dataset now keeps.
-  - **Every paper instead**, from the "Every paper" types in the save-as dialog: a document lists every title per group, the rest last; a spreadsheet becomes a row per paper, with its group, title, authors, year and link.
-  - Each paper's DOI, or its URL, goes with it, in a dataset imported now: the importer keeps them.
+  - **Every paper instead**, from the "All papers in selection" types in the save-as dialog, beside the "Representative sample" ones: a document lists every title per group, the rest last; a spreadsheet becomes a row per paper, with its group, title, authors, year and link.
+  - Each paper's DOI, or its URL, goes with it as a clickable link, in a dataset imported now: the importer keeps them.
   - **Ctrl+T** opens the export, and **Ctrl+Shift+O** opens the folder of the last table exported.
 - **A year has keywords of its own**, shown under its heading in the info panel and the tooltip when colouring by year, in a dataset imported with them.
   - **Themes**, the LLM's keywords for the year's studies, without those most years share.
