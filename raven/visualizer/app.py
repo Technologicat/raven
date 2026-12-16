@@ -607,8 +607,9 @@ _TABLE_FORMATS = (".xlsx", ".ods", ".tsv", ".docx", ".odt", ".md")
 def _table_filters(*, selected: bool) -> list[tuple[str, list[str]]]:
     """The export dialog's file types: each format with a sample of each group's papers, then each with all of them,
     worded for whether the export covers a selection or the whole dataset."""
-    every = "All papers in selection" if selected else "All papers"
-    return [*((f"Representative sample, {ext}", [ext]) for ext in _TABLE_FORMATS),
+    sample, every = (("Representative sample of selection", "All papers in selection") if selected
+                     else ("Representative sample", "All papers"))
+    return [*((f"{sample}, {ext}", [ext]) for ext in _TABLE_FORMATS),
             *((f"{every}, {ext}", [ext]) for ext in _TABLE_FORMATS)]
 
 
