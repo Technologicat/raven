@@ -240,6 +240,17 @@ class TestExportScope:
                                     search_string='"cat photo" ~2023', search_data_idxs=[4, 3])
         assert other.maybe_description == "Exported: the selection, 1 of them.", "control: one fewer is not the search"
 
+    def test_search_results_the_filters_set_aside_are_counted_apart(self, mapped):
+        filters = mapped.apply(tables.Filters(min_size=3, misc_mode=displaystate.GRAYED))  # clusters 1 and 2 grayed
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[2],
+                                    search_string="~2023", search_data_idxs=[2, 3, 4, 5])
+        assert scope.maybe_description.endswith(
+            "Exported: the selection, the 1 result of the search “~2023” passing the filters, of 4 in all.")
+        everything = tables.export_scope(mapped, filters, selection_data_idxs=[2, 3, 4, 5],
+                                         search_string="~2023", search_data_idxs=[2, 3, 4, 5])
+        assert "of the search" not in everything.maybe_description, \
+            "control: a selection holding the matches the filters set aside is not what selecting the results selects"
+
     def test_a_selection_of_everything_passing_is_named_so(self, mapped):
         filters = mapped.apply(tables.Filters(maybe_year_range=(2023, 2023), year_mode=displaystate.HIDDEN))
         scope = tables.export_scope(mapped, filters, selection_data_idxs=[2, 3, 4, 5])

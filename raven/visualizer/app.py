@@ -688,7 +688,7 @@ def _export_table_callback(selected_files):
                              grayed_selectable=app_state.grayed_selectable)
     scope = tables.export_scope(ds, filters, selection_data_idxs=unbox(app_state.selection_data_idxs_box),
                                 search_string=unbox(app_state.search_string_box),
-                                search_data_idxs=search.interactable_matches())
+                                search_data_idxs=unbox(app_state.search_result_data_idxs_box))
 
     def write_task():
         try:

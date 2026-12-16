@@ -177,11 +177,12 @@ def export_scope(ds, filters: Filters, *, selection_data_idxs: Iterable[int],
     `ds`: the dataset, its records' visibility set from `filters` (`displaystate.apply_filters`), as the app keeps it.
     `filters`: the display filters, for the description to name those set.
     `selection_data_idxs`: the selection, indices into `ds.sorted_entries`; empty for none.
-    `search_string`, `search_data_idxs`: the search, and what selecting its results selects
-                                         (`search.interactable_matches`); `""` for none.
+    `search_string`, `search_data_idxs`: the search, and every record it matched, indices into `ds.sorted_entries`;
+                                         `""` for none.
 
     The description names the filters set, then the records exported, by what they equal where that has a name — the
-    search's results, or every record passing the filters — and by their count otherwise.
+    search's results passing the filters, which is what selecting them selects, or every record passing the filters —
+    and by their count otherwise.
     """
     entries = ds.sorted_entries
     n = len(entries)
@@ -197,9 +198,11 @@ def export_scope(ds, filters: Filters, *, selection_data_idxs: Iterable[int],
             return Scope()
         chosen = passing
         what = f"Exported: the {count(len(passing))} passing the filters."
-    elif search_string and selected == {int(k) for k in search_data_idxs}:
+    elif search_string and selected == (matches := {int(k) for k in search_data_idxs}) & passing:
         chosen = selected
-        what = f"Exported: the selection, the {count(len(selected), 'result')} of the search “{search_string}”."
+        what = f"Exported: the selection, the {count(len(selected), 'result')} of the search “{search_string}”"
+        # Where the filters set some matches aside, the count is of those passing, and the search found more.
+        what += f" passing the filters, of {len(matches):,} in all." if len(matches) > len(selected) else "."
     elif selected == passing:
         if maybe_filters is None and len(passing) == n:
             return Scope()
