@@ -848,9 +848,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        stays within −0.022 to +0.015): stock English Kokoro −0.052, kikiri's German base +0.003, v1p's epoch 3
        +0.020, v1's epoch 3 +0.047, kikiri's Victoria +0.058, **v1's epoch 10 +0.140** (standard errors
        0.003–0.009). So the base's synthetic data did not bring it: training in kikiri's code adds it, joint
-       training adds much more, and the pitch fix halves it at epoch 3 — in the order the ear heard these. **A
-       candidate warble measure**, not yet one: it has still to follow the ear's grades voice by voice, where
-       every measure tried so far failed, and to predict the branches' verdicts.
+       training adds much more, and the pitch fix halves it at epoch 3 — in the order the ear heard these.
+       **Voice by voice it fails**, as every measure before it: over the ten voices graded at v1's epoch 10, Spearman
+       −0.69 against the grades, the clean `af_nova` (+0.199) and `af_heart` (+0.164) highest and the strongly warbly
+       `am_adam` (+0.068) and `am_michael` (+0.075) lowest, the women at +0.162 on average against the men's +0.097 —
+       a voice's own character outweighing the warble, as with the 2–4 kHz flatness. So at most a measure of
+       one voice set across checkpoints, the use the branches need; whether it predicts their verdicts is the
+       next test.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
