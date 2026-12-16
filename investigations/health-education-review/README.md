@@ -134,6 +134,9 @@ maintainer's hunch about how fast the Qwen family's capability progresses (2026-
 The search is reported as the manuscript has it, which is all that was recorded of it: not a full PRISMA report, and
 not needing one (the authors, 2026-11-17).
 
+- **Submitted on 2026-12-16**, to the journal of the geography paper; the submitted manuscript is archived in the
+  data folder's `submitted/`. Next: the reviewers' feedback. The language pass became the dotclaude `proofread`
+  skill (with `libreoffice` for the mechanics).
 - **The language pass was made on 2026-12-15**, on the 11 Dec manuscript: a `…-language-review.odt` copy beside it,
   with 360 fixes as tracked changes and 62 margin notes, for the authors to review. The edit lists and the
   apparatus are in `tools/language_review/` in the figures repository. The plan as it stood:
