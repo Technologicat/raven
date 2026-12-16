@@ -829,6 +829,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        slight warble in both. So the pitch fix in Stage 1 pays off before any joint training, on Kokoro's voices;
        the blends' warble has some other cause. Measures: UTMOS 2.88, voiced pitch through *s* 0.64, 14 of 32
        clones (v1's epoch 3: 3.02, 0.72, 15).
+       **The held *s***: in some warbly voices the long *ss* of "kanssa" sounds "as if … made by looping a short 's'
+       clip, or by convolving a clean 'ss' with something" (Juha). Heard against treated copies of a clean one
+       (`samples/2026-12-16-ss-effects`), the closest is a decaying echo at 25 ms — the duration frame, and the
+       25–35 ms the earlier echo set pointed at. Measured, every voice's *ss* correlates with itself at 25 ms
+       (positive in seven of eight, clean ones included; negative at 12.5 ms in all), so the structure is
+       frame-locked and everywhere, and what makes it audible in some voices is not known.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
