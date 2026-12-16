@@ -820,6 +820,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        an effective batch of 12 (E's half-good result retested), and **pN**, no joint training (C's path; about
        1.9 h) — heard on the ten Kokoro voices against v1p's epoch 3; the best continues a few epochs. Freezing the
        decoder or dropping the SLM adversary waits unless pJ and pK still warble.
+       **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
+       both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
+       voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
+       "kansa" gone, `bm_george`'s echo and warble gone (its quality still low, with a hiss), `bf_emma` and
+       `am_michael` pronouncing more clearly ("like a TV news anchor"), `am_adam` perhaps cleaner, `ff_siwis`'s
+       slight warble replaced by a slight reverb-like effect that "sounds good". **The blends are unchanged**, a
+       slight warble in both. So the pitch fix in Stage 1 pays off before any joint training, on Kokoro's voices;
+       the blends' warble has some other cause. Measures: UTMOS 2.88, voiced pitch through *s* 0.64, 14 of 32
+       clones (v1's epoch 3: 3.02, 0.72, 15).
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
