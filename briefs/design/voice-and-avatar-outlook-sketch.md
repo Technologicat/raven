@@ -843,6 +843,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        with a 25 ms echo +0.71). So it is in the kikiri lineage and not in Kokoro's own, faint in the German
        base and clearer after further training in kikiri's recipe; single renders, about ±0.05 of noise, so
        whether the base's synthetic data or the recipe brings it is not settled.
+       **Firmer, the same day** (the lab's `frame-echo.py`: three texts full of *s*, five voices, two renders
+       each, 140–150 *s* spans per checkpoint; the correlation at 25 ms, with 17.5 ms as a control lag, which
+       stays within −0.022 to +0.015): stock English Kokoro −0.052, kikiri's German base +0.003, v1p's epoch 3
+       +0.020, v1's epoch 3 +0.047, kikiri's Victoria +0.058, **v1's epoch 10 +0.140** (standard errors
+       0.003–0.009). So the base's synthetic data did not bring it: training in kikiri's code adds it, joint
+       training adds much more, and the pitch fix halves it at epoch 3 — in the order the ear heard these. **A
+       candidate warble measure**, not yet one: it has still to follow the ear's grades voice by voice, where
+       every measure tried so far failed, and to predict the branches' verdicts.
        **Batch normalization at batch 3** (Juha's question, 2026-12-15): the decoder and predictors have none (instance
        norm, AdaIN, weight and spectral norm), and the text aligner uses group norm (its checkpoint holds no running
        statistics; Stage 1 trained it, 138 of its 143 tensors having moved); but the pitch extractor does (`Utils/JDC`,
