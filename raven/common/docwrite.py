@@ -101,12 +101,28 @@ def _write_docx(path: pathlib.Path, blocks) -> None:
     from docx.opc.constants import RELATIONSHIP_TYPE
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
+    from docx.text.paragraph import Paragraph
+
+    document = docx.Document()
+    # python-docx's own way to relate a part to a URL (`relate_to`) scans every relationship the part already has
+    # for a duplicate, and picks the next free rId by another scan, which makes a document of many links quadratic
+    # in them. So the rIds are ours, one per distinct URL, in a namespace of their own (`rLink`) that the
+    # template's `rId` ones cannot collide with, and added with `add_relationship`, which does no scan.
+    rels = document.part.rels
+    rel_ids: dict[str, str] = {}
+
+    def relate(url: str) -> str:
+        if url not in rel_ids:
+            rel_id = f"rLink{len(rel_ids) + 1}"
+            rels.add_relationship(RELATIONSHIP_TYPE.HYPERLINK, url, rel_id, is_external=True)
+            rel_ids[url] = rel_id
+        return rel_ids[url]
 
     def add_link(para, text: str, url: str) -> None:
         # python-docx has no call for writing a hyperlink, so build the element: a `w:hyperlink` pointing at an
         # external relationship, around a run drawn as a link conventionally is. Drawn directly rather than through
         # the "Hyperlink" character style, which python-docx's default template does not define.
-        rel_id = para.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+        rel_id = relate(url)
         hyperlink = OxmlElement("w:hyperlink")
         hyperlink.set(qn("r:id"), rel_id)
         run = OxmlElement("w:r")
@@ -125,14 +141,29 @@ def _write_docx(path: pathlib.Path, blocks) -> None:
         hyperlink.append(run)
         para._p.append(hyperlink)
 
-    document = docx.Document()
+    # A style set as its id on the element, each looked up once. Through `add_paragraph(style=...)`, every paragraph
+    # looks up the styles part by scanning the relationships, which hold every link, and checks the style against
+    # the default one: quadratic in the links again, and most of what is left of the time.
+    bullet_style_id = document.styles["List Bullet"].style_id
+    heading_style_ids = {level: document.styles[f"Heading {level}"].style_id for level in range(1, 10)}
+    # A paragraph goes before the body's closing section properties, found once: `add_paragraph` searches the body
+    # for them each time, which grows with the body.
+    section_properties = document.element.body.sectPr
+
+    def add_paragraph(maybe_style_id: str | None) -> Paragraph:
+        p = OxmlElement("w:p")
+        section_properties.addprevious(p)
+        if maybe_style_id is not None:
+            p.style = maybe_style_id
+        return Paragraph(p, document._body)
+
     for block in blocks:
         if block[0] == "heading":
-            document.add_heading(block[2], level=min(block[1], 9))
+            add_paragraph(heading_style_ids[min(block[1], 9)]).add_run(block[2])
             continue
-        for runs, style in ([(block[1], None)] if block[0] == "paragraph" else
-                            [(item, "List Bullet") for item in block[1]]):
-            para = document.add_paragraph(style=style)
+        for runs, maybe_style_id in ([(block[1], None)] if block[0] == "paragraph" else
+                                     [(item, bullet_style_id) for item in block[1]]):
+            para = add_paragraph(maybe_style_id)
             for text, is_bold, maybe_url in runs:
                 if maybe_url is not None:
                     add_link(para, text, maybe_url)

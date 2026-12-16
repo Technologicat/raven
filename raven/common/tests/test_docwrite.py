@@ -60,6 +60,37 @@ def test_docx_links_are_hyperlinks(tmp_path):
     assert paragraph.text == "See https://doi.org/10.1000/xyz and the [site]", "the text around them stays in place"
 
 
+def test_docx_writes_links_and_paragraphs_without_scanning(tmp_path, monkeypatch):
+    # python-docx's own calls for relating a URL, picking an rId, adding a paragraph and setting its style each scan
+    # what the document already holds, which made a document of ten thousand links take half a minute to write.
+    docx = pytest.importorskip("docx")
+    from docx.blkcntnr import BlockItemContainer
+    from docx.opc.part import Part
+    from docx.opc.rel import Relationships
+
+    def scans(*args, **kwargs):
+        raise AssertionError("a call that scans what the document already holds")
+
+    blocks = [docwrite.heading(1, "Links"),
+              docwrite.bullets([[f"Paper {k} ", docwrite.link(f"https://doi.org/10.1000/{k % 50}")]
+                                for k in range(200)])]
+    control = tmp_path / "control.docx"
+    docwrite.write_document(control, blocks)  # before the patches, so that a failure below is theirs
+    for owner, name in ((Part, "relate_to"), (Relationships, "_get_matching"), (Relationships, "_next_rId"),
+                        (BlockItemContainer, "add_paragraph")):
+        monkeypatch.setattr(owner, name, property(scans) if name == "_next_rId" else scans)
+    path = tmp_path / "links.docx"
+    docwrite.write_document(path, blocks)
+    monkeypatch.undo()
+    document = docx.Document(str(path))
+    assert document.paragraphs[0].style.name == "Heading 1"
+    assert all(p.style.name == "List Bullet" for p in document.paragraphs[1:])
+    addresses = [h.address for p in document.paragraphs for h in p.hyperlinks]
+    assert addresses == [f"https://doi.org/10.1000/{k % 50}" for k in range(200)]
+    links = [rel for rel in document.part.rels.values() if rel.is_external]
+    assert len(links) == 50, "a URL linked twice is related once"
+
+
 def test_odt_links_are_hyperlinks(tmp_path):
     pytest.importorskip("odf")
     from odf.opendocument import load

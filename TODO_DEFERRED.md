@@ -27,21 +27,6 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
-## A progress pill for the Visualizer's table export
-
-*Cluster: visualizer-export · Cost: M · Gate: none · Filed: 2026-12-16*
-
-The table export writes in the background (`_export_table_callback`'s `write_task`), and the toolbar button
-confirms only when the write is done. A large every-paper `.docx` takes long enough to look as if nothing
-happened: one of some ten thousand records took about half a minute (2026-12-16). The idea is a notification
-pill (`raven.common.gui.pill.Pill`) carrying a progress bar while the export runs.
-
-What it needs: `Pill` has no progress bar yet, so it would grow one, as a shared widget other long background
-jobs could use. `tables.save` would take a progress callback, ticked per group or per record. Most of the time
-is presumably in building and saving the document; nobody has measured where.
-
-Discovered while live-testing the export's scope description (2026-12-16).
-
 ## Watch spaCy's maintenance; have a way off it
 
 *Cluster: dependencies · Cost: ? · Gate: Python 3.16's release (October 2027 by the usual cadence) · Filed: 2026-12-14 · See also: `briefs/design/voice-and-avatar-outlook-sketch.md`, *Speech synthesis**
