@@ -869,15 +869,18 @@ and documents, `.docx`, `.odt` and `.md`, with a section per cluster or year, fo
 article. It opens on `.docx`. The counts are the whole dataset's, or the selection's (below), whatever the display filters show. A dataset keyworded by phrases alone
 has no themes; its label goes in the Quoted column.
 
-**With a selection, the export covers the selection**, as the word cloud and the histogram do: only the clusters,
-years or authors it reaches get a row or a section, and their counts and titles are the selection's, while a
-cluster's purity stays the cluster's own. To export only the clusters that pass the cutoffs, set the cutoffs and
-select what is visible (**F9**). With nothing selected, the export covers the whole dataset.
+**The export agrees with the map.** With a selection, it covers the selection, as the word cloud and the histogram
+do; with nothing selected, it covers what selecting everything (**F9**) would at full zoom: every record the display
+filters leave selectable. With no filter set, that is the whole dataset. Only the clusters, years or authors those
+records reach get a row or a section, with their counts and titles, while a cluster's purity stays the cluster's own.
+A cluster the purity or size cutoff shows as Misc gets no row or section of its own: its records go with the rest
+(Misc), as on the map, where they are exported at all.
 
 **The export opens with a line on the dataset as a whole**: its records, its cluster purity, and how concentrated its
-authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading. An export
-of a selection adds how many of the dataset's records it holds, and an export with a purity or size cutoff set names
-the cutoffs.
+authorship is (see above), in a spreadsheet as a line above the table, and in a document under the heading. Where the
+export is not the whole dataset, the line goes on to say why: the display filters that are set, and which records are
+exported. A selection is named by what it is where it equals something with a name — *the 57 results of the search
+“@smith ~2022”*, or *all 1,234 records passing the filters* — and by its count otherwise.
 
 **The example titles are picked from the group's core outwards**: its records ranked by how close each is to their
 average in meaning, and taken at even steps along that ranking, so the most typical comes first and the edges get a

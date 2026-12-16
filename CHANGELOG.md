@@ -29,8 +29,9 @@
 
 #### Raven-visualizer
 
-- **The table export covers the selection, when there is one**, as the word cloud and the histogram do: only the clusters, years or authors it reaches, with their counts and titles from the selection, and a line under the heading saying how many of the dataset's records it holds. With nothing selected, it exports the whole dataset as before.
-  - The same line names the purity and size cutoffs, when one is set, since selecting what is visible is how to export only the clusters that pass them.
+- **The table export agrees with the map**: it covers the selection, as the word cloud and the histogram do, and with nothing selected, what selecting everything (F9) would; with no display filter set, that is the whole dataset as before.
+  - Only the clusters, years or authors those records reach get a row or a section; a cluster the purity or size cutoff shows as Misc goes with the rest, as on the map.
+  - A line under the heading says which records are exported and why: the display filters set, and the selection, named as the results of the current search, or as everything passing the filters, where it is that, and counted otherwise.
 
 #### Constellation-wide
 

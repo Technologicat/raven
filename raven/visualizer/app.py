@@ -672,23 +672,27 @@ def is_export_table_dialog_visible() -> bool:
 
 def _export_table_callback(selected_files):
     """When the export dialog closes: write the table of what the map is coloured by, in its order, to the file
-    chosen, if any (`tables.save`), in the background. Of the selection, when there is one; else of the whole
-    dataset."""
+    chosen, if any (`tables.save`), in the background. Of the selection, when there is one; else of what the display
+    filters leave selectable (`tables.export_scope`)."""
     app_state.exit_modal_mode()
     if not selected_files or app_state.dataset is None:
         return
     filename, ds, grouping = selected_files[0], app_state.dataset, app_state.grouping
     every_title = _table_filter_index(app_state.filedialog_export_table.file_filter) >= len(_TABLE_FORMATS)
-    # The selection indexes the plotter's sorted order; the export indexes the records as the dataset stores them.
-    selection_data_idxs = unbox(app_state.selection_data_idxs_box)
-    maybe_record_idxs = ({int(ds.sorted_orig_data_idxs[data_idx]) for data_idx in selection_data_idxs}
-                         if len(selection_data_idxs) else None)
-    cutoffs = dict(min_purity=dpg.get_value("purity_cutoff_slider") / 100,  # tag
-                   min_size=dpg.get_value("size_cutoff_slider"))  # tag
+    # Taken here rather than in the task, so that the export is of the map as it stood when the dialog closed.
+    filters = tables.Filters(min_purity=dpg.get_value("purity_cutoff_slider") / 100,  # tag
+                             min_size=dpg.get_value("size_cutoff_slider"),  # tag
+                             misc_mode=dpg.get_value("misc_mode_combo"),  # tag
+                             maybe_year_range=_chosen_year_range(),
+                             year_mode=dpg.get_value("year_mode_combo"),  # tag
+                             grayed_selectable=app_state.grayed_selectable)
+    scope = tables.export_scope(ds, filters, selection_data_idxs=unbox(app_state.selection_data_idxs_box),
+                                search_string=unbox(app_state.search_string_box),
+                                search_data_idxs=search.interactable_matches())
 
     def write_task():
         try:
-            tables.save(ds, grouping, filename, every_title=every_title, maybe_record_idxs=maybe_record_idxs, **cutoffs)
+            tables.save(ds, grouping, filename, every_title=every_title, scope=scope)
         except Exception as exc:
             logger.error(f"_export_table_callback.write_task: could not write '{filename}': {type(exc)}: {exc}")
             gui_animation.flash_button(button="export_table_button", message=f"Could not write '{filename}'",  # tag

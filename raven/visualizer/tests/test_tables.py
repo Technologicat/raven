@@ -1,5 +1,7 @@
 """Unit tests for raven.visualizer.tables: the table of the clusters or the years, built and written."""
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -40,25 +42,6 @@ class TestDatasetSummary:
         assert tables.paper_table(ds, displaystate.CLUSTER)[0][1] == line
         blocks = tables.group_document(ds, displaystate.CLUSTER)
         assert any(line in str(block) for block in blocks[:3]), "the document's intro"
-
-    def test_the_cutoffs_set_are_named(self, ds, tmp_path):
-        line = ("The dataset: 6 records. The selection: 2 of them. Cutoffs set in the map, which shows the clusters "
-                "below them as Misc: purity at least 60%, size at least 3 records.")
-        cutoffs = dict(maybe_record_idxs={0, 1}, min_purity=0.6, min_size=3)
-        assert tables.group_table(ds, displaystate.CLUSTER, **cutoffs)[0][1] == line
-        assert tables.paper_table(ds, displaystate.CLUSTER, **cutoffs)[0][1] == line
-        path = tmp_path / "cut.md"
-        tables.save(ds, displaystate.YEAR, path, **cutoffs)
-        assert "purity at least 60%, size at least 3 records." in path.read_text(encoding="utf-8")
-
-    def test_a_cutoff_that_moves_nothing_is_not_named(self, ds):
-        at_rest = tables.group_table(ds, displaystate.CLUSTER, min_purity=0.0, min_size=1)[0]
-        assert not any("Cutoffs" in line for line in at_rest)
-        set_ = tables.group_table(ds, displaystate.CLUSTER, min_size=2)[0]
-        assert any(line.endswith("Misc: size at least 2 records.") for line in set_), "control: one that does is"
-        ds.file_content.cluster_purities = None
-        unrecorded = tables.group_table(ds, displaystate.CLUSTER, min_purity=0.6)[0]
-        assert not any("Cutoffs" in line for line in unrecorded), "a purity cutoff on a dataset without purities"
 
     def test_a_dataset_recording_neither_gets_no_line(self, ds):
         assert not any(c.startswith("The dataset:") for c in tables.group_table(ds, displaystate.CLUSTER)[0])
@@ -191,29 +174,122 @@ class TestEveryTitle:
         assert "Stray" in path.read_text(encoding="utf-8")
 
 
+class TestExportScope:
+    """What an export covers, as the map stands, and how it says so (`tables.export_scope`)."""
+
+    @pytest.fixture
+    def mapped(self):
+        """Clusters 0, 1 and 2 of 3, 2 and 1 records, the first two from 2021 and the rest from 2023, stored in an
+        order other than the map's, so that the export's indices and the map's differ."""
+        entries = [entry(c, y, title=f"Paper {k}") for k, (c, y) in enumerate([(0, "2021"), (0, "2021"), (0, "2023"),
+                                                                                (1, "2023"), (1, "2023"), (2, "2023")])]
+        vis_data = entries[::-1]  # as the dataset stores them; the map sorts by cluster
+        order = np.array([vis_data.index(e) for e in entries])
+        file_content = env(vis_keywords_by_cluster=[["a"], ["b"], ["c"]], cluster_purities=[0.5, 0.9, None],
+                           keyphrase_display={}, vis_data=vis_data)
+        ds = env(file_content=file_content, sorted_entries=entries, sorted_orig_data_idxs=order,
+                 filename="/data/mapped.pickle")
+
+        def apply(filters):
+            displaystate.init(ds.sorted_entries)
+            displaystate.relabel_by_cutoffs(ds.sorted_entries, file_content.cluster_purities,
+                                            min_purity=filters.min_purity, min_size=filters.min_size)
+            displaystate.apply_filters(ds.sorted_entries, misc_mode=filters.misc_mode,
+                                       maybe_year_range=filters.maybe_year_range, year_mode=filters.year_mode)
+            return filters
+        ds.apply = apply
+        return ds
+
+    def titles(self, ds, scope):
+        return sorted(ds.file_content.vis_data[k].title for k in scope.maybe_record_idxs)
+
+    def test_nothing_selected_and_no_filter_is_every_record(self, mapped):
+        filters = mapped.apply(tables.Filters())
+        assert tables.export_scope(mapped, filters, selection_data_idxs=[]) == tables.Scope()
+
+    def test_nothing_selected_exports_what_the_filters_leave_selectable(self, mapped):
+        filters = mapped.apply(tables.Filters(min_size=3, misc_mode=displaystate.GRAYED))
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[])
+        assert self.titles(mapped, scope) == ["Paper 0", "Paper 1", "Paper 2"]
+        assert scope.maybe_description == ("Filters set in the map: clusters with fewer than 3 records shown as Misc; "
+                                           "Misc grayed. Exported: the 3 records passing the filters.")
+        _, _, rows = tables.group_table(mapped, displaystate.CLUSTER, scope=scope)
+        assert [row[:2] for row in rows] == [[0, 3]], "the clusters below the cutoff get no row"
+
+    def test_a_cluster_below_the_cutoffs_goes_with_the_rest(self, mapped, tmp_path):
+        filters = mapped.apply(tables.Filters(min_size=3))  # Misc shown, so its records stay selectable
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[])
+        assert len(scope.maybe_record_idxs) == 6
+        path = tmp_path / "every.md"
+        tables.save(mapped, displaystate.CLUSTER, path, every_title=True, scope=scope)
+        text = path.read_text(encoding="utf-8")
+        assert "## Cluster 0" in text and "## Cluster 1" not in text and "## Cluster 2" not in text
+        rest = text[text.index("## Misc"):]
+        assert all(f"Paper {k}" in rest for k in (3, 4, 5)), "the map shows them as Misc, and so does the export"
+        mapped.apply(tables.Filters())
+        tables.save(mapped, displaystate.CLUSTER, path, every_title=True)
+        assert "## Cluster 1" in path.read_text(encoding="utf-8"), "control: without the cutoff, a cluster of its own"
+
+    def test_a_selection_of_the_search_results_is_named_by_the_search(self, mapped):
+        filters = mapped.apply(tables.Filters())
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[3, 4],
+                                    search_string='"cat photo" ~2023', search_data_idxs=[4, 3])
+        assert scope.maybe_description == 'Exported: the selection, the 2 results of the search “"cat photo" ~2023”.'
+        assert self.titles(mapped, scope) == ["Paper 3", "Paper 4"]
+        other = tables.export_scope(mapped, filters, selection_data_idxs=[3],
+                                    search_string='"cat photo" ~2023', search_data_idxs=[4, 3])
+        assert other.maybe_description == "Exported: the selection, 1 of them.", "control: one fewer is not the search"
+
+    def test_a_selection_of_everything_passing_is_named_so(self, mapped):
+        filters = mapped.apply(tables.Filters(maybe_year_range=(2023, 2023), year_mode=displaystate.HIDDEN))
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[2, 3, 4, 5])
+        assert scope.maybe_description == ("Filters set in the map: records not from 2023 hidden. "
+                                           "Exported: the selection, all 4 records passing the filters.")
+        part = tables.export_scope(mapped, filters, selection_data_idxs=[2, 3])
+        assert part.maybe_description.endswith("Exported: the selection, 2 of the 4 records passing the filters.")
+        unfiltered = mapped.apply(tables.Filters())
+        assert tables.export_scope(mapped, unfiltered, selection_data_idxs=range(6)) == tables.Scope(), \
+            "selecting everything with no filter set is every record"
+
+    def test_the_filters_are_named_as_set(self, mapped):
+        filters = mapped.apply(tables.Filters(min_purity=0.6, min_size=2, maybe_year_range=(2021, 2022),
+                                              grayed_selectable=True))
+        scope = tables.export_scope(mapped, filters, selection_data_idxs=[])
+        assert scope.maybe_description.startswith(
+            "Filters set in the map: clusters with purity under 60% or fewer than 2 records shown as Misc; "
+            "records not from 2021–2022 grayed; grayed records selectable. ")
+        hidden = mapped.apply(dataclasses.replace(filters, year_mode=displaystate.HIDDEN))
+        assert "selectable" not in tables.export_scope(mapped, hidden, selection_data_idxs=[]).maybe_description, \
+            "with nothing grayed, whether grayed records can be selected goes unsaid"
+        mapped.file_content.cluster_purities = None
+        unrecorded = mapped.apply(tables.Filters(min_purity=0.6))
+        assert tables.export_scope(mapped, unrecorded, selection_data_idxs=[]) == tables.Scope(), \
+            "a purity cutoff on a dataset without purities moves nothing"
+
+
 class TestSelection:
     """The export of a selection: only the groups it reaches, counted and listed by it."""
 
     def test_only_the_selected_clusters_get_rows(self, ds):
-        comments, _columns, rows = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={3, 4, 5})
+        comments, _columns, rows = tables.group_table(ds, displaystate.CLUSTER, scope=tables.Scope(frozenset({3, 4, 5})))
         assert [row[:3] for row in rows] == [[1, 2, 90.0], [2, 1, None]]
-        assert "The dataset: 6 records. The selection: 3 of them." in comments
+        assert "The dataset: 6 records. Exported: 3 of them." in comments
         _, _, everything = tables.group_table(ds, displaystate.CLUSTER)
         assert len(everything) == 3, "control: without a selection, every cluster"
 
     def test_a_partly_selected_cluster_counts_the_selection_and_keeps_its_purity(self, ds):
-        _, _, rows = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={3})
+        _, _, rows = tables.group_table(ds, displaystate.CLUSTER, scope=tables.Scope(frozenset({3})))
         assert [row[:3] for row in rows] == [[1, 1, 90.0]]
 
     def test_a_year_keeps_its_own_themes_when_the_years_before_it_drop_out(self, ds):
-        _, _, rows = tables.group_table(ds, displaystate.YEAR, maybe_record_idxs={3})
+        _, _, rows = tables.group_table(ds, displaystate.YEAR, scope=tables.Scope(frozenset({3})))
         assert [row[:5] for row in rows] == [[2023, 1, "ChatGPT", "GPT-4", None]], "More themes: its own, not 2021's"
 
     def test_the_summary_line_is_kept_beside_the_dataset_figures(self, ds):
         ds.file_content.dataset_purity = 0.56
-        comments, _, _ = tables.group_table(ds, displaystate.CLUSTER, maybe_record_idxs={0})
-        assert comments[1] == "The dataset: 6 records; cluster purity 56% on average. The selection: 1 of them."
-        assert comments[2] == "Records: how many of the selected records are in it."
+        comments, _, _ = tables.group_table(ds, displaystate.CLUSTER, scope=tables.Scope(frozenset({0})))
+        assert comments[1] == "The dataset: 6 records; cluster purity 56% on average. Exported: 1 of them."
+        assert comments[2] == "Records: how many of the exported records are in it."
 
     def test_every_title_and_the_rest_follow_the_selection(self, tmp_path):
         entries = [entry(0, "2021", title=f"Paper {k}") for k in range(3)] + [entry(-1, "2022", title="Stray")]
@@ -221,10 +297,10 @@ class TestSelection:
                            vis_data=entries)
         big = env(file_content=file_content, sorted_entries=entries, filename="/data/big.pickle")
         path = tmp_path / "every.md"
-        tables.save(big, displaystate.CLUSTER, path, every_title=True, maybe_record_idxs={0, 2})
+        tables.save(big, displaystate.CLUSTER, path, every_title=True, scope=tables.Scope(frozenset({0, 2})))
         text = path.read_text(encoding="utf-8")
         assert "Paper 0" in text and "Paper 2" in text and "Paper 1" not in text and "Stray" not in text
-        _, _, rows = tables.paper_table(big, displaystate.CLUSTER, maybe_record_idxs={1, 3})
+        _, _, rows = tables.paper_table(big, displaystate.CLUSTER, scope=tables.Scope(frozenset({1, 3})))
         assert [row[1] for row in rows] == ["Paper 1", "Stray"]
         tables.save(big, displaystate.CLUSTER, path, every_title=True)
         assert "Paper 1" in path.read_text(encoding="utf-8"), "control: without a selection, every record"
