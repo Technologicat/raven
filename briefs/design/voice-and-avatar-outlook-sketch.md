@@ -943,9 +943,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        beside it: bella, sarah and emma "slightly metallic", as already at v1p's epoch 3; siwis "vocals sound like they
        have reverb"; a slight echo in the *s* of "kanssa" in both blends; and echo, clean at v1p's epoch 3, has "a
        sudden stop after "kanssa", sounds like "kanssap"" at epochs 6 and 7. Across the set: "if anything, this set
-       gets rid of the warble. Some echo is left" (Juha). So the warble and the echo part ways here: more no-joint
-       training removes the first and leaves the second, which the *s* measure, flat at v1p's level, does not see
-       separately from its baseline. **Epoch 6 is the release candidate**
+       gets rid of the warble. Some echo is left" (Juha). Two readings, not told apart: the warble and the echo are
+       separate and more no-joint training removes only the first, or they are one artifact, now faint enough to
+       sound like an echo rather than a warble (Juha). The *s* measure, flat at v1p's level, does not tell them
+       apart. **Epoch 6 is the release candidate**
        for the 54-voice triage, epoch 7 its alternate.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
