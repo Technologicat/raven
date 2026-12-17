@@ -2,7 +2,7 @@
 >
 > This is what one pass of LLM-assisted reading of the `unpythonic` codebase (plus its
 > `CONTRIBUTING.md`) surfaced about its style, on the day Raven's own style guide was
-> written. It was the input to [`raven-style-guide.md`](../raven-style-guide.md).
+> written. It was the input to [`raven-style-guide.md`](../../raven-style-guide.md).
 >
 > It is kept because it is *evidence*, not documentation: an extraction like this is not a
 > function of the codebase — re-running it would produce a different document, noticing
