@@ -918,6 +918,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        explain kikiri's cleanness (its single synthetic speaker, or its base, may). If pS's frozen source branch is
        clean at pR's dose, a short joint phase with it frozen is the candidate recipe; if not, the pN path, no joint
        training, stays the release candidate.
+       **The source branch frozen, heard: no better** (2026-12-17; `samples/2026-12-17-source-frozen`, run pS, pR with
+       `generator.noise_convs` and `generator.noise_res` fixed, `kikiri-freeze-parts.patch`): "Not much difference to pR,
+       and worse than ep 3" (Juha); the *s* measure +0.063 and +0.132 against pR's +0.070 and +0.125. The hypothesis is
+       refuted: the source branch amplifies small differences, but the artifact is made elsewhere, as the drift map
+       suggested (the lab's `weight-drift.py`: joint training moves the whole decoder by 3–6%, `noise_convs` most at
+       7.4% in pJ, and the sine source `m_source` not at all, its linear layer getting no gradient). By the plan above,
+       **the pN path, no joint training, is the release candidate.**
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
