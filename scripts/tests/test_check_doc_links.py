@@ -149,47 +149,47 @@ def _doc(tmp_path, name, text):
 def test_a_link_into_another_documents_heading_is_accepted(tmp_path):
     _doc(tmp_path, "target.md", "# Configuration\n")
     source = _doc(tmp_path, "source.md", "See [there](target.md#configuration).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
 
 
 def test_a_link_into_a_heading_that_does_not_exist_is_reported(tmp_path):
     """The control for the case above: the accept must be a verdict rather than a silent skip."""
     _doc(tmp_path, "target.md", "# Configuration\n")
     source = _doc(tmp_path, "source.md", "See [there](target.md#no-such-heading).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == [
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
         "link points at no heading in target.md: #no-such-heading"]
 
 
 def test_a_link_into_a_file_that_does_not_exist_is_reported(tmp_path):
     """Rot one step earlier than a renamed heading, and it reads the same to whoever clicks it."""
     source = _doc(tmp_path, "source.md", "See [there](gone.md#anything).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == [
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
         "link points at a file that does not exist: gone.md#anything"]
 
 
 def test_an_external_url_with_a_fragment_is_not_a_cross_file_link(tmp_path):
     """`https://example.com/page#section` has the shape and names no file we could read."""
     source = _doc(tmp_path, "source.md", "See [there](https://example.com/page#section).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
 
 
 def test_a_cross_file_link_inside_a_code_span_is_quoted_rather_than_made(tmp_path):
     """Same exclusion as `dangling_links`, and the briefs are full of prose about this syntax."""
     source = _doc(tmp_path, "source.md", "The notation `[x](target.md#anchor)` is what it walks.\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
 
 
 def test_a_link_into_a_non_markdown_file_is_left_alone(tmp_path):
     """A fragment on a `.py` is a line number or something GitHub invents, never a heading."""
     _doc(tmp_path, "mod.py", "x = 1\n")
     source = _doc(tmp_path, "source.md", "See [there](mod.py#L1).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
 
 
 def test_a_plain_link_to_a_file_that_does_not_exist_is_reported(tmp_path):
     """A link with no anchor is the commonest kind, and a moved or renamed file breaks it the same way."""
     source = _doc(tmp_path, "source.md", "See [there](tests/test_compiler.py).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == [
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
         "link points at a file that does not exist: tests/test_compiler.py"]
 
 
@@ -198,9 +198,9 @@ def test_a_plain_link_to_a_file_that_exists_is_accepted(tmp_path):
     (tmp_path / "sub").mkdir()
     _doc(tmp_path, "sub/config.py", "x = 1\n")
     source = _doc(tmp_path, "sub/README.md", "See [there](config.py).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
     rooted = _doc(tmp_path, "sub/ROOTED.md", "See [there](sub/config.py).\n")
-    assert cross_file_problems(rooted, rooted.read_text().splitlines()) == [
+    assert cross_file_problems(rooted, rooted.read_text().splitlines(), root=tmp_path) == [
         "link points at a file that does not exist: sub/config.py"]
 
 
@@ -208,11 +208,23 @@ def test_a_link_to_a_directory_is_accepted(tmp_path):
     """GitHub renders a link to a directory as its listing, so `[doc/](doc/)` is a working link."""
     (tmp_path / "doc").mkdir()
     source = _doc(tmp_path, "source.md", "See [the docs](doc/), not [these](nodoc/).\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == [
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
         "link points at a file that does not exist: nodoc/"]
 
 
 def test_a_link_shaped_call_in_a_fenced_block_is_code_rather_than_a_link(tmp_path):
     """`job[0](*args)` has the shape of a link; inside a fence it is Python."""
     source = _doc(tmp_path, "source.md", "```python\njob[0](*args)\n```\n")
-    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
+
+
+def test_a_link_that_leaves_the_repository_is_reported_even_where_it_resolves(tmp_path):
+    """A sibling checkout exists on a dev machine and nowhere else, so the link is broken on GitHub."""
+    (tmp_path / "repo").mkdir()
+    _doc(tmp_path, "sibling.md", "# Spork\n")
+    source = _doc(tmp_path, "repo/source.md", "See [there](../sibling.md).\n")
+    lines = source.read_text().splitlines()
+    assert cross_file_problems(source, lines, root=tmp_path) == [], (
+        "the target is missing, so this fixture cannot tell leaving the repository from not existing")
+    assert cross_file_problems(source, lines, root=tmp_path / "repo") == [
+        "link points outside the repository: ../sibling.md"]

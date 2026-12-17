@@ -204,20 +204,25 @@ def file_links(lines):
     return found
 
 
-def cross_file_problems(path: pathlib.Path, lines) -> list[str]:
+def cross_file_problems(path: pathlib.Path, lines, *, root: pathlib.Path = REPO_ROOT) -> list[str]:
     """Links from `path` to other files that land nowhere, as lines ready to print.
 
     Raven-specific, and deliberately not folded into `dangling_links`: that function and `toc_problems`
     are character-identical to pyan's copies (see this module's docstring), and resolving a path needs to
     know where the document *is*, which those signatures do not say.
 
-    Every target must exist; a directory counts, since GitHub renders a link to one as its listing. An
-    anchor is checked only in a Markdown target: in a `.py` it is a line number or a fragment GitHub
-    invents, and neither is a heading.
+    Every target must exist inside `root`, the repository; a directory counts, since GitHub renders a link
+    to one as its listing. An anchor is checked only in a Markdown target: in a `.py` it is a line number
+    or a fragment GitHub invents, and neither is a heading.
     """
     problems = []
     for target, maybe_anchor in file_links(lines):
         resolved = (path.parent / target).resolve()
+        if not resolved.is_relative_to(root.resolve()):
+            # Broken on GitHub even when it resolves here: a sibling checkout exists on a dev machine,
+            # and nowhere else.
+            problems.append(f"link points outside the repository: {target}")
+            continue
         if not resolved.exists():
             shown = target if maybe_anchor is None else f"{target}#{maybe_anchor}"
             problems.append(f"link points at a file that does not exist: {shown}")

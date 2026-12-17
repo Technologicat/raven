@@ -307,7 +307,7 @@ Run on all five corpora, medians throughout, clustered → outlier:
 **The margin collapses four- to sixfold on every corpus while local density barely moves.** Local density
 is the measure that does not depend on the clustering at all, so it carries the conclusion: the outliers
 are not in sparse regions. They sit in normally-populated ones, near-equidistant between two clusters —
-which is a *[spork](../../../substrate-independent/glossary.md)* in the exact sense, a case satisfying
+which is a *[spork](https://github.com/Technologicat/substrate-independent/blob/main/glossary.md#spork)* in the exact sense, a case satisfying
 two branches that were assumed exclusive, and evidence about the taxonomy rather than about the paper.
 Here the taxonomy is the cut level: a pile of records sitting between A and B says A and B are one
 cluster at this resolution.
