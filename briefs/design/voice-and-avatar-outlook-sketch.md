@@ -947,7 +947,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        separate and more no-joint training removes only the first, or they are one artifact, now faint enough to
        sound like an echo rather than a warble (Juha). The *s* measure, flat at v1p's level, does not tell them
        apart. **Epoch 6 is the release candidate**
-       for the 54-voice triage, epoch 7 its alternate.
+       for the 54-voice triage, epoch 7 its alternate. For the triage: echo on several texts at epochs 4, 6 and 7, to
+       tell a stable "kanssap" from a one-off; and a few *s*-heavy sentences, where the remaining echo is heard.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
