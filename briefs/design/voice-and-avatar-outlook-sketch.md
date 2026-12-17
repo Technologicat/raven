@@ -887,7 +887,17 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        **The amplifier is in the decoder** (2026-12-17, the same probe): with the spectral norms converged, every input of
        the generator's decoder agrees to rounding (6e-6) between the two ways of batching, and its generated audio still
        differs by 20%, the gradients by 28–87%. So some operation inside the decoder turns rounding-sized differences
-       into a different waveform, which is where the warble lives too; not yet located.
+       into a different waveform, which is where the warble lives too. **Located** (the same probe, every decoder
+       layer's output during the generated-audio pass, first clip, spectral norms converged): everything before the
+       generator, and the F0 it upsamples, agree to 1e-6; **the sine excitation (`generator.m_source.l_sin_gen`)
+       differs by 1e-2**, a factor of 10^4 in one layer; the source branch's `noise_convs` and its instance-normed
+       `noise_res` blocks then reach 0.2–0.7, while the harmonic path's own upsampling stays at 4e-7 and the last layer
+       ends at 7e-3. The sine generator integrates F0 into phase over the whole clip (about 51,000 samples), which
+       accounts for that size without a discontinuity; the source branch's instance norms, dividing by each channel's
+       own spread, magnify it where the source is weak. So the decoder's sensitivity enters through the source branch:
+       F0, sine, `noise_convs`, `noise_res`. A hypothesis, not a finding: the warble, a periodic modulation, may live
+       there too, joint training adjusting that branch adversarially; freezing `m_source`, `noise_convs` and `noise_res`
+       in joint training, a narrower form of the decoder freeze, would test it.
        **Choosing the clips, heard** (`samples/2026-12-17-quality-subset`, pR against pQ, each speaker's best 800 by
        UTMOSv2 with the four worst-by-ear speakers dropped, at 534 and 1,068 joint steps): all metallic; pQ "slightly
        cleaner" or "cleaner of the two" in six voices, pR in one (`af_heart`), no difference in three (Juha). The *s*
