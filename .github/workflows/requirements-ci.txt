@@ -73,6 +73,7 @@ PyYAML==6.0.3
 qoi==0.8.0
 requests==2.34.2
 sseclient-py==2.1.2  # llmclient's SSE transport; needed since test_llmclient/test_scaffold started running here
+spiritlevel==0.1.0  # scripts/gen_postprocessor_manual.py takes its anchor rule from it; the test job runs --check
 tqdm==4.70.1
 trafilatura==2.4.0
 unpythonic==2.5.0

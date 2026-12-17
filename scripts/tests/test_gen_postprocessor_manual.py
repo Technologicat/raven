@@ -1,7 +1,7 @@
 """Whether `scripts/gen_postprocessor_manual.py` renders a filter the way the manual needs it.
 
-**Every case here feeds the generator a filter shaped on purpose**, following the pattern set by
-`test_check_doc_links.py`: a generator that has only ever seen the 21 real filters cannot show what it
+**Every case here feeds the generator a filter shaped on purpose**, following the pattern set by the
+link checker's tests, now in `spiritlevel`: a generator that has only ever seen the 21 real filters cannot show what it
 would do with a malformed one, and the anomaly reports are the part that matters — they are what turns
 a docstring somebody forgot into a line on the console rather than into a silently thinner manual.
 
@@ -75,7 +75,7 @@ def test_a_docstrings_own_wrapping_is_collapsed():
 class TestGeneratedDocument:
     def test_every_contents_link_resolves_to_a_heading_it_generated(self):
         """The regression: anchors were built by a rule that does not match GitHub's."""
-        from scripts.check_doc_links import dangling_links
+        from spiritlevel.links import dangling_links
 
         anomalies = []
         text = build([make_filter("analog_vhs_noise"), make_filter("crt")], anomalies)

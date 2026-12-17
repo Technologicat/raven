@@ -46,3 +46,12 @@ def test_repository_check_passes(script):
             pytest.skip(f"{script} needs `{tool}`, which is not installed here")
     result = subprocess.run([sys.executable, f"scripts/{script}"], cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, f"{script} failed:\n{result.stdout}{result.stderr}"
+
+
+def test_the_docs_links_resolve():
+    """The link check, which CI runs as a step of its own: `spiritlevel` is a package, not a script here."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert re.search(r"^\s+run: spiritlevel links\s*$", text, re.MULTILINE), (
+        f"{WORKFLOW} no longer runs `spiritlevel links`; update this test if it moved")
+    result = subprocess.run([sys.executable, "-m", "spiritlevel", "links"], cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, f"spiritlevel links failed:\n{result.stdout}{result.stderr}"

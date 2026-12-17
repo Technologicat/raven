@@ -204,6 +204,9 @@ dev = [
     "build>=1.6.1",
     # For validating .github/workflows/*.yml during local dev (not used at runtime).
     "pyyaml>=6.0.3",
+    # The docs' links and tables of contents resolve: `spiritlevel links`, run by CI's lint job and by
+    # `scripts/tests/test_repository_checks.py`. `scripts/gen_postprocessor_manual.py` uses its anchor rule.
+    "spiritlevel>=0.1.0",
     # Sampling profiler that attaches to an already-running process, for the
     # "is this hung or is it working?" question a batch job raises once it goes
     # quiet. Needs ptrace permission: `sudo sysctl -w kernel.yama.ptrace_scope=0`,
@@ -360,6 +363,23 @@ omit = [
     "*/vendor/anime4k/*",
     "*/vendor/IconsFontAwesome6.py",
 ]
+
+[tool.spiritlevel.links]
+# Documents whose table of contents is meant to list *every* heading, so that one missing from it is a
+# fault rather than an editorial choice. Add a file here when its TOC is meant to be exhaustive.
+#
+# Most of Raven's Markdown is deliberately not listed. The component READMEs carry a TOC of their
+# top-level sections and stop there — `raven/librarian/README.md` lists 28 of its 47 headings, and
+# `raven/avatar/README.md` 13 of 14 — so demanding completeness of them reports twenty-odd faults that
+# are all the author's intent. The main README is exhaustive, and being checked for it is what caught the
+# one `#####` heading that had never been listed.
+#
+# `CHANGELOG.md` is deliberately partial too, and for a different reason worth stating so that nobody
+# "completes" it later: its TOC lists releases and stops. Ten releases times three sections times up to
+# eight component groups is a hundred lines of contents before a reader reaches any content — and the
+# navigation that would buy is already free twice over, from GitHub's heading outline and from folding
+# in an editor. What a reader scanning that file wants is which release, not which component of 0.2.4.
+complete-toc = ["README.md"]
 
 [tool.ruff]
 line-length = 130

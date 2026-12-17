@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install linters
-        run: pip install ruff pycodestyle
+        run: pip install ruff pycodestyle spiritlevel
 
       - name: Lint with ruff
         run: ruff check . --ignore SIM103
@@ -39,10 +39,12 @@ jobs:
       # The repository checkers in `scripts/`: stdlib only, so they need nothing installed, and about ten
       # seconds together. `check_dependency_versions.py` is left out, since it reads `pdm.lock`, which is
       # not committed. Some of these check Markdown, so a docs-only push can fail here.
+      #
+      # Every line in this step must be a `python scripts/...` call: `scripts/tests/test_repository_checks.py`
+      # reads the list from here, and stops reading at the first line that is not one.
       - name: Repository checks
         run: |
           python scripts/check_ci_imports.py
-          python scripts/check_doc_links.py
           python scripts/check_dotted_names.py
           python scripts/check_exports.py
           python scripts/check_hotkey_tooltips.py
@@ -52,6 +54,11 @@ jobs:
           python scripts/check_server_docs.py
           python scripts/check_todo_structure.py
           python scripts/check_usage_paths.py
+
+      # Links and tables of contents across every tracked Markdown file, by `spiritlevel`, the fleet's shared
+      # checker; which TOCs must be complete is set in `[tool.spiritlevel.links]` in `pyproject.toml`.
+      - name: Check that the docs' links resolve
+        run: spiritlevel links
 
   test:
     needs: lint

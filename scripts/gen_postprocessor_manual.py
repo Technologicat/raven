@@ -32,16 +32,11 @@ __all__ = ["build", "main"]
 # rest of this module does not need -- so importing the module to test its rendering costs nothing, and
 # those tests can run in CI, where torch is deliberately absent.
 
-# The contents listing has to agree with `check_doc_links.py` about what a heading anchors as, so it
-# uses that checker's own rule rather than a second copy of it. Underscores survive slugification and
+# The contents listing has to agree with the link checker about what a heading anchors as, so it uses
+# that checker's own rule rather than a second copy of it. Underscores survive slugification and
 # hyphens do not appear -- `## `analog_vhs_noise`` anchors as `analog_vhs_noise` -- which is exactly
 # the kind of thing a reimplementation gets wrong and a shared function cannot.
-#
-# The repository root goes on the path so that the spelling is `scripts.check_doc_links` whether this
-# runs as a script (where `sys.path[0]` is `scripts/`) or is imported by the tests (where it is the
-# root). The two spellings would otherwise load two copies of the same module.
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from scripts.check_doc_links import slugify  # noqa: E402 -- needs the path entry above
+from spiritlevel.links import slugify
 
 # Where the manual lives: beside the code it is generated from, linked from `raven/avatar/README.md`.
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent

@@ -1285,10 +1285,11 @@ there a split hidden somewhere?" — explicitly not for that day.
 
 ## Tests for the rest of the `scripts/` checkers
 
-*Cluster: testing · Cost: M overall; two or three of them are S · Gate: none · Filed: 2026-09-20 · See also: `scripts/tests/test_check_doc_links.py`*
+*Cluster: testing · Cost: M overall; two or three of them are S · Gate: none · Filed: 2026-09-20 · See also: `tests/test_links.py` in `spiritlevel`*
 
-`check_doc_links.py` got tests on 2026-09-20 and is the only one of the nine that has any.
-`scripts/tests/` now exists as their home, and that module is the pattern: every case feeds the checker
+The link checker got tests on 2026-09-20, and has since moved to `spiritlevel` with them. Four of
+the eleven checkers here have tests now (`check_dotted_names`, `check_option_lists`, `check_server_docs`,
+`check_todo_structure`), in `scripts/tests/`. The link checker's tests are still the pattern: every case feeds the checker
 input broken on purpose, plus a control proving the checker can still see a fault it is meant to catch.
 
 The reason this is worth doing rather than filed for tidiness: an untested checker fails *silently and
