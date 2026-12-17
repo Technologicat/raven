@@ -842,15 +842,21 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        not equivalent to a real batch of 12, which a one-step gradient check on the local AI server is to tell
        (the pull request waits on it, and goes either way if the patch is exact: Juha, 2026-12-17). The larger batch
        does not cure the warble either.
-       **But pK did not test batch 12** (2026-12-17): the lab's `accum-probe.py`, one Stage 2 step on the local AI
-       server with every random draw pinned, finds four accumulated micro-batches of 3 (even with the full batch's crop)
-       computing a generator gradient as different from a real batch of 12's as a different draw of 12 clips is (relative
-       difference 39–95% per module, cosine 0.43–0.92, against 46–118% between two draws), with the discriminators held
-       so that the two should agree exactly. So pK is a run of accumulated batches of 3, not of batch 12, and its
-       metallic sound says nothing yet about batch 12 (Juha: the micro-batched run is invalid as such; fix the agreement,
-       then retrain). The discriminator-timing difference the accumulation cannot avoid is negligible beside that: one
-       discriminator step changes the generator's gradient by 0.07–0.7%, two to three orders of magnitude below the
-       draw-to-draw change, so an exact two-pass accumulation is not worth its 30–40% of time.
+       **But pK did not test batch 12** (2026-12-17): Stage 2 crops a batch's clips to its shortest, so accumulated
+       batches of 3 trained on longer segments than batch 12 would (2.24 s against 1.87 s on average, simulated over
+       our list). So pK is a run of accumulated batches of 3, and its metallic sound says nothing yet about batch 12
+       (Juha: fix the agreement, then retrain). The lab's `kikiri-micro-batch.patch` fixes the crop: full batches
+       loaded and trained in micro-batches with the full batch's crop; run pM is pK with it. The lab's `accum-probe.py`
+       (one Stage 2 step on the local AI server, every random draw pinned) then measured what remains: the
+       discriminators' step timing changes the generator's gradient by under 0.7%, against 46–118% between two draws
+       of 12 clips, negligible, so an exact two-pass accumulation is not worth its 30–40% of time; and the relativistic
+       loss's batch median changed nothing visible. The micro-batched gradient still differs from the native one by
+       39–94%, but that is the step amplifying rounding: every module agrees to rounding except the prosody style
+       encoder, 1e-3 apart on identical input (other kernels for another batch size, presumably), and scaling its
+       output by 1 + 1e-6 in a native step alone moves the gradient by 22–80%. So the accumulation is right up to
+       rounding and equivalent to a full batch in distribution; no two ways of computing this gradient agree
+       pointwise. Why it is so sensitive is not known; a discontinuity (the sine source's voiced/unvoiced threshold,
+       the relativistic loss's mask) is the guess.
        **The dose of joint training, heard** (2026-12-17; `samples/2026-12-17-joint-dose`, run pR: pJ's recipe on a random
        800-line subset, epochs after about 267, 534, 800 and 1,068 joint steps, kikiri's Victoria's dose at the last):
        "I'm not picking up warble in most of the voices this time - but the metallic effect is there, for every ep of
