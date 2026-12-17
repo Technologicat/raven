@@ -868,7 +868,14 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        counted in optimizer steps of joint training, every metallic run had about a thousand or fewer (pR 267–1,068,
        pK and E 908, by accumulation) and every warbly one 3,633 (pJ, F, D), so the metallic sound may be an early stage
        of joint training and the warble a later one, pK's metallic sound then coming from its fewer steps rather than
-       its batch; continuing an accumulated run to about 3,600 steps would test it. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       its batch; continuing an accumulated run to about 3,600 steps would test it.
+       **Whether the cepstrum tells warble from metallic** (Juha's question, 2026-12-17; `vowel-echo.py --max-ms 30`): no.
+       At 2.71 ms, pK's own peak: pN −0.015, v1's epoch 10 (the most warbly) −0.021, pR's epochs 4 and 7 (metallic)
+       −0.007 and +0.007, pJ −0.002, pK +0.039, so it is pK's, not the metallic sound's. At 12.5 ms: +0.016, +0.028,
+       +0.030, +0.054, +0.065, +0.072 in the same order, rising with the dose of joint training rather than with the
+       warble. At 25 ms the vowels stay near zero (+0.001 to +0.015), so the duration-frame echo is the *s*'s. Like the
+       *s* measure, the cepstrum marks drift from a clean checkpoint and not which artifact. Noted: pR's epoch 7 also
+       peaks at 8.33 ms, a third of the duration frame, beside 12.5 ms, a half. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
