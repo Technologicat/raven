@@ -877,7 +877,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        +0.030, +0.054, +0.065, +0.072 in the same order, rising with the dose of joint training rather than with the
        warble. At 25 ms the vowels stay near zero (+0.001 to +0.015), so the duration-frame echo is the *s*'s. Like the
        *s* measure, the cepstrum marks drift from a clean checkpoint and not which artifact. Noted: pR's epoch 7 also
-       peaks at 8.33 ms, a third of the duration frame, beside 12.5 ms, a half. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       peaks at 8.33 ms, a third of the duration frame, beside 12.5 ms, a half.
+       **Warble and metallic may be one phenomenon** (Juha's hypothesis, 2026-12-17): two manifestations of the same
+       artifact, sounding different by the waveform it modulates or by its strength, alike to the spectral and cepstral
+       measures. Consistent with it so far: both arrive only with joint training, every measure that rises for one
+       rises for the other, and within run pR the same recipe went from metallic towards warble with the dose
+       (`bm_george` from its second epoch). **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
