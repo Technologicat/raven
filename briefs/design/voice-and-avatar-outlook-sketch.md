@@ -899,9 +899,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        there too, joint training adjusting that branch adversarially; freezing `m_source`, `noise_convs` and `noise_res`
        in joint training, a narrower form of the decoder freeze, would test it.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
-       `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today; `ff_siwis`
-       (its accent is wanted), the other non-English voices, and more of the English ones for variety, as soon as a
-       checkpoint carries them well, the 54-voice triage deciding, a v2 if need be.
+       `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
+       aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
+       voices'), and variety, more voices whatever their language, English ones included; each as soon as a checkpoint
+       carries the voice well, the 54-voice triage deciding, a v2 if need be.
        **Choosing the clips, heard** (`samples/2026-12-17-quality-subset`, pR against pQ, each speaker's best 800 by
        UTMOSv2 with the four worst-by-ear speakers dropped, at 534 and 1,068 joint steps): all metallic; pQ "slightly
        cleaner" or "cleaner of the two" in six voices, pR in one (`af_heart`), no difference in three (Juha). The *s*
