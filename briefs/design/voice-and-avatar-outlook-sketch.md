@@ -911,6 +911,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        1.42 s against 3.46, an epoch of the full set about 1.5 h against 3.5. The `no_grad` saves the memory (batch 3 now
        fits 22 s clips: 21.0 GB, out of memory before at 24.1); batch 4 still does not. Both change no gradient (the
        `no_grad` measured to rounding; anomaly detection only checks). Run pS took both.
+       **The recipe for the final product, tentatively** (agreed 2026-12-17, until a finding overturns it): the full
+       training set for Stage 1 and the non-joint part of Stage 2, where breadth teaches pronunciation, durations and
+       prosody for any text and any voicepack; joint training only as a small dose, or none. kikiri's Victoria had
+       about 266 joint steps at batch 12, and pR matched that dose and was still metallic, so the dose alone does not
+       explain kikiri's cleanness (its single synthetic speaker, or its base, may). If pS's frozen source branch is
+       clean at pR's dose, a short joint phase with it frozen is the candidate recipe; if not, the pN path, no joint
+       training, stays the release candidate.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
