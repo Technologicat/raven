@@ -206,7 +206,7 @@ dev = [
     "pyyaml>=6.0.3",
     # The docs' links and tables of contents resolve: `spiritlevel links`, run by CI's lint job and by
     # `scripts/tests/test_repository_checks.py`. `scripts/gen_postprocessor_manual.py` uses its anchor rule.
-    "spiritlevel>=0.1.0",
+    "spiritlevel>=0.2.0",
     # Sampling profiler that attaches to an already-running process, for the
     # "is this hung or is it working?" question a batch job raises once it goes
     # quiet. Needs ptrace permission: `sudo sysctl -w kernel.yama.ptrace_scope=0`,
