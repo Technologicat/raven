@@ -904,6 +904,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        +0.128, with pJ's +0.126 and below pK's +0.162. So the crop was part of pK's metallic sound, not all of it; pM
        made pK's 908 optimizer steps, so the metallic-early hypothesis stands. Whether the micro-batch patch goes
        upstream waits on the maintainer's call, after pS.
+       **Stage 2, 2.4 times faster** (2026-12-17; the lab's `train-bench.sh` and `memory-fit.sh`, the personal machine's
+       4090 in night mode, batch 3): kikiri's `train_second.py` turns on autograd's anomaly detection unconditionally;
+       with it off (the lab's `kikiri-anomaly-switch.patch`, a finite-loss tripwire in its place, Juha's suggestion) and
+       the unused decoder pass under `no_grad` (`kikiri-gt-pred-nograd.patch`, after upstream's open #4), a step takes
+       1.42 s against 3.46, an epoch of the full set about 1.5 h against 3.5. The `no_grad` saves the memory (batch 3 now
+       fits 22 s clips: 21.0 GB, out of memory before at 24.1); batch 4 still does not. Both change no gradient (the
+       `no_grad` measured to rounding; anomaly detection only checks). Run pS took both.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
