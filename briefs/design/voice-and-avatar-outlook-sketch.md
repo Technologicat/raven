@@ -841,7 +841,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        batch of 12 brought E's metallic sound**: either batch 12 itself does, on this data, or the accumulation is
        not equivalent to a real batch of 12, which a one-step gradient check on the local AI server is to tell
        (the pull request waits on it, and goes either way if the patch is exact: Juha, 2026-12-17). The larger batch
-       does not cure the warble either. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       does not cure the warble either.
+       **But pK did not test batch 12** (2026-12-17): the lab's `accum-probe.py`, one Stage 2 step on the local AI
+       server with every random draw pinned, finds four accumulated micro-batches of 3 (even with the full batch's crop)
+       computing a generator gradient as different from a real batch of 12's as a different draw of 12 clips is (relative
+       difference 39–95% per module, cosine 0.43–0.92, against 46–118% between two draws), with the discriminators held
+       so that the two should agree exactly. So pK is a run of accumulated batches of 3, not of batch 12, and its
+       metallic sound says nothing yet about batch 12 (Juha: the micro-batched run is invalid as such; fix the agreement,
+       then retrain). The discriminator-timing difference the accumulation cannot avoid is negligible beside that: one
+       discriminator step changes the generator's gradient by 0.07–0.7%, two to three orders of magnitude below the
+       draw-to-draw change, so an exact two-pass accumulation is not worth its 30–40% of time. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
