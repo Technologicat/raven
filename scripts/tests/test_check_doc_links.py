@@ -184,3 +184,35 @@ def test_a_link_into_a_non_markdown_file_is_left_alone(tmp_path):
     _doc(tmp_path, "mod.py", "x = 1\n")
     source = _doc(tmp_path, "source.md", "See [there](mod.py#L1).\n")
     assert cross_file_problems(source, source.read_text().splitlines()) == []
+
+
+def test_a_plain_link_to_a_file_that_does_not_exist_is_reported(tmp_path):
+    """A link with no anchor is the commonest kind, and a moved or renamed file breaks it the same way."""
+    source = _doc(tmp_path, "source.md", "See [there](tests/test_compiler.py).\n")
+    assert cross_file_problems(source, source.read_text().splitlines()) == [
+        "link points at a file that does not exist: tests/test_compiler.py"]
+
+
+def test_a_plain_link_to_a_file_that_exists_is_accepted(tmp_path):
+    """The control for the case above, resolved from the linking document rather than the repo root."""
+    (tmp_path / "sub").mkdir()
+    _doc(tmp_path, "sub/config.py", "x = 1\n")
+    source = _doc(tmp_path, "sub/README.md", "See [there](config.py).\n")
+    assert cross_file_problems(source, source.read_text().splitlines()) == []
+    rooted = _doc(tmp_path, "sub/ROOTED.md", "See [there](sub/config.py).\n")
+    assert cross_file_problems(rooted, rooted.read_text().splitlines()) == [
+        "link points at a file that does not exist: sub/config.py"]
+
+
+def test_a_link_to_a_directory_is_accepted(tmp_path):
+    """GitHub renders a link to a directory as its listing, so `[doc/](doc/)` is a working link."""
+    (tmp_path / "doc").mkdir()
+    source = _doc(tmp_path, "source.md", "See [the docs](doc/), not [these](nodoc/).\n")
+    assert cross_file_problems(source, source.read_text().splitlines()) == [
+        "link points at a file that does not exist: nodoc/"]
+
+
+def test_a_link_shaped_call_in_a_fenced_block_is_code_rather_than_a_link(tmp_path):
+    """`job[0](*args)` has the shape of a link; inside a fence it is Python."""
+    source = _doc(tmp_path, "source.md", "```python\njob[0](*args)\n```\n")
+    assert cross_file_problems(source, source.read_text().splitlines()) == []

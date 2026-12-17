@@ -9,8 +9,9 @@ at a heading long after the heading has been renamed.
 This is the docs-side sibling of `check_usage_paths.py`, which asks whether a `python -m raven...` line
 still names a module. Same rot, same reason nothing else catches it: no import, no lint, no test.
 
-**Anchors into other documents are checked too** (`](other.md#target)`), by resolving the path from the
-linking document and reading the target's headings; see `cross_file_problems`. That half is Raven's own —
+**Links to other files are checked too**: that the file exists (`](config.py)`), and for a Markdown target
+with an anchor (`](other.md#target)`), that it has that heading — by resolving the path from the linking
+document and reading the target's headings; see `cross_file_problems`. That half is Raven's own —
 generalizing link checks fleet-wide is tracked in `~/.claude`'s `TODO_DEFERRED.md` under the
 internal-reference-check item.
 
@@ -47,7 +48,7 @@ import subprocess
 import sys
 
 __all__ = ["slugify", "heading_anchors", "toc_anchors", "dangling_links", "toc_problems",
-           "cross_file_anchor_links", "cross_file_problems",
+           "file_links", "cross_file_problems",
            "tracked_markdown", "check_file", "main"]
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -55,10 +56,11 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 # A list item that is nothing but a link to an anchor in this same document.
 TOC_ENTRY = re.compile(r"^\s*- \[.*\]\(#([^)]+)\)\s*$")
 ANCHOR_LINK = re.compile(r"\[[^\]]*\]\(#([^)]+)\)")
-# A link into a *heading of another document*: `[text](../papers/README.md#what-it-repairs)`. The same
-# failure `ANCHOR_LINK` exists to catch, one file over — and the commoner one now that the manuals link to
-# each other, since renaming a heading is a local edit whose consequences are not.
-CROSS_FILE_ANCHOR = re.compile(r"\[[^\]]*\]\(([^)#\s]+)#([^)\s]+)\)")
+# A link to *another file*, with or without a heading: `[text](../papers/README.md#what-it-repairs)`,
+# `[text](config.py)`. The same failure `ANCHOR_LINK` exists to catch, one file over — and the commoner one
+# now that the manuals link to each other, since renaming a heading or moving a file is a local edit whose
+# consequences are not. Group 2 is empty when there is no `#anchor`.
+FILE_LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#([^)\s]+))?\)")
 # An inline code span. A whole link inside one is being *quoted*, not made.
 INLINE_CODE = re.compile(r"`[^`]*`")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
@@ -178,8 +180,10 @@ def tracked_markdown() -> list[pathlib.Path]:
     return [REPO_ROOT / name for name in listing.split("\0") if name]
 
 
-def cross_file_anchor_links(lines):
-    """`(target, anchor)` for every link into another document's heading, fences and code spans skipped.
+def file_links(lines):
+    """`(target, maybe_anchor)` for every link to another file, fences and code spans skipped.
+
+    `maybe_anchor` is `None` for a link to the file as a whole.
 
     Same exclusions as `dangling_links`, for the same reason: a document explaining the syntax is writing
     *about* a link rather than making one. External links are dropped here rather than by the caller —
@@ -193,32 +197,34 @@ def cross_file_anchor_links(lines):
             continue
         if in_fence:
             continue
-        for target, anchor in CROSS_FILE_ANCHOR.findall(INLINE_CODE.sub("", line)):
+        for target, anchor in FILE_LINK.findall(INLINE_CODE.sub("", line)):
             if "://" in target or target.startswith("mailto:"):
                 continue
-            found.append((target, anchor))
+            found.append((target, anchor or None))
     return found
 
 
 def cross_file_problems(path: pathlib.Path, lines) -> list[str]:
-    """Cross-file anchor links from `path` that land nowhere, as lines ready to print.
+    """Links from `path` to other files that land nowhere, as lines ready to print.
 
     Raven-specific, and deliberately not folded into `dangling_links`: that function and `toc_problems`
     are character-identical to pyan's copies (see this module's docstring), and resolving a path needs to
     know where the document *is*, which those signatures do not say.
 
-    Only Markdown targets are checked. A link into a `.py` carries a line anchor or a fragment GitHub
-    invents, and neither is a heading; a target that does not exist at all is reported, since that is the
-    same rot one step earlier.
+    Every target must exist; a directory counts, since GitHub renders a link to one as its listing. An
+    anchor is checked only in a Markdown target: in a `.py` it is a line number or a fragment GitHub
+    invents, and neither is a heading.
     """
     problems = []
-    for target, anchor in cross_file_anchor_links(lines):
+    for target, maybe_anchor in file_links(lines):
         resolved = (path.parent / target).resolve()
-        if not resolved.is_file():
-            problems.append(f"link points at a file that does not exist: {target}#{anchor}")
+        if not resolved.exists():
+            shown = target if maybe_anchor is None else f"{target}#{maybe_anchor}"
+            problems.append(f"link points at a file that does not exist: {shown}")
             continue
-        if resolved.suffix.lower() != ".md":
+        if maybe_anchor is None or not resolved.is_file() or resolved.suffix.lower() != ".md":
             continue
+        anchor = maybe_anchor
         headings = set(heading_anchors(resolved.read_text(encoding="utf-8").splitlines()))
         if anchor not in headings:
             problems.append(f"link points at no heading in {target}: #{anchor}")
