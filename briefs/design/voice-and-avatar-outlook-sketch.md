@@ -858,6 +858,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        delay while the pitch peaks (at 1/F0) smear out; with a clean vowel given an injected echo as the control
        that the peak can show. pK against pJ and v1p, for a metallic period. ("Echo" in this sketch means the
        digital effect, a delayed copy, as Juha has used it throughout; the acoustic kind is reverb.)
+       **The vowels, measured** (2026-12-17; the lab's `scripts/vowel-echo.py`, three texts, five voices, two renders
+       each, 1,700–2,400 vowel frames per checkpoint; its control, v1p's audio given an injected 3 ms echo of gain
+       0.3, peaks at exactly 3.00 ms, +0.153): **pJ's and pK's strongest cepstral peak is at exactly 12.5 ms, the
+       decoder's frame** (300 samples): +0.065 and +0.072, against v1p's +0.018 and stock Kokoro's −0.005, with the
+       neighbouring bins (±0.04 ms) near zero. So the vowels carry a copy one decoder frame back, as the *s* carries
+       one a duration frame back, and joint training strengthens both. **pK alone has a peak at 2.71 ms** (65
+       samples, about 369 Hz), +0.039, where v1p, pJ and stock are all negative (−0.002 to −0.019): a candidate for
+       the metallic sound, not a multiple of either frame. Stock Kokoro's curve is flat overall (its strongest peak
+       +0.008, against +0.046 for v1p), so all our checkpoints carry more fixed-delay structure than Kokoro's own.
        **v1p's epoch 3, heard** (Juha, 2026-12-16; `samples/2026-12-16-v1p-ep03`, twelve voices against v1's epoch 3,
        both before joint training; verdicts in the lab's `listening/kokoro-voices.md`): **cleaner on Kokoro's
        voices** — `af_heart`'s slight echo in "kansa, kanssa" gone or weaker, `af_nova` cleaner, `am_echo`'s warble on
