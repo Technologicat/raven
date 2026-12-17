@@ -1285,12 +1285,13 @@ there a split hidden somewhere?" — explicitly not for that day.
 
 ## Tests for the rest of the `scripts/` checkers
 
-*Cluster: testing · Cost: M overall; two or three of them are S · Gate: none · Filed: 2026-09-20 · See also: `tests/test_links.py` in `spiritlevel`*
+*Cluster: testing · Cost: M overall; the first two are S · Gate: none · Filed: 2026-09-20 · See also: `tests/test_links.py` in `spiritlevel`*
 
-The link checker got tests on 2026-09-20, and has since moved to `spiritlevel` with them. Four of
-the eleven checkers here have tests now (`check_dotted_names`, `check_option_lists`, `check_server_docs`,
-`check_todo_structure`), in `scripts/tests/`. The link checker's tests are still the pattern: every case feeds the checker
-input broken on purpose, plus a control proving the checker can still see a fault it is meant to catch.
+Six checkers have no tests yet. Four others do, in `scripts/tests/` (`check_dotted_names`,
+`check_option_lists`, `check_server_docs`, `check_todo_structure`), and the link checker took its tests
+along when it moved to `spiritlevel`. Those are the pattern: every case feeds the checker input broken on
+purpose, plus a control proving the checker can still see a fault it is meant to catch.
+`check_lint_canary.py` needs none, being a control itself: its fixture is its test.
 
 The reason this is worth doing rather than filed for tidiness: an untested checker fails *silently and
 in the reassuring direction*. It reports nothing, which is indistinguishable from a clean repository,
@@ -1305,9 +1306,10 @@ They are not uniformly cheap, which is the thing to know before picking one up:
 - **Mostly pure, so mostly fixtures-free:** `check_exports.py` (six functions, one touching the repo)
   and `check_dependency_versions.py` (nine, three). Start here.
 - **Repo-walkers throughout,** so they need a fixture tree or a `tmp_path` sandbox before anything can
-  be asserted: `check_ci_imports.py` (seven of seven), `check_usage_paths.py` (four of four),
-  `check_todo_structure.py` (two of two).
-- **In between:** `check_module_maps.py`, `check_option_lists.py`, `check_hotkey_tooltips.py`.
+  be asserted: `check_ci_imports.py` (seven of seven) and `check_usage_paths.py` (four of four).
+  - `check_usage_paths.py` is a candidate to move to `spiritlevel`, generalized from `python -m raven...`
+    to any package. If it moves, its tests are written there, as the link checker's were.
+- **In between:** `check_module_maps.py` and `check_hotkey_tooltips.py`.
 
 The tests run locally rather than in CI, which scopes `pytest` to `raven/`. That is deliberate — these
 are development helpers, and the local suite runs before a push anyway — so this item wants no workflow
