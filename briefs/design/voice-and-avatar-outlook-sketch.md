@@ -850,7 +850,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        metallic sound says nothing yet about batch 12 (Juha: the micro-batched run is invalid as such; fix the agreement,
        then retrain). The discriminator-timing difference the accumulation cannot avoid is negligible beside that: one
        discriminator step changes the generator's gradient by 0.07–0.7%, two to three orders of magnitude below the
-       draw-to-draw change, so an exact two-pass accumulation is not worth its 30–40% of time. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       draw-to-draw change, so an exact two-pass accumulation is not worth its 30–40% of time.
+       **The dose of joint training, heard** (2026-12-17; `samples/2026-12-17-joint-dose`, run pR: pJ's recipe on a random
+       800-line subset, epochs after about 267, 534, 800 and 1,068 joint steps, kikiri's Victoria's dose at the last):
+       "I'm not picking up warble in most of the voices this time - but the metallic effect is there, for every ep of
+       pR. Also, subjective loudness gets louder as the episodes go on" (Juha; `bm_george` warbles in "kanssa" from the
+       second, maybe the women's blend too). The *s* measure rises steadily with the dose: +0.038, +0.070, +0.098,
+       +0.125 (v1p's epoch 3 +0.020, pJ +0.126), so by 1,068 steps it is where pJ's 3,633 put it, a metallic checkpoint
+       and a warbly one alike. The loudness is not the RMS level (−26.0 to −27.1 dB, no trend), the share above 4 kHz
+       (no trend) or the crest factor (18.1 to 17.5 dB, too small); unexplained. **A hypothesis from it, not tested**:
+       counted in optimizer steps of joint training, every metallic run had about a thousand or fewer (pR 267–1,068,
+       pK and E 908, by accumulation) and every warbly one 3,633 (pJ, F, D), so the metallic sound may be an early stage
+       of joint training and the warble a later one, pK's metallic sound then coming from its fewer steps rather than
+       its batch; continuing an accumulated run to about 3,600 steps would test it. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
