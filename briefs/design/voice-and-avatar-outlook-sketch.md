@@ -852,7 +852,9 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        of 12 clips, negligible, so an exact two-pass accumulation is not worth its 30–40% of time; and the relativistic
        loss's batch median changed nothing visible. The micro-batched gradient still differs from the native one by
        39–94%, but that is the step amplifying rounding: every module agrees to rounding except the prosody style
-       encoder, 1e-3 apart on identical input (other kernels for another batch size, presumably), and scaling its
+       encoder, 1e-3 apart on identical input (likely its spectral normalization, whose power iteration advances with
+       each train-mode call, and the step calls it once per clip first: 12 times in a batch of 12, 3 in a
+       micro-batch; not isolated by test), and scaling its
        output by 1 + 1e-6 in a native step alone moves the gradient by 22–80%. So the accumulation is right up to
        rounding and equivalent to a full batch in distribution; no two ways of computing this gradient agree
        pointwise. Why it is so sensitive is not known; a discontinuity (the sine source's voiced/unvoiced threshold,
