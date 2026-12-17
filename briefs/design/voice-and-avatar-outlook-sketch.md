@@ -898,6 +898,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        F0, sine, `noise_convs`, `noise_res`. A hypothesis, not a finding: the warble, a periodic modulation, may live
        there too, joint training adjusting that branch adversarially; freezing `m_source`, `noise_convs` and `noise_res`
        in joint training, a narrower form of the decoder freeze, would test it.
+       **A real batch of 12, heard** (2026-12-17; `samples/2026-12-17-batch-12`, run pM: batches of 12 trained as
+       micro-batches of 3 with the whole batch's crop, `kikiri-micro-batch.patch`, one epoch from v1p's epoch 3): "pM -
+       slightly cleaner than pK, but possibly still metallic. nova and echo clean, as usual" (Juha); the *s* measure
+       +0.128, with pJ's +0.126 and below pK's +0.162. So the crop was part of pK's metallic sound, not all of it; pM
+       made pK's 908 optimizer steps, so the metallic-early hypothesis stands. Whether the micro-batch patch goes
+       upstream waits on the maintainer's call, after pS.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
