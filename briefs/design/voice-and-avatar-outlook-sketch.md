@@ -852,9 +852,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        of 12 clips, negligible, so an exact two-pass accumulation is not worth its 30–40% of time; and the relativistic
        loss's batch median changed nothing visible. The micro-batched gradient still differs from the native one by
        39–94%, but that is the step amplifying rounding: every module agrees to rounding except the prosody style
-       encoder, 1e-3 apart on identical input (likely its spectral normalization, whose power iteration advances with
-       each train-mode call, and the step calls it once per clip first: 12 times in a batch of 12, 3 in a
-       micro-batch; not isolated by test), and scaling its
+       encoder, 1e-3 apart on identical input (its spectral normalization, whose power iteration advances with each
+       train-mode call, and the step calls it once per clip first: 12 times in a batch of 12, 3 in a micro-batch;
+       confirmed, since with every spectral norm converged after the checkpoint load the encoder agrees to 7e-6, the
+       checkpoint's saved state having lagged, its u moving by up to 1.4), and scaling its
        output by 1 + 1e-6 in a native step alone moves the gradient by 22–80%. So the accumulation is right up to
        rounding and equivalent to a full batch in distribution; no two ways of computing this gradient agree
        pointwise. Why it is so sensitive is not known; a discontinuity (the sine source's voiced/unvoiced threshold,
@@ -882,7 +883,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        artifact, sounding different by the waveform it modulates or by its strength, alike to the spectral and cepstral
        measures. Consistent with it so far: both arrive only with joint training, every measure that rises for one
        rises for the other, and within run pR the same recipe went from metallic towards warble with the dose
-       (`bm_george` from its second epoch). **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
+       (`bm_george` from its second epoch).
+       **The amplifier is in the decoder** (2026-12-17, the same probe): with the spectral norms converged, every input of
+       the generator's decoder agrees to rounding (6e-6) between the two ways of batching, and its generated audio still
+       differs by 20%, the gradients by 28–87%. So some operation inside the decoder turns rounding-sized differences
+       into a different waveform, which is where the warble lives too; not yet located.
+       **Choosing the clips, heard** (`samples/2026-12-17-quality-subset`, pR against pQ, each speaker's best 800 by
+       UTMOSv2 with the four worst-by-ear speakers dropped, at 534 and 1,068 joint steps): all metallic; pQ "slightly
+       cleaner" or "cleaner of the two" in six voices, pR in one (`af_heart`), no difference in three (Juha). The *s*
+       measure does not resolve it (pQ +0.066 and +0.145, pR +0.070 and +0.125). **The flagged speakers, dropped or
+       halved** (`samples/2026-12-17-flagged-speakers`, pQ against pW): "both Q and W metallic" in eight voices, nova and
+       echo no different from v1p's epoch 3, small differences either way (Juha; pW +0.060 and +0.175, the highest yet).
+       So the data's quality is a small lever: the metallic sound comes with the joint training at any dose tried. **The 25 ms measure, per voice** (recorded before the tags): from v1p's epoch 3 it rises in
        all ten voices for pJ (+0.031 → +0.133 overall) and for pK (+0.169), so at the checkpoint level it called both
        worse, which they are. But it does not say which: pK's `am_echo`, heard remarkably clean, rose to +0.215, among
        the highest, and pK's metallic voices rose as much as its warbly ones. So it marks a checkpoint drifting from a
