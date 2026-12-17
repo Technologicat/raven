@@ -925,6 +925,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        suggested (the lab's `weight-drift.py`: joint training moves the whole decoder by 3–6%, `noise_convs` most at
        7.4% in pJ, and the sine source `m_source` not at all, its linear layer getting no gradient). By the plan above,
        **the pN path, no joint training, is the release candidate.**
+       **The training data carries no such echo** (2026-12-17; the lab's `data-echo.py`, the two measures on WAV files
+       with the *s* and vowel frames picked by spectrum, there being no phone alignment for the clips). Whether pN's
+       remaining echo came from the data was the question (Juha), Stage 1 needing no rerun for the fixes: v1p's
+       already has the only one that changes its numbers, the pitch extractor's. On 300 clips per source, the *s* at
+       25 ms is +0.002, −0.003 and −0.002 (Common Voice, LibriVox, VoxPopuli; ± 0.002 at most, 1,600–3,700 frames),
+       and the vowel cepstra show no peak at 12.5 or 25 ms. The instrument check, the v1p-branches set's renders
+       measured the same way: the *s* in the span method's order (pK +0.227, pJ +0.142, v1p +0.094, pN +0.062; about
+       40 frames each, ± 0.02), all higher than that method's values, and the 12.5 ms cepstral peak in pJ and pK
+       (+0.074, +0.083) and not in v1p or pN; an injected 3 ms echo shows at +0.151. So the fixed-delay structure is
+       the model's, not the data's, by these two measures; whether they capture the warble a listener hears is open.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
