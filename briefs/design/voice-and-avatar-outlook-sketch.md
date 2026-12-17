@@ -935,6 +935,15 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        40 frames each, ± 0.02), all higher than that method's values, and the 12.5 ms cepstral peak in pJ and pK
        (+0.074, +0.083) and not in v1p or pN; an injected 3 ms echo shows at +0.151. So the fixed-delay structure is
        the model's, not the data's, by these two measures; whether they capture the warble a listener hears is open.
+       **pN continued, heard** (2026-12-17; `samples/2026-12-17-pN-continued`, run pN2, three more no-joint epochs
+       after pN's epoch 4, 0.6 s a step with anomaly detection off): the *s* measure stays flat (+0.013, +0.017,
+       +0.014, +0.012 for epochs 4–7), so more no-joint training adds no echo, and the ear picks among them. Epoch 6
+       was named best or fine in eight of the twelve voices, epoch 7 in seven (Juha: heart, emma, michael and the
+       female blend best at 6; sarah, adam and the male blend at 7; nova, siwis and george fine at both). Remarks
+       beside it: bella, sarah and emma "slightly metallic", as already at v1p's epoch 3; siwis "vocals sound like they
+       have reverb"; a slight echo in the *s* of "kanssa" in both blends; and echo, clean at v1p's epoch 3, has "a
+       sudden stop after "kanssa", sounds like "kanssap"" at epochs 6 and 7. **Epoch 6 is the release candidate**
+       for the 54-voice triage, epoch 7 its alternate.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
