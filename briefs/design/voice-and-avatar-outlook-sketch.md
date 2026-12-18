@@ -43,7 +43,11 @@ Finnish as a language, the checkpoint loader, Python 3.14 and 3.15, and the drop
 commit back to kikiri can be asked, though Kokoro, not kikiri, is the name people know. **The training side**:
 bug fixes go to kikiri as pull requests (the first, the silent non-load, posted 2026-12-14); if kikiri never
 answers, we publish our patched StyleTTS 2 too, since we cannot know that no user will ever want to train, and
-the patched code already exists. **The name** must be Kokoro-shaped, with a small edit distance to "Kokoro" so
+the patched code already exists. **Superseded 2026-12-18** (Juha): the training side is vendored into Kokkoro now,
+inference and training in one repository, whether or not kikiri answers; pull requests upstream are a courtesy, and
+a vendored part can be dropped if its upstream becomes active again, which is not expected (many TTS models of 40M
+parameters and smaller have appeared in the past year; Kokoro's 82M is distinguished by its timestamps, and
+fine-tuning it for Finnish proved workable). The lab's `briefs/monorepo.md` carries the plan. **The name** must be Kokoro-shaped, with a small edit distance to "Kokoro" so
 people make the connection, and type on any keyboard (no *ä*); failing a pun that meets those, a plain
 `kokoro-finnish`, for discoverability. **Chosen: Kokkoro** (Juha, 2026-12-14): one edit from Kokoro, the doubled consonant
 being the Finnish length contrast our length test checks (*tuli*, *tulli*), with *kokko*, the midsummer bonfire,
