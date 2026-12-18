@@ -976,6 +976,19 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        pronunciation; no pause at the comma, also valid, as in casual or enthusiastic speech. So the "kanssap" belongs
        to the length test alone, where "kanssa." is followed by "Tuuli", another stop (perhaps its closure, cut short
        by the pause; not checked). am_echo stays a first voice.
+       **The echo after a stop's release is at 12.5 ms, the decoder's frame** (2026-12-18; the lab's `burst-echo.py`:
+       stop releases found by a near-silent closure and a sharp rise above 2 kHz, the release's first 8 ms correlated
+       with the band 3–40 ms later; on `burst-pool.sh`'s renders, twelve stop-rich sentences by six Kokoro voices, 290–
+       590 releases per checkpoint). An injected 25 ms echo reads +0.441; the training data reads within ±0.016 at every
+       delay (Common Voice, LibriVox, VoxPopuli, 400–1,300 releases each). At 12 and 12.5 ms: stock English Kokoro
+       −0.022 and −0.004, kikiri's German base +0.010 and +0.020, kikiri's Victoria +0.012 and −0.019; v1p's epoch 3
+       +0.056 and +0.033, pN's epoch 4 +0.054 and +0.027, pN2's epoch 6 +0.043 and +0.036; pJ +0.082 and +0.106, pK
+       +0.087 and +0.123. At 25 ms nothing stands out (+0.007 to +0.046, the largest in pK, about a second echo of the
+       first). So: the delay is the decoder's hop (300 samples), not the duration frame; our Finnish training puts a
+       weak copy there, before any joint training, which more no-joint epochs leave as it is; joint training roughly
+       doubles it; neither base has it. Victoria's metallic sound does not show here, so it is either another artifact
+       or one this measure does not reach. Heard as a pitch, a 12.5 ms repetition would sit near 80 Hz (E2), an
+       octave above 25 ms's.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
