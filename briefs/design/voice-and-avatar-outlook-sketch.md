@@ -995,10 +995,22 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        their recordings in level, spectral envelopes correlating 0.98–0.99). At 12 and 12.5 ms: the recordings −0.008
        and +0.006 (an injected 12.5 ms echo +0.513); v1p's Stage 1 end, v1p's Stage 2 epoch 3 and pN2's epoch 6 all
        +0.018 and +0.011, identical, the decoder and the encoders feeding it being unchanged since Stage 1; pJ +0.067
-       and +0.090; the German base +0.025 and +0.048. So our no-joint decoder, given real curves, makes no more echo
-       than the noise (it did +0.043 to +0.056 at 12 ms in inference): **the no-joint echo comes from what the
-       predictor feeds the decoder** (its F0 and energy curves, or its durations), and Stage 1 needs no retrain for
-       it. Joint training's echo is in the decoder itself, as the drift map suggested.
+       and +0.090; the German base +0.025 and +0.048. So our no-joint decoder, given real curves on the training
+       speakers, makes little echo, against +0.043 to +0.056 at 12 ms in inference; but that comparison is not like
+       for like (inference was measured on Kokoro's voicepacks reading the pool's texts, the resynthesis on the
+       training speakers' own clips), so the difference may be the predictor or the voicepacks. Joint training's echo
+       is in the decoder itself, as the drift map suggested.
+       **The predictor's curves add a little** (the same 150 clips, `resynth.py --predicted`: the predictor's F0, its
+       energy or both in place of the real ones, the real alignment kept). At 12 and 12.5 ms, pN2's epoch 6: real
+       +0.020 and +0.009; its F0 +0.033 and +0.018; its energy +0.025 and +0.026; both +0.032 and +0.028; v1p's
+       Stage 2 epoch 3 and pN3's epoch 10 alike; pJ +0.051 to +0.067 and +0.091 to +0.099 whichever curves. A rise of
+       about +0.01 to +0.02, near the measure's noise (about ±0.015 at 550 releases), and no one curve stands out. So
+       the no-joint echo is weak wherever it is measured, and its source among the predictor's curves, its durations
+       and the voicepacks is not separated; the next like-for-like test is inference with the training speakers'
+       clone voicepacks on the pool's texts. **The per-voice score agrees with the ear only weakly** (the 54-voice
+       pool, pN2's epoch 6, 2 to 111 releases a voice): the voices heard as echoing score +0.047 at 12–12.5 ms, the
+       clean ones +0.032, an echoing voice outscoring a clean one in 64% of pairs (73% among voices with 40 releases or
+       more); a direction, not a screen.
        **The triage's coarse pass, heard** (2026-12-18; `samples/2026-12-18-triage-pass1`, all 54 Kokoro voices on
        pN2's epoch 6 reading "Kissa ja missi menivät messuille Essin kanssa."; the verdicts in the lab's
        `listening/kokoro-voices.md`). **35 clean**: af_alloy, af_aoede, af_heart, af_kore, af_nicole, af_nova, af_sarah,
