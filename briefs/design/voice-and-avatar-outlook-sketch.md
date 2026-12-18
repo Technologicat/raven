@@ -963,10 +963,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        two), so it is not a mismatch of voicepack and decoder. And a definition of the warble (Juha, on the VoxPopuli
        man's clone): ""T" and "k" echo/warble in both checkpoints … Finnish has a lot of open syllables (consonant,
        then vowel), and the echo interacts with the vowel, which makes the vowel sound warbly. The signature is a clean
-       consonant, followed by an artificial-sounding artifact, possibly 25ms after." So the warble, the looping *ss* and
-       the echoing vowel may be one thing: a copy of the sound about 25 ms later, heard differently by what it lands
-       on. 25 ms is the duration frame (600 samples, the predictor's frame, twice the decoder's hop), which would
-       point at something frame-locked in the decoder's input; a hypothesis, from the delay's coincidence alone.
+       consonant, followed by an artificial-sounding artifact, possibly 25ms after." The delay is not heard: the ear
+       tells only that the sound matches the earlier artifact, and every measurement so far has pointed at 25 ms, so
+       25 ms is an inference from those two (Juha). So the warble, the looping *ss* and the echoing vowel may be one
+       thing: a delayed copy of the sound, heard differently by what it lands on. If the delay is 25 ms, it is the
+       duration frame (600 samples, the predictor's frame, twice the decoder's hop), which would point at something
+       frame-locked in the decoder's input; a hypothesis. An onset-locked measure, the echo after a *t* or *k*
+       release, where the ear hears it strongest, is to tell the delay.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
