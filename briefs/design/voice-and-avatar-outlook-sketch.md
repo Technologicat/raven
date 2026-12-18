@@ -1768,6 +1768,15 @@ everybody has already settled on.
   side. A traditional-CG rig sounds easier on the GPU than THA3's ~500 MB network (Juha's impression; he has
   not used Live2D, so what a rig can do is not known here).
 
+**Speech in the browser: `kokoro.js`** (Juha, 2026-12-18, noticed in Kokkoro's vendored Kokoro, at
+`kokoro/kokoro.js/`). hexgrad's own JavaScript library, `kokoro-js` on npm (1.2.1, Apache 2.0), runs Kokoro
+"100% locally in the browser" through [Transformers.js](https://huggingface.co/docs/transformers.js), on the
+ONNX export `onnx-community/Kokoro-82M-v1.0-ONNX`, with WebAssembly or WebGPU as the backend, and phonemizes with
+the npm `phonemizer` package (its README and `package.json`, read 2026-12-18). For the JS client that could mean
+speech with no server at all. Open, for when the port starts: whether it returns the word timestamps the
+avatar's lip sync uses; whether its phonemizer speaks Finnish; and exporting our Finnish checkpoint to ONNX,
+which nothing does yet.
+
 **What Raven's avatar has.** SillyTavern already supports 28-sprite sets, so that the same distilBERT
 classifier can pick among them; the 28 emotions are not the new part. Raven animates them in real time,
 with believable idle motion and lip-synced TTS, and has done so for a year.
