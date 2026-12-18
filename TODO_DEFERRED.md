@@ -41,7 +41,11 @@ So route by what a photo was taken for, not by what it shows:
 - **Detect a slide**: a screen or projection filling most of the frame, mostly text. A vision model can answer that
   as a yes or no.
 - **Read it**: correct the perspective (slides are usually shot at an angle), then OCR, or a vision LLM's
-  transcription, which also copes with equations and diagrams.
+  transcription, which may cope better with equations and diagrams. A candidate for the OCR: OpenOCRv2
+  ([arXiv 2612.19433](https://arxiv.org/abs/2612.19433), 2026-12; spotted by the maintainer), under 50M parameters per
+  pipeline, returning text with its location. Its abstract's case against vision-language models is that they "can
+  hallucinate text, struggle with text localization", which here would put a slide in the wrong place silently. It
+  says nothing about mathematical notation, so measure on slides with formulas; its licence is to check.
 - **Embed the text**, so that a slide lands beside the abstracts on its subject rather than beside other slide
   photos. The image is kept for display.
 
