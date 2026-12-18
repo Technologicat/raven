@@ -1011,6 +1011,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        pool, pN2's epoch 6, 2 to 111 releases a voice): the voices heard as echoing score +0.047 at 12–12.5 ms, the
        clean ones +0.032, an echoing voice outscoring a clean one in 64% of pairs (73% among voices with 40 releases or
        more); a direction, not a screen.
+       **The voicepacks are not the difference** (2026-12-18; `burst-pool.sh` with the 32 training speakers' clone
+       voicepacks of pN2's epoch 6, local measurements, reading the pool's sentences through that epoch): the clones
+       +0.027 and +0.049 at 12 and 12.5 ms (925 releases), Kokoro's 54 voices +0.035 and +0.038 (2,521). So the weak
+       no-joint echo comes with inference itself, the predictor's curves (about half of it, by the swap above) and
+       presumably its durations, the texts differing too between the two measurements. **The hunt stops here** (agreed
+       2026-12-17): the release candidate stands, the remaining no-joint echo is faint, and a fix would be in the
+       predictor's training or a smoothing of its curves at inference, for a later version if wanted.
        **pN at epochs 6, 8 and 10, heard** (2026-12-18; `samples/2026-12-18-pN-epochs`, ten voices on the length test;
        the measures flat across them): epoch 6 best or tied in heart, nova, alloy, sarah and siwis; epoch 8 best or
        tied in heart, nova, echo ("clean in 8"), michael and both blends; epoch 10 "speaks too fast" or "sounds
