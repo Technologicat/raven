@@ -1005,6 +1005,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        likely what a user looking for a Finnish Kokoro wants, and variety, one of the aims. am_santa included, its
        stereotypical Father Christmas being the original authors' intent. The "lowpass" voices are shippable: it is a
        part of how they sound, presumably from their style vectors, since on our checkpoint it hits only some voices.
+       **The release's README** (Juha, 2026-12-18): a tier list of the voices, so a user need not listen through them
+       all to find the best, and a short audio sample of every shipped voice if the disk space allows (FLAC, Ogg or
+       MP3). For scale, an estimate: a five-second clip is roughly 40 kB as Ogg Vorbis and about 120 kB as FLAC, so
+       some 2 MB or 6 MB for all 54. Kokoro's own repository grades its voices in a `VOICES.md` (recalled, to be
+       checked), which a faithful port could mirror.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
