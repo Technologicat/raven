@@ -1049,6 +1049,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        likely what a user looking for a Finnish Kokoro wants, and variety, one of the aims. am_santa included, its
        stereotypical Father Christmas being the original authors' intent. The "lowpass" voices are shippable: it is a
        part of how they sound, presumably from their style vectors, since on our checkpoint it hits only some voices.
+       None is rejected outright, so **all 54 ship**, the sixteen heard as echoing in the bottom tier of the tier list
+       (Juha, 2026-12-18; the worst were "echoing throughout", nothing unintelligible).
+       **v1 is the code and the checkpoint together** (Juha, 2026-12-18): a checkpoint is useless without an
+       inference stack that can run it, and upstream Kokoro has had no release for a while, so the monorepo
+       (inference and training stacks) is brought into shape first and released with the checkpoint, rather than the
+       weights alone ahead of it. Better a properly built v1 than a rushed one, after two weeks of work, even if it
+       takes past a day.
        **The recipe's out-of-distribution texts** (for its write-up): Stage 2's SLM adversary also renders sentences
        that have no recording, judged only as real or synthesized speech, for generalization to unseen text. Ours come
        from Common Voice's own `validated_sentences.tsv` (sentences validated for reading aloud, many never recorded):
