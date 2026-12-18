@@ -989,6 +989,18 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        doubles it; neither base has it. Victoria's metallic sound does not show here, so it is either another artifact
        or one this measure does not reach. Heard as a pitch, a 12.5 ms repetition would sit near 80 Hz (E2), an
        octave above 25 ms's.
+       **The triage's coarse pass, heard** (2026-12-18; `samples/2026-12-18-triage-pass1`, all 54 Kokoro voices on
+       pN2's epoch 6 reading "Kissa ja missi menivät messuille Essin kanssa."; the verdicts in the lab's
+       `listening/kokoro-voices.md`). **35 clean**: af_alloy, af_aoede, af_heart, af_kore, af_nicole, af_nova, af_sarah,
+       af_sky, am_echo, am_michael, am_onyx, am_santa, bf_isabella, bm_daniel, bm_fable, bm_george, bm_lewis, em_alex,
+       hf_alpha, hf_beta, if_sara, im_nicola, jf_alpha, jf_gongitsune, jf_nezumi, jf_tebukuro, jm_kumo, pf_dora,
+       zf_xiaoni, zf_xiaoxiao, zf_xiaoyi, zm_yunjian, zm_yunxia, zm_yunxi, zm_yunyang (some of them "lowpass" or like "an
+       old phone line", heard clearest on the *s*, whose treble it cuts: Juha). **Three nearly clean**: ef_dora and
+       ff_siwis with a (very) slightly "loopy" *s*, hm_omega with slightly echoing vowels. **Sixteen echoing or
+       metallic**: af_bella (perhaps "the bright voice interacting with the echo artifact"), af_jessica, af_river,
+       am_adam, am_eric, am_fenrir, am_liam, am_puck, bf_alice, bf_emma, bf_lily, em_santa, hm_psi, pm_alex, pm_santa,
+       zf_xiaobei. The candidate's accents survive in eight languages of Kokoro's nine (Spanish through em_alex,
+       Portuguese through pf_dora, French nearly through ff_siwis); both first voices are clean.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
