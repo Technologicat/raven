@@ -67,7 +67,9 @@ The dropout warning did not show in the probe on torch 2.15, though Raven's venv
 **misaki is vendored with Kokoro** (Juha, 2026-12-14): the two are sister packages and belong together as a set, and
 misaki's packaging is what blocks. **`spacy-curated-transformers`, what it is for**: misaki needs it only for its
 transformer G2P (`trf=True`); Kokoro's pipeline uses the default small spaCy model, and Raven creates `KPipeline` with
-defaults, so Raven's speech never uses it — in Kokkoro it becomes an optional extra. A newer thinc does not help: the
+defaults, so Raven's speech never uses it — in Kokkoro it becomes an optional extra (**superseded 2026-12-18**, Juha:
+Kokkoro drops the transformer G2P altogether, since it cannot install on two of the three target Pythons and nothing
+uses it; the lab's `briefs/monorepo.md`). A newer thinc does not help: the
 2.x line pip picks pins thinc 9, which current spaCy excludes, and no release supports thinc 10; the line that works
 is 0.x, which spaCy's own `en_core_web_trf` 3.8 requires (`<1.0`) and Raven has (0.3.1, thinc 8.3, spaCy 3.8.18), so
 misaki's unpinned dependency simply resolves to the wrong line. The 0.x line stops at Python 3.13 (0.3.1 says
