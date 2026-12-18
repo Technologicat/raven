@@ -954,8 +954,8 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        checkpoint, v1p's epoch 3 and pN2's epoch 6; six single-speaker clones, local measurements, through the last
        two). **kikiri's own Victoria checkpoint is metallic**: "clearly" on its own voice, and on sarah, emma and nova
        (Juha); so kikiri's own Stage 2 fine-tune, from the same German base we started from, carries the sound itself,
-       and our joint runs may have reproduced it rather than broken something kikiri had working (whether that
-       checkpoint was joint-trained is not checked). The German base sounds "lowpass-filtered" on every Kokoro voice.
+       and it was joint-trained ("WavLM discriminator active from epoch 4", its model card, 10 epochs); so our joint
+       runs reproduced kikiri's own result rather than broke something that worked there. The German base sounds "lowpass-filtered" on every Kokoro voice.
        bella may not be metallic at all, rather "a bright voice" (Juha). Our checkpoints' remaining artifact is an echo:
        a "looping" *ss* in "kanssa" from v1p's epoch 3 on (bella, emma, Victoria's voicepack; better at pN2's epoch 6 for
        sarah), and an echoing first *a* in "kansa" and "kanssa" (emma, Victoria's voicepack). The clones, the voicepacks
