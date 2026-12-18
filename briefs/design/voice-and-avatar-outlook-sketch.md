@@ -1011,6 +1011,13 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        pool, pN2's epoch 6, 2 to 111 releases a voice): the voices heard as echoing score +0.047 at 12–12.5 ms, the
        clean ones +0.032, an echoing voice outscoring a clean one in 64% of pairs (73% among voices with 40 releases or
        more); a direction, not a screen.
+       **pN at epochs 6, 8 and 10, heard** (2026-12-18; `samples/2026-12-18-pN-epochs`, ten voices on the length test;
+       the measures flat across them): epoch 6 best or tied in heart, nova, alloy, sarah and siwis; epoch 8 best or
+       tied in heart, nova, echo ("clean in 8"), michael and both blends; epoch 10 "speaks too fast" or "sounds
+       hurried" in nova, siwis and the female blend, and emphasizes heart's loopy *s* (Juha). So the speaking speed
+       worsens by epoch 10 rather than easing, and epochs 6 and 8 are close. A "kanssap" (or "kanssak": "the sound is
+       clearly a stop") in alloy and puck at all three epochs and in echo at 6 and 10, on the length test only, where
+       a stop follows.
        **The triage's coarse pass, heard** (2026-12-18; `samples/2026-12-18-triage-pass1`, all 54 Kokoro voices on
        pN2's epoch 6 reading "Kissa ja missi menivät messuille Essin kanssa."; the verdicts in the lab's
        `listening/kokoro-voices.md`). **35 clean**: af_alloy, af_aoede, af_heart, af_kore, af_nicole, af_nova, af_sarah,
