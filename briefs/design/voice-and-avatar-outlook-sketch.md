@@ -989,7 +989,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        doubles it; neither base has it. Victoria's metallic sound does not show here, so it is either another artifact
        or one this measure does not reach. Heard as a pitch, a 12.5 ms repetition would sit near 80 Hz (E2), an
        octave above 25 ms's.
-       **Resynthesis puts the no-joint echo in the predictor, the joint one in the decoder** (2026-12-18; the lab's
+       **Resynthesis puts the joint echo in the decoder** (2026-12-18; the lab's
        `resynth.py`: 150 training clips through each checkpoint's decoder with their own F0, energy, alignment and
        style vector, as Stage 1 trains it, measured by `burst-echo.py`, 450–650 releases each; the resyntheses match
        their recordings in level, spectral envelopes correlating 0.98–0.99). At 12 and 12.5 ms: the recordings −0.008
