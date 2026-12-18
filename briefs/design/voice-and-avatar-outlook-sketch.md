@@ -970,6 +970,12 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        duration frame (600 samples, the predictor's frame, twice the decoder's hop), which would point at something
        frame-locked in the decoder's input; a hypothesis. An onset-locked measure, the echo after a *t* or *k*
        release, where the ear hears it strongest, is to tell the delay.
+       **am_echo's "kanssap" is not a habit** (2026-12-18; `samples/2026-12-18-echo-kanssa`, three texts with "kanssa"
+       at a sentence's end, before a comma and mid-sentence, at v1p's epoch 3, pN's epoch 4 and pN2's epochs 6 and 7):
+       all "clean" (Juha); before "kalaan" a "slight hint of a "p", but that's caused by the following "k"", a valid
+       pronunciation; no pause at the comma, also valid, as in casual or enthusiastic speech. So the "kanssap" belongs
+       to the length test alone, where "kanssa." is followed by "Tuuli", another stop (perhaps its closure, cut short
+       by the pause; not checked). am_echo stays a first voice.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
