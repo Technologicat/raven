@@ -44,8 +44,12 @@ So route by what a photo was taken for, not by what it shows:
   transcription, which may cope better with equations and diagrams. A candidate for the OCR: OpenOCRv2
   ([arXiv 2612.19433](https://arxiv.org/abs/2612.19433), 2026-12; spotted by the maintainer), under 50M parameters per
   pipeline, returning text with its location. Its abstract's case against vision-language models is that they "can
-  hallucinate text, struggle with text localization", which here would put a slide in the wrong place silently. It
-  says nothing about mathematical notation, so measure on slides with formulas; its licence is to check.
+  hallucinate text, struggle with text localization", which here would put a slide in the wrong place silently.
+  OpenOCRv2 itself has no formula task (its paper's body, read 2026-12-18). Its toolkit, OpenOCR
+  ([github.com/Topdu/OpenOCR](https://github.com/Topdu/OpenOCR), Apache 2.0), has: its README lists UniRec-0.1B
+  ([arXiv 2512.21095](https://arxiv.org/abs/2512.21095), ECCV 2026) for "plain text (words, lines, paragraphs),
+  formulas (single-line, multi-line), and mixed text-and-formulas content", and OpenDoc-0.1B, rebuilt from it, adding
+  tables. Not yet read beyond the README; measure on slides with formulas, which numerics slides are full of.
 - **Embed the text**, so that a slide lands beside the abstracts on its subject rather than beside other slide
   photos. The image is kept for display.
 
