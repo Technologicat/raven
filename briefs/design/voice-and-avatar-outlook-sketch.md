@@ -1016,7 +1016,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        +0.027 and +0.049 at 12 and 12.5 ms (925 releases), Kokoro's 54 voices +0.035 and +0.038 (2,521). So the weak
        no-joint echo comes with inference itself, the predictor's curves (about half of it, by the swap above) and
        presumably its durations, the texts differing too between the two measurements. **The hunt stops here** (agreed
-       2026-12-17): the release candidate stands, the remaining no-joint echo is faint, and a fix would be in the
+       2026-12-18): the release candidate stands, the remaining no-joint echo is faint, and a fix would be in the
        predictor's training or a smoothing of its curves at inference, for a later version if wanted.
        **pN at epochs 6, 8 and 10, heard** (2026-12-18; `samples/2026-12-18-pN-epochs`, ten voices on the length test;
        the measures flat across them): epoch 6 best or tied in heart, nova, alloy, sarah and siwis; epoch 8 best or
