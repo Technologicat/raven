@@ -1001,6 +1001,10 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        am_adam, am_eric, am_fenrir, am_liam, am_puck, bf_alice, bf_emma, bf_lily, em_santa, hm_psi, pm_alex, pm_santa,
        zf_xiaobei. The candidate's accents survive in eight languages of Kokoro's nine (Spanish through em_alex,
        Portuguese through pf_dora, French nearly through ff_siwis); both first voices are clean.
+       **The release keeps every voice that passes the triage** (Juha, 2026-12-18): a faithful port, which is most
+       likely what a user looking for a Finnish Kokoro wants, and variety, one of the aims. am_santa included, its
+       stereotypical Father Christmas being the original authors' intent. The "lowpass" voices are shippable: it is a
+       part of how they sound, presumably from their style vectors, since on our checkpoint it hits only some voices.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
