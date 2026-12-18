@@ -27,6 +27,27 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## raven-visualizer for photo collections, with slide photos read for their text
+
+*Cluster: ? · Cost: ? · Gate: a vision-capable embedder in Raven · Filed: 2026-12-18*
+
+Once Raven has an embedder that takes images, photo collections go into raven-visualizer the way abstracts do (the
+maintainer, 2026-12-18). Photos of slides, taken at conferences, need a path of their own, since they were taken for
+their text and not as pictures (the maintainer's observation, the same day). An image embedder would place every one
+of them by what they have in common, a screen in a dim room, which is what nobody is looking for.
+
+So route by what a photo was taken for, not by what it shows:
+
+- **Detect a slide**: a screen or projection filling most of the frame, mostly text. A vision model can answer that
+  as a yes or no.
+- **Read it**: correct the perspective (slides are usually shot at an angle), then OCR, or a vision LLM's
+  transcription, which also copes with equations and diagrams.
+- **Embed the text**, so that a slide lands beside the abstracts on its subject rather than beside other slide
+  photos. The image is kept for display.
+
+Document scans and screenshots are the same case. Test data on hand: the ECCOMAS 2026 photos (see *Preload cache:
+16MP image optimization*).
+
 ## Watch spaCy's maintenance; have a way off it
 
 *Cluster: dependencies · Cost: ? · Gate: Python 3.16's release (October 2027 by the usual cadence) · Filed: 2026-12-14 · See also: `briefs/design/voice-and-avatar-outlook-sketch.md`, *Speech synthesis**
