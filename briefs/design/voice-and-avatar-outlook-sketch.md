@@ -949,6 +949,23 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        apart. **Epoch 6 is the release candidate**
        for the 54-voice triage, epoch 7 its alternate. For the triage: echo on several texts at epochs 4, 6 and 7, to
        tell a stable "kanssap" from a one-off; and a few *s*-heavy sentences, where the remaining echo is heard.
+       **Where the metallic sound comes from, heard** (2026-12-18; `samples/2026-12-18-metallic-source`, bella, sarah,
+       emma, nova and kikiri's Victoria voicepack through stock English Kokoro, kikiri's German base, kikiri's Victoria
+       checkpoint, v1p's epoch 3 and pN2's epoch 6; six single-speaker clones, local measurements, through the last
+       two). **kikiri's own Victoria checkpoint is metallic**: "clearly" on its own voice, and on sarah, emma and nova
+       (Juha); so the Stage 2 release we started from carries the sound itself, and our joint runs may have reproduced
+       it rather than broken something kikiri had working (whether that checkpoint was joint-trained is not checked). The German base sounds "lowpass-filtered" on every Kokoro voice.
+       bella may not be metallic at all, rather "a bright voice" (Juha). Our checkpoints' remaining artifact is an echo:
+       a "looping" *ss* in "kanssa" from v1p's epoch 3 on (bella, emma, Victoria's voicepack; better at pN2's epoch 6 for
+       sarah), and an echoing first *a* in "kansa" and "kanssa" (emma, Victoria's voicepack). The clones, the voicepacks
+       closest to the training, have it too ("loopy" *ss* in three of six; "slightly echoing/metallic" at epoch 6 in
+       two), so it is not a mismatch of voicepack and decoder. And a definition of the warble (Juha, on the VoxPopuli
+       man's clone): ""T" and "k" echo/warble in both checkpoints … Finnish has a lot of open syllables (consonant,
+       then vowel), and the echo interacts with the vowel, which makes the vowel sound warbly. The signature is a clean
+       consonant, followed by an artificial-sounding artifact, possibly 25ms after." So the warble, the looping *ss* and
+       the echoing vowel may be one thing: a copy of the sound about 25 ms later, heard differently by what it lands
+       on. 25 ms is the duration frame (600 samples, the predictor's frame, twice the decoder's hop), which would
+       point at something frame-locked in the decoder's input; a hypothesis, from the delay's coincidence alone.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
