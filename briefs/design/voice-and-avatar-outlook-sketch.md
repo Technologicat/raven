@@ -1019,7 +1019,11 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        all to find the best, and a short audio sample of every shipped voice if the disk space allows (FLAC, Ogg or
        MP3). For scale, an estimate: a five-second clip is roughly 40 kB as Ogg Vorbis and about 120 kB as FLAC, so
        some 2 MB or 6 MB for all 54. Kokoro's own repository grades its voices in a `VOICES.md` (recalled, to be
-       checked), which a faithful port could mirror.
+       checked), which a faithful port could mirror. The format (Juha): playable in the browser, in the README on GitHub
+       if that is possible (whether GitHub plays audio inline is to be checked: it may strip `<audio>`, leaving
+       uploaded video attachments as the way), working on every platform, compressed, under about 10 MB in all. FLAC
+       has played everywhere he has tried it, where Ogg has failed on some players (Android VLC drifting the pitch on
+       held notes) and MP3 on others; Vorbis and FLAC are not audibly different, even on good equipment.
        **Which voices ship first, tentatively** (Juha, 2026-12-17; to be settled on the candidate checkpoint):
        `af_nova` and `am_echo`, the cleanest in pN and the least touched by joint training in every run today. Then two
        aims, orthogonal (Juha): accents, a feature in themselves (`ff_siwis`'s especially, and the other non-English
