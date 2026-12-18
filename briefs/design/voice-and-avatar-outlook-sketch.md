@@ -26,7 +26,14 @@ fork of Kokoro or kikiri ("Fikiri" or "Kikifi"), carrying the checkpoint loader 
 first-class part beside the language switch, Python 3.13 to 3.15 support, and no more of the warning about a dropout
 that published Kokoro builds into an inference-time LSTM where it does nothing. To check for the model card: the
 datasets' terms as they bear on weights (Common Voice forbids re-sharing the dataset, VoxPopuli wants a credit
-line), and that only released voices, or ones passing the single-person rule, ship with it.
+line), and that only released voices, or ones passing the single-person rule, ship with it. **The VoxPopuli credit,
+checked 2026-12-18**: VoxPopuli's data is CC0, "see also European Parliament's legal notice for the raw data"; the
+notice (europarl.europa.eu/legal-notice, read from a saved copy, the site refusing automated fetches) authorises
+reuse "for personal use or for further non-commercial or commercial dissemination, provided that the entire item is
+reproduced and the source is acknowledged", the EU's items marked "© European Union, [year(s)] – Source: European
+Parliament", and is silent on training. A model reproduces no item, so the reading here is that the conditions do
+not bite; the model card acknowledges the source anyway: "© European Union, 2009–2020 – Source: European
+Parliament" (VoxPopuli's recordings span 2009–2020, by its README).
 **What to fork** (Juha, 2026-12-14, from what the repositories show): kikiri changed no inference architecture —
 its Kokoro fork, `semidark/kokoro`, is upstream Kokoro (with its Python 3.13 support) plus two commits, 26 lines,
 registering German; its real work is the training side, a StyleTTS 2 fork rebuilt to train Kokoro's architecture
