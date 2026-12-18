@@ -989,6 +989,16 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        doubles it; neither base has it. Victoria's metallic sound does not show here, so it is either another artifact
        or one this measure does not reach. Heard as a pitch, a 12.5 ms repetition would sit near 80 Hz (E2), an
        octave above 25 ms's.
+       **Resynthesis puts the no-joint echo in the predictor, the joint one in the decoder** (2026-12-18; the lab's
+       `resynth.py`: 150 training clips through each checkpoint's decoder with their own F0, energy, alignment and
+       style vector, as Stage 1 trains it, measured by `burst-echo.py`, 450–650 releases each; the resyntheses match
+       their recordings in level, spectral envelopes correlating 0.98–0.99). At 12 and 12.5 ms: the recordings −0.008
+       and +0.006 (an injected 12.5 ms echo +0.513); v1p's Stage 1 end, v1p's Stage 2 epoch 3 and pN2's epoch 6 all
+       +0.018 and +0.011, identical, the decoder and the encoders feeding it being unchanged since Stage 1; pJ +0.067
+       and +0.090; the German base +0.025 and +0.048. So our no-joint decoder, given real curves, makes no more echo
+       than the noise (it did +0.043 to +0.056 at 12 ms in inference): **the no-joint echo comes from what the
+       predictor feeds the decoder** (its F0 and energy curves, or its durations), and Stage 1 needs no retrain for
+       it. Joint training's echo is in the decoder itself, as the drift map suggested.
        **The triage's coarse pass, heard** (2026-12-18; `samples/2026-12-18-triage-pass1`, all 54 Kokoro voices on
        pN2's epoch 6 reading "Kissa ja missi menivät messuille Essin kanssa."; the verdicts in the lab's
        `listening/kokoro-voices.md`). **35 clean**: af_alloy, af_aoede, af_heart, af_kore, af_nicole, af_nova, af_sarah,
