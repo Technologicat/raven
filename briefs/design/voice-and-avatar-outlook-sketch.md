@@ -1018,7 +1018,7 @@ cloning engine whose Finnish is clean, fed by a blend of speakers or a Kokoro pr
        worsens by epoch 10 rather than easing, and epochs 6 and 8 are close. A "kanssap" (or "kanssak": "the sound is
        clearly a stop") in alloy and puck at all three epochs and in echo at 6 and 10, on the length test only, where
        a stop follows. **The release ships pN2's epoch 6** (Juha, 2026-12-18, on the evidence so far): it is best for
-       the accented women, siwis above all, and the triage was done on it.
+       the women (heart, nova, alloy and sarah, and siwis, the accent most wanted), and the triage was done on it.
        **The triage's coarse pass, heard** (2026-12-18; `samples/2026-12-18-triage-pass1`, all 54 Kokoro voices on
        pN2's epoch 6 reading "Kissa ja missi menivät messuille Essin kanssa."; the verdicts in the lab's
        `listening/kokoro-voices.md`). **35 clean**: af_alloy, af_aoede, af_heart, af_kore, af_nicole, af_nova, af_sarah,
