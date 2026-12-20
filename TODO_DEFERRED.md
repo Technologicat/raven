@@ -27,6 +27,26 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## `maybe_install_models` downloads whole repositories
+
+*Cluster: ? · Cost: S · Gate: before Raven's TTS points at Kokkoro's Hugging Face repository · Filed: 2026-12-20*
+
+`raven.common.hfutil.maybe_install_models` is a bare `snapshot_download`, so it fetches every file in the
+repository it is given. That is harmless for a repository holding only what the caller loads, and wasteful for one
+holding more. The case that will hit it: Kokkoro, the Finnish-speaking Kokoro, is to publish one Hugging Face
+repository, `Technologicat/Kokkoro-82M`, with the Finnish weights, mirrors of Kokoro's English and kikiri-tts's German
+weights, the voicepacks, and full training checkpoints in `train/`. About 4 GB in all, of which Finnish inference
+needs about 0.7 GB. `load_tts_pipeline` (`raven/common/audio/speech/tts.py`) calls `maybe_install_models(model_name)`
+before handing the repository to Kokoro, so pointed at that repository it would download all of it, `train/`
+included.
+
+The likely shape: an `allow_patterns` (and perhaps `ignore_patterns`) parameter passed through to
+`snapshot_download`, and for the TTS, either the patterns Kokoro needs or no pre-install at all, since Kokoro fetches
+the files it loads itself (`hf_hub_download`, one file at a time). Check the other callers (STT, embeddings,
+translation, the avatar's models) for the same over-download while there.
+
+Discovered while planning Kokkoro's Hugging Face layout (2026-12-20).
+
 ## raven-visualizer for photo collections, with slide photos read for their text
 
 *Cluster: ? · Cost: ? · Gate: a vision-capable embedder in Raven · Filed: 2026-12-18*
