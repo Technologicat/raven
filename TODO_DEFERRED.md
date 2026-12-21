@@ -29,7 +29,7 @@ and why hygiene items rank higher than they used to.
 
 ## Lipsync phonemes for Finnish, German and Japanese
 
-*Cluster: tts · Cost: S · Gate: January 2026-27, as Raven moves to Kokkoro 1.1 · Filed: 2026-12-21*
+*Cluster: tts · Cost: S · Gate: January 2027, as Raven moves to Kokkoro 1.1 · Filed: 2026-12-21*
 
 Kokkoro 1.1.0 gives word tokens, with phonemes and timestamps, in Finnish, German and Japanese as well as English,
 so Raven's lipsync can follow those languages. But `phoneme_to_morph` (`raven/client/tts.py`) knows only English's
