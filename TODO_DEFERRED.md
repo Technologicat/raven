@@ -27,6 +27,26 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
+## Lipsync phonemes for Finnish, German and Japanese
+
+*Cluster: tts · Cost: S · Gate: January 2026-27, as Raven moves to Kokkoro 1.1 · Filed: 2026-12-21*
+
+Kokkoro 1.1.0 gives word tokens, with phonemes and timestamps, in Finnish, German and Japanese as well as English,
+so Raven's lipsync can follow those languages. But `phoneme_to_morph` (`raven/client/tts.py`) knows only English's
+phonemes, and `label_phoneme_stream` drops the rest by default (`drop_unknown=True`), so during any of them the mouth
+keeps its previous shape. Each wants an entry: the nearest of the five mouth shapes, with an example word, as the
+table's other entries have.
+
+Missing, from one sample sentence per language (so a start, not the full list):
+
+- **Finnish:** `r`, `y`, `ø` — the rounded front vowels are frequent (*yö*, *kylmä*, *pöytä*).
+- **German:** `r`, `x`, `ç`, `y`, `ø`, `ɐ`, `ʦ`; and `I` and `W`, misaki's diphthong letters, unless the expansion in
+  `ttsoutput.py` (`W` → `aʊ`) runs before the lookup — not checked.
+- **Japanese:** `ɯ`, `ɨ`, `ɕ`, `ʨ`, `ʥ`, `ɲ`, `ɴ`, `ɸ`, `β`, `ʔ`, and the palatalization mark `ʲ` (likely `!keep`).
+
+For the full list, take each language's phoneme inventory from its G2P rather than from samples: espeak-ng's Finnish
+and German, and misaki's Japanese (`cutlet.py`'s kana table).
+
 ## `maybe_install_models` downloads whole repositories
 
 *Cluster: ? · Cost: S · Gate: before Raven's TTS points at Kokkoro's Hugging Face repository · Filed: 2026-12-20*
