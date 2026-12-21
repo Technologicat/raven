@@ -77,7 +77,7 @@ spiritlevel==0.2.0  # scripts/gen_postprocessor_manual.py takes its anchor rule 
 tqdm==4.70.1
 trafilatura==2.4.0
 unpythonic==2.5.0
-urllib3==2.8.0
+urllib3==2.8.1
 watchdog==7.1.1  # common.filewatch; its tests watch real files, renames and symlinks
 # Same story as `scipy`, for `test_word_cloud.py`'s 28 tests.
 wordcloud==1.9.6
