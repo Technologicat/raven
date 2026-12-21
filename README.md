@@ -2,6 +2,8 @@
 <img src="img/logo.png" alt="Logo of Raven" height="200"/> <br/>
 </p>
 
+Literature visualizer, multiversal LLM frontend, AI-animated avatar
+
 ![100% Python](https://img.shields.io/github/languages/top/Technologicat/raven)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![CI status](https://img.shields.io/github/actions/workflow/status/Technologicat/raven/ci.yml?branch=main)
@@ -73,9 +75,9 @@ The goal is to make a large body of text navigable: screen tens of thousands of 
 
 Recent changes are explained in the [CHANGELOG](CHANGELOG.md).
 
-For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
-
 We use [semantic versioning](https://semver.org/).
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 
 ## Raven-visualizer: Visualize research literature
 
