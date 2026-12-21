@@ -121,6 +121,11 @@ expansion picks the grammatical case from `fi_core_news_sm`'s parse, which Kokko
     for. Its Finnish pipeline is complete — tokenizer, lemmatizer, morphological tagging (the grammatical case
     number expansion needs is a UD feature), dependency parser, and named entities trained on Turku's NER data.
     The first candidate.
+    - **A test case its Finnish should pass** (2026-12-22): *Säiliö vuosi 1000 litraa viikossa* ("the tank leaked
+      1000 litres a week"), whose *vuosi* is the past tense of *vuotaa*, to leak, and not the noun "year".
+      `fi_core_news_sm` tags it as the noun, as it does every *vuosi*, so Kokkoro's Finnish reads the number after
+      it as a year, its thousand at a secondary stress. Whether a larger or newer model gets it, or whether it needs
+      LLM-level understanding, is open.
   - **Turku-NLP**, whose Finnish work is generally good, is active as a group (repositories pushed the same month),
     but on LLMs and corpus work: its Finnish dependency parser pipeline was last pushed in May 2024, and FinBERT
     in 2021. A source of Finnish data and models more than a maintained parser to depend on.
