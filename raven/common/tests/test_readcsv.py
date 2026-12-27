@@ -1,5 +1,7 @@
 """Unit tests for raven.common.readcsv."""
 
+import pathlib
+
 import pytest
 
 from raven.common.readcsv import parse_csv
@@ -54,6 +56,26 @@ class TestExplicitDelimiter:
 
 
 class TestHeaderHandling:
+    @pytest.mark.parametrize("prefix", ["", "\n", "\r\n", "\n\n"])
+    @pytest.mark.parametrize("delimiter", ["\t", ";"])
+    @pytest.mark.parametrize("has_header", [None, True, False])
+    def test_leading_empty_rows(self, tmp_path: pathlib.Path, prefix: str,
+                                delimiter: str, has_header: bool | None) -> None:
+        p = tmp_path / "leading_empty_rows.csv"
+        p.write_text(prefix + f"name{delimiter}age\nAlice{delimiter}30\n", encoding="utf-8")
+        if has_header is False:
+            expected = [{"column 1": "name", "column 2": "age"},
+                        {"column 1": "Alice", "column 2": "30"}]
+        else:
+            expected = [{"name": "Alice", "age": "30"}]
+        assert parse_csv(p, has_header=has_header) == expected
+
+    @pytest.mark.parametrize("content", ["\n", "\n\r\n\n"])
+    def test_only_empty_rows(self, tmp_path: pathlib.Path, content: str) -> None:
+        p = tmp_path / "empty_rows.csv"
+        p.write_text(content, encoding="utf-8")
+        assert parse_csv(p, delimiter=";") == []
+
     def test_autodetect_with_alphabetic_header(self, write_csv):
         p = write_csv("name\tage\nAlice\t30\n")
         rows = parse_csv(p)
