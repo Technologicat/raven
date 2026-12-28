@@ -69,6 +69,10 @@
 
 - **`raven-avatar-settings-editor`'s recorded audio files now have the right extension.** The audio is FLAC, but the files were named `.mp3`, and the help card said MP3 too.
 
+#### Shared utilities
+
+- **CSV header autodetection skips leading empty rows**, keeping column names and data aligned when a file begins with blank lines.
+
 ## 0.2.11 (4 December 2026) — *["Magellanic Clouds"](https://en.wikipedia.org/wiki/Magellanic_Clouds)* edition
 
 ### Added

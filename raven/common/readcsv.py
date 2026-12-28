@@ -48,6 +48,9 @@ def parse_csv(file_path: Union[pathlib.Path, str],
                 # Heuristic, not perfect — users can override with an explicit `has_header`.
                 try:
                     first_row = next(reader)
+                    # Use the same empty-row rule as the main parse loop below.
+                    while not first_row:
+                        first_row = next(reader)
                     has_header = any(
                         any(c.isalpha() for c in field)
                         for field in first_row
