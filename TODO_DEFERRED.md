@@ -27,30 +27,6 @@ and why hygiene items rank higher than they used to.
 
 <!-- New items go below this line. -->
 
-## Websearch's Chrome launch times out on the AI server, and the fallback hides why
-
-*Cluster: websearch · Cost: S for the logging, ? for the cause · Gate: none · Filed: 2026-12-29*
-
-On the local AI server, `webcommon._make_driver` failed to start Chrome at 7 of 8 Raven-server starts under
-m97 between 2026-12-19 and 12-28, each time after 78–112 s, then fell back to Firefox, which works. Chrome is
-there: Mint's native Chromium at `/usr/bin/chromium`, with `/usr/bin/chromedriver`. Selenium Manager resolves
-both in 0.7 s, and the same headless launch with Raven's flags succeeds in 0.4 s from a shell, as a
-`systemd-run --user` unit, and with the running server's environment.
-
-**Suspected cause, not verified:** m97 starts gufo in the same second, and gufo begins loading its model
-(tens of GB) at once. Chromium's startup under that I/O and memory load may overrun chromedriver's session
-timeout. The one success, 2026-12-21, took 67 s, which fits a launch that was slow and barely made it.
-
-Two parts:
-
-- **Log the exception the Chrome branch catches** (it is swallowed now), and reword "Chrome not found", since
-  here Chrome was found and failed to start. This is the S part, and it is also the instrument for the second part.
-- **Then the cause.** If it is contention, options include starting the driver lazily at the first websearch
-  rather than at startup, or m97 starting Raven-server once gufo has loaded. Until then the cost is 1.5–2
-  minutes before raven-mcp comes up, and a Firefox driver where Chrome was meant.
-
-Discovered while checking raven-mcp's tools in Open WebUI (2026-12-29).
-
 ## Lipsync phonemes for Finnish, German and Japanese
 
 *Cluster: tts · Cost: S · Gate: January 2027, as Raven moves to Kokkoro 1.1 · Filed: 2026-12-21*
