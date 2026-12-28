@@ -108,3 +108,48 @@ class TestQuitDriver:
         driver = self.FakeDriver(process=None)
         webcommon.quit_driver(driver)
         assert driver.quit_called
+
+
+class TestMakeDriverFallback:
+    """Why a browser could not be started reaches the log, which is what tells a missing one from a slow one."""
+
+    @pytest.fixture
+    def browsers(self, monkeypatch):
+        """Patch Selenium's browser constructors. Each takes the exception it should raise, or `None` to succeed."""
+        webdriver = pytest.importorskip("selenium.webdriver")
+        made = []
+
+        def install(*, chrome_raises, firefox_raises):
+            def fake(name, maybe_exc):
+                def make(*args, **kwargs):
+                    if maybe_exc is not None:
+                        raise maybe_exc
+                    made.append(name)
+                    return name
+                return make
+            monkeypatch.setattr(webdriver, "Chrome", fake("chrome", chrome_raises))
+            monkeypatch.setattr(webdriver, "Firefox", fake("firefox", firefox_raises))
+            return made
+        return install
+
+    def test_a_chrome_that_fails_to_start_is_logged_with_its_reason(self, browsers, caplog):
+        made = browsers(chrome_raises=RuntimeError("DevToolsActivePort file doesn't exist"), firefox_raises=None)
+        with caplog.at_level("INFO", logger=webcommon.logger.name):
+            assert webcommon._make_driver() == "firefox"
+        assert made == ["firefox"]
+        assert "RuntimeError: DevToolsActivePort file doesn't exist" in caplog.text
+
+    def test_a_chrome_that_starts_logs_no_fallback(self, browsers, caplog):
+        # The control for the one above: only Chrome's outcome differs.
+        made = browsers(chrome_raises=None, firefox_raises=None)
+        with caplog.at_level("INFO", logger=webcommon.logger.name):
+            assert webcommon._make_driver() == "chrome"
+        assert made == ["chrome"]
+        assert "using Firefox instead" not in caplog.text
+
+    def test_when_both_fail_the_firefox_reason_is_logged_too(self, browsers, caplog):
+        browsers(chrome_raises=RuntimeError("no chrome"), firefox_raises=OSError("no geckodriver"))
+        with caplog.at_level("INFO", logger=webcommon.logger.name):
+            assert webcommon._make_driver() is None
+        assert "RuntimeError: no chrome" in caplog.text
+        assert "OSError: no geckodriver" in caplog.text

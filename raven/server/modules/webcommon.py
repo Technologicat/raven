@@ -114,9 +114,9 @@ def _make_driver():
         else:
             chromeService = ChromeService()
             return webdriver.Chrome(service=chromeService, options=options)
-    except Exception:
+    except Exception as exc:  # Chrome missing, or present and failing to start
         try:
-            logger.info("get_driver: Chrome not found, using Firefox instead.")
+            logger.info(f"get_driver: Chrome unavailable ({type(exc).__name__}: {exc}); using Firefox instead.")
             logger.info("get_driver: Initializing Firefox driver...")
             firefoxService = FirefoxService()
             options = FirefoxOptions()
@@ -124,9 +124,9 @@ def _make_driver():
             options.set_preference("intl.accept_languages", "en,en_US")
             options.set_preference("general.useragent.override", USER_AGENT)  # https://stackoverflow.com/a/72465725
             return webdriver.Firefox(service=firefoxService, options=options)
-        except Exception:
+        except Exception as exc:
             print(f"{Fore.RED}{Style.BRIGHT}ERROR{Style.RESET_ALL} (details below)")
-            logger.error("get_driver: Firefox not found either; no headless browser available.")
+            logger.error(f"get_driver: Firefox unavailable too ({type(exc).__name__}: {exc}); no headless browser available.")
             return None
 
 
