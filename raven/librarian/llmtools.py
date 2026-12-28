@@ -445,14 +445,19 @@ def _clamp_span(n: int, offset: int | None, length: int | None) -> tuple[int, in
     end = min(start + length, n) if length is not None and length > 0 else n
     return start, end
 
-def _format_webfetch_result(url: str, title: str | None, content: str) -> str:
+def _format_webfetch_result(url: str, title: str | None, content: str, *, asked_for: str | None = None) -> str:
     """Prepend a source header (URL, plus the page title if any) and a separator to a webfetch's `content`.
 
     Every outcome gets the same header, a refusal as much as a fetched page: a bare extraction gives the
     model the text with no provenance and no title, which can lead it astray, and a bare refusal tells the
     reader something failed without saying what.
+
+    `asked_for`: the URL the fetch was asked for, named in the header when it differs from `url`, the one the
+                 content came from, as after a redirect or a rewrite. A trailing slash alone is no difference.
     """
-    header = f"**Webfetch result for** [{url}]({url}):"
+    # A server adding the slash to a bare host is routine, and a clause for it would be noise on every such fetch.
+    asked = f" (asked for {asked_for})" if asked_for is not None and asked_for.rstrip("/") != url.rstrip("/") else ""
+    header = f"**Webfetch result for** [{url}]({url}){asked}:"
     if title:
         header = f"{header}\n\n**{title}**"
     return f"{header}\n\n-----\n\n{content}"
@@ -537,7 +542,7 @@ def webfetch(url: str, format: str = "markdown",
             content = f"[Characters {start} to {end} of {len(content)} total.]\n\n{content[start:end]}"
             if end < len(result["content"]):
                 content = f"{content}\n\n[Stopped here. To read on, fetch again with offset {end}.]"
-    return (_format_webfetch_result(effective_url, result.get("title"), content),
+    return (_format_webfetch_result(effective_url, result.get("title"), content, asked_for=url),
             {"fetched_document": {"url": effective_url,
                                   "name": result.get("title") or effective_url},
              "grounding": result["fetched"]})

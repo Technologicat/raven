@@ -54,6 +54,9 @@
 - **Web pages come out as better Markdown**: tables as real Markdown tables, quotations as blockquotes, and LaTeX math without escaped brackets.
   - Applies to HTML documents Raven-librarian indexes, and to pages the LLM fetches from the web.
   - From trafilatura 2.4.0, which is now the minimum version.
+- **A fetched page says which URL was asked for, when it came from another**, after a redirect or a rewrite such as
+  arXiv's abstract page to its HTML rendering: `**Webfetch result for** [https://…](…) (asked for http://…):`.
+  In Raven-librarian, and through raven-mcp.
 
 ### Fixed
 

@@ -349,10 +349,30 @@ class TestWebfetchResultHeader:
         monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_refuse))
         _set_allowlist(monkeypatch, None)
         text, metadata = llmclient.webfetch("https://x.example/p")
-        assert text.startswith("**Webfetch result for** [https://old.x.example/p](https://old.x.example/p):")
+        assert text.startswith("**Webfetch result for** [https://old.x.example/p](https://old.x.example/p)"
+                               " (asked for https://x.example/p):")
         assert metadata["grounding"] is False  # a notice about the page, not the page
         assert text.rstrip().endswith("can't be fetched as text.")
         assert text.count("**") == 2, "a refusal has no title, so the header should carry none"
+
+    @staticmethod
+    def _fetch_ending_at(monkeypatch, final_url):
+        """Make the server answer every fetch with a page from `final_url`, as after a redirect."""
+        def _fetch(url, output_format="markdown", timeout=None, maybe_abort=None, on_progress=None):
+            return {"content": "CONTENT", "url": final_url, "fetched": True, "title": None}
+        monkeypatch.setattr(llmtools, "_client_web", lambda: _StubClientWeb(webfetch_fetch=_fetch))
+        _set_allowlist(monkeypatch, None)
+
+    def test_a_redirect_names_the_url_asked_for(self, monkeypatch):
+        self._fetch_ending_at(monkeypatch, "https://export.example/api?id=1")
+        text, _ = llmclient.webfetch("http://export.example/api?id=1", format="raw")
+        assert text.startswith("**Webfetch result for** [https://export.example/api?id=1](https://export.example/api?id=1)"
+                               " (asked for http://export.example/api?id=1):")
+
+    def test_a_trailing_slash_alone_is_not_named(self, monkeypatch):
+        self._fetch_ending_at(monkeypatch, "https://x.example/")
+        text, _ = llmclient.webfetch("https://x.example")
+        assert text.startswith("**Webfetch result for** [https://x.example/](https://x.example/):")
 
     def test_an_allowlist_refusal_names_the_url(self, monkeypatch, fake_fetch):
         _set_allowlist(monkeypatch, ["doi.org"])
