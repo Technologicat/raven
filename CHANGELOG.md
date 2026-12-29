@@ -68,6 +68,10 @@
 - **A table of the prolific authors keeps its line on the dataset as a whole.** It used to drop that line, and keep the one about themes, which an author does not have.
 - **A cluster label or a phrase in the word cloud no longer takes a capital from a proper name it happens to share a word with**: *child* stays lowercase in a corpus mentioning the *Child and Adolescent Trial*, and an acronym seen mostly in the plural (*SDGs*) is capitalized. Datasets get this when imported again.
 
+#### Raven-server
+
+- **When web search cannot start Chrome, the log says why**, and says that it was unavailable rather than "not found": Chrome can be installed and still fail to start, as on a machine busy loading an LLM. The same for Firefox, the fallback.
+
 #### Raven-avatar
 
 - **`raven-avatar-settings-editor`'s recorded audio files now have the right extension.** The audio is FLAC, but the files were named `.mp3`, and the help card said MP3 too.
